@@ -30,11 +30,21 @@ def test_pooled_results_equal_in_process_results():
 
 @pytest.mark.skipif(not sys.platform.startswith("linux"), reason="address-space limits are Linux-specific here")
 def test_memory_limit_failures_are_undetermined_not_crashes():
+    # Each task tries to allocate 2 GiB under a 256 MiB address-space cap.
+    rows = workers.run(EXAMPLES, "_hog", CFG, jobs=2, seconds=30, memory_mib=256, extra={"bytes": 2 << 30})
+    assert len(rows) == len(EXAMPLES)
+    assert all(r.get("verdict") == "UNDETERMINED" and "memory" in r.get("error", "").lower() for r in rows), rows
+
+
+@pytest.mark.skipif(not sys.platform.startswith("linux"), reason="address-space limits are Linux-specific here")
+def test_memory_capped_cli_run_never_reports_a_finding_it_did_not_compute():
     code, out, err = run("check", *EXAMPLES, "--json", "--memory-mib", "40")
     rows = json.loads(out)
-    assert code == 3 and "Traceback" not in err
-    assert len(rows) == len(EXAMPLES)
-    assert all(r["rule_satisfiable"]["status"] == "UNKNOWN" for r in rows)
+    assert "Traceback" not in err and len(rows) == len(EXAMPLES)
+    # Depending on the platform, 40 MiB is or is not enough; either every rule is analysed or the
+    # failures are reported as undetermined with exit 3, never as findings.
+    statuses = {r["rule_satisfiable"]["status"] for r in rows}
+    assert code == (3 if "UNKNOWN" in statuses else 0)
 
 
 def test_hard_file_deadline_kills_workers_and_terminates():

@@ -44,6 +44,9 @@ def _analyse(rule, cfg):
         return repair.review(rule, _STATE.get("events", []), cfg, extra.get("profile"),
                              fractions=extra["fractions"], time_field=extra["time_field"],
                              max_alert_rate=extra.get("max_alert_rate"))
+    if kind == "_hog":                # test hook: a task that allocates far beyond its memory cap
+        block = bytearray(extra.get("bytes", 1 << 30))
+        return {"path": rule.path, "allocated": len(block)}
     if kind == "_sleep":              # test hook: a task that cooperative deadlines cannot stop
         import time
         time.sleep(extra.get("sleep", 0))
