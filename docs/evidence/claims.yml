@@ -1,0 +1,96 @@
+# Evidence index: one record per public claim. Checked by scripts/check_claims.py.
+# class: formally-established | certificate-verified | replay-confirmed |
+#        exhaustively-verified-bounded | empirically-supported | conditional | approximate
+
+- id: C-corpus-size
+  claim: The pinned SigmaHQ corpus at ddf1d4f8 contains 3,164 rules, all analysed.
+  class: empirically-supported
+  values: ["3,164"]
+  appears_in: [README.md, docs/benchmarks.md]
+  evidence:
+    implementation: [experiments/exp_corpus.py]
+    results: [docs/benchmarks.md]
+    documents: [docs/data-provenance.md]
+  reproduce: experiments/exp_corpus.py /tmp/sigma/rules /tmp/e1.json --workers 5 --rule-seconds 3
+  limitations: One pinned snapshot; newer SigmaHQ commits differ.
+
+- id: C-regression-agreement
+  claim: >-
+    On SigmaHQ's recorded regression events the independent matcher agrees with SigmaHQ CI's
+    expected counts in 442 of 447 counted cases; the other 5 are undecided, none disagree.
+  class: empirically-supported
+  values: ["442 of 447"]
+  appears_in: [README.md, docs/benchmarks.md]
+  evidence:
+    implementation: [experiments/exp_regression_events.py, src/ruleproof/matcher.py]
+    results: [docs/benchmarks.md]
+  reproduce: experiments/exp_regression_events.py /tmp/sigma /tmp/e2.json --rule-seconds 5
+  limitations: Positive samples only, one event file per test; agreement on recorded events is not agreement on all events.
+
+- id: C-pysigma-matcher-agreement
+  claim: >-
+    RuleProof's matcher agrees with pySigma's sigma.matching on 472 of 473 recorded regression
+    events; the remaining event differs because pySigma compares integers type-strictly.
+  class: empirically-supported
+  values: ["472 of 473"]
+  appears_in: [README.md, docs/benchmarks.md]
+  evidence:
+    implementation: [experiments/exp_pysigma_matcher.py]
+    results: [docs/benchmarks.md]
+  reproduce: experiments/exp_pysigma_matcher.py /tmp/sigma /tmp/e9.json --workers 4
+  limitations: Recorded events only; boundary events show modelling differences that are documented.
+
+- id: C-attack-detection
+  claim: >-
+    Pinned SigmaHQ Windows rules fire on 209 of 267 EVTX-ATTACK-SAMPLES recordings and 111 of 117
+    OTRF recordings that carry routable Windows events (OTRF total 788,932 events).
+  class: empirically-supported
+  values: ["209 of 267", "111 of 117", "788,932"]
+  appears_in: [README.md, docs/benchmarks.md]
+  evidence:
+    implementation: [experiments/exp_attack_detection.py]
+    results: [docs/benchmarks.md]
+    documents: [docs/data-provenance.md]
+  reproduce: experiments/exp_attack_detection.py /tmp/sigma /data/EVTX-ATTACK-SAMPLES /tmp/e7.json --format evtx
+  limitations: This measures SigmaHQ's coverage, not RuleProof's; recordings are not deduplicated across techniques.
+
+- id: C-repair-attack-preservation
+  claim: >-
+    427 proven repair checks were replayed on the attack events their rules had caught: none of
+    the 4,029 attack events was missed.
+  class: empirically-supported
+  values: ["4,029"]
+  appears_in: [README.md, docs/benchmarks.md]
+  evidence:
+    implementation: [experiments/exp_attack_detection.py, src/ruleproof/repair.py]
+    results: [docs/benchmarks.md]
+  reproduce: experiments/exp_attack_detection.py (repair checks are part of each run)
+  limitations: >-
+    Preservation is also proven for every event by P1; the replay confirms it on real events.
+    It does not show detection of attacks the original rule missed.
+
+- id: C-repair-transfer
+  claim: >-
+    Exclusions narrowed to the values one host produced (Win7) turned 4,862 of 10,573 benign
+    suppressions on another host (Win10) into alerts.
+  class: empirically-supported
+  values: ["4,862", "10,573"]
+  appears_in: [README.md, docs/benchmarks.md]
+  evidence:
+    implementation: [experiments/exp_repair_review.py]
+    results: [docs/benchmarks.md, docs/guides/repair.md]
+  reproduce: experiments/exp_repair_review.py /tmp/sigma/rules /tmp/benign/win7.jsonl.gz /tmp/e4.json --transfer /tmp/benign/win10.jsonl.gz
+  limitations: Post-hoc figure on two public hosts; marked as such in the README.
+
+- id: C-backend-events
+  claim: >-
+    pySigma queries were executed in SQLite and OpenSearch 2.17 on about 20,400 solver-generated
+    boundary events, and every disagreement was traced to a cause.
+  class: empirically-supported
+  values: ["20,400"]
+  appears_in: [README.md]
+  evidence:
+    implementation: [experiments/exp_xcheck_sqlite.py, experiments/exp_opensearch.py]
+    results: [docs/benchmarks.md]
+  reproduce: see docs/reproduce.md (E6, E8)
+  limitations: Finite boundary events per rule; Elasticsearch, Splunk and Sentinel were not executed.

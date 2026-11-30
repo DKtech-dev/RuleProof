@@ -1,0 +1,72 @@
+# RuleProof 1.0 release scope
+
+RuleProof is a proof-carrying assurance engine for Sigma detection content. It answers, with a
+replayed example event or an exact refutation, whether a rule can fire, whether a change
+loses detections, whether an exclusion lets a catalogued low-capability attacker hide, and
+whether a proposed repair keeps every detection, at what defensive benefit and at what
+measured benign cost. It does not run detections in production, collect telemetry or replace
+a SIEM.
+
+## Classification
+
+### Stable and validated
+
+| Capability | Scope | Evidence |
+|---|---|---|
+| `check` | Dead rules, dead and redundant search identifiers, `scalar-v1` and `indexed-values-v1` | Z3 and enumeration differentials, pinned-corpus sweeps, regression events, independent solver audit (13,200 random rules), redundancy findings confirmed by Z3 and certificates (E13) |
+| `overlap` | Duplicate, redundant and refinement rules in equal logsource scopes | Exhaustive-replay tests in both directions, certificates for findings, SigmaHQ corpus run (E11) |
+| Rule collections | `action: global`, `reset`, `repeat`, merged as pySigma does | Executed pySigma SQLite queries on four collections |
+| `diff` / review of changed rules | Equal logsources; EQUIVALENT, BROADENED, NARROWED, CHANGED with replayed witnesses; detection-logic verdict when only the logsource changed | Enumeration differential, Git review tests, SigmaHQ history (E10) with Z3 and certificates, metamorphic mutations (E12), independent audit (3,300 rule pairs) |
+| `exclusions` | Two-sided Windows and Linux profiles, `scalar-v1` | Catalogue and bound replay, false-resistance regressions |
+| `review` | Git commits, isolated workers, SARIF RP001–RP006, YAML policy | Local demonstration repositories, action steps executed locally |
+| `certify` / `verify` | Literal (v1) and item (v2) schemas; wildcards, `windash` and encodings | Adversarial harness with forged-proof rejection (including `--mods`); corpus coverage measured; independent certificate audit |
+| Witness replay | Independent matcher, both semantic profiles | Every public SAT result |
+| Input handling | Bounded YAML, JSON Lines, certificates, policies, terminal-safe text | Malformed-input campaign, hostile-input tests |
+| Worker isolation | `--jobs` / `--memory-mib` for `check`, `exclusions` and `repair`; per-file hard deadline; crash containment | Identical pooled and in-process results; memory-limit, deadline and crash tests |
+| Platforms | CPython 3.10–3.14 on Linux. The SQLite cross-check (`xcheck`) needs Python 3.11+ (pySigma 2.x) | Full suite on all five interpreters |
+
+### Experimental
+
+| Capability | Why experimental |
+|---|---|
+| `assure` and the HTML report | New in rc2. The JSON schema is versioned (`ruleproof-assurance-report-v1`) but may gain fields |
+| `repair` (proven candidates, exposure metric, split benign impact, budgeted decision) | Benign evidence covers four public Windows hosts (three clients and a server). The catalogue defining exposure is curated |
+| `harden` (single-candidate repair) | Superseded by `repair`. It checks preservation but not defensive benefit |
+| `xcheck` with pySigma SQLite | Executed on 20,407 boundary events across 3,047 rules. Unconditional field-name pipelines only. OpenSearch execution is a benchmark (E8), not yet a CLI adapter |
+| `indexed-values-v1` | Flat scalar elements only. No capability bounds |
+| GitHub composite action | Steps executed locally. A hosted run needs a repository and your authorization |
+
+### Unsupported (reported as UNKNOWN or as an error, never as a verdict)
+
+Correlation rules, timeframes, external filters, `fieldref`, `neq`, `expand`, timestamp parts,
+IPv6 CIDR, fieldless modifier keys, regex constructs outside the admitted fragment, nested
+objects, ambiguous YAML scalars, pipelines beyond field-name mapping, and threat profiles under
+indexed values.
+
+### Deferred
+
+An OpenSearch adapter in `xcheck` (the benchmark harness exists), and Elasticsearch, Splunk and
+Sentinel execution. Automata closure certificates for regular expressions, and certificates for
+CIDR and numeric comparisons. IPv6 CIDR. Estate-calibrated capability bounds. Overlap across
+different logsource declarations, which needs field mapping. Overlap and redundancy checks of
+new rules inside `review`.
+
+## Release checklist
+
+| Gate | Status |
+|---|---|
+| Full test suite on CPython 3.10, 3.11, 3.12, 3.13 and 3.14 | See [benchmarks](benchmarks.md#tests) |
+| Differential harnesses (pipeline, indexed, regex, certificate, malformed input) | Passed: no counterexample, no accepted forgery |
+| Pinned SigmaHQ corpus sweep and per-rule comparison with the previous release | Passed: 0 contradictions, 0 transitions, 22 timeouts |
+| Regression-event agreement | Passed: 442 of 447, 0 definitive disagreements |
+| Goodware repair study with chronological splits | Done on four hosts (Win7, Win10, Win11, Server 2022) with cross-host transfer |
+| Clean install of the wheel and the source distribution | Passed. The full suite runs from the installed sdist on 3.13 (1,659 passed) and 3.10 (1,639 passed, 3 skipped) |
+| CLI and local CI workflow checks | Passed locally. Composite action step executed in a demo repository |
+| Documentation reviewed for unsupported claims | Done for this release |
+| Lint (ruff defect rules) | Clean |
+| Hosted CI run, published package, signed release | Not done: requires your authorization. The workflow covers Python 3.10–3.14, lint, docs, harnesses and an isolated wheel install, and its steps were run locally |
+
+## Version
+
+`1.0.0rc2`. A final `1.0.0` should follow a hosted CI run on Linux, macOS and Windows, which needs a
+repository and your authorization.

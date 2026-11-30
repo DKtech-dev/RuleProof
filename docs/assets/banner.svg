@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360" viewBox="0 0 1280 360" role="img" aria-label="RuleProof: proof-carrying assurance for Sigma detection rules" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#eef4f8"/>
+    </linearGradient>
+    <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.1" fill="#d5dee8"/>
+    </pattern>
+    <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="0.45" stop-color="#ffffff" stop-opacity="1"/>
+    </linearGradient>
+    <mask id="dotmask"><rect x="560" y="0" width="720" height="360" fill="url(#fade)"/></mask>
+    <filter id="lift" x="-10%" y="-10%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="6" stdDeviation="9" flood-color="#0f1f35" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+  <rect x="0.5" y="0.5" width="1279" height="359" rx="18" fill="url(#bg)" stroke="#dde3ea"/>
+  <rect x="560" y="1" width="719" height="358" rx="17" fill="url(#dots)" mask="url(#dotmask)"/>
+  <rect x="56" y="60" width="6" height="240" rx="3" fill="#0f766e"/>
+
+  <!-- mark: the turnstile, "proves" -->
+  <g transform="translate(92 74)">
+    <rect width="64" height="64" rx="15" fill="#0f1f35"/>
+    <path d="M22 16 V48 M22 32 H46" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round"/>
+    <circle cx="47" cy="47" r="5" fill="#2dd4bf"/>
+  </g>
+  <text x="174" y="122" font-size="58" font-weight="750" fill="#0f1f35" letter-spacing="-1.5">Rule<tspan fill="#0f766e">Proof</tspan></text>
+
+  <text x="92" y="190" font-size="21" font-weight="600" fill="#0f1f35" letter-spacing="-0.2">Proof-carrying assurance for Sigma detection rules</text>
+  <text x="92" y="224" font-size="15.5" fill="#4c5d72">Dead logic, silent regressions, duplicate rules and evadable exclusions,</text>
+  <text x="92" y="247" font-size="15.5" fill="#4c5d72">each answered with a replayed event or a checkable proof.</text>
+
+  <g font-size="12" font-weight="650" letter-spacing="0.6">
+    <rect x="92" y="272" width="84" height="26" rx="13" fill="#e3f3ef" stroke="#0f766e"/>
+    <text x="134" y="289.5" text-anchor="middle" fill="#0f766e">PROVEN</text>
+    <rect x="186" y="272" width="98" height="26" rx="13" fill="#0f766e"/>
+    <text x="235" y="289.5" text-anchor="middle" fill="#ffffff">CERTIFIED</text>
+    <rect x="294" y="272" width="104" height="26" rx="13" fill="#fbf1e1" stroke="#b7791f"/>
+    <text x="346" y="289.5" text-anchor="middle" fill="#8a5a12">WITNESSED</text>
+    <rect x="408" y="272" width="132" height="26" rx="13" fill="#ffffff" stroke="#c5cfda"/>
+    <text x="474" y="289.5" text-anchor="middle" fill="#5a6b80">UNDETERMINED</text>
+  </g>
+
+  <!-- illustration: one rule, two kinds of evidence -->
+  <g filter="url(#lift)">
+    <rect x="676" y="70" width="310" height="150" rx="12" fill="#ffffff" stroke="#dde3ea"/>
+  </g>
+  <path d="M676.5 100 V82 a11.5 11.5 0 0 1 11.5 -11.5 H974 a11.5 11.5 0 0 1 11.5 11.5 V100 Z" fill="#f3f5f8"/>
+  <line x1="677" y1="100" x2="985" y2="100" stroke="#dde3ea"/>
+  <text x="694" y="90" font-size="12" font-weight="600" fill="#5a6b80">rule.yml</text>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5">
+    <text x="694" y="126" fill="#0f1f35">selection:</text>
+    <text x="708" y="144" fill="#0f1f35">CommandLine|contains: ' -enc '</text>
+    <text x="694" y="162" fill="#0f1f35">filter:</text>
+    <text x="708" y="180" fill="#0f1f35">ParentImage|endswith: '\explorer.exe'</text>
+    <text x="694" y="204" fill="#0f766e">condition: selection and not filter</text>
+  </g>
+
+  <path d="M986 124 C 1006 124, 1004 104, 1022 104" stroke="#b7791f" stroke-width="2" fill="none" stroke-dasharray="5 4"/>
+  <path d="M986 176 C 1006 176, 1004 240, 1022 240" stroke="#0f766e" stroke-width="2" fill="none" stroke-dasharray="5 4"/>
+
+  <g filter="url(#lift)">
+    <rect x="1022" y="58" width="220" height="100" rx="12" fill="#ffffff" stroke="#e7c98f"/>
+    <rect x="1022" y="192" width="220" height="100" rx="12" fill="#ffffff" stroke="#9fd3c7"/>
+  </g>
+  <text x="1038" y="81" font-size="10.5" font-weight="700" letter-spacing="0.6" fill="#8a5a12">WITNESS EVENT · EVADES</text>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#0f1f35">
+    <text x="1038" y="103">CommandLine: "x -enc "</text>
+    <text x="1038" y="121">ParentImage: "…\explorer.exe"</text>
+  </g>
+  <text x="1038" y="143" font-size="10.5" fill="#5a6b80">replayed by an independent matcher</text>
+
+  <text x="1038" y="215" font-size="10.5" font-weight="700" letter-spacing="0.6" fill="#0f766e">CERTIFICATE · REPAIR</text>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#0f1f35">
+    <text x="1038" y="237">rule.yml ⊆ repaired.yml</text>
+    <text x="1038" y="255">no detection lost · 303 B</text>
+  </g>
+  <circle cx="1045" cy="274" r="6.5" fill="#0f766e"/>
+  <path d="M1041.8 274 l2.3 2.3 l4.2 -4.6" stroke="#ffffff" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="1058" y="278" font-size="10.5" fill="#5a6b80">verified by a separate checker</text>
+
+  <text x="1242" y="330" text-anchor="end" font-size="12" fill="#8a98aa">Sigma rules · SAT and automata decision procedures · SARIF · offline</text>
+</svg>
