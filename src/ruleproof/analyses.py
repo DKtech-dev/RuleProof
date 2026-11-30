@@ -105,6 +105,9 @@ def _equivalent(f, g, cfg):
     return solve(And(g, Not(f)), _budget(cfg)).status
 
 
+REDUNDANCY_DEFAULT_SECONDS = 1.0
+
+
 def redundant_identifiers(rule, cfg=None, skip=(), share=None):
     """Search identifiers whose value is irrelevant to the rule. X is redundant when the rule is
     equivalent to the rule with X replaced by true, or by false (both proven by refutation).
@@ -119,6 +122,10 @@ def redundant_identifiers(rule, cfg=None, skip=(), share=None):
     deadline = cfg.get("deadline")
     if share is not None and deadline is not None:
         cfg["deadline"] = monotonic() + max(0.0, deadline - monotonic()) * share
+    elif share is not None:
+        # Without a caller deadline (library use), the analysis still must not hold up the
+        # rule's own verdicts: it gets a fixed time cap and reports itself incomplete.
+        cfg["deadline"] = monotonic() + REDUNDANCY_DEFAULT_SECONDS
     found, complete = {}, True
     referenced = _referenced(rule.cond_ast)
     for name in rule.ids:

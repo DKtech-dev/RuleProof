@@ -24,8 +24,11 @@ def pct(n, d):
     return round(100 * n / d, 1) if d else None
 
 
-def e10(raw, supplement):
+def e10(raw, supplement, baseline=None):
     rows = raw["rows"]
+    if baseline:
+        rows = [dict(r, pysigma=baseline.get(f"{r['old']}:{r['new']}", r.get("pysigma")))
+                if r.get("outcome") == "detection-changed" else r for r in rows]
     outcome = Counter(r.get("outcome") for r in rows)
     changed = [r for r in rows if r.get("outcome") == "detection-changed"]
     final = {}
@@ -163,7 +166,8 @@ def main():
         raw = load(directory, names[0])
         if raw is None:
             continue
-        summary[key] = e10(raw, load(directory, names[1])) if key == "e10" else globals()[key](raw)
+        summary[key] = (e10(raw, load(directory, names[1]), load(directory, "e10-baseline.json")) if key == "e10"
+                        else globals()[key](raw))
     target = ROOT / "docs" / "assets" / "validation-results.json"
     target.write_text(json.dumps(summary, indent=1) + "\n")
     print(json.dumps(summary, indent=1))
@@ -192,12 +196,25 @@ def markdown(s):
         out += ["", f"- Decided: {e['decided']:,} of {e['detection_changed']:,} ({e['decided_pct']}%).",
                 f"- Every SAT direction carries a replayed witness: {e['sat_directions_witness_replayed']:,} of {e['sat_directions']:,}.",
                 f"- Z3 on {e['z3_checked_unsat_directions']:,} UNSAT directions: {e['z3_contradictions']} contradictions.",
-                f"- pySigma SQLite baseline: identical queries for {sum(n for k, n in e['pysigma_baseline'].items() if k.endswith('same-query')):,} pairs; "
+                f"- pySigma SQLite baseline: identical queries for {sum(n for k, n in e['pysigma_baseline'].items() if k.endswith('same-query')):,} pairs, "
+                f"no query for at least one version of {sum(n for k, n in e['pysigma_baseline'].items() if k.endswith('no-query')):,}, "
+                f"a conversion error for {sum(n for k, n in e['pysigma_baseline'].items() if k.endswith('|error')):,}; "
                 f"{e['equivalent_with_different_query']:,} EQUIVALENT edits produce different queries; "
                 f"{e['pysigma_same_query_but_not_equivalent']:,} pairs with identical queries have another verdict ("
                 + ", ".join(f"{k.split('|')[0]} {n}" for k, n in e["pysigma_baseline"].items()
                             if k.endswith("|same-query") and not k.startswith("EQUIVALENT")) + ").",
                 "", "Undetermined reasons: " + ", ".join(f"{k} {n}" for k, n in e["undetermined_reasons"].items()) + "."]
+        outcomes = ["", "Protocol outcomes (hypotheses in [benchmark-protocol.md](benchmark-protocol.md#e10-semantic-review-of-sigmahqs-own-rule-history)):", "",
+                    f"1. Soundness: {e['z3_contradictions']} Z3 contradictions"
+                    + (f", {e['supplement']['rejected']} rejected certificates" if "supplement" in e else "")
+                    + (". Met." if e["z3_contradictions"] == 0 and e.get("supplement", {}).get("rejected", 0) == 0 else ". Not met."),
+                    f"2. Decision coverage: {e['decided_pct']}% decided against a target of 80%"
+                    + (". Met." if e["decided_pct"] >= 80 else ". Not met: logsource changes account for most undetermined edits."),
+                    "3. Information beyond the baselines: descriptive, see the table and baseline line above."]
+        if "supplement" in e:
+            cov = e["supplement"]["coverage_pct"]
+            outcomes.append(f"4. Certificate coverage: {cov}% against a target of 80%" + (". Met." if cov >= 80 else ". Not met."))
+        out += outcomes
         if "supplement" in e:
             p = e["supplement"]
             out += ["", f"Certificates at `{p['ruleproof_commit'][:8]}`: {p['certified_and_verified']:,} of {p['certificate_attempts']:,} "

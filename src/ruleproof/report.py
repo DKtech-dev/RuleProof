@@ -212,14 +212,15 @@ def render_html(report):
              f"<div class=meta>RuleProof {_e(report['ruleproof_version'])} · schema {_e(report['schema'])}<br>"
              f"generated {_e(report['generated'])}</div></div></header><main>",
              "<h1>Assurance report</h1>",
-             f"<p class=sub>{_e(scope.get('rules', 0))} rules from {_e(', '.join(scope.get('inputs', [])))}</p>",
+             f"<p class=sub>{_e(format(scope.get('rules', 0), ','))} rules from {_e(', '.join(scope.get('inputs', [])))}</p>",
              "<section class=tiles aria-label='Summary'>"]
     tone = {"Rules analysed": "", "Undetermined analyses": "bad", "Witnessed exclusion evasions": "warn",
             "Possible evasions": "warn", "Dead rules certified": "hit"}
     for k, v in tiles:
         zero = v == 0
         cls = "tile" + (" zero" if zero else " " + tone.get(k, "hit") if tone.get(k, "hit") else "")
-        parts.append(f"<div class='{cls}'><b>{_e(v)}</b><span>{_e(k)}</span></div>")
+        shown = f"{v:,}" if isinstance(v, int) else v
+        parts.append(f"<div class='{cls}'><b>{_e(shown)}</b><span>{_e(k)}</span></div>")
     evidence_counts = {}
     for f in report["findings"]:
         evidence_counts[f["evidence"]] = evidence_counts.get(f["evidence"], 0) + 1

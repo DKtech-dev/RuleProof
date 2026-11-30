@@ -411,3 +411,15 @@ def test_review_flags_override_policy_findings_and_exclusions():
     a = parser.parse_args(argv)
     a._given = cli._given_options(a._parser, argv[1:])
     assert {"on_findings", "exclusions"} <= a._given
+
+
+def test_redundancy_analysis_is_bounded_without_a_caller_deadline():
+    import time
+    from ruleproof import analyses
+    from ruleproof.sigma import compile_rule
+    det = {f"s{i}": {"F|contains": [f"{c}{i}{c}x" for c in "abcdefgh"]} for i in range(12)}
+    det["condition"] = " or ".join(det)
+    rule = compile_rule({"title": "t", "logsource": {"product": "p"}, "detection": det})
+    start = time.monotonic()
+    found, complete = analyses.redundant_identifiers(rule, None, share=0.5)
+    assert time.monotonic() - start < analyses.REDUNDANCY_DEFAULT_SECONDS + 3

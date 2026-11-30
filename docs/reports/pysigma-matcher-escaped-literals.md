@@ -1,8 +1,8 @@
 # Draft report: pySigma's matcher compares escaped literals against their re-escaped text
 
-**Status:** draft prepared for the pySigma maintainers. **Not submitted**; submission needs the
-project owner's approval. Reproduced on pySigma 2.2.0 (released 2026-11-29), the latest
-release on 2026-11-30, and earlier on the 2.1 series during experiment E9.
+**Status:** draft for the pySigma maintainers, not yet submitted. Reproduced on pySigma 2.2.0
+(released 2026-11-29), the latest release on 2026-11-30, and earlier on the 2.1 series during
+experiment E9.
 
 ## Summary
 

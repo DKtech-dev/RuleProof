@@ -83,9 +83,11 @@ def _queries(text):
     from sigma.collection import SigmaCollection
     from sigma.backends.sqlite import sqliteBackend
     try:
-        return sqliteBackend().convert(SigmaCollection.from_yaml(text))
+        queries = sqliteBackend().convert(SigmaCollection.from_yaml(text))
     except Exception as exc:  # noqa: BLE001 - conversion failure is a baseline outcome
         return {"error": type(exc).__name__}
+    # pySigma returns no query for some older rules; two empty lists are not "the same query"
+    return queries if queries else {"error": "no query"}
 
 
 def _z3(formula_a, formula_b):

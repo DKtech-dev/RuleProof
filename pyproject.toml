@@ -38,6 +38,12 @@ xcheck = [
 ]
 evtx = ["evtx>=0.8"]
 
+[project.urls]
+Homepage = "https://github.com/DKtech-dev/RuleProof"
+Documentation = "https://github.com/DKtech-dev/RuleProof/tree/main/docs"
+Issues = "https://github.com/DKtech-dev/RuleProof/issues"
+Changelog = "https://github.com/DKtech-dev/RuleProof/blob/main/CHANGELOG.md"
+
 [project.scripts]
 ruleproof = "ruleproof.cli:main"
 

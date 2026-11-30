@@ -19,11 +19,11 @@ separately written matcher replays; every refutation for the supported fragment 
 as a certificate that a separately written checker verifies, bound to the exact rule bytes;
 everything else is reported as undetermined with a reason. On the pinned SigmaHQ corpus
 (3,164 rules) RuleProof analyses satisfiability and exclusions in about 70 seconds on a laptop,
-found 14 rules with search identifiers that provably never affect the result (including one
-whose location restriction is void and one whose branch pySigma deploys as an exact match that
-cannot occur), 117 proven subsumptions between rules, and classified every rule edit in
-SigmaHQ's history by its semantic effect. Three independent adversarial reviews found one
-critical defect (rule collections), which is fixed. The core techniques are established; the
+found 13 rules with search identifiers that provably never affect the result (one of them a
+location restriction that is void), a rule whose branch pySigma deploys as an exact match that
+cannot occur, 117 proven subsumptions between rules, and classified every rule edit in SigmaHQ's
+history by its semantic effect. Four adversarial review passes found four critical defects
+(rule collections and three integration defects in the new analyses), all fixed. The core techniques are established; the
 contribution is their engineering for Sigma's semantics, an evidence discipline in which no
 answer is trusted without replay or proof, an attacker-capability model for exclusions, and
 evidence-scored repair.
@@ -161,7 +161,7 @@ Correctness evidence is layered, and each layer is reported separately:
 | Solver vs semantics | Z3 string theory on compiled formulas; exhaustive enumeration on small domains | Z3 shares the compiled formula, not the solver |
 | Matcher vs deployment | SigmaHQ regression recordings, pySigma `sigma.matching`, SQLite and OpenSearch execution | Different implementations of the same specification |
 | Certificates | Forged-proof rejection; brute-force truth of every emitted claim | Separate checker and automata |
-| End-to-end | Three independent adversarial audits with their own oracles | Separate agents, same model family |
+| End-to-end | Four adversarial review passes with their own oracles | Fresh contexts; automated, not external human review |
 | Real content | SigmaHQ corpus, its full history, public attack recordings, four public benign hosts | Real data |
 
 The 1.0.0rc2 experiments followed a [preregistered protocol](benchmark-protocol.md) written before
@@ -184,14 +184,16 @@ All runs: Intel Core i5-12450H, 16 GB RAM, Fedora, CPython 3.13, SigmaHQ at `ddf
 
 ### 8.2 Real rule content
 
-- Redundant search identifiers (E13): 18 identifiers in 14 rules, each confirmed by Z3 in both
-  directions except two, and by an independently verified certificate for 14 of 18. One rule's
+- Redundant search identifiers (E13): 17 identifiers in 13 rules; Z3 confirms 15 in both
+  directions (one has an undecided direction, one uses atoms Z3 cannot encode), and the separate
+  checker verified an equivalence certificate for 14; the other 3 exceed the checker's work
+  budget. One rule's
   location restriction is void; one rule (a malformed identifier name) is deployed by pySigma as
   an exact match that cannot occur. Neither is reported by `sigma check` with the SigmaHQ
   validators ([draft report](reports/sigmahq-rule-logic-findings.md)).
 - Overlap (E11): 1.56 million ordered pairs in 207 scopes, 117 proven subsumptions (33 redundant,
   84 refinements, 0 duplicates), none detectable by SigmaHQ CI's duplicate test.
-- History (E10): see [benchmarks](benchmarks.md#sigmahq-history-e10).
+- History (E10): see [validation results](validation-results.md#sigmahq-history-e10).
 - A defect in pySigma's own matcher (escaped wildcards compared in escaped form), present in
   pySigma 2.2.0 ([draft report](reports/pysigma-matcher-escaped-literals.md)).
 
@@ -229,8 +231,8 @@ single-rule check about 0.25 seconds; a certificate verifies in milliseconds at 
 - Exclusion findings are relative to a threat profile; the default bounds refute path-based
   exclusions only at PRIV and above.
 - Benign impact describes the hosts measured; it does not predict another estate.
-- The audits were performed by agents of the same model family as the implementer; no external
-  human review has taken place.
+- The adversarial reviews were automated and used the same kind of tooling as the
+  implementation; no external human review has taken place.
 
 ## 10. Reproducibility and responsible use
 

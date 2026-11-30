@@ -10,7 +10,7 @@ release builds. See [docs/history/audit-1.0.0rc2.md](docs/history/audit-1.0.0rc2
 - `ruleproof overlap`: semantic duplicate, redundant and refinement rules across a repository,
   proven by refutation and optionally certified (SARIF `RP007`).
 - Redundant search identifiers in `check`: selections that never change whether the rule
-  matches (SARIF `RP008`). Found in 14 SigmaHQ rules, including one whose location selections
+  matches (SARIF `RP008`). Found in 13 SigmaHQ rules, including one whose location selections
   are void because a `selection_parent_*` pattern also matches a required selection.
 - `ruleproof assure`: one versioned JSON report and an offline HTML report over a rule set,
   with an evidence label (PROVEN, CERTIFIED, WITNESSED, POSSIBLE, UNDETERMINED) on every

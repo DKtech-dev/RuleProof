@@ -20,7 +20,10 @@ def test_readme_figures_exist_and_benchmark_data_is_consistent():
     assert len(images) >= 6
     for image in images:
         path = os.path.join(ROOT, image)
-        assert os.path.getsize(path) > 500 and open(path, encoding="utf-8").read().lstrip().startswith("<svg")
+        assert os.path.getsize(path) > 500
+        with open(path, "rb") as stream:
+            head = stream.read(8)
+        assert head.lstrip().startswith(b"<svg") or head == b"\x89PNG\r\n\x1a\n", image
     data = json.load(open(os.path.join(ROOT, "docs", "assets", "benchmarks.json")))
     assert data["certificates"]["after"] / data["certificates"]["rules"] * 100 == pytest_approx(data["certificates"]["after_pct"])
     for group in data["repair"]["groups"]:
