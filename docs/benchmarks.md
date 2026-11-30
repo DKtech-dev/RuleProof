@@ -1,37 +1,44 @@
 # Benchmarks
 
-Every number in the README comes from this page. All runs used one laptop: Intel Core i5-12450H
-(12 threads), 16 GB RAM, Fedora 45, CPython 3.13.17 and 3.12.16. Inputs are public and pinned:
-SigmaHQ at `ddf1d4f8`, and the Nextron `evtx-baseline` v0.8.5 Win7 and Win10 Sysmon logs (see
-[data provenance](data-provenance.md)). Commands are in [reproducing the results](reproduce.md).
-The figures are rendered from [`assets/benchmarks.json`](assets/benchmarks.json) by
-`scripts/render_figures.py`.
+Every number in the README comes from this page or from the generated
+[validation results](validation-results.md). All runs used one laptop: Intel Core i5-12450H
+(12 threads), 16 GB RAM, Fedora 45, CPython 3.13.17 unless stated. Inputs are public and pinned:
+SigmaHQ at `ddf1d4f8`, the Nextron `evtx-baseline` v0.8.5 Sysmon logs, EVTX-ATTACK-SAMPLES and OTRF
+Security-Datasets (see [data provenance](data-provenance.md)). Commands are in
+[reproducing the results](reproduce.md). The figures are rendered by `scripts/render_figures.py`
+from [`assets/benchmarks.json`](assets/benchmarks.json) and
+[`assets/validation-results.json`](assets/validation-results.json).
+
+E1 was run at 1.0.0rc2 (commit `7890f30`), E10–E14 at `05d061c` and `c65f18c` as recorded in their
+result files, and E2 at `05d061c`. The repair, attack, backend and matcher experiments (E4–E9) were
+run on 1.0.0rc1; the analysis code they exercise is unchanged in its verdicts (E1 shows no
+decided-verdict change between the two).
 
 | Benchmark | Headline | Section |
 |---|---|---|
-| Whole SigmaHQ corpus | 3,164 rules in 70.4 s, 22 timeouts at 3 s per rule, 69 MB peak per worker | [E1](#corpus-e1-and-regression-events-e2) |
+| Whole SigmaHQ corpus | 3,164 rules in 37.6 s, 10 timeouts at 3 s per rule, 216 MB peak per worker | [E1](#corpus-e1-and-regression-events-e2) |
 | SigmaHQ attack recordings | Matcher agrees with SigmaHQ CI on 442 of 447 counted cases, with 0 definitive disagreements | [E2](#corpus-e1-and-regression-events-e2) |
 | Repairs on attack recordings | 0 of 69 proven repair candidates lost an attack detection | [E5](#repairs-on-real-attack-recordings-e5) |
-| Repairs on benign telemetry (4 hosts) | Clean held-out, reviewed vs automatic: Win10 0 vs 127, Win11 36 vs 137 (drift, analysed), Server 2022 9 vs 96 | [E4](#repair) |
+| Repairs on benign telemetry (4 hosts) | Held-out new alerts, reviewed vs automatic: Win7 0 vs 161 (post-hoc), Win10 0 vs 127, Win11 36 vs 137 (drift), Server 2022 9 vs 96 | [E4](#repair) |
 | Cross-host transfer | Automatic repairs moved between hosts: 4,862, 2,098, 1,851 and 306 new alerts. Reviewed recommendations: 1, 54, 15 and 5 | [E4](#second-host-and-cross-host-transfer) |
 | Backend execution | SQLite and OpenSearch run pySigma queries on about 20,400 events. Every disagreement explained: value typing, case-sensitive mappings, Lucene regex anchoring, CIDR on keyword fields, Unicode folding | [E6](#backend-execution-e6), [E8](#opensearch-execution-e8) |
 | Attack recordings (public) | Detected: 209 of 267 EVTX-ATTACK-SAMPLES and 111 of 117 OTRF recordings. 427 proven repair checks missed 0 of 4,029 caught attack events | [E7](#detection-on-public-attack-recordings-e7) |
-| Certificates | 90.5% of corpus rules certifiable. Median proof 303 B, verified in 6 ms | [Certificates](#certificates) |
+| Certificates | 93.3% of corpus rules inside the certificate fragment. Median proof 303 B, verified in 2.5 ms | [Certificates](#certificates) |
 | Differential and fuzz harnesses | No counterexample and no accepted forged proof | [Harnesses](#differential-and-adversarial-harnesses) |
 | SigmaHQ's own matcher (pySigma `sigma.matching`) | Agrees on 472 of 473 recorded regression events. Boundary differences are type-strict integers (402 rules) and a pySigma escaping defect (7 rules) | [E9](#agreement-with-sigmahqs-own-matcher-e9) |
-| Compared with pySigma validators and sigma-cli | 0 of 4 planted semantic defects reported by either, 4 of 4 by RuleProof | [Conventional checkers](#conventional-checkers) |
+| Compared with pySigma validators and sigma-cli | 0 of 5 planted semantic defects reported by either, 5 of 5 by RuleProof | [Conventional checkers](#conventional-checkers) |
 
 Not measured: hosted CI runs, macOS and Windows, and Elasticsearch, Splunk or Sentinel execution.
 
 ## Methods and results
 
-Same laptop: i5-12450H, 16 GB, Fedora 45. CPython 3.13.17 and 3.12.16. Pinned SigmaHQ
-`ddf1d4f8`. All runs started from an idle machine unless stated.
+All runs started from an idle machine unless stated.
 
 ### Tests
 
-- Release candidate (final tree): 1,659 passed on CPython 3.11.18, 3.12.16, 3.13.17 and 3.14.9. On
-  3.10.22, 1,639 passed and 3 pySigma-dependent suites were skipped by design (`xcheck` needs Python 3.11+).
+- 1.0.0rc2: 1,710 passed on CPython 3.11.18, 3.12.16, 3.13.17 and 3.14.9. On 3.10.22, 1,686 passed
+  and 7 pySigma-dependent tests were skipped by design (`xcheck` needs pySigma 2, which needs Python 3.11+).
+- 1.0.0rc1: 1,659 passed on 3.11–3.14; 1,639 passed with 3 suites skipped on 3.10.
 - Lint: `ruff` defect rules (E9, F, B) clean on `src`, `tests`, `experiments` and `scripts`.
 - Final harness pass on the restructured tree: scalar and indexed pipeline fuzz, regex fuzz, literal and
   wildcard certificate fuzz (42 certificates, 2,580 forged proofs rejected) and 1,000 malformed inputs,
@@ -54,17 +61,18 @@ Same laptop: i5-12450H, 16 GB, Fedora 45. CPython 3.13.17 and 3.12.16. Pinned Si
 
 ### Certificates
 
-Coverage of the pinned corpus: 289 rules in the literal fragment and 2,576 more in the item
-fragment, 2,865 of 3,164 (90.5%). Before schema v2 coverage was 289 (9.1%). Outside: modifiers
-such as `re`, `cidr`, `windash` and comparisons (215), keyword lists (74), and others (10).
-Stress test: each in-fragment rule was certified equivalent to a byte-identical copy and
-verified. 2,761 certificates were produced and verified, and 104 exceeded a 10 s generation cap.
+Coverage of the pinned corpus at 1.0.0rc2 (E14): 289 rules in the literal fragment and
+2,663 more in the item fragment, 2,952 of 3,164 (93.3%). Earlier: 289 (9.1%) with literal
+proofs only, and 2,865 (90.5%) at 1.0.0rc1, before `windash` and the encoding modifiers were
+admitted. Outside: modifiers such as `re`, `cidr` and comparisons (128), keyword lists (74), and
+others (10). Stress test: each in-fragment rule was certified equivalent to a byte-identical copy and
+verified: 2,922 verified, 10 at the 10 s generation cap, 20 over the work budget, 0 rejected.
 
 | | p50 | p95 | max |
 |---|---|---|---|
-| Generation | 0.012 s | 0.096 s | 9.8 s |
-| Verification | 0.006 s | 0.014 s | 16.9 s |
-| Certificate size | 303 B | 411 B | 23,396 B |
+| Generation | 0.0051 s | 0.0413 s | 8.08 s |
+| Verification | 0.0025 s | 0.0058 s | 5.24 s |
+| Certificate size | 303 B | 405 B | 10,214 B |
 
 The stress test shares atoms between the two inputs, so it is easier than a real diff.
 Certificates bind the Unicode database version (15.1.0 on 3.13, 15.0.0 on 3.12): verify with the
@@ -72,16 +80,18 @@ interpreter family that produced them.
 
 ### Corpus (E1) and regression events (E2)
 
-| Measure | Performance work complete | 1.0.0rc1 |
-|---|---|---|
-| E1 wall / peak worker RSS | 69.5 s / 68 MB | 70.4 s / 69 MB |
-| Check SAT / UNKNOWN | 3,125 / 38 | 3,125 / 38 |
-| Exclusion timeouts at 3 s | 22 | 22 |
-| Replayed branch / capability witnesses | 1,411 / 1,372 | 1,417 / 1,378 |
-| Per-rule decided-status contradictions | | 0, with 0 verdict transitions |
-| E2 agreement / undecided / solver timeouts | 442 of 447 / 5 / 5 | 442 of 447 / 5 / 5 |
+| Measure | Performance work complete | 1.0.0rc1 | 1.0.0rc2 |
+|---|---|---|---|
+| E1 wall / peak worker RSS | 69.5 s / 68 MB | 70.4 s / 69 MB | 37.6 s / 216 MB |
+| Check SAT / UNKNOWN | 3,125 / 38 | 3,125 / 38 | 3,125 / 38 |
+| Exclusion timeouts at 3 s | 22 | 22 | 10 |
+| Replayed branch / capability witnesses | 1,411 / 1,372 | 1,417 / 1,378 | 1,595 / 1,556 |
+| Per-rule decided-status contradictions with 1.0.0rc1 | | | 0, with 0 verdict transitions |
+| E2 agreement / undecided / solver timeouts | 442 of 447 / 5 / 5 | 442 of 447 / 5 / 5 | 442 of 447 / 5 / 4 |
 
-On an idle machine the scalar path is unchanged by the release work.
+All runs on an idle machine. In 1.0.0rc2, `check` also decides redundant search identifiers. The
+larger matcher pattern cache makes witness replay faster, which turns 12 exclusion timeouts into
+verdicts, and raises the peak memory of a worker from 69 MB to 216 MB.
 
 ### Repair
 
@@ -246,7 +256,7 @@ and with the current `sigma check`.
 | | pySigma 2.2.0 validators | sigma-cli 4.1.0 with SigmaHQ validators 0.30.0 | RuleProof |
 |---|---|---|---|
 | Planted semantic defects found | 0 of 5 | 0 of 5 (only naming and metadata conventions reported) | 5 of 5 |
-| Whole SigmaHQ corpus (sigma-cli 3.1.0, earlier run) | n/a | 88.1 s, 71 issues (58 escaped wildcards, 8 numbers as strings, 4 logsource, 1 ATT&CK tag) | 383 exclusions with a catalogued FREE evasion, 234 possible at FREE, 3 inert exclusions |
+| Whole SigmaHQ corpus (sigma-cli 3.1.0, earlier run) | n/a | 88.1 s, 71 issues (58 escaped wildcards, 8 numbers as strings, 4 logsource, 1 ATT&CK tag) | 390 rules with a catalogued FREE evasion, 239 possible at FREE, 3 with only inert exclusions |
 
 pySigma's SQLite backend converts all five fixtures, one of them silently to `Details=279`.
 RuleProof reports the dead rule and the swallowed selection as UNSAT, the LOLBin exclusion as
@@ -263,7 +273,8 @@ and one server) and no Linux hosts.
 
 ## 1.0.0rc2 validation
 
-The experiments below follow the [preregistered protocol](benchmark-protocol.md). Their tables
+E10–E12 follow the [protocol](benchmark-protocol.md) written before their confirmatory runs; E13
+and E14 were added afterwards and are not covered by it. Their tables
 are generated from the raw result files by `scripts/summarize_results.py` into
 [validation results](validation-results.md).
 

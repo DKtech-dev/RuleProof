@@ -14,8 +14,8 @@
 ## Specifications and software
 7. Sigma specification and SigmaHQ rule repository, https://github.com/SigmaHQ/sigma — commit ddf1d4f87fd283513ac1dbf7e178c8a4064047df. Read (source).
 8. pySigma 2.1.2 (`sigma/types.py`, `sigma/modifiers.py`) — reference implementation used for the wildcard/escape and modifier semantics. Read (source).
-9. pySigma-backend-sqlite 2.3.0 — translation target for E4; its README documents the COLLATE NOCASE table contract. Read (source and README).
-10. Nextron Systems evtx-baseline v0.8.5 (win11-client) — benign Windows 11 baseline used for E3. Read (release assets).
+9. pySigma-backend-sqlite 2.3.0 — translation target for E6; its README documents the COLLATE NOCASE table contract. Read (source and README).
+10. Nextron Systems evtx-baseline v0.8.5 (win11-client) — benign Windows 11 baseline used for E4. Read (release assets).
 11. RSigma (rsigma.io) — Rust Sigma engine with lint/tune/backtest/diff. Read (site pages).
 12. sigma-blindspot / detection-coverage-audit — telemetry-coverage checkers. Read (READMEs).
 13. Z3 theorem prover (z3-solver 5.4.1.0) — differential oracle in tests. Used.

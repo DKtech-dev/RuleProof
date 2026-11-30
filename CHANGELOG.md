@@ -2,16 +2,16 @@
 
 ## 1.0.0rc2
 
-Second release candidate: an independent adversarial audit, three new
-analyses, wider certificates, preregistered experiments on SigmaHQ's history, and reproducible
-release builds. See [docs/history/audit-1.0.0rc2.md](docs/history/audit-1.0.0rc2.md).
+Second release candidate: an adversarial audit, three new analyses, wider certificates,
+experiments on SigmaHQ's history under a protocol written before their confirmatory runs, and
+reproducible release builds. See [docs/history/audit-1.0.0rc2.md](docs/history/audit-1.0.0rc2.md).
 
 **New**
 - `ruleproof overlap`: semantic duplicate, redundant and refinement rules across a repository,
   proven by refutation and optionally certified (SARIF `RP007`).
-- Redundant search identifiers in `check`: selections that never change whether the rule
-  matches (SARIF `RP008`). Found in 13 SigmaHQ rules, including one whose location selections
-  are void because a `selection_parent_*` pattern also matches a required selection.
+- Redundant search identifiers in `check`: selections and filters that can be removed without
+  changing any match (SARIF `RP008`). Found in 13 SigmaHQ rules, including one whose location
+  selections are void because a `selection_parent_*` pattern also matches a required selection.
 - `ruleproof assure`: one versioned JSON report and an offline HTML report over a rule set,
   with an evidence label (PROVEN, CERTIFIED, WITNESSED, POSSIBLE, UNDETERMINED) on every
   finding.
@@ -27,15 +27,23 @@ release builds. See [docs/history/audit-1.0.0rc2.md](docs/history/audit-1.0.0rc2
   pySigma does.
 - Conditions pySigma rejects (`AND` in upper case, `2 of`) received verdicts; they are now
   unsupported.
+- Certificate checking could exhaust memory on a hostile proof and exit 1, and `verify()` had no
+  deadline of its own off the main thread; both now have work and time budgets.
+- `overlap` and `assure` could report a clean or proven result when a Sigma filter document, an
+  unsupported rule, or an incomplete analysis was involved.
+- A plain YAML mapping key that YAML 1.1 reads differently (`010`, `yes`) was accepted.
 - A policy file overrode options given explicitly with their default value; `review` ignored
   undetermined exclusion analysis; an event bomb exited with the findings code; `repair` exited
-  0 on unparsable rules; line breaks in titles could forge output lines; and five smaller
-  defects (see the audit record).
+  0 on unparsable rules; line breaks in titles could forge output lines; and further smaller
+  defects listed in the audit record.
 
 **Faster**
-- Certificate emptiness checks prune monotonically: certificate coverage of real SigmaHQ edits
-  rose from 64% to 88% on the same pairs.
-- `overlap` keeps matcher patterns cached: 252 s to 73 s on the corpus.
+- Certificate emptiness checks prune monotonically, and the checker reuses emptiness results
+  within one proof: 88.1% of decided verdicts on SigmaHQ's history edits now carry a verified
+  certificate.
+- `overlap` keeps matcher patterns cached: about 3.5 times faster; the whole corpus takes 72 s.
+- The whole-corpus sweep takes 37.6 s instead of 70.4 s, with 10 exclusion timeouts instead of 22.
+  Peak worker memory rose from 69 MB to 216 MB.
 
 ## 1.0.0rc1
 
@@ -54,7 +62,6 @@ First release candidate. See the [release scope](docs/release.md) for what is st
   pre-commit.
 - `indexed-values-v1` semantic profile for multi-valued fields; literal certificates; Git review
   in isolated workers; SQLite execution with field-mapping pipelines.
-
 - `--jobs` and `--memory-mib` for `check`, `exclusions` and `repair`: isolated workers with memory
   caps, per-file hard deadlines and crash containment.
 - Tested on CPython 3.10 to 3.14. The `xcheck` extra requires Python 3.11+ (pySigma 2.x).

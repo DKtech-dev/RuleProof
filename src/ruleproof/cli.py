@@ -154,13 +154,18 @@ def _u(value):
     return text.replace("\r", "\\r").replace("\n", "\\n")
 
 
+def _title(value, width=70):
+    text = _u(value)
+    return text if len(text) <= width else text[:width - 1] + "…"
+
+
 def _reasons(values):
     return "; ".join(_u(v) for v in values)
 
 
 def _txt_check(r):
     s = r.get("rule_satisfiable", {})
-    line = f"{_u(r.get('rule',''))[:70]}: rule {s.get('status')}"
+    line = f"{_title(r.get('rule',''))}: rule {s.get('status')}"
     if r.get("unsatisfiable_identifiers"):
         line += f"; dead identifiers: {', '.join(_u(x) for x in r['unsatisfiable_identifiers'])}"
     for name, kind in (r.get("redundant_identifiers") or {}).items():
@@ -176,7 +181,7 @@ def _txt_check(r):
 
 def _txt_excl(r):
     scope = f" (profile {r['profile']})" if r.get("profile") else ""
-    out = [f"{_u(r.get('rule',''))[:70]}: {r.get('verdict')}{scope}"]
+    out = [f"{_title(r.get('rule',''))}: {r.get('verdict')}{scope}"]
     for key in ("error", "profile_error"):
         if r.get(key):
             out.append(f"  {_u(r[key])}")
@@ -204,7 +209,7 @@ def _txt_excl(r):
 
 
 def _txt_diff(r):
-    out = [f"{_u(r.get('title',''))[:70]}: {r.get('verdict')}"]
+    out = [f"{_title(r.get('title',''))}: {r.get('verdict')}"]
     if r.get("error"):
         out.append(f"  {_u(r['error'])}")
     change = r.get("logsource_change")
@@ -363,7 +368,7 @@ def cmd_harden(a):
 
 
 def _txt_repair(r):
-    out = [f"{_u(r.get('rule', ''))[:70]}: {r.get('decision')}"
+    out = [f"{_title(r.get('rule', ''))}: {r.get('decision')}"
            + (f" (recommended: {r['recommended']})" if r.get("recommended") else "")
            + (f" (least alerting beneficial candidate: {r['suggested']})" if r.get("suggested") else "")]
     if r.get("frontier"):
@@ -457,7 +462,7 @@ def cmd_repair(a):
                 print(f"  wrote {w['candidate']} to {w['path']}"
                       + (" (analyst choice differs from the recommendation)" if w["against_recommendation"] else ""))
                 c = w["preservation_certificate"]
-                print(f"  independently checked preservation certificate: {c['path']}" if "path" in c
+                print(f"  preservation certificate verified by the separate checker: {c['path']}" if "path" in c
                       else f"  no independent preservation certificate: {c['unavailable']}")
     return 3 if any(r.get("error") or any(c["proofs"].get(k) == "UNKNOWN" for c in r.get("candidates", [])
                                           for k in ("preservation", "confinement", "effect")) for r in rows) else 0
@@ -490,7 +495,7 @@ def cmd_replay(a):
     else:
         print(f"[{a.semantic_profile}] {n} events")
         for s in stats:
-            print(f"{s['rule'][:70]}: {s['alerts']} alerts, {s['suppressed']} suppressed by exclusions"
+            print(f"{_title(s['rule'])}: {s['alerts']} alerts, {s['suppressed']} suppressed by exclusions"
                   + (f", {s['undecided']} undecided" if s["undecided"] else ""))
     return 3 if any(s["undecided"] or s.get("error") for s in stats) else 0
 
@@ -680,7 +685,7 @@ def cmd_overlap(a):
     else:
         st = result["stats"]
         print(f"[{a.semantic_profile}] {st['rules']} rules in {st['scopes']} logsource scopes; {st['pairs']:,} ordered pairs, "
-              f"{st['refuted_by_witness']:,} refuted by a replayed witness, {st['solver_pairs']:,} decided by the solver, "
+              f"{st['refuted_by_witness']:,} refuted by a replayed witness, {st['solver_pairs']:,} sent to the solver, "
               f"{st['undetermined']} undetermined"
               + "".join(f"; {n} skipped ({k})" for k, n in sorted(st["skipped"].items())))
         for f in findings:
@@ -856,7 +861,7 @@ def build_parser():
                         help="address-space limit per worker (Linux); implies worker isolation")
         return sp
 
-    s = isolation(common(sub.add_parser("check", help="find dead rules and dead search identifiers")))
+    s = isolation(common(sub.add_parser("check", help="find dead rules and dead or redundant search identifiers")))
     s.add_argument("rules", nargs="+"); s.set_defaults(f=cmd_check)
     s = isolation(common(sub.add_parser("exclusions", help="test whether exclusions let a low-capability attacker hide")))
     s.add_argument("rules", nargs="+")
@@ -924,7 +929,7 @@ def build_parser():
     s.add_argument("--total-seconds", type=_positive_seconds, default=3600.0)
     s.set_defaults(f=cmd_assure)
     from .certificate import CLAIMS
-    prove = sub.add_parser("certify", help="export an independently checkable proof")
+    prove = sub.add_parser("certify", help="export a proof that a separate checker can verify")
     prove.add_argument("rules", nargs="+")
     prove.add_argument("--claim", choices=CLAIMS, default="unsat")
     prove.add_argument("--semantic-profile", choices=PROFILES, default=SCALAR)

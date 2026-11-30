@@ -51,14 +51,14 @@ Y = yes, P = partial, N = no, U = unverified. Evidence links are in the sections
 | RSigma 0.28.0 | Y | Y | N | P (lockfile, AST text) | P (tags, references) | N | P (over supplied events) | N | P (developer tests only) |
 | pySigma 2.2.0 | Y | Y (`sigma.matching`, 2.1.0+) | N | N | P (duplicate titles, references) | N | N | N | N |
 | sigma-cli 4.1.0 | Y | Y (`match`) | N | N | N | N | N | N | N |
-| SigmaHQ CI | Y | Y (regression, goodlog) | P (positive samples only) | N | P (dict-equal detections) | N | N | N | P (golangexpr + json_matcher) |
+| SigmaHQ CI | Y | Y (regression, goodlog) | N (replays positive samples only) | N | P (dict-equal detections) | N | N | N | P (golangexpr + json_matcher) |
 | Zircolite 4.9.0 | P | Y (pySigma → SQLite) | N | N | N | N | N | N | P |
 | Chainsaw 2.18.1, Hayabusa 4.5.0 | U | Y | N | N | N | N | N | N | N |
 | Elastic detection-rules | Y | P (KQL evaluator) | N | N | P (KQL normal form) | N | N | N | P (remote validation) |
 | Splunk contentctl 5.6.3 | Y | Y (real Splunk) | N | N | N | N | N | N | Y |
 | SIGMASimTest | N | N | N | P (heuristic score) | P (heuristic) | P (filter penalty) | N | N | N |
 | SigmaFilterCheck | N | N | N | N | N | P (leading-wildcard heuristic) | N | N | N |
-| **RuleProof** | P (YAML ambiguity, structure) | P (replays its own witnesses) | Y | Y | Y (pairwise) | Y (catalogue and bound) | Y (proven, evidence-scored) | Y (supported fragments) | Y (SQLite CLI; OpenSearch benchmark) |
+| **RuleProof** | P (YAML ambiguity, structure) | P (replays its own witnesses) | Y | Y | Y (pairwise) | Y (catalogue and bound) | Y, experimental (proven, evidence-scored) | Y (supported fragments) | Y, experimental (SQLite CLI; OpenSearch benchmark) |
 
 Sources: [pySigma validators](https://github.com/SigmaHQ/pySigma/tree/main/sigma/validators/core),
 [pySigma 2.1.0](https://github.com/SigmaHQ/pySigma/releases/tag/v2.1.0),
@@ -101,10 +101,11 @@ question with the same information.
   ([abs](https://arxiv.org/abs/2608.31062)). Over 8,234 SigmaHQ revisions, exclusions are added
   5.4 times as often as withdrawn, and the authors estimate that 31% of narrowing is invisible to
   structural comparison. Their method counts predicates with fixed rules; it does not use a
-  solver. Experiment E10 measures the same phenomenon with sound verdicts.
+  solver. Experiment E10 measures the same phenomenon with solver verdicts backed by replayed
+  events and certificates.
 - Long and Evans. *Evolution of Log-Based Detection Rules in Public Repositories.* arXiv:2605.05383,
-  2026. Structural (tree-alignment) diffs of 6,859 Sigma and Splunk rule histories. Details are
-  from a search summary and unverified.
+  2026. Structural (tree-alignment) diffs of 6,859 Sigma and Splunk rule histories. Read from the
+  abstract only; details unverified.
 - Prelipcean and Dima. *Bridging Threat Models and Detections: Formal Verification via CADP.*
   FROM 2025, EPTCS 427. Verifies a generic detection language against attack trees; not Sigma.
 - Shukla et al. *RuleGenie: SIEM Detection Rule Set Optimization.* arXiv:2505.06701, 2025.
@@ -114,8 +115,7 @@ question with the same information.
   IFIP/IEEE IM 2003; Nelson et al., *The Margrave Tool for Firewall Analysis*, USENIX LISA 2010
   (scenario finding, the analogue of witness events); Backes et al., *Semantic-based Automated
   Reasoning for AWS Access Policies using SMT* (Zelkova), FMCAD 2018; Bouchet et al., *Block Public
-  Access*, ESEC/FSE 2020. Fisler et al. (Margrave, ICSE 2005), FIREMAN (S&P 2006) and Liu and Gouda
-  (TPDS 2008) are cited from memory and should be checked before formal use.
+  Access*, ESEC/FSE 2020.
 
 RuleProof's satisfiability, automata and certificate techniques are established methods. Its
 contribution is their engineering for Sigma's semantics, with replay-checked witnesses, a

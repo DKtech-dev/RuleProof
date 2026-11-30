@@ -1,7 +1,8 @@
 # Benchmark protocol (1.0.0rc2)
 
-Written on 2026-11-30, before the confirmatory runs of experiments E10 and E11, and committed
-before those runs started. The commit history shows the order. Earlier experiments (E1–E9)
+Written on 2026-11-30, before the confirmatory runs of experiments E10 and E11 (E12 was added
+before its own confirmatory run). The development history that recorded this order was not
+published; the ordering is stated here, not demonstrable from this repository's commits. Earlier experiments (E1–E9)
 follow the protocols recorded in [benchmarks](benchmarks.md) and in the
 [1.0.0rc1 audit record](history/audit-1.0.0rc1.md).
 
@@ -66,7 +67,7 @@ false-positive tuning. Intent is not inferred.
    no certificate is rejected.
 2. *Beyond the conventional baseline:* SigmaHQ CI's `test_duplicate_detections` compares raw
    `detection` and `logsource` mappings. Count how many E11 findings that comparison would catch.
-3. *Manual review:* the implementer reads a random sample of 10 findings (seed 11) and
+3. *Manual review:* the author reads a random sample of 10 findings (seed 11) and
    records whether the subsumption is genuine and what it means operationally. This is not an
    external human review.
 

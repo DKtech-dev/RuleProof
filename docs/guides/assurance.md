@@ -36,7 +36,7 @@ duplicate test, sees two different rules.
 independent matcher. If A's witness does not match B, then A ⊄ B is established by that event
 alone. Only surviving pairs reach the solver (A ∧ ¬B), and a SAT answer is replayed before a
 pair is cleared. On the pinned SigmaHQ corpus this filter refutes 99.96% of 1.56 million
-ordered pairs, and the whole analysis takes about 100 seconds (see
+ordered pairs, and the whole analysis takes about 75 seconds (see
 [benchmarks](../benchmarks.md#repository-overlap-e11)).
 
 **Certificates.** `--certify` exports a `subsumes` certificate for each finding and checks it

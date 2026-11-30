@@ -1,7 +1,7 @@
 # Refutation certificates
 
 `ruleproof certify` exports a JSON proof that a rule is unsatisfiable (`--claim unsat`), that
-every match of one rule is a match of another (`--claim subsumes`), or both directions
+every match of the first rule is a match of the second (`--claim subsumes`), or both directions
 (`--claim equivalent`). `ruleproof verify proof.json RULE [RULE] --claim CLAIM` checks it; the claim is required, so a certificate for a weaker claim cannot pass unnoticed. The verifier never
 calls the decision engine (solver, regex compiler, automata product). It prints the checked
 claim, the ordered SHA-256 digests of the complete input files, the semantic profile and the

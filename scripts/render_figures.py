@@ -200,8 +200,8 @@ def history(_, results):
         body.append(text(cx + 16, top + 62, key, 11.5, INK, weight=650))
         body.append(text(cx + 16, top + 82, f'{v.get(key, 0):,}', 20, INK, weight=650))
         body.append(text(cx + 16, top + 100, note, 11.5, MUTED))
-    body.append(text(left, h - 22, 'Each lost or gained detection comes with a replayed example event. pySigma\'s SQLite query '
-                                   'diff flags these edits as changed, without a direction.', 12, MUTED))
+    body.append(text(left, h - 22, 'Each lost or gained detection comes with a replayed example event. A diff of the converted '
+                                   'query can say whether the query changed, not which events were lost or gained.', 12, MUTED))
     return svg(w, h, "".join(body), "Semantic verdicts for every detection edit in SigmaHQ history")
 
 

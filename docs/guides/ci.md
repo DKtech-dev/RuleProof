@@ -22,6 +22,9 @@ address-space limit by default. For every changed rule it reports:
 | RP006 | The change introduces a catalogued low-capability exclusion evasion: a replayed `EVADABLE_*` witness at a lower capability than the old version had |
 | RP004 | The analysis is undetermined (unsupported construct, budget, worker failure) |
 
+Other commands use RP002 and RP005 (`exclusions`), RP007 (`overlap`, `assure`) and RP008
+(redundant search identifiers in `check` and `assure`).
+
 Exit 1 means a finding and exit 3 means undetermined analysis. `--no-fail` reports findings
 without failing. `--on-unknown report` does the same for undetermined analysis.
 `--no-exclusions` skips the RP006 exclusion analysis.
@@ -63,7 +66,7 @@ organisation. The workflow needs `fetch-depth: 0`. SARIF upload needs `security-
 
 The action's review step was executed locally, as written, in a demonstration repository. A
 commit adding a LOLBin parent exclusion produced RP003 and RP006 and exit code 1. A hosted
-GitHub run has not been performed, because it requires a repository and your authorization.
+GitHub run has not been performed yet.
 
 ### pre-commit
 
@@ -92,7 +95,7 @@ The benign telemetry should come from the rule's log source. It is ordered by `-
 (default `UtcTime`) and split into training, validation and held-out test slices (default
 `0.5,0.25,0.25`). See [repair review](repair.md) for the candidates, proofs, benefit metric and
 decisions. Nothing is written without `--accept`. An accepted candidate is written next to an
-independently checkable preservation certificate when the pair is inside a certificate
+preservation certificate checked by the separate checker when the pair is inside a certificate
 fragment. Existing files are never overwritten.
 
 ## SQLite deployment samples

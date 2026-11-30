@@ -1,8 +1,8 @@
 # RuleProof: proof-carrying assurance for Sigma detection content
 
-*Technical report, release candidate 1.0.0rc2, 2026-11-30. Every figure below links to the
-experiment that produced it; raw results and commands are in [benchmarks](benchmarks.md) and
-[reproducing the results](reproduce.md).*
+*Technical report, release candidate 1.0.0rc2, 2026-11-30. Figures come from
+[benchmarks](benchmarks.md) and the generated [validation results](validation-results.md); commands
+are in [reproducing the results](reproduce.md).*
 
 ## Abstract
 
@@ -18,12 +18,13 @@ numeric and presence predicates. Every satisfiable answer carries a witness even
 separately written matcher replays; every refutation for the supported fragment can be exported
 as a certificate that a separately written checker verifies, bound to the exact rule bytes;
 everything else is reported as undetermined with a reason. On the pinned SigmaHQ corpus
-(3,164 rules) RuleProof analyses satisfiability and exclusions in about 70 seconds on a laptop,
-found 13 rules with search identifiers that provably never affect the result (one of them a
-location restriction that is void), a rule whose branch pySigma deploys as an exact match that
-cannot occur, 117 proven subsumptions between rules, and classified every rule edit in SigmaHQ's
-history by its semantic effect. Four adversarial review passes found four critical defects
-(rule collections and three integration defects in the new analyses), all fixed. The core techniques are established; the
+(3,164 rules) RuleProof analyses satisfiability, redundant selections and exclusions in 38 seconds on a laptop,
+found 13 rules with a selection or filter that can be removed without changing any match (in one,
+a location restriction is void), a rule whose branch pySigma deploys as an exact match that a real
+binary path does not satisfy, and 117 proven subsumptions between rules, and gave a semantic
+verdict to 78% of the 10,457 detection edits in SigmaHQ's history. Adversarial reviews (four reviews
+in five passes) found four critical defects (rule collections and three integration defects in the
+new analyses), all fixed. The core techniques are established; the
 contribution is their engineering for Sigma's semantics, an evidence discipline in which no
 answer is trusted without replay or proof, an attacker-capability model for exclusions, and
 evidence-scored repair.
@@ -84,7 +85,7 @@ UNDETERMINED; they never produce a verdict.
 tool, RSigma, offers linting, fast evaluation, exemplar and backtest testing, and example-driven
 exclusion tuning whose guarantee covers the supplied events. *Detection-rule research* includes
 manual evasion analysis and ML-based evasion detection (Uetz et al. 2024), structural histories
-of rule repositories (Dhananjeyan and U 2026; Long and Evans 2026), and heuristic redundancy
+of rule repositories (Dhananjeyan and U 2026; Long and Evans 2026, abstract only), and heuristic redundancy
 detection (RuleGenie 2025, SIGMASimTest). *Methodologically*, RuleProof follows policy analysis
 for firewalls and access control: anomaly and redundancy discovery (Al-Shaer and Hamed, IM
 2003), scenario finding with witnesses (Margrave, LISA 2010), and SMT-based policy reasoning at
@@ -94,12 +95,13 @@ and exact rational interval reasoning.
 
 ## 4. What is new here
 
-1. **A sound decision procedure for Sigma's predicate language** that covers wildcards,
+1. **A decision procedure for Sigma's predicate language**, designed to be sound and differentially
+   tested against Z3 and brute force, that covers wildcards,
    modifiers (`contains`, `startswith`, `endswith`, `all`, `cased`, `windash`, encodings), an
    admitted regex fragment, IPv4 CIDR, exact decimal comparisons, presence and null, keywords
    across arbitrary fields, and both event profiles. Engineering for the real corpus (union
    literals, prefix tries, universal-state merging, batched theory checks) brings the whole
-   SigmaHQ corpus to about 70 seconds.
+   SigmaHQ corpus to under 40 seconds.
 2. **An evidence discipline.** No SAT answer is published without replay through an
    independently written matcher; refutations in the certificate fragment can be checked by a
    separate verifier with its own automata; disagreement downgrades the answer.
@@ -131,7 +133,8 @@ ordered pair (A, B) in one logsource scope, if A's witness does not match B, A �
 established by that event; otherwise the solver decides A ∧ ¬B, and a SAT answer is replayed.
 
 **Redundant identifiers.** Identifier X is redundant when the rule R is equivalent to R[X:=true]
-or to R[X:=false]. Each equivalence is two refutations. "Never affects the result" means both.
+or to R[X:=false]. Each equivalence is two refutations. When both hold, X never affects the
+result; when one holds, X can be replaced by that constant (removed) without changing any match.
 
 ## 6. Certificates
 
@@ -161,11 +164,11 @@ Correctness evidence is layered, and each layer is reported separately:
 | Solver vs semantics | Z3 string theory on compiled formulas; exhaustive enumeration on small domains | Z3 shares the compiled formula, not the solver |
 | Matcher vs deployment | SigmaHQ regression recordings, pySigma `sigma.matching`, SQLite and OpenSearch execution | Different implementations of the same specification |
 | Certificates | Forged-proof rejection; brute-force truth of every emitted claim | Separate checker and automata |
-| End-to-end | Four adversarial review passes with their own oracles | Fresh contexts; automated, not external human review |
+| End-to-end | Four adversarial reviews (five passes) with their own oracles | Automated, not external human review |
 | Real content | SigmaHQ corpus, its full history, public attack recordings, four public benign hosts | Real data |
 
-The 1.0.0rc2 experiments followed a [preregistered protocol](benchmark-protocol.md) written before
-their confirmatory runs, with development and confirmatory evidence separated.
+E10–E12 followed a [protocol](benchmark-protocol.md) written before their confirmatory runs, with
+development and confirmatory evidence separated; E13 and E14 were added afterwards.
 
 ## 8. Results
 
@@ -173,11 +176,11 @@ All runs: Intel Core i5-12450H, 16 GB RAM, Fedora, CPython 3.13, SigmaHQ at `ddf
 
 ### 8.1 Correctness
 
-- Independent solver audit: 13,200 random rules and 3,300 rule pairs against a brute-force
+- Adversarial solver audit: 13,200 random rules and 3,300 rule pairs against a brute-force
   oracle, with no false UNSAT, false EQUIVALENT or invalid witness; one critical defect outside
   the solver (collections) found and fixed ([audit](history/audit-1.0.0rc2.md)).
 - Metamorphic mutations of real rules (E12): 13,996 mutations of 3,163 rules, **0 verdicts
-  outside the direction implied by Sigma's semantics**, 198 undetermined (1.4%).
+  outside the direction implied by Sigma's semantics**, 201 undetermined (1.4%).
 - SigmaHQ regression recordings (E2): agreement on 442 of 447 counted cases, 5 undecided, 0
   definitive disagreements.
 - Differential harnesses: no counterexample, no accepted forged certificate.
@@ -187,13 +190,15 @@ All runs: Intel Core i5-12450H, 16 GB RAM, Fedora, CPython 3.13, SigmaHQ at `ddf
 - Redundant search identifiers (E13): 17 identifiers in 13 rules; Z3 confirms 15 in both
   directions (one has an undecided direction, one uses atoms Z3 cannot encode), and the separate
   checker verified an equivalence certificate for 14; the other 3 exceed the checker's work
-  budget. One rule's
-  location restriction is void; one rule (a malformed identifier name) is deployed by pySigma as
-  an exact match that cannot occur. Neither is reported by `sigma check` with the SigmaHQ
-  validators ([draft report](reports/sigmahq-rule-logic-findings.md)).
+  budget. In one rule a location restriction is void; another rule (a malformed identifier name)
+  is deployed by pySigma as an exact match that a real binary path does not satisfy. `sigma check`
+  with the SigmaHQ validators reports no issue for either ([draft report](reports/sigmahq-rule-logic-findings.md)).
 - Overlap (E11): 1.56 million ordered pairs in 207 scopes, 117 proven subsumptions (33 redundant,
   84 refinements, 0 duplicates), none detectable by SigmaHQ CI's duplicate test.
-- History (E10): see [validation results](validation-results.md#sigmahq-history-e10).
+- History (E10): 10,457 detection edits; 8,149 (77.9%) decided, below the protocol's 80% target,
+  mostly because 1,511 edits changed the logsource; every SAT direction replayed; Z3 decided 7,210
+  UNSAT directions with no contradiction; 5,759 of 6,536 decided verdicts certified, none rejected
+  ([validation results](validation-results.md#sigmahq-history-e10)).
 - A defect in pySigma's own matcher (escaped wildcards compared in escaped form), present in
   pySigma 2.2.0 ([draft report](reports/pysigma-matcher-escaped-literals.md)).
 
@@ -210,13 +215,14 @@ from recommendations silent during validation) ([E4](benchmarks.md#repair), [E5,
 
 pySigma queries executed in SQLite and OpenSearch 2.17 on about 20,400 boundary events: every
 disagreement with the reference matcher was traced to a deployment dependency (value typing,
-case normalisation of keyword fields, Lucene's whole-term regex, CIDR on keyword fields)
+case normalisation of keyword fields, Lucene's whole-term regex, CIDR on keyword fields, Unicode
+case folding, SQLite's numeric affinity)
 ([E6, E8](benchmarks.md#backend-execution-e6)).
 
 ### 8.5 Performance
 
-Whole-corpus satisfiability and exclusion analysis takes about 70 seconds on five workers with a
-69 MB peak per worker; overlap takes about 100 seconds; CLI start-up is about 0.1 seconds and a
+Whole-corpus satisfiability, redundancy and exclusion analysis takes 37.6 seconds on five workers with
+a 216 MB peak per worker; overlap takes about 75 seconds; CLI start-up is about 0.1 seconds and a
 single-rule check about 0.25 seconds; a certificate verifies in milliseconds at the median
 ([benchmarks](benchmarks.md)).
 
@@ -239,8 +245,9 @@ single-rule check about 0.25 seconds; a certificate verifies in milliseconds at 
 All inputs are public and pinned ([data provenance](data-provenance.md)); every experiment has a
 script and command ([reproduce](reproduce.md)); release artifacts are built twice and compared
 byte for byte. Witness events are synthetic and describe reachability under the model, not
-attack procedures. Findings in other projects are prepared as maintainer reports and are not
-published without the project owner's approval.
+attack procedures. Findings in other projects are written up as maintainer reports
+([docs/reports](reports/)); none discloses an evasion technique, and they had not yet been submitted
+upstream when this release was prepared.
 
 ## 11. Future work
 

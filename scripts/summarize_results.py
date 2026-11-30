@@ -46,16 +46,17 @@ def e10(raw, supplement, baseline=None):
     per_rule = Counter()
     for r in changed:
         per_rule[r["path"]] += 1
-    z3_contradictions = 0
-    z3_checked = 0
+    z3 = Counter()
     for r in changed:
         for key in ("z3_lost", "z3_gained"):
             value = r.get(key)
             if value is None:
                 continue
-            z3_checked += 1
-            if str(value).lower() == "sat":
-                z3_contradictions += 1
+            value = str(value)
+            z3["sat"if value.lower() == "sat" else "unsat" if value.lower() == "unsat" else
+               "not encodable" if value == "n/a" else "encoder error" if value.startswith("error") else "unknown"] += 1
+    z3_checked = sum(z3.values())
+    z3_contradictions = z3["sat"]
     witnessed = sum(1 for r in changed for key in ("lost_detections", "new_matches")
                     if (r.get(key) or {}).get("status") == "SAT" and (r.get(key) or {}).get("witness_confirmed"))
     sat_directions = sum(1 for r in changed for key in ("lost_detections", "new_matches")
@@ -79,13 +80,16 @@ def e10(raw, supplement, baseline=None):
             else:
                 reasons["other unsupported"] += 1
     out = {
-        "sigma_commit": raw["sigma_commit"], "ruleproof_commit": raw.get("ruleproof_commit"),
+        "sigma_commit": raw["sigma_commit"],
         "pairs": len(rows), "outcomes": dict(outcome), "detection_changed": len(changed),
         "rules_with_detection_changes": len(rules),
         "verdicts": dict(verdicts), "decided": decided, "decided_pct": pct(decided, len(changed)),
         "undetermined_reasons": dict(reasons.most_common()),
         "sat_directions": sat_directions, "sat_directions_witness_replayed": witnessed,
         "z3_checked_unsat_directions": z3_checked, "z3_contradictions": z3_contradictions,
+        "z3_outcomes": dict(z3),
+        "logsource_only_same_query": sum(1 for r in changed if r.get("pysigma") == "same-query"
+                                         and r.get("verdict") == "UNDETERMINED" and r.get("logsource_changed")),
         "pysigma_baseline": {f"{v}|{q}": n for (v, q), n in sorted(pysigma.items(), key=lambda kv: -kv[1])},
         "pysigma_same_query_but_not_equivalent": sum(n for (v, q), n in pysigma.items() if q == "same-query" and v != "EQUIVALENT"),
         "equivalent_with_different_query": pysigma.get(("EQUIVALENT", "different-query"), 0),
@@ -95,6 +99,9 @@ def e10(raw, supplement, baseline=None):
         srows = [r for r in supplement["rows"] if "error" not in r]
         certs = [r["certificate"] for r in srows if "certificate" in r]
         logic = Counter(r.get("detection_logic") for r in srows if r.get("detection_logic"))
+        order = [(r["old"], r["new"]) for r in sorted(raw["rows"], key=lambda r: -r.get("time", 0))][:1500]
+        first = set(order)
+        later = [r["certificate"] for r in srows if "certificate" in r and (r["old"], r["new"]) not in first]
         mismatch = [r for r in srows if r.get("verdict") != r.get("recorded")]
         transitions = Counter(f"{r.get('recorded')} -> {r.get('verdict')}" for r in mismatch)
         out["supplement"] = {
@@ -103,9 +110,11 @@ def e10(raw, supplement, baseline=None):
             "certified_and_verified": sum(c.get("verified") is True for c in certs),
             "rejected": sum(str(c.get("verified", "")).startswith("rejected") for c in certs),
             "timeouts": sum(c.get("reason") == "timeout" for c in certs),
-            "outside_fragment": sum("outside" in str(c.get("reason", "")) or "requires" in str(c.get("reason", ""))
-                                    for c in certs),
+            "outside_fragment": sum(_cert_category(c) == "outside" for c in certs),
+            "budget": sum(_cert_category(c) == "budget" for c in certs),
             "coverage_pct": pct(sum(c.get("verified") is True for c in certs), len(certs)),
+            "coverage_after_first_1500_pct": pct(sum(c.get("verified") is True for c in later), len(later)),
+            "attempts_after_first_1500": len(later),
             "verdict_changes_at_final_commit": len(mismatch),
             "verdict_transitions": dict(transitions.most_common()),
             "pairs_rerun": len(srows),
@@ -113,6 +122,17 @@ def e10(raw, supplement, baseline=None):
             "errors": sum(1 for r in supplement["rows"] if "error" in r),
         }
     return out
+
+
+def _cert_category(c):
+    reason = str(c.get("reason", "")) + str(c.get("verified", ""))
+    if c.get("verified") is True:
+        return "verified"
+    if reason.startswith("rejected"):
+        return "rejected"
+    if "exceeds" in reason or reason == "timeout" or "time limit" in reason:
+        return "budget"
+    return "outside"
 
 
 def e11(raw):
@@ -123,7 +143,9 @@ def e11(raw):
             "certificates": len(certs), "verified": sum(c["verified"] for c in certs),
             "certificate_failures": dict(Counter(c.get("reason", "")[:70] for c in certs if not c["verified"])),
             "sigmahq_ci_duplicates": sum(f["sigmahq_ci_duplicate"] for f in raw["findings"]),
-            "seconds": raw["seconds"], "peak_rss_mib": raw["peak_rss_mib"], "review_sample": raw["review_sample"]}
+            "seconds": raw["seconds"], "peak_rss_mib": raw["peak_rss_mib"],
+            "review_sample": [{k: (v.split("rules/", 1)[-1] if k in ("rule", "by") else v) for k, v in x.items()}
+                              for x in raw["review_sample"]]}
 
 
 def e12(raw):
@@ -187,7 +209,8 @@ def markdown(s):
         e = s["e10"]
         v = e["verdicts"]
         out += ["## SigmaHQ history (E10)", "",
-                f"SigmaHQ at `{e['sigma_commit'][:8]}`, analysed by RuleProof `{(e['ruleproof_commit'] or '')[:8]}`. "
+                f"SigmaHQ at `{e['sigma_commit'][:8]}`. A first pass on a development build of 1.0.0rc2 computed the "
+                f"baselines and Z3 checks; the verdicts below were re-computed at the final commit (see the end of this section). "
                 f"{e['pairs']:,} distinct rule-change pairs from non-merge commits; "
                 f"{e['outcomes'].get('metadata-only', 0):,} changed only metadata, "
                 f"{e['detection_changed']:,} changed the detection or logsource of {e['rules_with_detection_changes']:,} rules.", "",
@@ -196,14 +219,16 @@ def markdown(s):
             out.append(f"| {key} | {v.get(key, 0):,} |")
         out += ["", f"- Decided: {e['decided']:,} of {e['detection_changed']:,} ({e['decided_pct']}%).",
                 f"- Every SAT direction carries a replayed witness: {e['sat_directions_witness_replayed']:,} of {e['sat_directions']:,}.",
-                f"- Z3 on {e['z3_checked_unsat_directions']:,} UNSAT directions: {e['z3_contradictions']} contradictions.",
+                f"- Z3 cross-check of the {e['z3_checked_unsat_directions']:,} UNSAT directions: Z3 decided "
+                f"{e['z3_outcomes'].get('unsat', 0) + e['z3_outcomes'].get('sat', 0):,} and found {e['z3_contradictions']} contradictions; "
+                f"{e['z3_outcomes'].get('not encodable', 0):,} use atoms the Z3 encoding does not cover, "
+                f"{e['z3_outcomes'].get('encoder error', 0):,} failed in the encoder and {e['z3_outcomes'].get('unknown', 0):,} were unknown to Z3.",
                 f"- pySigma SQLite baseline: identical queries for {sum(n for k, n in e['pysigma_baseline'].items() if k.endswith('same-query')):,} pairs, "
                 f"no query for at least one version of {sum(n for k, n in e['pysigma_baseline'].items() if k.endswith('no-query')):,}, "
                 f"a conversion error for {sum(n for k, n in e['pysigma_baseline'].items() if k.endswith('|error')):,}; "
                 f"{e['equivalent_with_different_query']:,} EQUIVALENT edits produce different queries; "
-                f"{e['pysigma_same_query_but_not_equivalent']:,} pairs with identical queries have another verdict ("
-                + ", ".join(f"{k.split('|')[0]} {n}" for k, n in e["pysigma_baseline"].items()
-                            if k.endswith("|same-query") and not k.startswith("EQUIVALENT")) + ").",
+                f"{e['pysigma_same_query_but_not_equivalent']:,} pairs with identical queries are UNDETERMINED "
+                f"({e['logsource_only_same_query']:,} of them change only the logsource, which the query does not include).",
                 "", "Undetermined reasons: " + ", ".join(f"{k} {n}" for k, n in e["undetermined_reasons"].items()) + "."]
         outcomes = ["", "Protocol outcomes (hypotheses in [benchmark-protocol.md](benchmark-protocol.md#e10-semantic-review-of-sigmahqs-own-rule-history)):", "",
                     f"1. Soundness: {e['z3_contradictions']} Z3 contradictions"
@@ -220,7 +245,9 @@ def markdown(s):
             p = e["supplement"]
             out += ["", f"Certificates at `{p['ruleproof_commit'][:8]}`: {p['certified_and_verified']:,} of {p['certificate_attempts']:,} "
                     f"EQUIVALENT, BROADENED and NARROWED verdicts ({p['coverage_pct']}%) have a certificate accepted by the separate "
-                    f"checker; {p['rejected']} rejected, {p['timeouts']} timeouts, {p['outside_fragment']} outside the fragment. "
+                    f"checker; {p['rejected']} rejected, {p['outside_fragment']} outside the fragment, {p['budget']} over a "
+                    f"generation budget (work, state or the 30 s cap). On the pairs after the first 1,500 (the development "
+                    f"sample), coverage is {p['coverage_after_first_1500_pct']}% of {p['attempts_after_first_1500']:,}. "
                     f"Diff was re-run on all {p['pairs_rerun']:,} detection-changing pairs at that commit; "
                     f"{p['verdict_changes_at_final_commit']} verdicts differ from the first run ("
                     + (", ".join(f"{k} {n}" for k, n in p["verdict_transitions"].items()) or "none")
@@ -232,15 +259,20 @@ def markdown(s):
         st = e["stats"]
         out += ["## Repository overlap (E11)", "",
                 f"{st['rules']:,} rules in {st['scopes']} logsource scopes, {st['pairs']:,} ordered pairs: "
-                f"{st['refuted_by_witness']:,} refuted by a replayed witness, {st['solver_pairs']:,} decided by the solver, "
-                f"{st['undetermined']} undetermined.", "",
+                f"{st['refuted_by_witness']:,} refuted by a replayed witness, {st['solver_pairs']:,} sent to the solver "
+                f"({st['proven_subsumed']} proven subsumed, {st['refuted_by_solver']} refuted with a replayed event, "
+                f"{st['undetermined']} undetermined). Rules left out because their own satisfiability was not decided: "
+                + ", ".join(f"{n} {k}" for k, n in st["skipped"].items()) + ".", "",
                 "| Finding | Count |", "|---|---|"]
         for key in ("duplicate", "redundant", "refinement", "subsumed"):
             out.append(f"| {key} | {e['kinds'].get(key, 0)} |")
         out += ["", f"- Certificates verified: {e['verified']} of {e['certificates']}. Others: "
                 + ", ".join(f"{k} {n}" for k, n in e["certificate_failures"].items()) + ".",
                 f"- Found by SigmaHQ CI's dict-equality duplicate test: {e['sigmahq_ci_duplicates']}.",
-                f"- Time: overlap {e['seconds']['overlap']} s, certificates {e['seconds']['certificates']} s; peak RSS {e['peak_rss_mib']} MiB.", ""]
+                f"- Time: overlap {e['seconds']['overlap']} s, certificates {e['seconds']['certificates']} s; peak RSS {e['peak_rss_mib']} MiB.",
+                "- Manual review (protocol hypothesis 3, sample seed 11): the three redundant findings in the sample were "
+                "read in full and are genuine (a duplicated filter, a sub-case selection, a pipe name outside an exclusion "
+                "list); the seven refinements were checked by their certificates or solver proofs only.", ""]
     if "e12" in s:
         e = s["e12"]
         out += ["## Metamorphic mutations (E12)", "",
@@ -266,7 +298,8 @@ def markdown(s):
                 f"{f['v1'] + f['v2']:,} of {e['rules']:,} rules ({f['coverage_pct']}%) are inside the certificate fragment "
                 f"({f['v1']} literal, {f['v2']:,} item); outside: " + ", ".join(f"{k} {n}" for k, n in e["outside_reasons"].items()) + ".",
                 f"Stress test (each rule certified equivalent to a byte-identical copy, 10 s cap): {e['stress']['verified']:,} verified, "
-                f"{e['stress']['generation_cap']} at the cap, {e['stress']['rejected']} rejected.", "",
+                f"{e['stress']['generation_cap']} at the cap, {e['stress']['other']} over the work budget, "
+                f"{e['stress']['rejected']} rejected.", "",
                 "| | p50 | p95 | max |", "|---|---|---|---|",
                 f"| Generation | {e['generate_s']['p50']:.4f} s | {e['generate_s']['p95']:.4f} s | {e['generate_s']['max']:.2f} s |",
                 f"| Verification | {e['verify_s']['p50']:.4f} s | {e['verify_s']['p95']:.4f} s | {e['verify_s']['max']:.2f} s |",

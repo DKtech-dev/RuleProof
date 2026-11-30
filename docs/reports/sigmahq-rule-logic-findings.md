@@ -1,11 +1,11 @@
 # Draft report: logic defects in SigmaHQ rules
 
 **Status:** draft for the SigmaHQ maintainers, not yet submitted. Rules are from `SigmaHQ/sigma` at
-`ddf1d4f87fd283513ac1dbf7e178c8a4064047df` (2026-11-28). Each finding was confirmed by
-RuleProof's solver, by Z3 on the compiled formulas and, where stated, by a certificate checked
-by RuleProof's separate verifier, and the deployment effect was checked with pySigma 2.2.0. None
-of these findings is reported by `sigma check` (sigma-cli 4.1.0, pySigma-validators-sigmahq
-0.30.0). No finding discloses a way to evade a detection; two describe detections that are
+`ddf1d4f87fd283513ac1dbf7e178c8a4064047df` (2026-11-28). Finding 1 was checked by converting
+the rule with pySigma 2.2.0. Findings 2 and 3 were proven by RuleProof's solver and confirmed by
+Z3 on the compiled formulas, and, where the table says so, by a certificate checked by RuleProof's
+separate verifier. `sigma check` (sigma-cli 4.1.0, pySigma-validators-sigmahq 0.30.0) reports no
+issue for any of the rules below. No finding discloses a way to evade a detection; two describe detections that are
 broader or narrower than their authors intended.
 
 ## 1. A modifier on a search identifier is silently ignored

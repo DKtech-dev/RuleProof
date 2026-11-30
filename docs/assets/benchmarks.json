@@ -18,11 +18,18 @@
         "peak_mb": 68
       },
       {
-        "name": "Release candidate",
+        "name": "1.0.0rc1",
         "wall_s": 70.4,
         "timeouts": 22,
         "witnesses": 1417,
         "peak_mb": 69
+      },
+      {
+        "name": "1.0.0rc2",
+        "wall_s": 37.6,
+        "timeouts": 10,
+        "witnesses": 1595,
+        "peak_mb": 216
       }
     ]
   },

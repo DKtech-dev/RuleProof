@@ -41,7 +41,7 @@ and backs each answer with evidence you can check:
 
 | 3,164 | 117 | 13 | 0 |
 |:---:|:---:|:---:|:---:|
-| SigmaHQ rules analysed for dead logic and exclusion evasion in about 70 s on a laptop | proven subsumptions between SigmaHQ rules, none visible to SigmaHQ's own duplicate check | SigmaHQ rules with selections that provably never change the result | verdicts outside the expected direction in 13,996 metamorphic mutations of real rules |
+| SigmaHQ rules checked for dead logic and exclusion evasion in 38 s on a laptop | proven subsumptions between SigmaHQ rules, none visible to SigmaHQ's own duplicate check | SigmaHQ rules with selections or filters that can be removed without changing any match | verdicts outside the expected direction in 13,996 metamorphic mutations of real rules |
 
 ## What it answers
 
@@ -53,7 +53,7 @@ and backs each answer with evidence you can check:
 | Can a low-privilege attacker hide inside an exclusion? | `ruleproof exclusions` | the evading event and the lowest attacker level that can produce it |
 | Is this false-positive fix safe, and worth the alerts it adds? | `ruleproof repair` | proofs that no detection is lost, defensive benefit, measured benign cost, a decision |
 | What is the state of a whole rule set? | `ruleproof assure` | one JSON and offline HTML report, every finding labelled with its evidence |
-| Can someone check a proof without trusting RuleProof? | `ruleproof certify` · `verify` | a certificate and an independent checker |
+| Can someone check a proof without trusting the solver? | `ruleproof certify` · `verify` | a certificate and a separate checker that never calls the solver |
 
 ## Quick start
 
@@ -92,8 +92,9 @@ ruleproof certify old.yml new.yml --claim subsumes > proof.json
 ruleproof verify proof.json old.yml new.yml --claim subsumes
 ```
 
-Exit codes are the same for every command: `0` clean, `1` finding, `2` invalid input, `3` the
-analysis could not finish. An unfinished analysis never reads as a pass.
+Exit codes: `0` clean, `1` finding, `2` invalid input, `3` the analysis could not finish. An
+unfinished analysis never reads as a pass. Two commands differ: `repair` reports its decision in the
+output and exits 0 or 3, and `verify` exits 3 for any rejected certificate.
 
 ### The assurance report
 
@@ -106,8 +107,8 @@ Windows process-creation rules.
 ## What it found in public rules
 
 Run over the pinned SigmaHQ corpus, RuleProof found defects that the current `sigma check`
-(sigma-cli 4.1.0 with the SigmaHQ validators) does not report. Maintainer-ready write-ups are
-in [docs/reports](docs/reports/).
+(sigma-cli 4.1.0 with the SigmaHQ validators) reports no issue for, checked on each cited rule.
+Maintainer-ready write-ups, not yet submitted upstream, are in [docs/reports](docs/reports/).
 
 - **A location filter that does nothing.** In *PUA - PingCastle Execution From Potentially
   Suspicious Parent*, the condition `1 of selection_parent_* and selection_parent_ext and
@@ -115,25 +116,28 @@ in [docs/reports](docs/reports/).
   folder selections never change the result. Proven in both directions and confirmed by Z3.
 - **A branch that cannot fire once deployed.** A macOS discovery rule names a selection
   `select_tree_execution|endswith`. pySigma 2.2.0 accepts it, drops the modifier and deploys
-  `Image='/tree'`, an exact match no real path satisfies. RuleProof refuses the rule and says why.
-- **Selections and filters without effect.** Selections and filters in 13 rules provably never
-  change whether their rule matches, for example a filter fully covered by a broader one.
+  `Image='/tree'`, an exact match that an installed `tree` binary such as `/usr/bin/tree` never
+  satisfies. RuleProof refuses the rule and says why.
+- **Selections and filters without effect.** In 13 rules, a selection or filter can be removed
+  without changing any match, for example a filter fully covered by a broader one.
 - **Rules inside other rules.** 117 proven subsumptions, 33 of them redundant: the narrower rule
   never raises an alert that a rule of equal or higher level does not also raise.
-- **A defect in pySigma's own matcher.** Values with an escaped `*`, `?` or `\` are compared in
-  their escaped form. Still present in pySigma 2.2.0.
+- **A defect in pySigma's own matcher.** Values with an escaped `*` or `?` are compared in their
+  escaped form. Still present in pySigma 2.2.0.
 
 ## Results
 
 Every figure comes from a run on one laptop (Intel Core i5-12450H, 16 GB RAM, Fedora) on public,
 pinned data. Methods and raw numbers are in [benchmarks](docs/benchmarks.md); the 1.0.0rc2
-experiments followed a [preregistered protocol](docs/benchmark-protocol.md).
+experiments E10–E12 followed a [protocol](docs/benchmark-protocol.md) written before their confirmatory runs.
 
 <p align="center"><img src="docs/assets/bench-history.svg" alt="Semantic verdicts for every detection edit in SigmaHQ history" width="900"></p>
 
-**SigmaHQ's own history.** Every edit to a detection in SigmaHQ's history was classified. A text
-or query diff only says that something changed; RuleProof says whether detections were lost,
-gained or neither, with an example event for each direction, and certifies the verdict where
+**SigmaHQ's own history.** All 10,457 edits that changed a detection in SigmaHQ's history were
+analysed, and 78% received a verdict; most of the rest changed the logsource, which needs field
+mapping to compare. A text or query diff only says that something changed; RuleProof says whether
+detections were lost, gained or neither, with an example event for each direction, and certifies
+the verdict where
 the proof fragment allows.
 
 <p align="center"><img src="docs/assets/bench-certificates.svg" alt="Certificate coverage of the corpus" width="760"></p>
@@ -148,14 +152,14 @@ and verified by a separate checker that never calls the solver.
 **Repairs without the pager storm.** Narrowing an exclusion to the values one host produced looks
 safe on that host. Moved from Win7 to Win10, such repairs turned 4,862 of 10,573 benign
 suppressions into alerts. RuleProof proves each candidate keeps every detection, scores how many
-known-abusable programs can still slip through, and recommends only what held-out telemetry
-supports. It is not perfect: on Win11, recommendations silent on validation still alerted 36
+known-abusable programs can still slip through, and recommends only what validation telemetry
+supports, reporting the held-out cost separately. It is not perfect: on Win11, recommendations silent on validation still alerted 36
 times later in the day, which is why approval stays with a person ([analysis](docs/guides/repair.md)).
 
 <p align="center"><img src="docs/assets/bench-detection.svg" alt="Detection on public attack recordings" width="760"></p>
 
 **Real attacks.** The pinned Windows rules fire on 209 of 267 EVTX-ATTACK-SAMPLES recordings and
-111 of 117 OTRF recordings that carry routable Windows events (788,932 events in total). Proven
+111 of 117 OTRF recordings that carry routable Windows events (OTRF alone holds 788,932 events). Proven
 repairs were replayed on the 4,029 attack events their rules had caught, and none was missed. On
 SigmaHQ's regression recordings the matcher agrees with SigmaHQ's expected counts in 442 of 447
 cases and with pySigma's own matcher on 472 of 473 events.
@@ -165,7 +169,7 @@ cases and with pySigma's own matcher on 472 of 473 events.
 **Real backends.** pySigma queries were executed in SQLite and OpenSearch on about 20,400
 boundary events, and every disagreement with the reference matcher was traced to what a
 deployment silently depends on: value typing, case normalisation of keyword fields, whole-term
-Lucene regex, and CIDR on keyword fields.
+Lucene regex, CIDR on keyword fields, Unicode case folding and SQLite's numeric affinity.
 
 ## Compared with the usual checks
 
@@ -214,8 +218,9 @@ A composite GitHub Action, a policy file and pre-commit hooks are included; see 
   carry out an attack.
 - Benign alert measurements describe the hosts measured. A finite sample never promises zero
   future false positives.
-- Not modelled: correlation rules, external filters, `fieldref`, `neq`, IPv6 CIDR, regex outside
-  the supported fragment, and processing pipelines beyond field renaming. These come back as
+- Not modelled: correlation rules, external filters, timeframes, `fieldref`, `expand`, `neq`, IPv6
+  CIDR, regex outside the supported fragment, nested objects, YAML values that YAML 1.1 reads
+  differently, and processing pipelines beyond field renaming. These come back as
   UNDETERMINED ([limitations](docs/concepts/limitations.md), [release scope](docs/release.md)).
 
 ## Documentation

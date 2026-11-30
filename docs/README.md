@@ -16,8 +16,11 @@
 - [Security controls](concepts/security.md) and [limitations](concepts/limitations.md).
 
 ## Evidence
-- [Benchmarks](benchmarks.md): every measurement with its method, and the [protocol](benchmark-protocol.md)
-  preregistered for the 1.0.0rc2 experiments.
+- [Benchmarks](benchmarks.md): every measurement with its method; the generated
+  [validation results](validation-results.md); the [protocol](benchmark-protocol.md) written before
+  the 1.0.0rc2 confirmatory runs; the [technical report](report.md).
+- [Evidence index](evidence/claims.yml): every public figure with its source, checked by
+  `scripts/check_claims.py`.
 - [Competitive analysis](competitive-analysis.md): what existing tools and research cover, from primary sources.
 - [Reports](reports/): maintainer-ready drafts of defects found in other projects (not submitted).
 - [Reproducing the results](reproduce.md) and [data provenance](data-provenance.md).

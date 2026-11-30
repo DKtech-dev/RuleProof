@@ -80,7 +80,7 @@
     implementation: [experiments/exp_repair_review.py]
     results: [docs/benchmarks.md, docs/guides/repair.md]
   reproduce: experiments/exp_repair_review.py /tmp/sigma/rules /tmp/benign/win7.jsonl.gz /tmp/e4.json --transfer /tmp/benign/win10.jsonl.gz
-  limitations: Post-hoc figure on two public hosts; marked as such in the README.
+  limitations: Measured on two public hosts after the repairs were chosen (post-hoc); a transfer measurement, not a prediction for another estate.
 
 - id: C-backend-events
   claim: >-
@@ -94,3 +94,74 @@
     results: [docs/benchmarks.md]
   reproduce: see docs/reproduce.md (E6, E8)
   limitations: Finite boundary events per rule; Elasticsearch, Splunk and Sentinel were not executed.
+
+- id: C-mutations
+  claim: >-
+    13,996 metamorphic mutations of 3,163 SigmaHQ rules produced no diff verdict outside the
+    direction implied by Sigma's semantics; 201 were undetermined.
+  class: empirically-supported
+  values: ["13,996"]
+  appears_in: [README.md, docs/report.md]
+  evidence:
+    implementation: [experiments/exp_mutations.py, src/ruleproof/analyses.py]
+    results: [docs/validation-results.md, docs/assets/validation-results.json]
+    documents: [docs/benchmark-protocol.md]
+  reproduce: experiments/exp_mutations.py /tmp/sigma/rules /tmp/e12.json --rules-count 100000
+  limitations: The oracle checks the direction of a change, not the full verdict.
+
+- id: C-overlap
+  claim: >-
+    On the pinned corpus, overlap proves 117 subsumptions between rules (33 redundant, 84
+    refinements, 0 duplicates); SigmaHQ CI's dict-equality duplicate test finds none of them.
+  class: replay-confirmed
+  values: ["117"]
+  appears_in: [README.md, docs/report.md]
+  evidence:
+    implementation: [src/ruleproof/overlap.py, experiments/exp_overlap.py]
+    tests: [tests/test_overlap.py::test_random_rule_sets_agree_with_exhaustive_replay]
+    results: [docs/validation-results.md]
+  reproduce: experiments/exp_overlap.py /tmp/sigma/rules /tmp/e11.json
+  limitations: >-
+    Subsumption is proven by solver refutation; certificates cover the findings inside the
+    certificate fragment. Rules are compared only within identical logsource declarations.
+
+- id: C-redundancy
+  claim: >-
+    13 SigmaHQ rules contain a selection or filter that can be removed without changing any
+    match (17 identifiers, proven by solver refutation in both directions); Z3 confirms 15 and
+    the separate checker verified certificates for 14.
+  class: formally-established
+  values: ["13"]
+  appears_in: [README.md]
+  evidence:
+    implementation: [src/ruleproof/analyses.py, experiments/exp_redundancy.py]
+    tests: [tests/test_redundant_identifiers.py::test_reported_redundancy_holds_on_every_event_of_a_finite_domain]
+    results: [docs/validation-results.md, docs/reports/sigmahq-rule-logic-findings.md]
+  reproduce: experiments/exp_redundancy.py /tmp/sigma/rules /tmp/e13.json --workers 4
+  limitations: The analysis runs within a time share; an incomplete analysis is reported, not counted.
+
+- id: C-history
+  claim: >-
+    Diff gave a verdict to 8,149 of the 10,457 detection-changing edits in SigmaHQ's history
+    (77.9%); every SAT direction carries a replayed witness, and Z3 decided 7,210 of the 8,319
+    UNSAT directions with no contradiction.
+  class: replay-confirmed
+  values: ["10,457", "78%"]
+  appears_in: [README.md]
+  evidence:
+    implementation: [experiments/exp_history.py, experiments/exp_history_supplement.py, experiments/exp_history_baseline.py]
+    results: [docs/validation-results.md]
+    documents: [docs/benchmark-protocol.md]
+  reproduce: see docs/reproduce.md (E10)
+  limitations: Decision coverage was below the protocol's 80% target, mostly because of logsource changes.
+
+- id: C-certificate-coverage
+  claim: The certificate fragment covers 93.3% of the pinned SigmaHQ rules.
+  class: certificate-verified
+  values: ["93.3%"]
+  appears_in: [docs/validation-results.md, docs/benchmarks.md]
+  evidence:
+    implementation: [src/ruleproof/certificate.py, experiments/exp_certificates.py]
+    results: [docs/assets/validation-results.json]
+  reproduce: experiments/exp_certificates.py /tmp/sigma/rules /tmp/e14.json --workers 4
+  limitations: Coverage of rules, measured by fragment membership and a stress test; a real query may still exceed budgets.

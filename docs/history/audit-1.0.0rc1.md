@@ -1,6 +1,6 @@
 # Audit record: 1.0.0rc1
 
-An adversarial review of the prototype and of the first production build, before release
+An adversarial review of the prototype and of the first complete build, before release
 candidate 1. It re-derived the claims, reproduced the reported results on the pinned SigmaHQ
 corpus (`ddf1d4f8`, 3,164 rules), and looked for cases where RuleProof proves something false,
 certifies something unjustified, or reports unfinished work as finished. Machine: Intel Core

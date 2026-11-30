@@ -4,7 +4,7 @@ Adversarial review of everything between 1.0.0rc1 and 1.0.0rc2, run from 2026-11
 
 ## Method and independence
 
-Four review passes were run in fresh contexts, without access to how the code had been written.
+Four reviews (the last in two passes) were run without access to how the code had been written.
 Each was asked to disprove a claim rather than to approve the project, built its own oracle (a
 brute-force Sigma matcher written from the specification, importing nothing from RuleProof), and
 kept its fixtures outside the repository. The reviews were automated and used the same kind of
