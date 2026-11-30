@@ -71,7 +71,7 @@ def main():
     ap.add_argument("--commit", default="HEAD")
     ap.add_argument("--out")
     args = ap.parse_args()
-    commit = git("rev-parse", args.commit)
+    commit = git("rev-parse", args.commit + "^{commit}")
     if git("status", "--porcelain", "--untracked-files=no") and args.commit == "HEAD":
         print("note: the working tree has uncommitted changes; artifacts are built from the commit only")
     epoch = int(git("show", "-s", "--format=%ct", commit))
