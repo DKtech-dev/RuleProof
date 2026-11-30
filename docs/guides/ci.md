@@ -65,8 +65,9 @@ environment variables. Pin `github/codeql-action/upload-sarif` to a reviewed com
 organisation. The workflow needs `fetch-depth: 0`. SARIF upload needs `security-events: write`.
 
 The action's review step was executed locally, as written, in a demonstration repository. A
-commit adding a LOLBin parent exclusion produced RP003 and RP006 and exit code 1. A hosted
-GitHub run has not been performed yet.
+commit adding a LOLBin parent exclusion produced RP003 and RP006 and exit code 1. The project's own
+workflow (`.github/workflows/verification.yml`) runs on GitHub Actions; the composite action has not
+yet been exercised in a hosted pull request.
 
 ### pre-commit
 

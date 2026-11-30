@@ -34,7 +34,7 @@ a SIEM.
 | `harden` (single-candidate repair) | Superseded by `repair`. It checks preservation but not defensive benefit |
 | `xcheck` with pySigma SQLite | Executed on 20,407 boundary events across 3,047 rules. Unconditional field-name pipelines only. OpenSearch execution is a benchmark (E8), not yet a CLI adapter |
 | `indexed-values-v1` | Flat scalar elements only. No capability bounds |
-| GitHub composite action | Steps executed locally; no hosted run yet |
+| GitHub composite action | Steps executed locally; not yet exercised in a hosted pull request |
 
 ### Unsupported (reported as UNKNOWN or as an error, never as a verdict)
 
@@ -64,8 +64,9 @@ new rules inside `review`.
 | CLI and local CI workflow checks | Passed locally. Composite action step executed in a demo repository |
 | Documentation reviewed for unsupported claims | Done: every public figure recomputed from raw results; `scripts/check_claims.py` passes |
 | Lint (ruff defect rules) | Clean |
-| Hosted CI run, published package, signed release | Not done yet. The workflow covers Python 3.10–3.14, lint, docs, harnesses and an isolated wheel install, and its steps were run locally |
+| Hosted CI run | Passed on GitHub Actions (Ubuntu): tests on CPython 3.10–3.14, lint, documentation and figure checks, harness smoke runs, reproducible build and isolated wheel install |
+| Published package, signed release | Not done: no PyPI upload and no signature |
 
 ## Version
 
-`1.0.0rc2`. A final `1.0.0` should follow a hosted CI run on Linux, macOS and Windows.
+`1.0.0rc2`. A final `1.0.0` should follow hosted runs on macOS and Windows as well as Linux.

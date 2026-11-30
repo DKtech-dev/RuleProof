@@ -28,7 +28,9 @@ decided-verdict change between the two).
 | SigmaHQ's own matcher (pySigma `sigma.matching`) | Agrees on 472 of 473 recorded regression events. Boundary differences are type-strict integers (402 rules) and a pySigma escaping defect (7 rules) | [E9](#agreement-with-sigmahqs-own-matcher-e9) |
 | Compared with pySigma validators and sigma-cli | 0 of 5 planted semantic defects reported by either, 5 of 5 by RuleProof | [Conventional checkers](#conventional-checkers) |
 
-Not measured: hosted CI runs, macOS and Windows, and Elasticsearch, Splunk or Sentinel execution.
+Hosted CI (GitHub Actions, Ubuntu): the test suite on CPython 3.10–3.14, lint, documentation checks,
+harness smoke runs, the reproducible build and an isolated wheel install. Not measured: macOS and
+Windows, and Elasticsearch, Splunk or Sentinel execution.
 
 ## Methods and results
 
@@ -266,7 +268,7 @@ complementary: `sigma check` enforces conventions, RuleProof reasons about what 
 
 ### Not validated
 
-Hosted GitHub Actions runs, macOS and Windows, Kali Linux (same Python stack, not executed),
+macOS and Windows, Kali Linux (same Python stack, not executed),
 and executing Elasticsearch, Splunk or Sentinel backends. OpenSearch is executed in [E8](#opensearch-execution-e8) as a
 benchmark, not yet as a CLI adapter. Benign evidence covers four public Windows hosts (three clients
 and one server) and no Linux hosts.

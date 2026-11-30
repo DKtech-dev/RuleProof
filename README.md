@@ -3,6 +3,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/DKtech-dev/RuleProof/actions/workflows/verification.yml"><img alt="Verify RuleProof" src="https://github.com/DKtech-dev/RuleProof/actions/workflows/verification.yml/badge.svg"></a>
   <img alt="Python 3.10–3.14" src="https://img.shields.io/badge/python-3.10%E2%80%933.14-0f1f35?style=flat-square">
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-0f766e?style=flat-square">
   <img alt="Release 1.0.0rc2" src="https://img.shields.io/badge/release-1.0.0rc2-5a6b80?style=flat-square">
