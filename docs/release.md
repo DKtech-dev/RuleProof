@@ -60,9 +60,9 @@ new rules inside `review`.
 | Pinned SigmaHQ corpus sweep and per-rule comparison with the previous release | Passed: 0 contradictions, 0 decided-verdict changes, 10 timeouts (22 in 1.0.0rc1) |
 | Regression-event agreement | Passed: 442 of 447, 0 definitive disagreements |
 | Goodware repair study with chronological splits | Done on four hosts (Win7, Win10, Win11, Server 2022) with cross-host transfer |
-| Clean install of the wheel and the source distribution | Passed. The full suite runs from the installed sdist on 3.13 (1,659 passed) and 3.10 (1,639 passed, 3 skipped) |
+| Clean install of the wheel and the source distribution | Passed. Both artifacts are rebuilt byte for byte identically by `scripts/release.py`. The README quick-start runs from the installed wheel with the documented exit codes, and the full suite runs from the installed sdist on 3.13 (1,710 passed) and 3.10 (1,686 passed, 7 skipped) |
 | CLI and local CI workflow checks | Passed locally. Composite action step executed in a demo repository |
-| Documentation reviewed for unsupported claims | Done for this release |
+| Documentation reviewed for unsupported claims | Done: every public figure recomputed from raw results; `scripts/check_claims.py` passes |
 | Lint (ruff defect rules) | Clean |
 | Hosted CI run, published package, signed release | Not done yet. The workflow covers Python 3.10–3.14, lint, docs, harnesses and an isolated wheel install, and its steps were run locally |
 
