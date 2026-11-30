@@ -742,6 +742,7 @@ def verify_v2(certificate, paths, *, semantic_profile=SCALAR, claim=None, max_se
     assignment = {}
     remaining = [MAX_NODES]
     budget = _budget(max_seconds)
+    emptiness = {}
 
     def check(node):
         remaining[0] -= 1
@@ -754,7 +755,12 @@ def verify_v2(certificate, paths, *, semantic_profile=SCALAR, claim=None, max_se
                 raise CertificateError("proof leaf does not close")
             return
         if isinstance(node, list) and len(node) == 2 and node[0] == "empty" and isinstance(node[1], str):
-            if not _empty_check(table, assignment, node[1], semantic_profile, budget):
+            # Emptiness depends only on the field and the truth values assigned to its atoms, so a
+            # result is reused when the same field assignment recurs elsewhere in the tree.
+            key = (node[1], frozenset((i, t) for i, t in assignment.items() if table[i][0] == node[1]))
+            if key not in emptiness:
+                emptiness[key] = _empty_check(table, assignment, node[1], semantic_profile, budget)
+            if not emptiness[key]:
                 raise CertificateError("claimed unrealizable field assignment is realizable")
             return
         if (not isinstance(node, list) or len(node) != 3 or type(node[0]) is not int

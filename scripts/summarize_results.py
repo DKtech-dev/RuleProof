@@ -158,7 +158,8 @@ def e14(raw):
 
 
 def main():
-    directory = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / ".bench-data" / "results"
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    directory = Path(args[0]) if args else ROOT / ".bench-data" / "results"
     summary = {"_source": "computed by scripts/summarize_results.py from the raw result files"}
     sources = {"e10": ("e10-history.json", "e10-supplement.json"), "e11": ("e11-overlap.json",),
                "e12": ("e12-mutations.json",), "e13": ("e13-redundancy.json",), "e14": ("e14-certificates.json",)}
