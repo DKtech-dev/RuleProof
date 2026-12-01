@@ -1,0 +1,112 @@
+---
+title: RuleProof
+description: Semantic analysis of Sigma detection rules over every possible event, with replayed example events and independently checked certificates.
+path:
+nav: home
+scripts: assets/hero.js
+---
+<div class="wrap">
+  <section class="hero" aria-labelledby="hero-title">
+    <div>
+      <span class="eyebrow">Sigma detection rules · formal analysis</span>
+      <h1 id="hero-title">What did this rule change actually do?</h1>
+      <p class="lede">RuleProof compares detection rules over every event they could ever match, not just the events someone recorded. It tells you whether an edit lost detections, added matches, or changed nothing, and shows the event that proves it.</p>
+      <div class="actions">
+        <a class="button primary" href="playground.html">Try it in your browser</a>
+        <a class="button" href="https://github.com/DKtech-dev/RuleProof">Source on GitHub</a>
+      </div>
+      <p class="fineprint">The playground runs the real RuleProof {{version}} engine locally in your browser. Rules never leave your machine.</p>
+    </div>
+    <figure class="hero-figure" aria-label="A narrowing edit drawn as event sets">
+      <svg class="setfig" id="setfig" viewBox="0 0 520 330" role="img" aria-labelledby="setfig-t setfig-d">
+        <title id="setfig-t">A narrowing edit</title>
+        <desc id="setfig-d">The events matched by the new rule form a subset of those matched by the old rule. RuleProof proves the inclusion and replays an event the new rule no longer matches.</desc>
+        <ellipse class="old" cx="262" cy="150" rx="240" ry="128" stroke-width="1.6"/>
+        <ellipse class="new" cx="322" cy="164" rx="142" ry="78" stroke-width="1.6"/>
+        <text class="lbl" x="248" y="52" text-anchor="middle">events matched by the old rule</text>
+        <text class="lbl-new" x="322" y="128" text-anchor="middle">matched by the new rule</text>
+        <text class="math" x="322" y="164" text-anchor="middle">new ⊆ old</text>
+        <text class="sub" x="322" y="186" text-anchor="middle">proved · certificate verified</text>
+        <circle class="ring" cx="104" cy="160" r="14" stroke-width="1.5"/>
+        <circle class="dot" cx="104" cy="160" r="7.5"/>
+        <path class="lead" d="M104 176 V298 H118" stroke-width="1.5"/>
+        <text class="evt" x="124" y="302">{"CommandLine": " -enc ", "Image": "\\pwsh.exe"}</text>
+        <text class="sub" x="124" y="321">a lost detection, replayed by a separate matcher</text>
+      </svg>
+    </figure>
+  </section>
+</div>
+
+<hr class="divider">
+
+<div class="wrap">
+  <section class="section" aria-labelledby="problem">
+    <div class="section-head">
+      <span class="eyebrow">The problem</span>
+      <h2 id="problem">Rule reviews check how a rule is written, not what it detects</h2>
+      <p class="lede">SigmaHQ alone has {{h_detection_edits}} detection-changing edits in its history. The usual evidence for each of them cannot say which events the edit stopped matching.</p>
+    </div>
+    <div class="trio">
+      <div><span class="k">linters</span><h3>Style passes, logic is not checked</h3><p>pySigma validators, RSigma's lint checks and SigmaHQ CI check syntax and conventions. A rule can pass every one and never fire.</p></div>
+      <div><span class="k">replay tests</span><h3>Only the events someone recorded</h3><p>Running a rule on sample logs covers what was captured. An edit that drops an unrecorded variant still passes.</p></div>
+      <div><span class="k">diffs and proxies</span><h3>Text changed, effect unknown</h3><p>On {{p_decided}} decided SigmaHQ edits, a structural diff misread the direction of {{p_structural_wrong}}, and a published count-based criterion missed {{p_ratchet_other_narrowed}} edits that only lost detections.</p></div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="answers">
+    <div class="section-head">
+      <span class="eyebrow">What it answers</span>
+      <h2 id="answers">Six questions, each with evidence you can check</h2>
+    </div>
+    <div class="table-wrap">
+      <table class="stack">
+        <thead><tr><th scope="col">Question</th><th scope="col">Command</th><th scope="col">Answer</th></tr></thead>
+        <tbody>
+          <tr><td>What did this edit do to detection?</td><td><code>diff</code> · <code>review</code></td><td>Equivalent, broadened, narrowed or changed, with an example event for each direction</td></tr>
+          <tr><td>Can this rule fire at all? Does every selection matter?</td><td><code>check</code></td><td>An event that fires, or a proof none exists; selections proven to have no effect</td></tr>
+          <tr><td>Which rules duplicate or sit inside other rules?</td><td><code>overlap</code></td><td>Proven duplicate, redundant and refinement pairs</td></tr>
+          <tr><td>Can a low-privilege attacker hide inside an exclusion?</td><td><code>exclusions</code></td><td>The evading event and the lowest attacker level that produces it</td></tr>
+          <tr><td>Is this false-positive fix safe?</td><td><code>repair</code></td><td>Proof that no detection is lost, measured benign cost, a decision</td></tr>
+          <tr><td>Can I check the proof without trusting the solver?</td><td><code>certify</code> · <code>verify</code></td><td>A certificate bound to the rule bytes, checked by a separate checker</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="demo">
+    <div class="section-head">
+      <span class="eyebrow">One edit, end to end</span>
+      <h2 id="demo">An exclusion was tightened. RuleProof finds the lost event, then proves nothing was gained.</h2>
+    </div>
+    <figure class="term"><img src="assets/term-diff.svg" alt="ruleproof diff reports NARROWED with the lost detection" width="830" height="122" loading="lazy"></figure>
+    <figure class="term"><img src="assets/term-verify.svg" alt="ruleproof certify and verify: a certificate that the new rule is contained in the old one" width="830" height="194" loading="lazy"></figure>
+    <p class="muted">Real output of the command-line tool on <code>examples/rule_v1.yml</code> and <code>rule_v2.yml</code>. The same analysis runs in the <a href="playground.html">playground</a>.</p>
+  </section>
+
+  <section class="section" aria-labelledby="evidence">
+    <div class="section-head">
+      <span class="eyebrow">Evidence</span>
+      <h2 id="evidence">Every answer was checked by something else</h2>
+      <p class="lede">Confirmatory runs at one frozen commit, under a protocol written before them. No check contradicted an answer.</p>
+    </div>
+    <div class="figures">
+      <div class="figure-num"><div class="v">{{h_decided_pct}}</div><div class="l">of {{h_detection_edits}} SigmaHQ history edits decided</div><div class="n">{{h_alt_range}} under the three 1.0.0rc2 partition definitions</div></div>
+      <div class="figure-num"><div class="v zero">0</div><div class="l">contradictions from Z3, a separately written oracle, a second certificate checker or RSigma</div></div>
+      <div class="figure-num"><div class="v">{{f_forged}}</div><div class="l">forged certificates, all rejected by both checkers</div></div>
+      <div class="figure-num"><div class="v">{{r_correct}} / {{r_def}}</div><div class="l">answers correct on a {{r_n}}-item held-out benchmark</div><div class="n">0 wrong; {{r_abst_ok}} justified and {{r_abst_bad}} unjustified abstentions</div></div>
+    </div>
+    <figure class="chart-card"><img src="assets/val-evidence.svg" alt="Cross-checks of RuleProof's answers with contradiction counts" width="960" height="530" loading="lazy"></figure>
+    <p class="callout"><strong>What these checks show, and what they do not.</strong> The oracle, the second checker and the benchmark were written from RuleProof's semantics document, so agreement with them shows conformance to that specification; RSigma is the one unrelated engine. No external human review has taken place yet. <a href="evidence.html">All results and their limits</a>.</p>
+  </section>
+
+  <section class="section" aria-labelledby="install">
+    <div class="section-head">
+      <span class="eyebrow">Install</span>
+      <h2 id="install">Python 3.10 or newer, one dependency</h2>
+    </div>
+    <pre><code>python -m venv .venv
+.venv/bin/pip install https://github.com/DKtech-dev/RuleProof/releases/download/v{{version}}/ruleproof-{{version}}-py3-none-any.whl
+.venv/bin/ruleproof diff old.yml new.yml</code></pre>
+    <p>In a detection repository, <code>ruleproof review --base origin/main --sarif</code> compares every changed rule and annotates the pull request with the example events. A GitHub Action and pre-commit hooks are included (<a href="https://github.com/DKtech-dev/RuleProof/blob/main/docs/guides/ci.md">CI guide</a>).</p>
+  </section>
+</div>

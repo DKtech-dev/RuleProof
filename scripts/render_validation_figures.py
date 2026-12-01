@@ -24,7 +24,9 @@ def header(title, subtitle, kicker=None):
     return head.replace('font-size="12" fill', 'font-size="13" fill', 1), top
 
 W = 960                      # every validation chart shares this canvas width
-VERDICT_COLORS = {"EQUIVALENT": BLUE, "BROADENED": ACCENT, "NARROWED": AMBER, "CHANGED": "#8a4b0f",
+# Verdict hues checked for colour-vision deficiency, separation and contrast on white (the website
+# uses the same four); undetermined stays the neutral base grey.
+VERDICT_COLORS = {"EQUIVALENT": "#2457c5", "BROADENED": "#0a8f80", "NARROWED": "#c27a12", "CHANGED": "#8e44ad",
                   "UNDETERMINED": BASE}
 
 

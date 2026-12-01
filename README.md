@@ -22,6 +22,11 @@ detection, and in a confirmatory run at a frozen commit no answer was contradict
 separately written oracle, by a second certificate checker or by the RSigma engine
 ([results](docs/validation-confirmatory.md)).
 
+**[Try it in your browser](https://dktech-dev.github.io/RuleProof/playground.html)**: the
+playground runs the released engine locally through WebAssembly; rules never leave your machine.
+The [website](https://dktech-dev.github.io/RuleProof/) also has the
+[interactive evidence](https://dktech-dev.github.io/RuleProof/evidence.html).
+
 [Why](#why-detection-rules-need-semantic-review) ·
 [What it does](#what-it-does) ·
 [How it works](#how-it-works) ·
@@ -181,8 +186,8 @@ sigma-blindspot does not compare rules or versions.
 Each optimisation is an exact rewrite: disabling one never contradicts an answer; it costs time,
 and under the same budget some answers then time out.
 
-**Platforms.** The test suite (1,789 tests) passes on Linux with Python 3.10 to 3.15 and on
-Windows and macOS (CPython 3.13); the optional pySigma integrations need Python 3.11 to 3.14.
+**Platforms.** The test suite (1,789 tests) passes in hosted CI on Linux with Python 3.10 to 3.14
+and on Windows and macOS (CPython 3.13), and locally on Python 3.15; the optional pySigma integrations need Python 3.11 to 3.14.
 
 **Earlier experiments** (1.0.0rc2, [benchmarks](docs/benchmarks.md)): repairs proved to keep
 every detection were replayed on 4,029 attack events from public recordings without a miss;

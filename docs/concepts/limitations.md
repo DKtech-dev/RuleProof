@@ -29,8 +29,15 @@
   modifiers, `windash` and the encodings, and (under `scalar-v1`) numeric comparisons and IPv4
   `cidr` (see the [support matrix](support-matrix.md)). Regex, keywords, collections and
   threat-bound refutations use the decision engine and have differential coverage only.
-- The test suite runs on Linux (Python 3.10 to 3.15), Windows and macOS (CPython 3.13, hosted
-  CI). Address-space limits for workers are Linux-only.
+- Hosted CI runs the test suite on Linux (Python 3.10 to 3.14), Windows and macOS (CPython 3.13);
+  Python 3.15 was tested locally only. Address-space limits for workers are Linux-only.
 - Evidence-guided repair checks the supplied confirmed benign suppressions. Unseen benign
   variants can still alert. Measured coverage, scope and release gates are recorded in the
   [release scope](../release.md).
+- The [browser playground](https://dktech-dev.github.io/RuleProof/playground.html) runs the
+  released wheel on Pyodide 0.27.7: CPython 3.12.7 with Unicode 15.0.0 and a 32-bit address space.
+  On all 9,979 single-document SigmaHQ history edits it gave the native verdict on 9,952 and left
+  27 undetermined on one side within the shared 5-second budget, with no contradiction
+  ([site/tests](../../site/tests/README.md)). It is slower than native Python, and a certificate
+  made there records Unicode 15.0.0, so a checker on a Python with another Unicode database rejects
+  it rather than accepting it.

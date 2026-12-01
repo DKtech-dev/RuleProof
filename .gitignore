@@ -6,3 +6,5 @@ build/
 dist/
 .bench-data/
 release/
+site/_site/
+site/node_modules/

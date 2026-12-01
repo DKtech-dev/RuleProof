@@ -7,7 +7,8 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 LINK = re.compile(r"!?\[[^\]]*\]\(([^)\s]+)\)|<img [^>]*src=\"([^\"]+)\"")
 missing = []
 for base, dirs, files in os.walk(ROOT):
-    dirs[:] = [d for d in dirs if not d.startswith(".") and d not in ("__pycache__",)]
+    # installed or generated trees (site/node_modules, site/_site) are not repository content
+    dirs[:] = [d for d in dirs if not d.startswith(".") and d not in ("__pycache__", "node_modules", "_site")]
     for name in files:
         if not name.endswith(".md"):
             continue

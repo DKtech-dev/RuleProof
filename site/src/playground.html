@@ -1,0 +1,46 @@
+---
+title: RuleProof Playground
+description: Compare two versions of a Sigma rule with the real RuleProof engine, running locally in your browser.
+path: playground.html
+nav: playground
+scripts: assets/playground.js
+---
+<div class="wrap">
+  <div class="pg-head">
+    <div>
+      <span class="eyebrow">Playground</span>
+      <h1>Compare two versions of a rule</h1>
+      <p class="lede">Edit either side and run the analysis. The verdict holds for every event the rules could match; each direction comes with an example event or a refutation.</p>
+    </div>
+    <div class="engine-pill" id="engine-pill" role="status"><i aria-hidden="true"></i><span id="engine-state">Engine not loaded</span></div>
+  </div>
+
+  <div class="controls">
+    <div class="segmented" role="radiogroup" aria-label="Analysis">
+      <input type="radio" name="mode" id="mode-diff" value="diff" checked><label for="mode-diff">Compare versions</label>
+      <input type="radio" name="mode" id="mode-check" value="check"><label for="mode-check">Check one rule</label>
+    </div>
+    <label for="example">Example</label>
+    <select id="example"></select>
+  </div>
+
+  <div class="editors" id="editors">
+    <div class="editor">
+      <label for="rule-a"><span id="label-a">Old version</span><span class="count" id="count-a"></span></label>
+      <textarea id="rule-a" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="limits"></textarea>
+    </div>
+    <div class="editor" id="editor-b">
+      <label for="rule-b"><span>New version</span><span class="count" id="count-b"></span></label>
+      <textarea id="rule-b" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="limits"></textarea>
+    </div>
+  </div>
+
+  <div class="runbar">
+    <button class="button primary" type="button" id="run">Analyse</button>
+    <span class="status" id="status" aria-live="polite"></span>
+  </div>
+
+  <div id="result" aria-live="polite"></div>
+
+  <p class="limits" id="limits">Limits: each rule up to 64 KiB. The engine has the same 5-second budget as the native confirmatory runs and abstains when it runs out; if an analysis is still running after 12 seconds, the page stops the engine and starts a fresh one. Results follow RuleProof's <a href="https://github.com/DKtech-dev/RuleProof/blob/main/docs/concepts/semantics.md">reference semantics</a> (flat events, one value per field), not a particular SIEM. The engine runs in a Web Worker on Pyodide (CPython compiled to WebAssembly); on {{e_pairs}} SigmaHQ history edits it gave the native engine's verdict on {{e_same}}, left the rest undetermined on one side within the time budget, and contradicted it on {{e_contradictions}} (<a href="evidence.html#browser">details</a>). Nothing you type is sent anywhere.</p>
+</div>
