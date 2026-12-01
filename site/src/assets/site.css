@@ -302,3 +302,24 @@ textarea:focus { outline: 2px solid var(--brand); outline-offset: -1px; border-c
 }
 .chart svg { width: 100%; height: auto; max-width: 100%; }
 .chart .plot { width: 100%; }
+/* research page layout */
+.research-grid { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: var(--s6); padding-top: var(--s5); padding-bottom: var(--s7); }
+.aside { position: sticky; top: 84px; align-self: start; font-size: 0.875rem; border-top: 2px solid var(--brand); padding-top: var(--s2); }
+.aside dl { margin: 0; }
+.aside dt { font: 600 0.6875rem var(--text); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); margin-top: var(--s3); }
+.aside dd { margin: 4px 0 0; color: var(--ink-2); line-height: 1.5; }
+.research-grid .prose > section:first-child h2 { margin-top: 0; }
+.prose h2 { margin-top: var(--s6); }
+.steps { padding-left: 1.4em; }
+.steps li::marker { color: var(--brand); font-weight: 700; font-family: var(--mono); }
+.diagram { margin: var(--s4) 0 0; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: #fff; }
+.diagram img { display: block; width: 100%; height: auto; }
+.cite pre { padding-right: 72px; }
+.notfound { padding-block: var(--s7); }
+@media (max-width: 900px) {
+  .research-grid { grid-template-columns: minmax(0, 1fr); gap: var(--s4); }
+  .aside { position: static; }
+  .aside dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px var(--s3); align-items: baseline; }
+  .aside dt { margin: 0; }
+  .aside dd { margin: 0; }
+}
