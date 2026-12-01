@@ -18,6 +18,7 @@ file whose tests were measured by mutation testing.
 |---|---|---|
 | Generated | 1,198 | |
 | Killed by the full run | 1,148 | 95.8% |
+| Full-run score, killed and timed out | 1,150 | 96.0% |
 | Timed out (an infinite loop the CPU limit stopped) | 2 | 0.2% |
 | Killed by the fourth round of tests, each re-executed | 7 | 0.6% |
 | Survived, equivalent or unobservable (below) | 41 | 3.4% |
@@ -30,7 +31,8 @@ killed all seven. Adding tests cannot revive a killed mutant, so the other figur
 
 ## The 41 surviving mutants
 
-Each was read and classified; none changes a result that any interface of the matcher returns.
+Each was read and classified; for none could a change in any result the matcher returns be found.
+These are arguments, one per mutant, not mechanical proofs of equivalence.
 
 | Mutants | Change | Why it cannot be observed |
 |---|---|---|

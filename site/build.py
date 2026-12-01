@@ -297,6 +297,9 @@ def main() -> int:
                   e19_silent=f'{e19["counts"]["lost"]["cosmetic"] + e19["counts"]["lost"]["generic"]:,}',
                   e19_silent_pct=f'{100 * (e19["counts"]["lost"]["cosmetic"] + e19["counts"]["lost"]["generic"]) / sum(e19["counts"]["lost"].values()):.1f}%',
                   e19_cosmetic=f'{e19["counts"]["lost"]["cosmetic"]:,}',
+                  e19_base=f'{100 * e19["counts"]["equivalent"]["discloses"] / sum(e19["counts"]["equivalent"].values()):.1f}%',
+                  ck_sample=f'{data["checks"]["checker2"]["sample"]:,}',
+                  ck_unconfirmed=f'{data["checks"]["checker2"]["sample"] - data["checks"]["checker2"]["accepted"]:,}',
                   menu_relation=render.relation_svg("NARROWED", "A narrowing edit"),
                   relation_never=render.relation_svg("EMPTY", "No page in the set of pages at this address"),
                   bench="", blindspots="", derivation="", ledger=render.ledger(data, equiv))
@@ -318,6 +321,8 @@ def main() -> int:
         for item in ("playground", "evidence", "research"):
             page_values[f"nav_{item}"] = ' aria-current="page"' if nav == item else ""
         rendered = inline_styles_to_classes(fix_image_sizes(fill(layout, page_values), out), out)
+        if re.search(r"""<[^>]*\sstyle\s*=""", rendered):   # the CSP would silently drop it
+            raise SystemExit(f"{page.name}: an inline style attribute survived the build")
         if page.name == "404.html":   # served for missing paths at any depth: anchor relative links
             rendered = rendered.replace("<head>\n", '<head>\n<base href="/RuleProof/">\n', 1)
         if re.search(r"\{\{\w+\}\}", rendered):

@@ -41,24 +41,26 @@ The [website](https://dktech-dev.github.io/RuleProof/) also has the
 
 RuleProof is the only surveyed tool that decides how two Sigma rules, or two versions of one rule,
 relate over every event, and the only one whose answers come with independently checkable
-certificates. Where the same question can be put to another tool, the results on the same input are:
+certificates. Where the same question can be put to another tool, the results are below: sigma-blindspot and the
+validators were run on the same rules; the edit-direction signals are baselines rebuilt from each
+method's rule and scored against RuleProof's verdicts.
 
 <p align="center"><img src="docs/assets/compare.svg" alt="RuleProof compared with sigma-blindspot, pySigma validators, sigma-cli and cheaper edit signals on the same rules and edits" width="860"></p>
 
-| Capability (checked in each tool's source or documentation, 2026-12-01) | RSigma 0.28.0 | pySigma 2.2.0 | SigmaHQ CI | sigma-blindspot | RuleScope 1.0.0 | **RuleProof** |
-|---|---|---|---|---|---|---|
-| Lint (syntax, conventions) | yes | yes | yes | no | partly | partly |
-| Runtime matching on logs | yes | yes | yes | partly | no | partly (its own witnesses) |
-| Can the rule fire, over all events | no | no | no | yes (Sysmon rules) | no | **yes** |
-| Semantic diff of two versions | partly (text of the AST) | no | no | no | partly (counts) | **yes** |
-| Subsumption and duplicates | partly (ids, names) | partly | partly | no | partly (similarity) | **yes** |
-| Exclusion evasion under an attacker model | no | no | no | no | no | **yes** |
-| Repair proven to keep every detection | partly (supplied events) | no | no | no | no | **yes**, experimental |
-| Certificates a separate checker verifies | no | no | no | no | no | **yes**, supported fragments |
+| Capability (checked in each tool's source or documentation, 2026-12-01) | RSigma 0.28.0 | pySigma 2.2.0 | SigmaHQ CI | sigma-blindspot | RuleScope 1.0.0 | SIGMASimTest | **RuleProof** |
+|---|---|---|---|---|---|---|---|
+| Lint (syntax, conventions) | yes | yes | yes | no | partly | no | partly |
+| Runtime matching on logs | yes | yes | yes | partly | no | no | partly (its own witnesses) |
+| Can the rule fire, over all events | no | no | no | yes (Sysmon rules) | no | no | **yes** |
+| Semantic diff of two versions | partly (text of the AST) | no | no | no | partly (counts) | partly (overlap thresholds) | **yes** |
+| Subsumption and duplicates | partly (ids, names) | partly | partly | no | partly (similarity) | partly (heuristic) | **yes** |
+| Exclusion evasion under an attacker model | no | no | no | no | no | no | **yes** |
+| Repair proven to keep every detection | partly (supplied events) | no | no | no | no | no | **yes**, experimental |
+| Certificates a separate checker verifies | no | no | no | no | no | no | **yes**, supported fragments |
 
 RSigma, pySigma and SigmaHQ CI are better linters and runtime engines, and RuleProof complements
 them. The edit-direction scores use RuleProof's verdicts as the reference; those verdicts were
-contradicted by none of seven independent checks. Details, versions and the remaining tools are in
+contradicted by none of the seven cross-checks. Details, versions and the remaining tools are in
 the [competitive analysis](docs/competitive-analysis.md).
 
 ## Why detection rules need semantic review
@@ -186,14 +188,14 @@ version that pySigma itself rejects.
 
 **What proxies miss.** The proxies are not wrong everywhere: query identity never called a changed
 edit unchanged. But a structural diff misreads the direction of hundreds of edits, and it cannot
-separate the 1,567 edits that both lost and gained detections from the 580 that changed nothing.
+separate, among the edits it labels mixed, the 1,567 that both lost and gained detections from the 580 that changed nothing.
 
-**What commit messages miss.** Of the 3,944 SigmaHQ edits that provably removed detections, 2,233
-(56.6%) have a commit message with no word for a reduction (false positive, filter, exclusion,
-tighten, narrow, remove), and 506 call themselves typo, formatting or metadata fixes, among them
-"fix: typo in field name". Each comes with a lost event that a separate matcher replays
-([E19](docs/benchmarks.md#commit-messages-and-detection-loss-e19)). A reviewer reading the message
-alone would miss more than half of the coverage these edits removed.
+**What commit messages miss.** Of the 3,853 same-log-source SigmaHQ edits that provably removed
+detections, 2,168 (56.3%) have a commit message with no word for a reduction (false positive,
+filter, exclusion, tighten, narrow, remove), against 13.8% of edits that changed nothing; some call
+themselves typo fixes, such as "fix: typo in field name". Each comes with a lost event that a
+separate matcher replays ([E19](docs/benchmarks.md#commit-messages-and-detection-loss-e19)). For
+more than half of these edits, the message alone gives a reviewer no sign that detections were removed.
 
 <p align="center"><img src="docs/assets/val-rsac.svg" alt="Held-out benchmark results" width="860"></p>
 
@@ -219,10 +221,10 @@ Each optimisation is an exact rewrite: disabling one never contradicts an answer
 and under the same budget some answers then time out.
 
 **Mutation testing.** Of 1,198 mutants of the replay matcher, 1,157 are killed or time out
-(96.6%), and each of the other 41 is shown to be equivalent or unobservable
-([accounting](docs/mutation-testing.md)).
+(96.6%; 96.0% in the full run before a fourth round of tests), and each of the other 41 is argued,
+one by one, to be equivalent or unobservable ([accounting](docs/mutation-testing.md)).
 
-**Platforms.** The test suite (1,789 tests) passes in hosted CI on Linux with Python 3.10 to 3.14
+**Platforms.** The test suite (1,934 tests) passes in hosted CI on Linux with Python 3.10 to 3.14
 and on Windows and macOS (CPython 3.13), and locally on Python 3.15; the optional pySigma integrations need Python 3.11 to 3.14.
 
 **Earlier experiments** (1.0.0rc2, [benchmarks](docs/benchmarks.md)): repairs proved to keep

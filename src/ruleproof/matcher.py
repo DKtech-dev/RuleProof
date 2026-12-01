@@ -514,8 +514,10 @@ def refusal(rule_doc, *, semantic_profile=SCALAR):
     """Why the rule is outside the matcher's reference semantics, or None when it is inside.
 
     It checks the rule alone, with the same parser and pattern compiler evaluate() uses, so an
-    undetermined replay can say which construct caused it (for example "re combination" or
-    "identifier wildcard") instead of only that it happened."""
+    undetermined replay can name a construct the matcher cannot evaluate (for example "re
+    combination" or "identifier wildcard") instead of only that it happened. It looks at the whole
+    rule: the construct it names may sit in a selection that a particular event never reached.
+    It never raises."""
     require_profile(semantic_profile)
     try:
         if not isinstance(rule_doc, dict):
@@ -547,12 +549,18 @@ def refusal(rule_doc, *, semantic_profile=SCALAR):
                     if not isinstance(item, str):
                         return f"keyword in {name!r} is not a string"
                     continue
+                if not item:
+                    return f"empty mapping in {name!r}"
                 for key, value in item.items():
+                    if not isinstance(key, str):
+                        return f"invalid field key {key!r}"
                     fname, *mods = key.split("|")
                     if fname == "" or any(m != m.strip().lower() for m in mods):
                         return f"invalid field key {key!r}"
                     if "all" in mods and not isinstance(value, list):
                         return f"all modifier without a list on {key!r}"
+                    if isinstance(value, list) and not value:
+                        return f"empty value list on {key!r}"
                     for v in (value if isinstance(value, list) else [value]):
                         _value_patterns(tuple(mods), v)
         return None
@@ -560,7 +568,7 @@ def refusal(rule_doc, *, semantic_profile=SCALAR):
         return str(exc)
     except IndexError:
         return "the condition ends early"
-    except (ValueError, TypeError, re.error, RecursionError) as exc:
+    except Exception as exc:  # a diagnostic: any failure to compile the rule is itself the reason
         return f"{type(exc).__name__}: {exc}"
 
 

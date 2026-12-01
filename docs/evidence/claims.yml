@@ -265,10 +265,10 @@
 
 - id: C-platforms
   claim: >-
-    The 1.0.0rc3 test suite (1,789 tests) passes on Linux with CPython 3.10 to 3.15 and on Windows
+    The test suite on main (1,934 tests; 1,789 at the 1.0.0rc3 tag) passes on Linux with CPython 3.10 to 3.15 and on Windows
     and macOS with CPython 3.13 (hosted CI); the pySigma extras need Python 3.11 to 3.14.
   class: empirically-supported
-  values: ["1,789", "3.11", "3.13", "3.15"]
+  values: ["1,934", "3.11", "3.13", "3.15"]
   appears_in: [README.md]
   evidence:
     implementation: [tests]
@@ -291,24 +291,24 @@
 
 - id: C-commit-disclosure
   claim: >-
-    Of the 3,944 SigmaHQ edits RuleProof proved to lose detections, 2,233 (56.6%) have a commit
-    message that names no reduction under the published patterns; 506 describe only cosmetic or
-    metadata changes.
+    Of the 3,853 same-log-source SigmaHQ edits RuleProof proved to lose detections, 2,168 (56.3%)
+    have a commit message that names no reduction under the published patterns, against 13.8% of
+    edits that changed nothing.
   class: empirically-supported
-  values: ["3,944", "2,233", "56.6"]
+  values: ["3,853", "2,168", "56.3", "13.8"]
   appears_in: [README.md, docs/benchmarks.md]
   evidence:
     implementation: [experiments/exp_commit_disclosure.py]
     results: [docs/evidence/e19-commit-disclosure.json, docs/benchmarks.md]
   reproduce: experiments/exp_commit_disclosure.py --history e18-history.jsonl --sigma /tmp/sigma --out /tmp/e19.json
-  limitations: Keyword patterns over whole messages, not a judgement of intent; 13.0% of equivalent edits also match the reduction pattern.
+  limitations: Keyword patterns over whole messages without trailers, not a judgement of intent; counted per rule edit; 13.8% of equivalent edits also match the reduction pattern.
 
 - id: C-mutation-score
   claim: >-
     Of 1,198 mutants of the replay matcher, 1,157 are killed or time out (96.6%); the other 41 are
     equivalent or unobservable, each classified with its reason.
   class: empirically-supported
-  values: ["1,198", "1,157", "96.6"]
+  values: ["1,198", "1,157", "96.6", "96.0"]
   appears_in: [README.md, docs/mutation-testing.md]
   evidence:
     implementation: [src/ruleproof/matcher.py, tests/test_matcher_contract.py, tests/test_matcher_refusals.py, tests/conftest.py]

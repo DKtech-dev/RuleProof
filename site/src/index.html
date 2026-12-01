@@ -49,8 +49,8 @@ scripts: assets/relation.js, assets/home.js
   <div class="wrap">
     <div class="grid">
       <div class="span-5 rp-split-text">
-        <h2 id="evidence-h">7 independent checks, no contradiction</h2>
-        <p class="t-lead">Seven independent checks ran at one frozen commit, under a protocol written first. None contradicted an answer.</p>
+        <h2 id="evidence-h">7 cross-checks, no contradiction</h2>
+        <p class="t-lead">Seven checks by other code ran at one frozen commit, under a protocol written first. None contradicted an answer.</p>
         {{counters}}
         <a class="rp-more" href="evidence.html">See every check and its limits</a>
       </div>
@@ -61,10 +61,10 @@ scripts: assets/relation.js, assets/home.js
 
 <section class="section" id="compare" aria-labelledby="compare-h">
   <div class="wrap">
-    <div class="section-head"><h2 id="compare-h">RuleProof against 6 other Sigma tools</h2><p>Measured on the same rules and edits with each tool's own output, and every capability checked in the tool's source or documentation. Where another tool is stronger, the table says so.</p></div>
+    <div class="section-head"><h2 id="compare-h">RuleProof against 6 other Sigma tools</h2><p>sigma-blindspot and the validators were run on the same rules; the edit-direction signals are baselines rebuilt from each method's rule, scored against RuleProof's verdicts; the capabilities come from each tool's source or documentation. Where another tool is stronger, the table says so.</p></div>
     <div class="grid cmp-grid">{{compare_cards}}</div>
     {{capability_table}}
-    <p class="cmp-foot">RuleProof's repair is experimental, and its certificates cover the supported fragments. Versions and sources: <a class="rp-more" href="https://github.com/DKtech-dev/RuleProof/blob/main/docs/competitive-analysis.md">Read the competitive analysis</a></p>
+    <p class="cmp-foot">sigma-blindspot decides Sysmon rules only. RuleProof's repair is experimental, and its certificates cover the supported fragments. Versions and sources: <a class="rp-more" href="https://github.com/DKtech-dev/RuleProof/blob/main/docs/competitive-analysis.md">Read the competitive analysis</a></p>
   </div>
 </section>
 
@@ -89,7 +89,7 @@ scripts: assets/relation.js, assets/home.js
         <h2 id="faq-h">Questions about RuleProof</h2>
         <div class="faq">
           <div class="faq__item"><h3>Which Sigma semantics are the answers about?</h3><p>Flat events, one value per field, and modifiers as pySigma deploys them.</p></div>
-          <div class="faq__item"><h3>What does an undetermined rule edit mean?</h3><p>The edit left the decided fragment or the 5-second budget ran out. RuleProof names the reason and never counts it as a pass.</p></div>
+          <div class="faq__item"><h3>What does an undetermined rule edit mean?</h3><p>The edit left the decided fragment or the time budget ran out (5 seconds in the playground). RuleProof names the reason and never counts it as a pass.</p></div>
           <div class="faq__item"><h3>Do my rules leave the browser?</h3><p>No. The playground runs the release wheel on WebAssembly, from this site alone.</p></div>
           <div class="faq__item"><h3>Has RuleProof been reviewed externally?</h3><p>Not yet. It is a release candidate; the evidence page lists every check and its limits.</p></div>
         </div>

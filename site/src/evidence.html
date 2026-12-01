@@ -39,18 +39,18 @@ scripts: assets/evidence.js, assets/toc.js
 
       <section class="report-section" id="messages" aria-labelledby="h-messages">
         <header>
-          <h2 id="h-messages">{{e19_silent_pct}} of detection losses go unmentioned</h2>
-          <p>Of the {{e19_lost}} edits that provably removed detections, {{e19_silent}} have a commit message with no word for a reduction, and {{e19_cosmetic}} describe themselves as cosmetic or metadata changes. Each has a lost event a separate matcher replays.</p>
+          <h2 id="h-messages">{{e19_silent_pct}} of detection losses name no reduction</h2>
+          <p>Of the {{e19_lost}} same-log-source edits that provably removed detections, {{e19_silent}} have a commit message with no word for a reduction, against {{e19_base}} of edits that changed nothing. Each has a lost event a separate matcher replays.</p>
         </header>
         {{disclosure_chart}}
-        <p class="note">Messages are classified with two published keyword patterns, not by intent; edits that changed nothing are the base rate. A reviewer reading the message alone would miss more than half of the coverage these edits removed.</p>
+        <p class="note">Messages are classified with two published keyword patterns, without git trailers, not by intent; edits that changed nothing are the base rate. For more than half of the edits that removed detections, the message alone gives a reviewer no sign of it.</p>
         <p class="source">From experiment E19, <a href="https://github.com/DKtech-dev/RuleProof/blob/main/docs/evidence/e19-commit-disclosure.json">e19-commit-disclosure.json</a>, <a href="https://github.com/DKtech-dev/RuleProof/blob/main/docs/benchmarks.md#commit-messages-and-detection-loss-e19">method and limits</a></p>
       </section>
 
       <section class="report-section" id="checks" aria-labelledby="h-checks">
         <header>
-          <h2 id="h-checks">Checked by code it shares nothing with</h2>
-          <p>A contradiction is a check proving the opposite of an answer, or rejecting one of its events or certificates. None was found.</p>
+          <h2 id="h-checks">Checked by other code</h2>
+          <p>A contradiction is a check proving the opposite of an answer or rejecting one of its events. None was found. The second certificate checker did not confirm {{ck_unconfirmed}} of {{ck_sample}} certificates (its solver returned unknown, a certificate was outside its domain, or its atom count differed) and refuted none.</p>
         </header>
         <div class="chart" data-chart="checks"></div>
         <p class="note">Z3 and RSigma were written by other people. The oracle, the second certificate checker and the benchmark were written separately from RuleProof’s code but from its semantics document, so agreement with them shows conformance to that specification, not that the specification matches a particular SIEM.</p>

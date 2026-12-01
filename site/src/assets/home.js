@@ -10,7 +10,7 @@
   const live = app.querySelector("[data-live]");
   const status = app.querySelector("[data-live-status]");
   const start = app.querySelector("[data-live-start]");
-  let editing = null;
+  let editing = null, sessions = 0;
 
   function show(key, focus) {
     stopEditing();
@@ -40,9 +40,16 @@
     if (ready) return ready;
     worker = new Worker(document.querySelector('script[src*="home.js"]').src.replace(/home\.js.*$/, "engine-worker.js"));
     worker.onmessage = (e) => { const w = waiters.get(e.data.id); if (w) { waiters.delete(e.data.id); e.data.ok ? w.resolve(e.data) : w.reject(new Error(e.data.error)); } };
-    worker.onerror = (e) => { e.preventDefault(); for (const w of waiters.values()) w.reject(new Error("The engine stopped.")); waiters.clear(); ready = null; };
+    worker.onerror = (e) => { e.preventDefault(); reset("The engine stopped."); };
     ready = ask({ type: "init" });
+    ready.catch(() => reset());           // a failed start can be retried with the next edit
     return ready;
+  }
+  function reset(message) {
+    for (const w of waiters.values()) w.reject(new Error(message || "The engine stopped."));
+    waiters.clear();
+    if (worker) worker.terminate();
+    worker = null; ready = null;
   }
   function say(text, error) { status.textContent = text; status.classList.toggle("error", !!error); }
   function stopEditing() {
@@ -70,7 +77,7 @@
     const original = pane.querySelector(".rp-open__result");
     const result = original.cloneNode(true);
     original.replaceWith(result);
-    editing = { pane, pres, areas, original, result };
+    editing = { pane, pres, areas, original, result, session: ++sessions };
     start.textContent = "Restore the example";
     say("Loading the engine in your browser, about 14 MB once…");
     engine().then(() => { say("Engine ready. Edit either rule."); recompute(); }, (err) => say(String(err.message || err), true));
@@ -86,12 +93,13 @@
   async function recompute() {
     if (!editing || editing.areas.length < 2) return;
     const [a, b] = editing.areas.map((x) => x.value);
+    const session = editing.session;
     say("Analysing…");
     try {
       const info = (await engine()).info;
       const t0 = performance.now();
       const msg = await ask({ type: "diff", a, b });
-      if (!editing) return;
+      if (!editing || editing.session !== session) return;   // an answer for an edit no longer open
       paint(editing.result, JSON.parse(msg.result));
       say("Recomputed in your browser in " + ((performance.now() - t0) / 1000).toFixed(2) + " s by RuleProof " + info.version + ".");
     } catch (err) {

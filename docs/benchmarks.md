@@ -319,29 +319,31 @@ Which rules a separate checker can certify, and at what cost. See
 ### Commit messages and detection loss (E19)
 
 Do SigmaHQ commit messages tell a reviewer that an edit removed detections? The 1.0.0rc3
-confirmatory history run (`e18-history.jsonl` in the release's evidence archive) decided both
-directions of 9,979 rule edits. E19 joins each verdict with the commit message of the edit
-(SigmaHQ at `ddf1d4f8`) and classifies the message with two published patterns: it *names a
-reduction* (false positives, a filter or exclusion, tightening, narrowing, noise, removal), it
-describes the edit only in *cosmetic or metadata* terms (typos, formatting, titles, references,
-tags, renames), or it is *generic* (for example GitHub's default "Update file.yml"). Script:
-`experiments/exp_commit_disclosure.py`; output: [e19-commit-disclosure.json](evidence/e19-commit-disclosure.json).
+confirmatory history run (`e18-history.jsonl` in the release's evidence archive) holds 9,979 rule
+edits. E19 keeps the 8,203 whose two versions declare the same log source and that RuleProof
+proved to lose detections, to change nothing or only to broaden, and joins each with its commit
+message (SigmaHQ at `ddf1d4f8`, git trailers such as "Co-authored-by" removed). Two published
+patterns classify the message: it *names a reduction* (false positives, a filter or exclusion,
+tightening, narrowing, noise, removal), it describes the edit only in *cosmetic or metadata* terms
+(typos, formatting, refactoring, titles, references, tags, renames), or it is *generic* (for example
+GitHub's default "Update file.yml"). Script: `experiments/exp_commit_disclosure.py`; output:
+[e19-commit-disclosure.json](evidence/e19-commit-disclosure.json).
 
 | Edits, by RuleProof's verdict | Message names a reduction | Cosmetic or metadata only | Generic |
 |---|---|---|---|
-| Lost detections, each with a replayed event (3,944) | 1,711 (43.4%) | 506 (12.8%) | 1,727 (43.8%) |
-| Equivalent: nothing changed (2,428) | 316 (13.0%) | 421 (17.3%) | 1,691 (69.6%) |
-| Broadened only (2,747) | 376 (13.7%) | 475 (17.3%) | 1,896 (69.0%) |
+| Lost detections, each with a replayed event (3,853) | 1,685 (43.7%) | 316 (8.2%) | 1,852 (48.1%) |
+| Equivalent: nothing changed (1,775) | 245 (13.8%) | 231 (13.0%) | 1,299 (73.2%) |
+| Broadened only (2,575) | 357 (13.9%) | 231 (9.0%) | 1,987 (77.2%) |
 
-2,233 of the 3,944 edits that provably removed detections (56.6%) have a message with no word for a
-reduction, and 506 describe themselves only as cosmetic or metadata changes. Among them, "fix: typo
-in field name" changed which events a malware rule matches, and "Update Okta Rules to use
-CamelCase fields" dropped a user-creation event; each such edit has a lost event that the
+2,168 of the 3,853 edits that provably removed detections (56.3%) have a commit message with no
+word for a reduction; classified on the subject line alone, the share is 65.6%. Among the edits
+whose subject line calls them cosmetic, "fix: typo in field name" changed which events a malware
+rule matches and "CobaltStrike typo" dropped a signature; each has a lost event that the
 separately written matcher replays (eight are in the output file with their events).
 
-Limits: the classes are keyword patterns over the whole message, including pull-request bodies,
-not a judgement of intent, and a word such as "filter" can appear for other reasons (13.0% of the
-messages of edits that changed nothing contain one). Some edits that removed detections were
-intended, and their message may explain the reason in words the patterns do not catch. The finding
-is about what a reviewer can see: for more than half of the edits that lost detections, the
-message alone would not tell them.
+Limits: the classes are keyword patterns, not a judgement of intent, and a reduction word can
+appear for other reasons (13.8% of the messages of edits that changed nothing contain one). Some of
+these edits removed detections on purpose and may explain it in words the patterns do not catch.
+The unit is a rule edit, so one commit that touches several rules counts once per rule. The finding
+is about what a reviewer can see from the message: for more than half of the edits that removed
+detections, it gives no sign of it.

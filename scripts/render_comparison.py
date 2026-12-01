@@ -63,7 +63,12 @@ def figure(conf, e17):
 
     body.append(hbar(xs[0], y, "RuleProof", rp / total, f"{100 * rp / total:.1f}%", True))
     body.append(hbar(xs[0], y + 46, "sigma-blindspot", sb / total, f"{100 * sb / total:.1f}%", False))
-    body.append(text(xs[0], y + 104, f"Both decided {sb:,} rules and agreed on every one.", 12, MUTED))
+    skipped = sum(v for k, v in e17["crosstab"].items() if k.startswith("SKIPPED |"))
+    rp_rest = sum(v for k, v in e17["crosstab"].items() if not k.startswith("SKIPPED |") and k.split(" | ")[1] in ("SAT", "UNSAT"))
+    rest = total - skipped
+    body.append(text(xs[0], y + 100, f"sigma-blindspot skips {skipped:,} rules outside its scope;", 12, MUTED))
+    body.append(text(xs[0], y + 117, f"on the other {rest:,}: {100 * rp_rest / rest:.1f}% and {100 * sb / rest:.1f}%.", 12, MUTED))
+    body.append(text(xs[0], y + 134, f"Both agreed on all {sb:,} rules both decided.", 12, MUTED))
     for i, (name, k) in enumerate(DEFECTS):
         body.append(hbar(xs[1], y + 46 * i, name, k / 5, f"{k} of 5", i == 0))
     right_c, wrong_c, none_c = fs.BROAD, fs.CHANGED, "#c5ced8"
@@ -83,7 +88,7 @@ def figure(conf, e17):
         body.append(text(lx + 15, ly, label, 12, INK))
         lx += 70 if label != "no direction" else 0
     body.append(text(left, ly + 34, "Edit direction is scored against RuleProof's verdicts, each backed by a replayed event or a "
-                                    "refutation and contradicted by none of seven independent checks.", 12, MUTED))
+                                    "refutation and contradicted by none of the seven cross-checks.", 12, MUTED))
     return svg(W, ly + 58, "".join(body), "RuleProof compared with other Sigma tools on the same rules and edits")
 
 

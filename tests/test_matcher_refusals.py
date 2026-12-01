@@ -114,15 +114,52 @@ def test_double_negation_cancels():
 
 
 # --- the reason reaches the user ------------------------------------------------------------------
-def test_an_undecided_replay_reports_the_matcher_refusal():
-    # The solver models expand-free field references as opaque; the matcher refuses fieldref, so
-    # any witness for this rule cannot be replayed, and the result says why.
+def test_an_unsupported_construct_is_reported_with_its_reason():
+    # The compiler itself refuses fieldref, so this reason comes from the compiler, not the replay.
     doc = {"title": "t", "logsource": {"product": "windows"},
            "detection": {"sel": {"F|fieldref": "G"}, "condition": "sel"}}
     out = analyses.check(compile_rule(doc, "r.yml"))
     reasons = out["rule_satisfiable"].get("reasons", [])
     assert out["rule_satisfiable"]["status"] == "UNKNOWN"
     assert any("fieldref" in r for r in reasons), reasons
+
+
+def test_an_undecided_witness_replay_names_the_matcher_refusal():
+    # Drive _validated directly: a satisfiable result whose witness the matcher cannot decide must
+    # become UNKNOWN with the matcher's own reason for the rule, and without one when it has none.
+    from ruleproof.solver import SAT, Result
+    sat = Result(SAT, witness={"F": "a"})
+    refused = rule({"F|re|m": "a"})
+    out = analyses._validated(sat, lambda w: None, None, (refused,))
+    assert out.status == "UNKNOWN" and out.reasons == ["witness replay was undecided: re combination"]
+    plain = analyses._validated(sat, lambda w: None, None, (rule({"F": "a"}),))
+    assert plain.reasons == ["witness replay was undecided"]
+    assert analyses._validated(sat, lambda w: False, None, (refused,)).reasons == ["witness replay rejected the candidate"]
+    assert analyses._validated(sat, lambda w: True, None, (refused,)) is sat
+
+
+@pytest.mark.parametrize("sel,reason", [
+    ({1: "x"}, "invalid field key 1"),
+    ({None: "x"}, "invalid field key None"),
+    ({"F": []}, "empty value list on 'F'"),
+    ([{}], "empty mapping in 'sel'"),
+])
+def test_malformed_searches_are_refused_and_never_evaluated(sel, reason):
+    doc = rule(sel)
+    assert matcher.refusal(doc) == reason
+    assert matcher.evaluate(doc, {"F": "x"}) is None
+
+
+def test_refusal_never_raises():
+    reason = matcher.refusal(rule({"F|re": "a{99999999999}"}))
+    assert reason.startswith("OverflowError: ")
+
+
+@pytest.mark.parametrize("doc", [rule({"F": "a"}), rule({"F|contains": ["a", "b"]}), rule({"F|re|i": "a.c"}),
+                                 rule({"F|cidr": "10.0.0.0/8"}), rule({"F|gt": 5}), rule(["kw"])])
+def test_a_rule_without_a_refusal_is_decided_on_flat_events(doc):
+    for event in ({"F": "a"}, {"F": "abc"}, {"F": "10.1.2.3"}, {"F": 7}, {"G": "kw"}, {}):
+        assert matcher.evaluate(doc, event) in (True, False)
 
 
 def test_certificate_errors_carry_the_refusal(tmp_path):

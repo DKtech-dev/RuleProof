@@ -584,7 +584,7 @@ def counters(data, equiv):
     items = [(f'{h["detection_edits"]:,}', "SigmaHQ edits that changed detection"),
              (f'{100 * decided / h["detection_edits"]:.1f}%', "of them decided over every event"),
              (f'{r["correct_definitive_strict"]:,} of {r["definitive"]:,}', "definitive answers right on unseen items"),
-             (f'{equiv["pairs"]:,}', "edits where the browser engine matched native")]
+             (f'{equiv["same_verdict"]:,}', f'of {equiv["pairs"]:,} edits where the browser engine gave the native verdict')]
     return ('<div class="stats rp-stats" data-moment="counter-rolls">' +
             "".join(f'<div class="stat"><p class="t-stat" role="img" aria-label="{e(v)}">{e(v)}</p><p class="t-small muted">{e(t)}</p></div>' for v, t in items) + "</div>")
 
@@ -632,7 +632,10 @@ def comparison_numbers(conf, e17):
     ]
     for _, (a, b, c) in rows:
         assert a + b + c == n
-    return {"total": total, "ruleproof": rp, "blindspot": sb, "both": both, "edits": n, "direction": rows}
+    skipped = sum(v for k, v in e17["crosstab"].items() if k.startswith("SKIPPED |"))
+    rp_unskipped = sum(v for k, v in e17["crosstab"].items() if not k.startswith("SKIPPED |") and k.split(" | ")[1] in ("SAT", "UNSAT"))
+    return {"total": total, "ruleproof": rp, "blindspot": sb, "both": both, "edits": n, "direction": rows,
+            "skipped": skipped, "rp_unskipped": rp_unskipped}
 
 
 def _hbar(rows, width=360, unit="%", maxv=100.0, accent_first=True):
@@ -673,13 +676,13 @@ def comparison_cards(c):
                                          f'<div class="cmp-plot">{svg}</div><p class="cmp-src">{src}</p></article>')
     return "".join([
         card("Rules decided: can the rule fire?",
-             f'{c["total"]:,} SigmaHQ rules, the same question, a Sysmon configuration that logs every event. Where both decided ({c["both"]:,} rules), they agreed on every one.',
+             f'{c["total"]:,} SigmaHQ rules, a Sysmon configuration that logs every event. sigma-blindspot skips {c["skipped"]:,} rules outside its scope; on the other {c["total"] - c["skipped"]:,}, it decided {100 * c["blindspot"] / (c["total"] - c["skipped"]):.1f}% and RuleProof {100 * c["rp_unskipped"] / (c["total"] - c["skipped"]):.1f}%. Both found no dead rule and agreed on all {c["both"]:,} rules both decided.',
              a, 'Experiment E17, <a href="https://github.com/DKtech-dev/RuleProof/blob/main/docs/evidence/e17-sigma-blindspot.json">recorded output</a>'),
         card("Planted semantic defects found",
              "Five rules with a defect in what they match: a dead rule, a swallowed selection, an evadable exclusion, an ambiguous scalar, inert selections.",
              b, '<a href="https://github.com/DKtech-dev/RuleProof/blob/main/docs/benchmarks.md#conventional-checkers">Conventional checkers</a>, same five files'),
         card("Direction of a rule edit",
-             f'{c["edits"]:,} SigmaHQ history edits RuleProof decided, each with a replayed event or a refutation that seven independent checks never contradicted. What cheaper signals say about them:',
+             f'{c["edits"]:,} SigmaHQ history edits RuleProof decided, each with a replayed event or a refutation that no cross-check contradicted. Cheaper signals, scored against those verdicts:',
              s + '<p class="cmp-legend"><span><i class="cmp-right"></i>right</span><span><i class="cmp-wrong"></i>wrong</span><span><i class="cmp-none"></i>no direction</span></p>',
              'Confirmatory run, <a href="https://github.com/DKtech-dev/RuleProof/blob/main/docs/validation-confirmatory.md">proxy tables</a>'),
     ])

@@ -9,10 +9,10 @@
   one side within the time budget, and contradicted none (`site/tests`).
 
 **Research**
-- Experiment E19 (`experiments/exp_commit_disclosure.py`): of the 3,944 SigmaHQ edits RuleProof
-  proved to lose detections, 2,233 (56.6%) have a commit message that names no reduction, and 506
-  describe only cosmetic or metadata changes (base rate among edits that changed nothing: 13.0% of
-  messages name a reduction). Results in `docs/benchmarks.md` and on the evidence page.
+- Experiment E19 (`experiments/exp_commit_disclosure.py`): of the 3,853 same-log-source SigmaHQ
+  edits RuleProof proved to lose detections, 2,168 (56.3%) have a commit message that names no
+  reduction (base rate among edits that changed nothing: 13.8% of messages name one). Results in
+  `docs/benchmarks.md` and on the evidence page.
 
 **Changed**
 - An undetermined witness replay now says which construct the replay matcher refused, for example
@@ -27,7 +27,8 @@
 
 - Comparison with other Sigma tools on the website and in the README (`docs/assets/compare.svg`,
   `scripts/render_comparison.py`): rules decided on the same 2,427 SigmaHQ rules (RuleProof 98.9%,
-  sigma-blindspot 74.5%, agreeing wherever both decided), planted semantic defects found (5 of 5
+  sigma-blindspot 74.5%, which skips 551 rules outside its Sysmon scope; 99.2% and 96.4% on the
+  rules it does not skip; agreeing wherever both decided), planted semantic defects found (5 of 5
   against 0 of 5 for pySigma's and SigmaHQ's validators) and how often cheaper signals get the
   direction of 8,221 decided edits right, all computed from recorded runs; plus the sourced
   capability matrix, including where other tools are stronger.
@@ -39,8 +40,8 @@
   pin every modifier, encoding, condition form and refusal reason, with expected values derived
   independently of the matcher.
 - Mutation testing of the replay matcher (`docs/mutation-testing.md`): 1,198 mutants, every one
-  executed; raw score 96.6% (1,157 killed or timed out), adjusted 100% after 41 mutants shown to
-  be equivalent or unobservable, each with its reason.
+  executed; raw score 96.6% (1,157 killed or timed out; 96.0% in the full run before a fourth round
+  of tests), adjusted 100% after 41 mutants argued one by one to be equivalent or unobservable.
 - Every test now starts with RuleProof's module-level caches empty (`tests/conftest.py`). A cached
   result could otherwise stand in for the code under test; mutation testing showed this happening
   in workers forked from a process that had already run the suite.
