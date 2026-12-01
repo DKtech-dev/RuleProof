@@ -105,8 +105,9 @@ def main():
     provenance = {
         "commit": commit, "version": version, "source_date_epoch": epoch,
         "builder": {"python": platform.python_version(), "platform": platform.platform(),
-                    "build": subprocess.run([sys.executable, "-m", "build", "--version"], capture_output=True,
-                                            text=True).stdout.strip()},
+                    # "build --version" also prints its install path; keep only name and version.
+                    "build": " ".join(subprocess.run([sys.executable, "-m", "build", "--version"], capture_output=True,
+                                                     text=True).stdout.split()[:2])},
         "artifacts": sums, "reproducible_second_build": reproducible,
         "statement": "Built locally from git archive of the commit. Not signed and not published. "
                      "No SLSA level is claimed.",

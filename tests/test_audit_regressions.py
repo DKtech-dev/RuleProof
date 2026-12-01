@@ -143,8 +143,19 @@ def test_text_output_keeps_untrusted_fields_on_one_line(tmp_path):
     assert "\\r[scalar-v1]" in out and "\\nsecond" in out
 
 
-@pytest.mark.skipif(os.name == "nt", reason="non-UTF-8 file name bytes are a POSIX notion; Windows paths are Unicode")
-def test_review_survives_non_utf8_file_names(repo):
+def _filesystem_accepts(directory, raw_name):
+    try:
+        probe = os.path.join(os.fsencode(directory), raw_name)
+        open(probe, "wb").close()
+        os.remove(probe)
+        return True
+    except OSError:          # Windows paths are Unicode; macOS APFS refuses non-UTF-8 names (EILSEQ)
+        return False
+
+
+def test_review_survives_non_utf8_file_names(repo, tmp_path):
+    if os.name == "nt" or not _filesystem_accepts(tmp_path, b"probe\xff.yml"):
+        pytest.skip("this filesystem cannot store a file name that is not valid UTF-8")
     path, git = repo
     _commit(path, git, BASE, "base")
     name = os.fsdecode(b"bad\xff.yml")
