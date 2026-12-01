@@ -28,5 +28,11 @@ def wall_limit(seconds):
             raise WallTimeout("wall-clock timeout")
     finally:
         if can_interrupt:
-            signal.setitimer(signal.ITIMER_REAL, 0)
-            signal.signal(signal.SIGALRM, previous)
+            try:
+                signal.setitimer(signal.ITIMER_REAL, 0)
+            finally:
+                # An alarm that expired just before the timer was cancelled can still be pending
+                # (macOS delivers process signals late). Ignoring SIGALRM discards it, so restoring
+                # a default handler cannot let it terminate the process.
+                signal.signal(signal.SIGALRM, signal.SIG_IGN)
+                signal.signal(signal.SIGALRM, previous)

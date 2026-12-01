@@ -9,7 +9,7 @@ Usage: python scripts/render_validation_figures.py
 import json
 import os
 
-from render_figures import (ACCENT, ACCENT_SOFT, AMBER, ASSETS, BASE, BLUE, FAINT, INK,
+from render_figures import (ACCENT, ACCENT_SOFT, ASSETS, BASE, FAINT, INK,
                             MUTED, PANEL, RED, bar, svg, track)
 from render_figures import header as _header, text as _text
 
