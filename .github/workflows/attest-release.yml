@@ -1,8 +1,10 @@
 name: attest release
 
-# Rebuilds a published release from its tag on a GitHub runner. Only when the rebuilt wheel and
-# sdist are byte-identical to the published assets does it record build provenance for the
-# published files, so the attestation states something that was checked, not assumed.
+# Rebuilds a published release from its tag and records build provenance for the published files
+# only when the rebuilt wheel and sdist are byte-identical to them, so the attestation states
+# something that was checked. The build runs in Fedora 45, the release build environment: wheel
+# bytes depend on the zlib implementation (Fedora's zlib-ng compresses differently from zlib,
+# with identical file contents).
 on:
   workflow_dispatch:
     inputs:
@@ -17,6 +19,7 @@ permissions:
 jobs:
   rebuild-and-attest:
     runs-on: ubuntu-latest
+    container: registry.fedoraproject.org/fedora:45
     permissions:
       contents: read
       id-token: write
@@ -25,31 +28,35 @@ jobs:
       TAG: ${{ inputs.tag }}
       GH_TOKEN: ${{ github.token }}
     steps:
+      - name: Install the release toolchain
+        run: |
+          dnf -q -y install git python3.13 gh tar gzip
+          git config --global --add safe.directory '*'
+          git config --global tar.umask 0022
+          python3.13 -m venv /tmp/venv
+          /tmp/venv/bin/python -m pip install -q 'build==1.6.1'
+          echo 'setuptools==84.2.1' > /tmp/constraints.txt
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: '3.13'
-      - name: Pin the build tools recorded for the release
-        run: |
-          python -m pip install 'build==1.6.1'
-          echo 'setuptools==84.2.1' > "$RUNNER_TEMP/constraints.txt"
-          echo "PIP_CONSTRAINT=$RUNNER_TEMP/constraints.txt" >> "$GITHUB_ENV"
       - name: Rebuild from the tag
-        run: python scripts/release.py --commit "$TAG" --out rebuilt
+        env:
+          PIP_CONSTRAINT: /tmp/constraints.txt
+        run: /tmp/venv/bin/python scripts/release.py --commit "$TAG" --out rebuilt
       - name: Compare with the published assets
         run: |
           mkdir published
           gh release download "$TAG" -R "$GITHUB_REPOSITORY" -D published -p '*.whl' -p '*.tar.gz' -p SHA256SUMS
           (cd published && sha256sum -c --ignore-missing SHA256SUMS)
+          status=0
           for f in published/*.whl published/ruleproof-*.tar.gz; do
             name=$(basename "$f")
             a=$(sha256sum "$f" | cut -d' ' -f1); b=$(sha256sum "rebuilt/$name" | cut -d' ' -f1)
             echo "$name published $a rebuilt $b"
-            test "$a" = "$b"
+            [ "$a" = "$b" ] || status=1
           done
+          exit $status
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: |

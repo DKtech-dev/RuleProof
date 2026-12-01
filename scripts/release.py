@@ -31,7 +31,9 @@ def git(*args):
 def build(commit, workdir, epoch):
     src = workdir / "src"
     src.mkdir()
-    archive = subprocess.run(["git", "-C", str(ROOT), "archive", "--format=tar", commit],
+    # tar.umask fixes the archive's file modes (git's default 0002 leaves group-writable modes that a
+    # root extraction keeps and a user extraction strips, which changes the sdist).
+    archive = subprocess.run(["git", "-C", str(ROOT), "-c", "tar.umask=0022", "archive", "--format=tar", commit],
                              check=True, capture_output=True).stdout
     subprocess.run(["tar", "-x", "-C", str(src)], input=archive, check=True)
     env = dict(os.environ, SOURCE_DATE_EPOCH=str(epoch), PYTHONHASHSEED="0")
