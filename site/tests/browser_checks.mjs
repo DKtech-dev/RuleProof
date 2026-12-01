@@ -56,7 +56,7 @@ detection:
 {
   const ctx = await b.newContext();
   let served = 0;
-  await ctx.route("**/assets/engine-worker.js", (route) => { served++; route.fulfill({ contentType: "text/javascript",
+  await ctx.route("**/assets/engine-worker.js*", (route) => { served++; route.fulfill({ contentType: "text/javascript",
     body: `self.onmessage = (e) => { if (e.data.type === "init") self.postMessage({ id: e.data.id, ok: true, info: { version: "stub", python: "-", unicode: "-" }, manifest: {} }); };` }); });
   const p = await ctx.newPage();
   await p.goto(base + "playground.html"); await p.waitForSelector("#engine.ready", { timeout: 30000 });
