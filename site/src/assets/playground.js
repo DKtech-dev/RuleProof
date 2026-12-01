@@ -261,7 +261,7 @@
     setTimeout(() => URL.revokeObjectURL(url), 2000);
   }
   function certificateBlock(claim, rules, meaning) {
-    const button = el("button", { class: "btn btn-quiet", type: "button", text: "Create a certificate" });
+    const button = el("button", { class: "btn btn--secondary", type: "button", text: "Create a certificate" });
     const left = el("div", {}, el("h3", { text: "Certificate" }),
       el("p", {}, "Claim ", el("code", { text: claim }), ": " + meaning + ". A separate checker re-derives every step of the proof without calling the solver."), button);
     const right = el("div", { class: "cert-doc", hidden: true });
@@ -285,7 +285,7 @@
         (h.rule_sha256 || []).forEach((d, i) => rows.push(["SHA-256 of " + out.files[i], d]));
         right.append(el("table", { class: "kv" }, el("tbody", {}, rows.map(([k, v]) => el("tr", {}, el("td", { text: k }), el("td", { text: v }))))));
         const actions = el("div", { class: "actions" });
-        const dl = (label, name, text, type) => { const b = el("button", { class: "btn btn-quiet btn-small", type: "button", text: label }); b.addEventListener("click", () => download(name, text, type)); return b; };
+        const dl = (label, name, text, type) => { const b = el("button", { class: "btn btn--secondary rp-btn-small", type: "button", text: label }); b.addEventListener("click", () => download(name, text, type)); return b; };
         actions.append(dl("Download certificate.json", "certificate.json", out.certificate + "\n", "application/json"));
         for (const [name, text] of rules) actions.append(dl("Download " + name, name, text, "application/yaml"));
         right.append(actions);

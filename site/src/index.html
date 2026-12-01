@@ -1,128 +1,91 @@
 ---
-title: RuleProof: what did this Sigma rule edit change?
-description: RuleProof compares versions of a Sigma detection rule over every event they could match, and backs each answer with a replayed event or a checked certificate.
+title: RuleProof: semantic diff for Sigma detection rules
+description: Compare two versions of a Sigma rule over every event they could match, with a replayed example event or a checked certificate for each answer.
 path:
 nav: home
-scripts: assets/relation.js, assets/home.js, assets/evidence.js
+preloads: moments
+scripts: assets/relation.js, assets/home.js
 ---
-<section class="hero" aria-labelledby="hero-title">
+<section class="hero hero--split" data-enter aria-labelledby="hero-h">
+  <div class="wrap"><div class="hero-text grid hero__grid">
+    <div class="hero__text span-5">
+      <p class="hero__kicker"><span class="dot" aria-hidden="true"></span>{{h_decided_pct}} of {{h_detection_edits}} SigmaHQ rule edits decided</p>
+      <h1 id="hero-h">Semantic diff for Sigma detection rules</h1>
+      <p class="hero__lead">Paste two versions of a rule. RuleProof proves whether the edit lost detections, added matches or changed nothing, and shows the event that proves it.</p>
+      <div class="btn-row"><a class="btn btn--primary" href="playground.html">Compare two rules<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a><a class="btn btn--secondary" href="https://github.com/DKtech-dev/RuleProof">Read the source</a></div>
+    </div>
+    {{hero_window}}
+  </div></div>
+</section>
+
+<section class="section" id="bench" aria-labelledby="bench-h">
   <div class="wrap">
-    <div class="hero-head" data-enter>
-      <h1 id="hero-title">What did this rule edit change?</h1>
-      <div class="hero-side">
-        <p class="hero-line">RuleProof answers over every event a Sigma rule could match.</p>
-        <div class="actions">
-          <a class="btn" href="playground.html">Open the playground</a>
-          <a class="text-link" href="https://github.com/DKtech-dev/RuleProof">Read the source</a>
+    <div class="grid">
+      <h2 class="span-5" id="bench-h">Nine rules, analysed by the engine</h2>
+      <p class="span-6 start-7 rp-intro">Pick an edit. Its verdict, its event and its certificate come from the release wheel, computed when this page was built.</p>
+    </div>
+    {{app_frame}}
+  </div>
+</section>
+
+<section class="section" id="method" aria-labelledby="method-h">
+  <div class="wrap">
+    <div class="section-head"><h2 id="method-h">Three parts check every rule edit</h2><p>The tightened rule from above, through each part, with its real output.</p></div>
+    <div class="grid fill rp-steps">{{steps}}</div>
+  </div>
+</section>
+
+<section class="section g2 ground-surface" id="features" aria-labelledby="features-h">
+  <div class="wrap">
+    <div class="group">
+      <div class="section-head"><h2 id="features-h">Five more RuleProof reports</h2><p>The same engine answers five more questions a reviewer asks, captured from the command line. <a class="rp-more" href="https://github.com/DKtech-dev/RuleProof/blob/main/docs/reference/cli.md">Read the CLI reference</a></p></div>
+      <div class="grid">{{bento_row1}}</div>
+    </div>
+    <div class="grid">{{bento_row2}}</div>
+  </div>
+</section>
+
+<section class="section ground-surface" id="evidence" aria-labelledby="evidence-h">
+  <div class="wrap">
+    <div class="grid">
+      <div class="span-5 rp-split-text">
+        <h2 id="evidence-h">7 independent checks, no contradiction</h2>
+        <p class="t-lead">Seven independent checks ran at one frozen commit, under a protocol written first. None contradicted an answer.</p>
+        {{counters}}
+        <a class="rp-more" href="evidence.html">See every check and its limits</a>
+      </div>
+      <div class="frame frame--split rp-frame span-6 start-7">{{ledger_panel}}</div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="ci" aria-labelledby="ci-h">
+  <div class="wrap">
+    <div class="grid">
+      <div class="span-5 rp-split-text">
+        <h2 id="ci-h">Rule checks on every pull request</h2>
+        <p class="t-lead">RuleProof compares each changed rule with its base version and writes SARIF annotations with the example events.</p>
+        <ul class="rp-facts"><li>A GitHub Action and pre-commit hooks</li><li>Exit 1 for a finding, 3 when undecided</li><li>Python 3.10 or newer, one dependency</li></ul>
+        <a class="rp-more" href="https://github.com/DKtech-dev/RuleProof/blob/main/docs/guides/ci.md">Read the CI guide</a>
+      </div>
+      <div class="frame frame--split rp-frame span-6 start-7">{{ci_panel}}</div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="faq" aria-labelledby="faq-h">
+  <div class="wrap">
+    <div class="grid">
+      <div class="span-5 rp-split-text">
+        <h2 id="faq-h">Questions about RuleProof</h2>
+        <div class="faq">
+          <div class="faq__item"><h3>Which Sigma semantics are the answers about?</h3><p>Flat events, one value per field, and modifiers as pySigma deploys them.</p></div>
+          <div class="faq__item"><h3>What does an undetermined rule edit mean?</h3><p>The edit left the decided fragment or the 5-second budget ran out. RuleProof names the reason and never counts it as a pass.</p></div>
+          <div class="faq__item"><h3>Do my rules leave the browser?</h3><p>No. The playground runs the release wheel on WebAssembly, from this site alone.</p></div>
+          <div class="faq__item"><h3>Has RuleProof been reviewed externally?</h3><p>Not yet. It is a release candidate; the evidence page lists every check and its limits.</p></div>
         </div>
       </div>
-    </div>
-    {{bench}}
-  </div>
-</section>
-
-<section class="band" aria-labelledby="blind-title">
-  <div class="wrap">
-    <div class="band-head">
-      <h2 id="blind-title">Reviews see text and samples</h2>
-      <p class="band-line">A lost detection hides in the events nobody recorded. RuleProof looks at all of them.</p>
-    </div>
-    {{blindspots}}
-    <div class="facts">
-      <div class="fact">
-        <p class="fact-figure">{{p_structural_wrong}}</p>
-        <p class="fact-text">of {{p_decided}} decided SigmaHQ edits had their direction misread by a structural diff of the rule values.</p>
-        <p class="source">From <code>proxy.tables.structural</code></p>
-      </div>
-      <div class="fact">
-        <p class="fact-figure">{{p_ratchet_other_narrowed}}</p>
-        <p class="fact-text">edits that only lost detections were labelled neither suppression nor relaxation by a published counting criterion.</p>
-        <p class="source">From <code>proxy.tables.ratchet</code></p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="band" aria-labelledby="steps-title">
-  <div class="wrap">
-    <div class="band-head">
-      <h2 id="steps-title">Five steps from rule to answer</h2>
-      <p class="band-line">Each step below shows its real output for the tightened rule above.</p>
-    </div>
-    {{derivation}}
-  </div>
-</section>
-
-<section class="band band-ledger" aria-labelledby="checks-title">
-  <div class="wrap ledger-grid">
-    <div class="ledger-head">
-      <p class="numeral" aria-hidden="true">0</p>
-      <h2 id="checks-title">Contradictions found</h2>
-      <p class="band-line">Seven independent checks, run at one frozen commit under a protocol written before them.</p>
-      <a class="text-link" href="evidence.html#checks">See every check</a>
-    </div>
-    {{ledger}}
-  </div>
-</section>
-
-<section class="band" aria-labelledby="holdout-title">
-  <div class="wrap">
-    <div class="band-head">
-      <h2 id="holdout-title">{{r_correct}} of {{r_def}} answers right on unseen items</h2>
-      <p class="band-line">A {{r_n}}-item benchmark split, committed by hash before any tool saw it. RuleProof abstains where it cannot decide.</p>
-    </div>
-    <div class="chart" data-chart="holdout" data-compact></div>
-  </div>
-</section>
-
-<section class="band" aria-labelledby="commands-title">
-  <div class="wrap">
-    <div class="band-head">
-      <h2 id="commands-title">Six questions, six commands</h2>
-    </div>
-    <dl class="commands">
-      <div><dt><code>diff</code> and <code>review</code></dt><dd>What did this edit do to detection? Equivalent, broadened, narrowed or changed, with an event for each direction.</dd></div>
-      <div><dt><code>check</code></dt><dd>Can this rule fire at all, and does every selection matter?</dd></div>
-      <div><dt><code>overlap</code></dt><dd>Which rules duplicate others, or sit entirely inside them?</dd></div>
-      <div><dt><code>exclusions</code></dt><dd>Can a low-privilege process hide inside an exclusion, and at what level?</dd></div>
-      <div><dt><code>repair</code></dt><dd>Does this false-positive fix keep every detection, and what does it cost?</dd></div>
-      <div><dt><code>certify</code> and <code>verify</code></dt><dd>Can the proof be checked without trusting the solver?</dd></div>
-    </dl>
-  </div>
-</section>
-
-<section class="band" aria-labelledby="use-title">
-  <div class="wrap use-grid">
-    <div class="band-head">
-      <h2 id="use-title">Run it on your own rules</h2>
-      <p class="band-line">Python 3.10 or newer and one dependency, PyYAML. The release wheel is reproducible and carries a build attestation.</p>
-      <a class="text-link" href="https://github.com/DKtech-dev/RuleProof/blob/main/docs/guides/ci.md">Set it up in CI</a>
-    </div>
-    <div class="code-stack">
-    <div class="codeblock">
-      <p class="codeblock-name">Terminal</p>
-      <pre><code>python -m venv .venv
-.venv/bin/pip install \
-  https://github.com/DKtech-dev/RuleProof/releases/download/v{{version}}/ruleproof-{{version}}-py3-none-any.whl
-.venv/bin/ruleproof diff old.yml new.yml
-.venv/bin/ruleproof review --base origin/main --sarif &gt; ruleproof.sarif</code></pre>
-    </div>
-    <div class="codeblock">
-      <p class="codeblock-name">.github/workflows/ruleproof.yml, every pull request that touches a rule</p>
-      <pre><code>on:
-  pull_request:
-    paths: ['rules/**']
-jobs:
-  review:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with: { fetch-depth: 0, persist-credentials: false }
-      - uses: ./.github/actions/ruleproof
-        with:
-          ruleproof-spec: ./vendor/ruleproof-{{version}}-py3-none-any.whl
-          pathspec: rules</code></pre>
-    </div>
+      <div class="span-6 start-7 rp-faq-visual">{{faq_window}}</div>
     </div>
   </div>
 </section>

@@ -186,10 +186,30 @@ def favicon() -> str:
             '<circle cx="50" cy="50" r="5.4" fill="#52d7c1"/></svg>\n')
 
 
+_STYLE_RULES: dict = {}
+
+
+def inline_styles_to_classes(page: str, out: Path) -> str:
+    """The site's security policy forbids inline style attributes, so each one becomes a class whose
+    rule is written to assets/inline.css (one rule per distinct declaration list)."""
+    def tag(m):
+        t = m.group(0)
+        decl = html.unescape(re.search(r'\sstyle="([^"]*)"', t).group(1)).strip().rstrip(";")
+        name = "s-" + hashlib.sha256(decl.encode()).hexdigest()[:8]
+        _STYLE_RULES[name] = decl
+        t = re.sub(r'\sstyle="[^"]*"', "", t, count=1)
+        if re.search(r'\sclass="', t):
+            return re.sub(r'\sclass="([^"]*)"', lambda c: f' class="{c.group(1)} {name}"', t, count=1)
+        return re.sub(r"(/?>)$", f' class="{name}"\\1', t, count=1)
+    page = re.sub(r'<[a-zA-Z][^<>]*\sstyle="[^"]*"[^<>]*>', tag, page)
+    (out / "assets/inline.css").write_text("".join(f".{k}{{{v}}}\n" for k, v in sorted(_STYLE_RULES.items())))
+    return page
+
+
 def fingerprint_assets(out: Path) -> None:
     """Add ?v=<content hash> to every stylesheet and script reference. GitHub Pages lets browsers
     cache files for ten minutes under their plain names, so without this a new page could load
-    with an old stylesheet. Assets that reference other assets (site.css imports fonts.css, the
+    with an old stylesheet. Assets that reference other assets (theme.css imports fonts.css, the
     page scripts start engine-worker.js) are hashed after their references are rewritten."""
     assets = out / "assets"
     names = sorted(p.name for p in assets.iterdir() if p.suffix in (".css", ".js"))
@@ -259,11 +279,20 @@ def main() -> int:
     (out / "assets/specimens.json").write_text(json.dumps({s["key"]: {"verdict": s["verdict"]} for s in specs + [scope]}))
     commit = os.environ.get("GITHUB_SHA") or subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"],
                                                            capture_output=True, text=True).stdout.strip() or "unknown"
+    checks = [render.check_specimen(ex[k]) for k in ("dead", "swallowed", "inert", "healthy")]
+    outs = render.cli_outputs(engine_dir)
+    row1, row2 = render.bento_rows(outs)
+    moments = "\n".join(f'<link rel="modulepreload" href="assets/kit/moments/{m}">' for m in
+                        ("moments.js", "lib.js", "counter-rolls/moment.js"))
     values = dict(numbers(data, equiv), version=ver, site_url=SITE_URL, wheel_sha256=manifest["sha256"],
                   pyodide_version=PYODIDE_VERSION, build_commit=commit, build_commit_short=commit[:7],
-                  bench=render.bench(specs, ver), blindspots=render.blindspots(),
-                  derivation=render.derivation(specs[0], scope), ledger=render.ledger(data, equiv),
-                  relation_never=render.relation_svg("EMPTY", "No page in the set of pages at this address"))
+                  hero_window=render.hero_window(specs[0], ver), app_frame=render.app_frame(specs + [scope] + checks),
+                  steps=render.steps3(specs[0]), bento_row1=row1, bento_row2=row2,
+                  counters=render.counters(data, equiv), ledger_panel=render.ledger_panel(data, equiv),
+                  ci_panel=render.ci_panel(outs), faq_window=render.reason_window(scope),
+                  menu_relation=render.relation_svg("NARROWED", "A narrowing edit"),
+                  relation_never=render.relation_svg("EMPTY", "No page in the set of pages at this address"),
+                  bench="", blindspots="", derivation="", ledger=render.ledger(data, equiv))
     layout = (SRC / "_layout.html").read_text(encoding="utf-8")
     pages = []
     for page in sorted(SRC.glob("*.html")):
@@ -276,9 +305,12 @@ def main() -> int:
                            description=html.escape(meta.get("description", "")), path=meta.get("path", page.name),
                            scripts=scripts, content=fill(body, values))
         page_values["nav"] = nav or "page"
+        page_values["preloads"] = moments if meta.get("preloads") == "moments" else ""
+        page_values["nav_method"] = ""
+        page_values["doc"] = "" if nav == "home" else " doc"
         for item in ("playground", "evidence", "research"):
             page_values[f"nav_{item}"] = ' aria-current="page"' if nav == item else ""
-        rendered = fix_image_sizes(fill(layout, page_values), out)
+        rendered = inline_styles_to_classes(fix_image_sizes(fill(layout, page_values), out), out)
         if page.name == "404.html":   # served for missing paths at any depth: anchor relative links
             rendered = rendered.replace("<head>\n", '<head>\n<base href="/RuleProof/">\n', 1)
         if re.search(r"\{\{\w+\}\}", rendered):

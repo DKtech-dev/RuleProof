@@ -8,6 +8,25 @@
   engine gave the native verdict on 9,952 of 9,979 SigmaHQ history edits, left 27 undetermined on
   one side within the time budget, and contradicted none (`site/tests`).
 
+**Changed**
+- An undetermined witness replay now says which construct the replay matcher refused, for example
+  "witness replay was undecided: re combination", and certificate errors name the construct
+  outside the certificate fragment. The new `matcher.refusal()` gives that reason for any rule.
+- Website redesigned: one light theme, Schibsted Grotesk and JetBrains Mono (self-hosted, OFL),
+  every verdict, event and command output on the home page computed by the release wheel at build
+  time, and live editing of the examples with the in-browser engine. The figures, banner and
+  social preview use the same type and palette; the CHANGED colour is now crimson (#c92038),
+  chosen for separation from the other verdict colours under the three common colour-vision
+  deficiencies.
+
+**Testing**
+- Replay-matcher contract tests (`tests/test_matcher_contract.py`, `tests/test_matcher_refusals.py`)
+  pin every modifier, encoding, condition form and refusal reason, with expected values derived
+  independently of the matcher.
+- Every test now starts with RuleProof's module-level caches empty (`tests/conftest.py`). A cached
+  result could otherwise stand in for the code under test; mutation testing showed this happening
+  in workers forked from a process that had already run the suite.
+
 **Release integrity**
 - The 1.0.0rc3 wheel and sdist were rebuilt from the tag in CI, byte-identical to the published
   assets, and carry a GitHub build-provenance attestation (`gh attestation verify`). Release builds

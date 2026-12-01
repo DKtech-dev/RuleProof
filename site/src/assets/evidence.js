@@ -6,9 +6,9 @@
   // Colours come from the stylesheet's tokens, so charts and page share one palette.
   const css = getComputedStyle(document.documentElement);
   const tok = (name) => css.getPropertyValue(name).trim();
-  const INK = tok("--color-ink"), INK2 = tok("--color-muted"), GRID = tok("--color-rule"), NEUTRAL = tok("--color-faint"), BRAND = tok("--color-accent");
-  const ERR = tok("--color-err");
-  const VERDICT = { EQUIVALENT: tok("--color-eq"), BROADENED: tok("--color-broad"), NARROWED: tok("--color-narrow"), CHANGED: tok("--color-changed"), UNDETERMINED: tok("--color-und") };
+  const INK = tok("--p-ink"), INK2 = tok("--p-muted"), GRID = "#e1e7ea", NEUTRAL = "#7b8ba0", BRAND = tok("--p-accent");
+  const ERR = tok("--v-err");
+  const VERDICT = { EQUIVALENT: tok("--v-eq"), BROADENED: tok("--v-broad"), NARROWED: tok("--v-narrow"), CHANGED: tok("--v-changed"), UNDETERMINED: tok("--v-und") };
   const nf = new Intl.NumberFormat("en-US");
   const n = (x) => nf.format(x);
   const pc = (a, b) => (b ? (100 * a / b).toFixed(1) + "%" : "–");

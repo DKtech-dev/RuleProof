@@ -1,5 +1,5 @@
-Hepta Slab: Copyright 2018 The Hepta Slab Project Authors (https://github.com/mjlagattuta/Hepta-Slab)
-IBM Plex Sans and IBM Plex Mono: Copyright 2017 IBM Corp. (https://github.com/IBM/plex)
+Schibsted Grotesk: Copyright 2020 The Schibsted Grotesk Project Authors (https://github.com/schibsted/schibsted-grotesk)
+JetBrains Mono: Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
 STIX Two Math: Copyright 2001-2021 The STIX Fonts Project Authors (https://github.com/stipub/stixfonts)
 
 These fonts are subset (Latin; STIX Two Math to set and logic symbols) and served as WOFF2.

@@ -1,13 +1,4 @@
-/* Self-hosted (the site's CSP allows no other origin). Latin subsets; SIL Open Font License 1.1,
-   see fonts/OFL.txt. STIX Two Math supplies the set and logic symbols for every family. */
-@font-face { font-family: "Hepta Slab"; font-style: normal; font-weight: 1 900; font-display: swap;
-  src: url("fonts/HeptaSlab.woff2") format("woff2"); }
-@font-face { font-family: "IBM Plex Sans"; font-style: normal; font-weight: 400 600; font-display: swap;
-  src: url("fonts/IBMPlexSans.woff2") format("woff2"); }
-@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 400; font-display: swap;
-  src: url("fonts/IBMPlexMono-400.woff2") format("woff2"); }
-@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 500; font-display: swap;
-  src: url("fonts/IBMPlexMono-500.woff2") format("woff2"); }
-@font-face { font-family: "RP Math"; font-style: normal; font-weight: 300 700; font-display: swap;
-  src: url("fonts/STIXTwoMath-subset.woff2") format("woff2");
-  unicode-range: U+00AC, U+00D7, U+2190-21FF, U+2200-22FF, U+27E6-27E7; }
+/* Self-hosted: the site's security policy allows no other origin. SIL Open Font License 1.1 (fonts/OFL.txt). */
+@font-face { font-family: "Schibsted Grotesk"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("fonts/SchibstedGrotesk-var.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 400 500; font-display: swap; src: url("fonts/JetBrainsMono-var.woff2") format("woff2"); }
+@font-face { font-family: "RP Math"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("fonts/STIXTwoMath-subset.woff2") format("woff2"); unicode-range: U+00AC, U+00D7, U+2190-21FF, U+2200-22FF, U+27E6-27E7; }

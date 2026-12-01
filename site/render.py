@@ -145,6 +145,12 @@ def relation_svg(verdict, title):
                 '<text class="pt-label" x="66" y="138" text-anchor="middle">lost</text>'
                 '<circle class="pt-gain" cx="274" cy="112" r="7"/>'
                 '<text class="pt-label" x="274" y="138" text-anchor="middle">gained</text>')
+    elif verdict == "FIRES":
+        body = ('<ellipse class="set-new" cx="170" cy="108" rx="120" ry="64"/><text class="set-label new" x="170" y="92" text-anchor="middle">rule</text>'
+                '<circle class="pt-gain" cx="170" cy="118" r="7"/><text class="pt-label" x="170" y="144" text-anchor="middle">an event that fires it</text>')
+    elif verdict == "NEVER":
+        body = ('<text class="rel" x="170" y="104" text-anchor="middle">rule = ∅</text>'
+                '<text class="pt-label" x="170" y="128" text-anchor="middle">no event satisfies the condition</text>')
     elif verdict == "EMPTY":
         body = ('<text class="rel" x="170" y="104" text-anchor="middle">pages = ∅</text>'
                 '<text class="pt-label" x="170" y="128" text-anchor="middle">nothing matches this address</text>')
@@ -327,3 +333,254 @@ def ledger(data, equiv):
                    f'<td class="num">{k:,}</td><td class="num zero">{z}</td></tr>' for n, w, k, z in rows)
     return ('<table class="ledger"><thead><tr><th scope="col">Check</th><th scope="col" class="num">Agreed</th>'
             f'<th scope="col" class="num">Contradicted</th></tr></thead><tbody>{body}</tbody></table>')
+
+
+# ==================================================================================================
+# The redesigned home page (design system: one section per screen, the product's own window).
+# ==================================================================================================
+def check_specimen(example):
+    """Run `check` on one rule, natively, and keep what the page shows."""
+    import time
+    clear_caches()
+    a = example["a"]
+    out = analyses.check(_rule(a, "rule.yml"), {"deadline": time.monotonic() + BUDGET})
+    r = out["rule_satisfiable"]
+    spec = {"key": example["key"], "label": example["label"], "mode": "check", "files": example.get("files", ["rule.yml"]),
+            "a": a, "status": r["status"], "reasons": r.get("reasons", []),
+            "dead": out.get("unsatisfiable_identifiers", []), "redundant": out.get("redundant_identifiers", {})}
+    if r.get("witness") is not None:
+        spec["witness"] = r["witness"]
+        spec["replay"] = _replay(a, r["witness"])
+    if r["status"] == "UNSAT":
+        header = _certify([("rule.yml", a)], "unsat")
+        spec["certificate"] = {"claim": "unsat", "schema": header["schema"], "sha256": header["rule_sha256"], "verified": True}
+    spec["verdict"] = {"SAT": "FIRES", "UNSAT": "NEVER", "UNKNOWN": "UNDETERMINED"}[r["status"]]
+    return spec
+
+
+CHECK_WORD = {"FIRES": "Can fire", "NEVER": "Never fires", "UNDETERMINED": "Undetermined"}
+CHECK_CLASS = {"FIRES": "BROADENED", "NEVER": "NARROWED", "UNDETERMINED": "UNDETERMINED"}
+CHECK_LINE = {"FIRES": "At least one event matches; the example was replayed by the separate matcher.",
+              "NEVER": "Proved: no event satisfies the condition. The rule is dead.",
+              "UNDETERMINED": "Not decided; the reason is reported."}
+REDUNDANCY = {"both": "never affects whether the rule matches", "true": "is implied by the rest of the condition",
+              "false": "is covered by the rest of the condition"}
+
+
+def word_of(spec):
+    return CHECK_WORD[spec["verdict"]] if spec.get("mode") == "check" else spec["verdict"].capitalize()
+
+
+def cls_of(spec):
+    return CHECK_CLASS[spec["verdict"]] if spec.get("mode") == "check" else spec["verdict"]
+
+
+def relation_any(spec):
+    v = spec["verdict"]
+    if spec.get("mode") == "check":
+        return relation_svg({"FIRES": "FIRES", "NEVER": "NEVER", "UNDETERMINED": "UNDETERMINED"}[v], CHECK_WORD[v])
+    return relation_svg(v, "Events matched by the old and the new version: " + v.lower())
+
+
+def chip(spec):
+    return f'<span class="rp-chip rp-chip--{cls_of(spec)}">{e(word_of(spec))}</span>'
+
+
+def yaml_single(text):
+    out = []
+    for line in text.rstrip("\n").split("\n"):
+        m = re.match(r"^(\s*-?\s*)([^:'\"#]+?)(:)(.*)$", line)
+        body = (e(m.group(1)) + '<span class="k">' + e(m.group(2)) + "</span>" + e(m.group(3)) + e(m.group(4))) if m else e(line)
+        out.append(f'<span class="ln">{body or " "}</span>')
+    return "".join(out)
+
+
+def hero_window(spec, version):
+    """The hero's picture: RuleProof's own window on the narrowed edit, and the float card."""
+    old_name, new_name = spec["files"]
+    w = spec["directions"]["lost_detections"]["witness"]
+    return f'''<div class="hero__media rp-hero-media span-6 start-7">
+  <div class="ui ui-panel ui-win rp-win" role="img" aria-label="RuleProof comparing {e(old_name)} with {e(new_name)}: narrowed, with the lost event">
+    <div class="ui-win__bar"><span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="ui-win__crumb">ruleproof diff <i>/</i> <b>{e(old_name)}</b> <i>to</i> <b>{e(new_name)}</b></span></div>
+    <div class="rp-win__body">
+      <pre class="yaml rp-yaml--tight">{yaml_lines(spec["a"], spec["b"], "old")}</pre>
+      <pre class="yaml rp-yaml--tight">{yaml_lines(spec["b"], spec["a"], "new")}</pre>
+      <div class="rp-win__verdict"><span class="rp-verdict v-{spec["verdict"]}">{e(word_of(spec))}</span><span class="rp-win__line">{e(VERDICT_LINE[spec["verdict"]])}</span></div>
+    </div>
+  </div>
+  <div class="ly-float rp-float">
+    <div class="ly-float__row"><span class="ly-live">Lost event</span><span>replayed by the matcher</span></div>
+    <div class="ly-float__title rp-float__event">{e(", ".join(f"{k} {json.dumps(v)}" for k, v in sorted(w.items())))}</div>
+  </div>
+</div>'''
+
+
+def reason_window(spec):
+    """The FAQ's picture: RuleProof's window on the log-source edit, undetermined with its reason."""
+    old_name, new_name = spec["files"]
+    lc = spec.get("logsource_change") or {}
+    before, after = (lc.get("before") or {}).get("category"), (lc.get("after") or {}).get("category")
+    logic = str(lc.get("detection_logic", "")).lower()
+    return f'''<div class="ui ui-panel ui-win rp-reason-win" role="img" aria-label="RuleProof comparing {e(old_name)} with {e(new_name)}: undetermined, because the log source changed">
+  <div class="ui-win__bar"><span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="ui-win__crumb">ruleproof diff <i>/</i> <b>{e(old_name)}</b> <i>to</i> <b>{e(new_name)}</b></span></div>
+  <pre class="yaml rp-yaml--tight">{yaml_lines(spec["a"], spec["b"], "old")}</pre>
+  <pre class="yaml rp-yaml--tight">{yaml_lines(spec["b"], spec["a"], "new")}</pre>
+  <div class="rp-reason">
+    <p class="rp-verdict v-UNDETERMINED">{e(word_of(spec))}</p>
+    <table class="kv"><tbody><tr><td>Reason</td><td>log source changed</td></tr><tr><td>Before</td><td>{e(before)}</td></tr><tr><td>After</td><td>{e(after)}</td></tr><tr><td>Logic alone</td><td>{e(logic)}</td></tr><tr><td>Counted as a pass</td><td>never</td></tr></tbody></table>
+  </div>
+</div>'''
+
+
+def open_pane(spec, first):
+    hidden = "" if first else " hidden"
+    if spec.get("mode") == "check":
+        rules = f'<figure class="rule-pane"><figcaption><b>{e(spec["files"][0])}</b><span>rule</span></figcaption><pre class="yaml" data-side="old">{yaml_single(spec["a"])}</pre></figure>'
+        detail = []
+        if spec.get("witness") is not None:
+            detail.append(f'<div class="witness"><p class="witness-title">An event that fires it</p>{kv(event_rows(spec["witness"]))}'
+                          f'<p class="replay"><span>{YES}Replayed by the separate matcher</span></p></div>')
+        finds = [f"<li><code>{e(n)}</code> can never match any event</li>" for n in spec["dead"]]
+        finds += [f"<li><code>{e(n)}</code> {e(REDUNDANCY.get(h, h))}</li>" for n, h in spec["redundant"].items()]
+        if finds:
+            detail.append('<div class="witness"><p class="witness-title">Selections</p><ul class="rp-finds">' + "".join(finds) + "</ul></div>")
+        cert = '<span>Certificate for <code>unsat</code> verified by the separate checker</span>' if spec.get("certificate") else ""
+        line = CHECK_LINE[spec["verdict"]]
+    else:
+        old_name, new_name = spec["files"]
+        rules = (f'<figure class="rule-pane"><figcaption><b>{e(old_name)}</b><span>before</span></figcaption><pre class="yaml" data-side="old">{yaml_lines(spec["a"], spec["b"], "old")}</pre></figure>'
+                 f'<figure class="rule-pane"><figcaption><b>{e(new_name)}</b><span>after</span></figcaption><pre class="yaml" data-side="new">{yaml_lines(spec["b"], spec["a"], "new")}</pre></figure>')
+        detail = [witness_block(spec)]
+        if spec.get("logsource_change"):
+            lc = spec["logsource_change"]
+            detail.append(f'<div class="witness"><p class="witness-title">Log source changed</p><p class="rp-small">From {e((lc.get("before") or {}).get("category"))} to {e((lc.get("after") or {}).get("category"))}; comparing them needs a field mapping. The detection logic alone is {e(str(lc.get("detection_logic", "")).lower())}.</p></div>')
+        c = spec.get("certificate")
+        cert = f'<span>Certificate for <code>{c["claim"]}</code> verified by the separate checker</span>' if c else ""
+        line = VERDICT_LINE[spec["verdict"]]
+    return f'''<div class="rp-open" id="open-{spec["key"]}" data-key="{spec["key"]}" data-mode="{spec.get("mode", "diff")}"{hidden}>
+  <div class="rp-open__rules">{rules}</div>
+  <div class="rp-open__result">
+    <p class="rp-verdict v-{cls_of(spec)}">{e(word_of(spec))}</p>
+    <p class="rp-line">{e(line)}</p>
+    {relation_any(spec)}
+    {"".join(detail)}
+    <div class="spec-foot">{cert}<a class="rp-more" href="playground.html#{spec["key"]}">Open in the playground</a></div>
+  </div>
+</div>'''
+
+
+def app_frame(specs):
+    rows = []
+    for i, s in enumerate(specs):
+        files = " and ".join(s["files"]) if s.get("mode") != "check" else s["files"][0]
+        kind = "Check" if s.get("mode") == "check" else "Compare"
+        rows.append(f'<li class="ui-win__row rp-row" data-row><button type="button" class="rp-row__btn" data-open="{s["key"]}" aria-controls="open-{s["key"]}" aria-pressed="{"true" if i == 0 else "false"}">'
+                    f'<span class="ui-win__who">{e(s["label"])}</span><span class="ui-win__sub">{e(kind)}: {e(files)}</span>{chip(s)}</button></li>')
+    return f'''<div class="ui app fill rp-app" role="group" aria-label="Nine example rules and edits, each analysed by RuleProof {e('')}">
+  <div class="app__pane app__pane--list">
+    <div class="ui ui-panel ui-win">
+      <div class="ui-win__bar"><span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="ui-win__crumb">RuleProof <i>/</i> <b>Examples</b></span></div>
+      <div class="ui-win__main"><div class="ui-win__cols" aria-hidden="true"><span>Edit</span><span>Verdict</span></div>
+        <ul class="ui-win__rows">{"".join(rows)}</ul></div>
+    </div>
+  </div>
+  <div class="app__pane app__pane--open" data-bench>{"".join(open_pane(s, i == 0) for i, s in enumerate(specs))}
+    <div class="bench-live" data-live hidden><p class="live-status" data-live-status>Edit the rules and the engine in your browser recomputes the verdict.</p>
+      <button class="btn btn--secondary rp-btn-small" type="button" data-live-start>Edit these rules</button></div>
+  </div>
+</div>'''
+
+
+def steps3(spec):
+    lost, new = spec["directions"]["lost_detections"], spec["directions"]["new_matches"]
+    word = {"SAT": "an event exists", "UNSAT": "refuted, none exists", "UNKNOWN": "not decided"}
+    c = spec["certificate"]
+    cards = [
+        ("Decide the rule edit both ways", "Two queries settle any edit: what the old rule matches and the new one misses, and the reverse.",
+         kv([("Old matches, new misses", f'<span class="status-word">{lost["status"]}</span> {word[lost["status"]]}'),
+             ("New matches, old missed", f'<span class="status-word">{new["status"]}</span> {word[new["status"]]}'),
+             ("Verdict", f'<span class="rp-verdict-inline v-{spec["verdict"]}">{spec["verdict"].capitalize()}</span>')])),
+        ("Replay the event on both rules", "A matcher written separately from the solver runs the example on both rules.",
+         kv(event_rows(lost["witness"])) + replay_line(lost["replay"])),
+        ("Certify the rule refutation", "The proof is bound to the rule bytes and checked without the solver.",
+         kv([("Claim", f'<code>{c["claim"]}</code>'), ("Rules", e(" then ".join(c["order"]))),
+             ("SHA-256", "<br>".join(e(h[:20]) + "…" for h in c["sha256"])), ("Checked", f"{YES} verified")])),
+    ]
+    out = []
+    for i, (t, p, body) in enumerate(cards):
+        out.append(f'<article class="card card--row card--open span-4"><span class="step-num">{i + 1}</span><h3>{e(t)}</h3><p>{e(p)}</p>'
+                   f'<div class="panel rp-panel"><div class="stage stage--fade-b"><div class="at-corner to-edge rp-at"><div class="ui ui-panel rp-term-card"><div class="rp-panel__body">{body}</div></div></div></div></div></article>')
+    return "".join(out)
+
+
+def cli_outputs(engine_dir):
+    """Real command-line output for the feature cards, captured from the release wheel at build time."""
+    import subprocess
+    env = dict(os.environ, PYTHONPATH=str(engine_dir), COLUMNS="96", PYTHONIOENCODING="utf-8")
+    runs = {
+        "check": ["check", "examples/comparison/inert_alternatives.yml"],
+        "overlap": ["overlap", "examples/overlap"],
+        "exclusions": ["exclusions", "examples/rule_vss.yml"],
+        "repair": ["repair", "examples/repair/raw_disk.yml", "--benign", "examples/repair/benign.jsonl"],
+        "dead": ["check", "examples/comparison/dead_rule.yml"],
+        "diff": ["diff", "examples/rule_v1.yml", "examples/rule_v2.yml"],
+    }
+    out = {}
+    for key, args in runs.items():
+        r = subprocess.run([sys.executable, "-m", "ruleproof", *args], cwd=ROOT, env=env, capture_output=True, text=True, timeout=300)
+        lines = [ln.rstrip() for ln in r.stdout.splitlines() if ln.strip()]
+        out[key] = {"cmd": "ruleproof " + " ".join(a.split("/")[-1] if a.startswith("examples/") else a for a in args), "lines": lines, "code": r.returncode}
+    return out
+
+
+def terminal(out, max_lines=7):
+    lines = out["lines"][:max_lines]
+    body = "\n".join(e(l) for l in lines)
+    return f'<pre class="rp-term"><span class="rp-term__cmd">$ {e(out["cmd"])}</span>\n{body}</pre>'
+
+
+def panel_terminal(out, max_lines=7):
+    """Real command output as a white terminal window on the card's lit panel, cut by its edge."""
+    return ('<div class="stage stage--fade-b"><div class="at-corner to-edge rp-at">'
+            f'<div class="ui ui-panel rp-term-card"><div class="rp-term-card__bar"><span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>Terminal</div>'
+            f'{terminal(out, max_lines)}</div></div></div>')
+
+
+def bento_rows(outs):
+    small = [("Duplicate rule report", "Proven duplicates and rules contained in others.", "overlap"),
+             ("Rule exclusions an attacker can enter", "The lowest privilege that can hide inside a filter.", "exclusions"),
+             ("Rule filter repairs, proven", "A narrowed filter, checked against every event.", "repair"),
+             ("Dead rule certificate", "A condition no event can satisfy, with a certificate.", "dead")]
+    card = lambda t, p, k, n, w=4: (f'<article class="card card--row card--open span-{w}"><h3>{e(t)}</h3><p>{e(p)}</p>'
+                               f'<div class="panel rp-panel">{panel_terminal(outs[k], n)}</div></article>')
+    wide = (f'<article class="card card--row card--open span-6"><h3>Rule selections that never matter</h3>'
+            f'<p>RuleProof checks each selection of a rule and proves which ones cannot change the result.</p>'
+            f'<div class="panel rp-panel">{panel_terminal(outs["check"], 9)}</div></article>')
+    return wide + card(*small[0], 8, 6), "".join(card(*x, 8) for x in small[1:])
+
+
+def ledger_panel(data, equiv):
+    return ('<div class="ui ui-panel ui-win rp-ledger-win"><div class="ui-win__bar"><span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>'
+            '<span class="ui-win__crumb">validation-confirmatory.json <i>/</i> <b>checks</b></span></div>'
+            f'<div class="rp-ledger-body">{ledger(data, equiv)}</div></div>')
+
+
+def ci_panel(outs):
+    wf = (ROOT / "integrations/examples/detection-repo-workflow.yml").read_text(encoding="utf-8")
+    keep = [ln for ln in wf.splitlines() if ln.strip() and not ln.startswith("#")]
+    return ('<div class="ui ui-panel ui-win rp-term-win"><div class="ui-win__bar"><span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>'
+            '<span class="ui-win__crumb">.github/workflows/<b>ruleproof.yml</b></span></div>'
+            f'<pre class="rp-term rp-term--light">{e(chr(10).join(keep[:12]))}</pre>'
+            f'<div class="rp-term-sep">The annotation it writes on the pull request</div>{terminal(outs["diff"], 3)}</div>')
+
+
+def counters(data, equiv):
+    h, r = data["history"], data["rsac_holdout"]["ruleproof"]
+    decided = sum(v for k, v in h["verdicts"].items() if k != "UNDETERMINED")
+    items = [(f'{h["detection_edits"]:,}', "SigmaHQ edits that changed detection"),
+             (f'{100 * decided / h["detection_edits"]:.1f}%', "of them decided over every event"),
+             (f'{r["correct_definitive_strict"]:,} of {r["definitive"]:,}', "definitive answers right on unseen items"),
+             (f'{equiv["pairs"]:,}', "edits where the browser engine matched native")]
+    return ('<div class="stats rp-stats" data-moment="counter-rolls">' +
+            "".join(f'<div class="stat"><p class="t-stat">{e(v)}</p><p class="t-small muted">{e(t)}</p></div>' for v, t in items) + "</div>")
+
