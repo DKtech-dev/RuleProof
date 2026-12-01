@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="520" viewBox="0 0 960 520" role="img" aria-label="How a RuleProof answer is produced and checked, at run time and in validation" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#8a98aa"/></marker>
+    <marker id="t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#0f766e"/></marker>
+  </defs>
+  <rect x="0.5" y="0.5" width="959" height="519" rx="14" fill="#ffffff" stroke="#dde3ea"/>
+  <text x="28" y="30" font-size="10.5" font-weight="700" fill="#0f766e">VERIFICATION</text>
+  <text x="28" y="52" font-size="17" font-weight="650" fill="#0f1f35">From a question to an answer you can check</text>
+  <text x="28" y="72" font-size="12" fill="#5a6b80">Top: what every run does. Bottom: what the 1.0.0rc3 validation checked in addition, with separately written tools.</text>
+
+  <!-- run time -->
+  <text x="28" y="104" font-size="10.5" font-weight="700" fill="#8a98aa" letter-spacing="0.5">EVERY RUN</text>
+  <g font-size="12.5">
+    <rect x="28" y="116" width="150" height="62" rx="10" fill="#f5f7fa" stroke="#dde3ea"/>
+    <text x="103" y="142" text-anchor="middle" font-weight="650" fill="#0f1f35">Question</text>
+    <text x="103" y="161" text-anchor="middle" font-size="11.5" fill="#5a6b80">A ∧ ¬B satisfiable?</text>
+
+    <rect x="214" y="116" width="170" height="62" rx="10" fill="#eef2f7" stroke="#0f1f35"/>
+    <text x="299" y="142" text-anchor="middle" font-weight="650" fill="#0f1f35">Decision engine</text>
+    <text x="299" y="161" text-anchor="middle" font-size="11.5" fill="#5a6b80">DPLL + automata product</text>
+    <path d="M178 147 H210" stroke="#8a98aa" stroke-width="1.6" marker-end="url(#a)"/>
+
+    <!-- SAT branch -->
+    <path d="M384 136 C410 136 412 124 436 124" stroke="#8a98aa" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+    <text x="398" y="120" font-size="11" fill="#5a6b80">SAT</text>
+    <rect x="440" y="96" width="170" height="56" rx="10" fill="#f5f7fa" stroke="#dde3ea"/>
+    <text x="525" y="119" text-anchor="middle" font-weight="650" fill="#0f1f35">Witness event</text>
+    <text x="525" y="137" text-anchor="middle" font-size="11.5" fill="#5a6b80">a concrete flat event</text>
+    <rect x="640" y="96" width="196" height="56" rx="10" fill="#e3f3ef" stroke="#0f766e"/>
+    <text x="738" y="119" text-anchor="middle" font-weight="650" fill="#0f1f35">Replay matcher</text>
+    <text x="738" y="137" text-anchor="middle" font-size="11.5" fill="#3d5f58">written separately from the solver</text>
+    <path d="M610 124 H636" stroke="#0f766e" stroke-width="1.6" marker-end="url(#t)"/>
+    <text x="852" y="129" font-size="11.5" font-weight="700" fill="#b7791f">WITNESSED</text>
+
+    <!-- UNSAT branch -->
+    <path d="M384 158 C410 158 412 172 436 172" stroke="#8a98aa" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+    <text x="392" y="186" font-size="11" fill="#5a6b80">UNSAT</text>
+    <rect x="440" y="166" width="170" height="56" rx="10" fill="#f5f7fa" stroke="#dde3ea"/>
+    <text x="525" y="189" text-anchor="middle" font-weight="650" fill="#0f1f35">Refutation</text>
+    <text x="525" y="207" text-anchor="middle" font-size="11.5" fill="#5a6b80">optionally a JSON certificate</text>
+    <rect x="640" y="166" width="196" height="56" rx="10" fill="#e3f3ef" stroke="#0f766e"/>
+    <text x="738" y="189" text-anchor="middle" font-weight="650" fill="#0f1f35">Certificate checker</text>
+    <text x="738" y="207" text-anchor="middle" font-size="11.5" fill="#3d5f58">re-derives leaves, no solver</text>
+    <path d="M610 194 H636" stroke="#0f766e" stroke-width="1.6" marker-end="url(#t)"/>
+    <text x="852" y="191" font-size="11.5" font-weight="700" fill="#0f766e">PROVEN</text>
+    <text x="852" y="207" font-size="11.5" font-weight="700" fill="#0f766e">CERTIFIED</text>
+
+    <!-- undetermined -->
+    <path d="M299 178 V238 H436" stroke="#8a98aa" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+    <text x="290" y="222" font-size="11" fill="#5a6b80" text-anchor="end">budget or</text><text x="290" y="236" font-size="11" fill="#5a6b80" text-anchor="end">unsupported construct</text>
+    <rect x="440" y="236" width="396" height="30" rx="8" fill="#f5f7fa" stroke="#dde3ea" stroke-dasharray="4 3"/>
+    <text x="453" y="255" font-size="11.5" fill="#5a6b80">reported as undetermined with its reason; never counted as a pass</text>
+    <text x="852" y="255" font-size="11.5" font-weight="700" fill="#b42318">UNDETERMINED</text>
+  </g>
+
+  <!-- validation -->
+  <line x1="28" y1="292" x2="932" y2="292" stroke="#e8edf3"/>
+  <text x="28" y="318" font-size="10.5" font-weight="700" fill="#8a98aa" letter-spacing="0.5">VALIDATION OF 1.0.0rc3 · CONFIRMATORY RUNS AT ONE FROZEN COMMIT</text>
+  <g font-size="12.5">
+    <rect x="28" y="332" width="210" height="80" rx="10" fill="#ffffff" stroke="#0f766e"/>
+    <text x="42" y="356" font-weight="650" fill="#0f1f35">Separately written oracle</text>
+    <text x="42" y="375" font-size="11.5" fill="#5a6b80">own parser, folding, Z3 and cvc5</text>
+    <text x="42" y="398" font-size="11.5" fill="#0f766e" font-weight="600">0 clashes on 9,979 edits</text>
+
+    <rect x="254" y="332" width="210" height="80" rx="10" fill="#ffffff" stroke="#0f766e"/>
+    <text x="268" y="356" font-weight="650" fill="#0f1f35">Second certificate checker</text>
+    <text x="268" y="375" font-size="11.5" fill="#5a6b80">no code shared with RuleProof</text>
+    <text x="268" y="398" font-size="11.5" fill="#0f766e" font-weight="600">1,233 forgeries rejected</text>
+
+    <rect x="480" y="332" width="210" height="80" rx="10" fill="#ffffff" stroke="#0f766e"/>
+    <text x="494" y="356" font-weight="650" fill="#0f1f35">Z3 on the same formulas</text>
+    <text x="494" y="375" font-size="11.5" fill="#5a6b80">every refutation of a verdict</text>
+    <text x="494" y="398" font-size="11.5" fill="#0f766e" font-weight="600">0 of 7,254 contradicted</text>
+
+    <rect x="706" y="332" width="226" height="80" rx="10" fill="#ffffff" stroke="#0f766e"/>
+    <text x="720" y="356" font-weight="650" fill="#0f1f35">RSigma (Rust engine)</text>
+    <text x="720" y="375" font-size="11.5" fill="#5a6b80">fires on RuleProof's witnesses</text>
+    <text x="720" y="398" font-size="11.5" fill="#0f766e" font-weight="600">3,125 of 3,125 corpus rules</text>
+
+    <rect x="28" y="428" width="904" height="62" rx="10" fill="#f5f7fa" stroke="#dde3ea"/>
+    <text x="42" y="452" font-weight="650" fill="#0f1f35">Held-out benchmark (RSAC)</text>
+    <text x="42" y="472" font-size="11.5" fill="#5a6b80">794 items scored by the benchmark's own reference model: 694 definitive answers, 0 wrong, every witness valid,</text>
+    <text x="42" y="487" font-size="11.5" fill="#5a6b80">and abstention on all 62 unsupported constructs.</text>
+  </g>
+  <text x="28" y="510" font-size="11" fill="#8a98aa">All numbers: docs/validation-confirmatory.md, generated from the recorded runs.</text>
+</svg>
