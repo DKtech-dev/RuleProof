@@ -58,7 +58,7 @@ new rules inside `review`.
 | Full test suite on CPython 3.10, 3.11, 3.12, 3.13 and 3.14 | See [benchmarks](benchmarks.md#tests). 1.0.0rc3: passed on Linux with 3.10–3.15 (pySigma extras on 3.11–3.14) and on Windows (CPython 3.13.1 under Wine: 1,758 passed, 4 POSIX-only skips) |
 | Confirmatory validation at a frozen commit | 1.0.0rc3: done under a protocol written before the runs; 0 contradictions with Z3, the separately written oracle and both certificate checkers; 0 incorrect answers on the RSAC holdout ([results](validation-confirmatory.md)) |
 | Release analysis identical to the frozen analysis | 1.0.0rc3: the only source changes after the frozen commit are CLI input/output hardening; E1 and E11–E14 rerun at the release commit with identical verdicts |
-| Independent reviews | 1.0.0rc3: two automated adversarial reviews (scientific; production and security), recorded with responses. Not human review |
+| Adversarial reviews | 1.0.0rc3: two automated reviews, of the evaluation and of production readiness and security; every code finding is fixed with a regression test (`tests/test_hardening.py`). Not human review |
 | Differential harnesses (pipeline, indexed, regex, certificate, malformed input) | Passed: no counterexample, no accepted forgery |
 | Pinned SigmaHQ corpus sweep and per-rule comparison with the previous release | Passed: 0 contradictions, 0 decided-verdict changes, 10 timeouts (22 in 1.0.0rc1) |
 | Regression-event agreement | Passed: 442 of 447, 0 definitive disagreements |

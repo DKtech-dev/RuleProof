@@ -30,5 +30,8 @@ python -m venv .venv && .venv/bin/pip install -e '.[test,xcheck]'
 - **Documentation claims need a measurement.** If a number goes into the README, the run that
   produced it goes into [docs/benchmarks.md](docs/benchmarks.md).
 
-Run `python scripts/check_links.py` after moving documents. Run `python scripts/render_figures.py`
-after changing `docs/assets/benchmarks.json`.
+Run `python scripts/check_links.py` after moving documents and `python scripts/check_claims.py`
+after changing a published number. Figures are generated, never edited: `scripts/render_figures.py`
+renders the earlier benchmarks and `scripts/render_validation_figures.py` the 1.0.0rc3 validation
+charts. The separately written oracle in `independent/oracle` has its own test suite
+(`python -m pytest -q tests` in that directory); it must not import RuleProof.

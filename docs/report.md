@@ -255,8 +255,7 @@ single-rule check about 0.25 seconds; a certificate verifies in milliseconds at 
 - Exclusion findings are relative to a threat profile; the default bounds refute path-based
   exclusions only at PRIV and above.
 - Benign impact describes the hosts measured; it does not predict another estate.
-- The adversarial reviews were automated and used the same kind of tooling as the
-  implementation; no external human review has taken place.
+- The adversarial reviews were automated; no external human review has taken place.
 
 ## 10. Reproducibility and responsible use
 
