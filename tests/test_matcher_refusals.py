@@ -150,3 +150,7 @@ def test_a_keyword_does_not_hide_a_refusal_later_in_the_same_list():
 def test_other_errors_are_reported_with_their_type():
     reason = matcher.refusal(rule({"F|cidr": "999.1.1.1/8"}))
     assert reason.startswith("ValueError: ") and "999.1.1.1/8" in reason
+
+
+def test_a_rule_value_that_is_a_mapping_is_refused_with_its_reason():
+    assert matcher.refusal(rule({"F": {"nested": 1}})) == "event or rule scalar type"

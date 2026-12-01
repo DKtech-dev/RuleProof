@@ -38,6 +38,9 @@
 - Replay-matcher contract tests (`tests/test_matcher_contract.py`, `tests/test_matcher_refusals.py`)
   pin every modifier, encoding, condition form and refusal reason, with expected values derived
   independently of the matcher.
+- Mutation testing of the replay matcher (`docs/mutation-testing.md`): 1,198 mutants, every one
+  executed; raw score 96.6% (1,157 killed or timed out), adjusted 100% after 41 mutants shown to
+  be equivalent or unobservable, each with its reason.
 - Every test now starts with RuleProof's module-level caches empty (`tests/conftest.py`). A cached
   result could otherwise stand in for the code under test; mutation testing showed this happening
   in workers forked from a process that had already run the suite.

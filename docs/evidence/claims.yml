@@ -302,3 +302,16 @@
     results: [docs/evidence/e19-commit-disclosure.json, docs/benchmarks.md]
   reproduce: experiments/exp_commit_disclosure.py --history e18-history.jsonl --sigma /tmp/sigma --out /tmp/e19.json
   limitations: Keyword patterns over whole messages, not a judgement of intent; 13.0% of equivalent edits also match the reduction pattern.
+
+- id: C-mutation-score
+  claim: >-
+    Of 1,198 mutants of the replay matcher, 1,157 are killed or time out (96.6%); the other 41 are
+    equivalent or unobservable, each classified with its reason.
+  class: empirically-supported
+  values: ["1,198", "1,157", "96.6"]
+  appears_in: [README.md, docs/mutation-testing.md]
+  evidence:
+    implementation: [src/ruleproof/matcher.py, tests/test_matcher_contract.py, tests/test_matcher_refusals.py, tests/conftest.py]
+    results: [docs/mutation-testing.md]
+  reproduce: mutmut run --max-children 4 (paths_to_mutate=src/ruleproof/matcher.py)
+  limitations: One file; scores depend on mutmut's operators; equivalence is argued per mutant, not proved mechanically.

@@ -218,6 +218,10 @@ sigma-blindspot does not compare rules or versions.
 Each optimisation is an exact rewrite: disabling one never contradicts an answer; it costs time,
 and under the same budget some answers then time out.
 
+**Mutation testing.** Of 1,198 mutants of the replay matcher, 1,157 are killed or time out
+(96.6%), and each of the other 41 is shown to be equivalent or unobservable
+([accounting](docs/mutation-testing.md)).
+
 **Platforms.** The test suite (1,789 tests) passes in hosted CI on Linux with Python 3.10 to 3.14
 and on Windows and macOS (CPython 3.13), and locally on Python 3.15; the optional pySigma integrations need Python 3.11 to 3.14.
 

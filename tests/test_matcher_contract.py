@@ -264,3 +264,34 @@ def test_base64_of_text_that_starts_with_a_byte_order_mark_character_stays_utf8(
     value = "﻿cmd"
     assert ev({"F|base64": value}, {"F": b64(value.encode("utf-8"))}) is True
     assert ev({"F|base64": value}, {"F": b64(b"\xff\xfe" + b"cmd")}) is False
+
+
+# --- fourth round: exact base64offset fragments, identifier spelling, refused search keys ------------
+def pysigma_base64offset(value: str):
+    # pySigma's construction (sigma/modifiers.py): encode at the three byte offsets after padding with
+    # spaces, then drop the characters the padding or the following bytes influence.
+    out = []
+    for i in range(3):
+        enc = b64((" " * i + value).encode("utf-8"))
+        start, end = (0, 2, 3)[i], (0, 3, 2)[(len(value) + i) % 3]
+        out.append(enc[start:len(enc) - end])
+    return out
+
+
+@pytest.mark.parametrize("value", ["a", "ab", "ping", "/bin/bash", "abcdefg", "powershell -enc", "x" * 13])
+def test_base64offset_fragments_equal_pysigmas_exactly(value):
+    pats = matcher._value_patterns(("base64offset",), value)
+    got = ["".join(t for t in p[1]) for p in pats]
+    # matching is case-insensitive unless the rule says |cased, so the fragments are compared folded
+    assert got == [f.lower() for f in pysigma_base64offset(value)]
+
+
+def test_identifiers_may_use_capital_letters():
+    doc = {"detection": {"Selection": {"F": "a"}, "condition": "Selection"}}
+    assert matcher.evaluate(doc, {"F": "a"}) is True
+    assert matcher.evaluate(doc, {"F": "b"}) is False
+
+
+def test_a_search_key_that_is_not_an_identifier_makes_the_rule_undecided():
+    doc = {"detection": {"sel": {"F": "a"}, "bad key": {"F": "b"}, "condition": "sel"}}
+    assert matcher.evaluate(doc, {"F": "a"}) is None
