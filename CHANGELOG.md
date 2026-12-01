@@ -1,10 +1,29 @@
 # Changelog
 
+## Unreleased
+
+**New**
+- Project website (https://dktech-dev.github.io/RuleProof/) with an in-browser playground that runs
+  the released wheel on Pyodide, interactive evidence charts and a research page. The browser
+  engine gave the native verdict on 9,952 of 9,979 SigmaHQ history edits, left 27 undetermined on
+  one side within the time budget, and contradicted none (`site/tests`).
+
+**Fixed**
+- On macOS a wall-clock alarm that expired just before it was cancelled could terminate the
+  process after the default SIGALRM handler was restored. The pending signal is now discarded.
+
+**Documentation**
+- Competitive analysis re-checked against primary sources on 2026-12-01 (sigma-blindspot's
+  configuration-relative verdicts and SARIF, RSigma and Elastic duplicate checks, the Exclusion
+  Ratchet's attacker-effort classification, new heuristic tools).
+- Corrected: the 1.0.0rc3 entry below listed mutation testing of the matcher; that run had not
+  finished at release.
+
 ## 1.0.0rc3 (2026-12-01)
 
 Third release candidate: confirmatory validation at a frozen commit under a protocol
 written before them, a separately written oracle and a second certificate checker, an unseen
-benchmark (RSAC holdout), Windows and Python 3.15 testing, mutation testing of the matcher, and two
+benchmark (RSAC holdout), Windows and Python 3.15 testing, and two
 adversarial reviews with every finding answered. See
 [docs/validation-confirmatory.md](docs/validation-confirmatory.md).
 
