@@ -40,7 +40,7 @@ def _confirm(doc, w, expect_full, expect_shadow=None, *, semantic_profile=SCALAR
     return ok
 
 
-def _validated(result, confirm, cfg=None):
+def _validated(result, confirm, cfg=None, docs=()):
     deadline = (cfg or {}).get("deadline")
     if deadline is not None and monotonic() >= deadline:
         return Result(UNKNOWN, reasons=["timeout"], nodes=result.nodes)
@@ -51,7 +51,12 @@ def _validated(result, confirm, cfg=None):
         return Result(UNKNOWN, reasons=["timeout during witness replay"], nodes=result.nodes)
     if verdict is True:
         return result
-    reason = "witness replay rejected the candidate" if verdict is False else "witness replay was undecided"
+    if verdict is False:
+        reason = "witness replay rejected the candidate"
+    else:
+        # Name the construct the independent matcher refused, when the rule itself is the cause.
+        why = next((r for r in (matcher.refusal(d, semantic_profile=_profile(cfg)) for d in docs if d is not None) if r), None)
+        reason = "witness replay was undecided" + (f": {why}" if why else "")
     return Result(UNKNOWN, reasons=[reason], nodes=result.nodes)
 
 
@@ -74,11 +79,13 @@ def check(rule, cfg=None):
         out["error"] = rule.error
         out["rule_satisfiable"] = _res(Result(UNKNOWN, reasons=[rule.error]))
         return out
-    r = _validated(solve(rule.formula, _budget(cfg)), lambda w: _confirm(rule.doc, w, True, semantic_profile=semantic_profile), cfg)
+    r = _validated(solve(rule.formula, _budget(cfg)), lambda w: _confirm(rule.doc, w, True, semantic_profile=semantic_profile), cfg,
+                   (rule.doc,))
     out["rule_satisfiable"] = _res(r)
     dead, undecided = [], {}
     for name, f in rule.ids.items():
-        rr = _validated(solve(f, _budget(cfg)), lambda w: matcher.evaluate_search(rule.doc, name, w, semantic_profile=semantic_profile), cfg)
+        rr = _validated(solve(f, _budget(cfg)), lambda w: matcher.evaluate_search(rule.doc, name, w, semantic_profile=semantic_profile), cfg,
+                        (rule.doc,))
         if rr.status == UNSAT:
             dead.append(name)
         elif rr.status == UNKNOWN:
@@ -194,7 +201,7 @@ def exclusions(rule, cfg=None, profile=None):
                                      "has_bound": has_bounds(prof)}
     suppressed = And(shadow, Not(rule.formula))
     any_effect = _validated(solve(suppressed, _budget(cfg)),
-                            lambda w: _confirm(rule.doc, w, False, True, semantic_profile=semantic_profile), cfg)
+                            lambda w: _confirm(rule.doc, w, False, True, semantic_profile=semantic_profile), cfg, (rule.doc,))
     out["any_suppression"] = any_effect.status
     out["suppression_result"] = _res(any_effect)
     results = []
@@ -207,7 +214,7 @@ def exclusions(rule, cfg=None, profile=None):
             verdict = _confirm(rule.doc, w, False, True, semantic_profile=semantic_profile)
             return matcher.evaluate_guard(rule.doc, guard, w, semantic_profile=semantic_profile) if verdict is True else verdict
 
-        result = _validated(solve(query, _budget(cfg)), confirm_branch, cfg)
+        result = _validated(solve(query, _budget(cfg)), confirm_branch, cfg, (rule.doc,))
         row["suppresses_hits"] = _res(result)
         if result.status == SAT and prof is not None:
             _capability(row, prof, query, category, confirm_branch, cfg)
@@ -440,7 +447,8 @@ def subsumes(rule_a, rule_b, cfg=None, *, ignore_scope=False):
     if rule_a.scope != rule_b.scope and not ignore_scope:
         return Result(UNKNOWN, reasons=["rules have different logsource scopes"])
     result = solve(And(rule_a.formula, Not(rule_b.formula)), _budget(cfg))
-    return _validated(result, lambda w: _pair(rule_a.doc, rule_b.doc, w, True, False, _profile(cfg)), cfg)
+    return _validated(result, lambda w: _pair(rule_a.doc, rule_b.doc, w, True, False, _profile(cfg)), cfg,
+                      (rule_a.doc, rule_b.doc))
 
 
 def _repair_gate(out, rule, newdoc, cfg, profile):

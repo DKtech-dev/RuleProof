@@ -140,7 +140,7 @@ def _parse(doc, fields, modes):
     try:
         selectors = [matcher._parse_cond(condition, det) for condition in conditions]
     except (matcher.Undecided, ValueError, IndexError, RecursionError) as exc:
-        raise CertificateError("condition outside the certificate fragment") from exc
+        raise CertificateError(f"condition outside the certificate fragment ({exc})") from exc
     searches = {name: _search(value, fields, modes) for name, value in det.items() if name != "condition"}
     return ("or", selectors), searches
 
@@ -397,7 +397,7 @@ def _members(field, mods, value, atoms):
     try:
         patterns = matcher._value_patterns(tuple(mods), value)
     except (matcher.Undecided, ValueError, TypeError) as exc:
-        raise CertificateError("value outside the certificate fragment") from exc
+        raise CertificateError(f"value outside the certificate fragment ({exc})") from exc
     out = []
     for pattern in patterns:
         if pattern[0] == "null":
@@ -457,7 +457,7 @@ def _parse_v2(doc, atoms):
     try:
         selectors = [matcher._parse_cond(condition, det) for condition in conditions]
     except (matcher.Undecided, ValueError, IndexError, RecursionError) as exc:
-        raise CertificateError("condition outside the certificate fragment") from exc
+        raise CertificateError(f"condition outside the certificate fragment ({exc})") from exc
     return ("or", selectors), {name: _search_v2(value, atoms) for name, value in det.items() if name != "condition"}
 
 

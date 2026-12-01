@@ -510,6 +510,60 @@ def evaluate(rule_doc: dict, event: dict, shadow: bool = False, *, semantic_prof
         return None
 
 
+def refusal(rule_doc, *, semantic_profile=SCALAR):
+    """Why the rule is outside the matcher's reference semantics, or None when it is inside.
+
+    It checks the rule alone, with the same parser and pattern compiler evaluate() uses, so an
+    undetermined replay can say which construct caused it (for example "re combination" or
+    "identifier wildcard") instead of only that it happened."""
+    require_profile(semantic_profile)
+    try:
+        if not isinstance(rule_doc, dict):
+            return "the rule is not a mapping"
+        if "correlation" in rule_doc or "filter" in rule_doc:
+            return "correlation and filter rules are outside the reference semantics"
+        det = rule_doc.get("detection")
+        if not isinstance(det, dict):
+            return "the detection section is not a mapping"
+        if "timeframe" in det:
+            return "timeframe is outside the reference semantics"
+        bad = [k for k in det if not isinstance(k, str) or re.fullmatch(r"[^\s|]+", k) is None]
+        if bad:
+            return "invalid search identifier " + repr(bad[0])
+        cond = det.get("condition")
+        conds = cond if isinstance(cond, list) else [cond]
+        if not conds:
+            return "empty condition"
+        for c in conds:
+            _parse_cond(c, det)
+        for name, search in det.items():
+            if name == "condition":
+                continue
+            maps = [search] if isinstance(search, dict) else search if isinstance(search, list) else None
+            if not maps or not search:
+                return f"search {name!r} is empty or not a mapping or list"
+            for item in maps:
+                if not isinstance(item, dict):
+                    if not isinstance(item, str):
+                        return f"keyword in {name!r} is not a string"
+                    continue
+                for key, value in item.items():
+                    fname, *mods = key.split("|")
+                    if fname == "" or any(m != m.strip().lower() for m in mods):
+                        return f"invalid field key {key!r}"
+                    if "all" in mods and not isinstance(value, list):
+                        return f"all modifier without a list on {key!r}"
+                    for v in (value if isinstance(value, list) else [value]):
+                        _value_patterns(tuple(mods), v)
+        return None
+    except Undecided as exc:
+        return str(exc)
+    except IndexError:
+        return "the condition ends early"
+    except (ValueError, TypeError, re.error, RecursionError) as exc:
+        return f"{type(exc).__name__}: {exc}"
+
+
 def evaluate_guard(rule_doc, guard, event, *, semantic_profile=SCALAR):
     """Replay an exclusion guard over the original, independently matched identifiers."""
     require_profile(semantic_profile)
