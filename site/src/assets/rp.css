@@ -552,3 +552,17 @@ main > section:not(.hero) > .wrap { height: auto; }
 .cmp-val { font-size: 12px; }
 .cap-table tbody th, .cap-table thead th:first-child { position: sticky; left: 0; background: #fff; z-index: 1; }
 .cap-table tr.cap-rp th { background: color-mix(in oklab, var(--p-accent) 7%, #fff); }
+
+/* ===== session 3 fixes ============================================================================== */
+/* the closing footer grows with its content, so the large name never runs into the link columns */
+footer.closing { height: auto !important; min-height: 0 !important; padding-top: 112px; padding-bottom: 48px; }
+footer.closing > .wrap { height: auto; display: flex; flex-direction: column; gap: var(--s-7); }
+footer.closing .closing__cta { display: flex; flex-direction: column; gap: var(--s-6); }
+footer.closing .close__word { margin: 0; line-height: .9; padding-top: .06em; }
+footer.closing .closing__links { margin-top: 0; }
+@media (max-width: 639px) { footer.closing { padding-top: 64px; } }
+/* the headline in two inks: the category in ink, what it is for in the brand teal */
+.rp-h1-accent { color: var(--p-accent); }
+/* the hero window keeps every rule line; only the result area may be cut by the window's edge */
+.rp-win__body > pre { flex: none; }
+.rp-win__result { min-height: 0; overflow: hidden; }
