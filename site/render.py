@@ -586,7 +586,7 @@ def counters(data, equiv):
              (f'{r["correct_definitive_strict"]:,} of {r["definitive"]:,}', "definitive answers right on unseen items"),
              (f'{equiv["pairs"]:,}', "edits where the browser engine matched native")]
     return ('<div class="stats rp-stats" data-moment="counter-rolls">' +
-            "".join(f'<div class="stat"><p class="t-stat">{e(v)}</p><p class="t-small muted">{e(t)}</p></div>' for v, t in items) + "</div>")
+            "".join(f'<div class="stat"><p class="t-stat" role="img" aria-label="{e(v)}">{e(v)}</p><p class="t-small muted">{e(t)}</p></div>' for v, t in items) + "</div>")
 
 
 

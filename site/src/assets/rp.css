@@ -567,3 +567,4 @@ footer.closing .closing__links { margin-top: 0; }
 .rp-win__body > pre { flex: none; }
 .rp-win__result { min-height: 0; overflow: hidden; }
 .cmp-chart .cmp-svg { max-width: 760px; }
+.ui-win__crumb { color: #4b5768; }

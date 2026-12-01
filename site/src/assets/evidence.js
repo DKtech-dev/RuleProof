@@ -82,6 +82,7 @@
     target.addEventListener("pointermove", show);
     target.addEventListener("pointerleave", hide);
     target.setAttribute("tabindex", "0");
+    target.setAttribute("role", "img");
     target.setAttribute("aria-label", lines.join(". "));
     target.addEventListener("focus", () => {
       const r = target.getBoundingClientRect();
@@ -110,7 +111,7 @@
     const H = items.length * rowH + top + 4;
     const max = opts.max || Math.max(...items.map((d) => d.value));
     const plotW = W - labelW - valueW;
-    const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": opts.aria });
+    const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "group", "aria-label": opts.aria });
     if (!narrow) svg.append(s("line", { x1: labelW, x2: labelW, y1: 0, y2: H - 4, stroke: GRID }));
     items.forEach((d, i) => {
       const y = top + i * rowH;
@@ -138,7 +139,7 @@
     const right = narrow ? 44 : (opts.right || 64);
     const H = rows.length * rowH + top + 20;
     const plotW = W - labelW - right;
-    const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": opts.aria });
+    const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "group", "aria-label": opts.aria });
     for (const t of (narrow ? [0, 0.5, 1] : [0, 0.25, 0.5, 0.75, 1])) {
       const x = labelW + plotW * t;
       svg.append(s("line", { x1: x, x2: x, y1: 0, y2: H - 20, stroke: GRID }));
