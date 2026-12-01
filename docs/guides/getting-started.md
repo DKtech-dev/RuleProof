@@ -6,7 +6,7 @@ the repository's examples; your timings will differ.
 ## Install
 
 RuleProof needs Python 3.10 or newer and depends only on PyYAML. The test suite passes on
-Linux with Python 3.10 to 3.15 and on Windows (CPython 3.13). The optional pySigma extras
+Linux with Python 3.10 to 3.15 and on Windows and macOS (CPython 3.13). The optional pySigma extras
 (`xcheck`, `contracts`) need Python 3.11 to 3.14: pySigma depends on `google-re2`, which has no
 Python 3.15 build yet.
 

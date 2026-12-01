@@ -182,7 +182,7 @@ Each optimisation is an exact rewrite: disabling one never contradicts an answer
 and under the same budget some answers then time out.
 
 **Platforms.** The test suite (1,789 tests) passes on Linux with Python 3.10 to 3.15 and on
-Windows (CPython 3.13); the optional pySigma integrations need Python 3.11 to 3.14.
+Windows and macOS (CPython 3.13); the optional pySigma integrations need Python 3.11 to 3.14.
 
 **Earlier experiments** (1.0.0rc2, [benchmarks](docs/benchmarks.md)): repairs proved to keep
 every detection were replayed on 4,029 attack events from public recordings without a miss;

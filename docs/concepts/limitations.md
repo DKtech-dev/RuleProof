@@ -29,9 +29,8 @@
   modifiers, `windash` and the encodings, and (under `scalar-v1`) numeric comparisons and IPv4
   `cidr` (see the [support matrix](support-matrix.md)). Regex, keywords, collections and
   threat-bound refutations use the decision engine and have differential coverage only.
-- The test suite runs on Linux (Python 3.10 to 3.15) and on Windows (CPython 3.13). Address-space
-  limits for workers are Linux-only; macOS is not tested on this machine (CI covers it when
-  enabled).
+- The test suite runs on Linux (Python 3.10 to 3.15), Windows and macOS (CPython 3.13, hosted
+  CI). Address-space limits for workers are Linux-only.
 - Evidence-guided repair checks the supplied confirmed benign suppressions. Unseen benign
   variants can still alert. Measured coverage, scope and release gates are recorded in the
   [release scope](../release.md).

@@ -55,7 +55,7 @@ new rules inside `review`.
 
 | Gate | Status |
 |---|---|
-| Full test suite on CPython 3.10, 3.11, 3.12, 3.13 and 3.14 | See [benchmarks](benchmarks.md#tests). 1.0.0rc3: passed on Linux with 3.10–3.15 (pySigma extras on 3.11–3.14) and on Windows (CPython 3.13.1 under Wine: 1,758 passed, 4 POSIX-only skips) |
+| Full test suite on CPython 3.10, 3.11, 3.12, 3.13 and 3.14 | See [benchmarks](benchmarks.md#tests). 1.0.0rc3: hosted CI passes on Linux (3.10–3.14), Windows and macOS (3.13); Python 3.15 passed locally (pySigma extras need 3.11–3.14) |
 | Confirmatory validation at a frozen commit | 1.0.0rc3: done under a protocol written before the runs; 0 contradictions with Z3, the separately written oracle and both certificate checkers; 0 incorrect answers on the RSAC holdout ([results](validation-confirmatory.md)) |
 | Release analysis identical to the frozen analysis | 1.0.0rc3: the only source changes after the frozen commit are CLI input/output hardening; E1 and E11–E14 rerun at the release commit with identical verdicts |
 | Adversarial reviews | 1.0.0rc3: two automated reviews, of the evaluation and of production readiness and security; every code finding is fixed with a regression test (`tests/test_hardening.py`). Not human review |
@@ -67,10 +67,10 @@ new rules inside `review`.
 | CLI and local CI workflow checks | Passed locally. Composite action step executed in a demo repository |
 | Documentation reviewed for unsupported claims | Done: every public figure recomputed from raw results; `scripts/check_claims.py` passes |
 | Lint (ruff defect rules) | Clean |
-| Hosted CI run | Passed on GitHub Actions (Ubuntu): tests on CPython 3.10–3.14, lint, documentation and figure checks, harness smoke runs, reproducible build and isolated wheel install |
+| Hosted CI run | Passed on GitHub Actions: tests on CPython 3.10–3.14 (Ubuntu) and 3.13 (Windows, macOS), the separately written oracle, the Coq kernel build, lint, documentation, claims and figure checks, harness smoke runs, reproducible build and isolated wheel install |
 | Published package, signed release | Not done: no PyPI upload and no signature |
 
 ## Version
 
-`1.0.0rc3`. A final `1.0.0` should follow hosted CI runs on macOS and Windows (the workflow now
-includes both) and an external human review.
+`1.0.0rc3`. Hosted CI now covers Linux, Windows and macOS. A final `1.0.0` should follow an
+external human review.

@@ -266,7 +266,7 @@
 - id: C-platforms
   claim: >-
     The 1.0.0rc3 test suite (1,789 tests) passes on Linux with CPython 3.10 to 3.15 and on Windows
-    with CPython 3.13; the pySigma extras need Python 3.11 to 3.14.
+    and macOS with CPython 3.13 (hosted CI); the pySigma extras need Python 3.11 to 3.14.
   class: empirically-supported
   values: ["1,789", "3.11", "3.13", "3.15"]
   appears_in: [README.md]
@@ -275,7 +275,7 @@
     results: [docs/release.md]
     documents: [.github/workflows/verification.yml]
   reproduce: python -m pytest -q
-  limitations: Windows was run under Wine locally; hosted CI covers Windows and macOS.
+  limitations: Linux 3.15 was run locally (the pySigma extras do not install there yet).
 
 - id: C-report-example
   claim: The README's assurance report screenshot covers SigmaHQ's 1,193 Windows process-creation rules.
