@@ -60,6 +60,7 @@ detection:
     body: `self.onmessage = (e) => { if (e.data.type === "init") self.postMessage({ id: e.data.id, ok: true, info: { version: "stub", python: "-", unicode: "-" }, manifest: {} }); };` }); });
   const p = await ctx.newPage();
   await p.goto(base + "playground.html"); await p.waitForSelector("#engine.ready", { timeout: 30000 });
+  for (let i = 0; i < 50 && !(await p.inputValue("#rule-b")); i++) await p.waitForTimeout(100);   // examples loaded
   const t0 = Date.now(); await p.click("#run");
   await p.waitForSelector("#status.error", { timeout: 20000 });
   results.push(`hard stop: after ${((Date.now() - t0) / 1000).toFixed(1)} s status="${await p.textContent("#status")}"`);
