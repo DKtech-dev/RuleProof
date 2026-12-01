@@ -8,6 +8,11 @@
   engine gave the native verdict on 9,952 of 9,979 SigmaHQ history edits, left 27 undetermined on
   one side within the time budget, and contradicted none (`site/tests`).
 
+**Release integrity**
+- The 1.0.0rc3 wheel and sdist were rebuilt from the tag in CI, byte-identical to the published
+  assets, and carry a GitHub build-provenance attestation (`gh attestation verify`). Release builds
+  now fix the source archive's file modes, so a build as root reproduces too.
+
 **Fixed**
 - On macOS a wall-clock alarm that expired just before it was cancelled could terminate the
   process after the default SIGALRM handler was restored. The pending signal is now discarded.

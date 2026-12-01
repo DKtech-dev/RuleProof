@@ -68,7 +68,8 @@ new rules inside `review`.
 | Documentation reviewed for unsupported claims | Done: every public figure recomputed from raw results; `scripts/check_claims.py` passes |
 | Lint (ruff defect rules) | Clean |
 | Hosted CI run | Passed on GitHub Actions: tests on CPython 3.10–3.14 (Ubuntu) and 3.13 (Windows, macOS), the separately written oracle, the Coq kernel build, lint, documentation, claims and figure checks, harness smoke runs, reproducible build and isolated wheel install |
-| Published package, signed release | Not done: no PyPI upload and no signature |
+| Build provenance | 1.0.0rc3: the `attest release` workflow rebuilt the wheel and the sdist from the tag in Fedora 45 (the release build environment), found both byte-identical to the published assets, and recorded a GitHub build-provenance attestation for them. Check with `gh attestation verify ruleproof-1.0.0rc3-py3-none-any.whl --repo DKtech-dev/RuleProof`. The wheel's bytes depend on the zlib implementation: a rebuild on Ubuntu has identical file contents but different compressed bytes |
+| Published package | Not done: no PyPI upload |
 
 ## Version
 
