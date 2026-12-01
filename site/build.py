@@ -186,6 +186,32 @@ def favicon() -> str:
             '<circle cx="50" cy="50" r="5.4" fill="#52d7c1"/></svg>\n')
 
 
+def fingerprint_assets(out: Path) -> None:
+    """Add ?v=<content hash> to every stylesheet and script reference. GitHub Pages lets browsers
+    cache files for ten minutes under their plain names, so without this a new page could load
+    with an old stylesheet. Assets that reference other assets (site.css imports fonts.css, the
+    page scripts start engine-worker.js) are hashed after their references are rewritten."""
+    assets = out / "assets"
+    names = sorted(p.name for p in assets.iterdir() if p.suffix in (".css", ".js"))
+    originals = {n: (assets / n).read_text(encoding="utf-8") for n in names}
+
+    def rewrite(text, tags):
+        for n in names:
+            text = re.sub(r'((?:assets/)?' + re.escape(n) + r')(?=["\')])', lambda m: f"{m.group(1)}?v={tags[n]}", text)
+        return text
+
+    tags = {n: "" for n in names}
+    for _ in range(len(names) + 1):            # settles once every reference carries its final hash
+        new = {n: hashlib.sha256(rewrite(originals[n], tags).encode()).hexdigest()[:10] for n in names}
+        if new == tags:
+            break
+        tags = new
+    for n in names:
+        (assets / n).write_text(rewrite(originals[n], tags), encoding="utf-8")
+    for page in out.glob("*.html"):
+        page.write_text(rewrite(page.read_text(encoding="utf-8"), tags), encoding="utf-8")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--wheel", required=True, type=Path)
@@ -261,6 +287,7 @@ def main() -> int:
         if meta.get("sitemap", "yes") != "no":
             pages.append(meta.get("path", page.name))
 
+    fingerprint_assets(out)
     (out / ".nojekyll").write_text("")
     (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}sitemap.xml\n")
     urls = "".join(f"  <url><loc>{SITE_URL}{p}</loc></url>\n" for p in pages)
