@@ -18,19 +18,23 @@ _RULE_PATHS = (":(glob,icase)**/*.yml", ":(glob,icase)**/*.yaml")
 _OID = re.compile(rb"(?:[0-9a-f]{40}|[0-9a-f]{64})")
 
 
+class ReviewBudgetExceeded(ValueError):
+    """A Git step exceeded its time or output budget: the review is undetermined, not invalid."""
+
+
 def _git(repo, *args, limit=_GIT_OUTPUT):
     with TemporaryFile() as output:
         try:
             proc = subprocess.run(["git", "-C", str(repo), *args], stdout=output,
                                   stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL, timeout=20)
         except subprocess.TimeoutExpired as exc:
-            raise ValueError("Git operation exceeded its 20-second limit") from exc
+            raise ReviewBudgetExceeded("Git operation exceeded its 20-second limit") from exc
         if proc.returncode:
             raise ValueError(f"Git {args[0]} failed in the review repository")
         output.seek(0)
         data = output.read(limit + 1)
     if len(data) > limit:
-        raise ValueError(f"Git {args[0]} exceeded the review output limit")
+        raise ReviewBudgetExceeded(f"Git {args[0]} exceeded the review output limit")
     return data
 
 
@@ -186,11 +190,18 @@ def _isolated(old, new, paths, cfg, seconds, mib):
 def run(repo, base, head, cfg, *, seconds, memory_mib, max_changes, pathspecs=None):
     root = Path(repo).resolve()
     base_id, head_id = _commit(root, base), _commit(root, head)
-    changes = list(_changes(root, base_id, head_id, pathspecs))
+    try:
+        changes = list(_changes(root, base_id, head_id, pathspecs))
+        budget_error = None
+    except ReviewBudgetExceeded as exc:
+        changes, budget_error = [], exc
     result = {"base": base_id, "head": head_id, "semantic_profile": cfg["semantic_profile"],
               "budget": {"seconds_per_file": seconds, "memory_mib": memory_mib, "max_changes": max_changes,
                          "max_nodes": cfg["max_nodes"], "max_product_states": cfg["max_product_states"]},
               "changed_files": len(changes), "pathspecs": list(pathspecs or _RULE_PATHS), "findings": []}
+    if budget_error is not None:
+        result["findings"].append(_undetermined(None, f"the change list exceeded the review budget: {budget_error}"))
+        return result
     if len(changes) > max_changes:
         result["findings"].append(_undetermined(None, "changed rule count exceeds the review budget"))
         return result

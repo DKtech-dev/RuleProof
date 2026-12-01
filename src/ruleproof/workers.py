@@ -116,9 +116,24 @@ def run(paths, kind, cfg, *, jobs, seconds, memory_mib=None, extra=None, file_se
         executor = _pool(width, kind, cfg, extra, memory_mib)
         futures = {}
         try:
-            futures = {executor.submit(_task, path, seconds): path for path in batch}
+            # Submit at most `width` files at a time. ProcessPoolExecutor reports a call as running
+            # once it enters its internal call queue, before a worker takes it; with more submitted
+            # files than workers, the hard deadline could start (and blame) a file that has not run.
+            waiting = list(batch)
             started = {}
-            pending = set(futures)
+            pending = set()
+
+            def top_up():
+                while waiting and len(pending) < width:
+                    try:
+                        future = executor.submit(_task, waiting[0], seconds)
+                    except BrokenProcessPool:       # a crash broke the pool: retry the rest later
+                        queue.extend(waiting)
+                        waiting.clear()
+                        return
+                    futures[future] = waiting.pop(0)
+                    pending.add(future)
+            top_up()
             while pending:
                 done, pending = wait(pending, timeout=1.0, return_when=FIRST_COMPLETED)
                 for future in done:
@@ -142,8 +157,12 @@ def run(paths, kind, cfg, *, jobs, seconds, memory_mib=None, extra=None, file_se
                             results[path] = [undetermined(kind, path, f"file exceeded the {hard:.0f}-second worker limit")]
                             _kill(executor)
                             queue.extend(futures[f] for f in pending if f is not future and futures[f] not in results)
+                            queue.extend(waiting)
+                            waiting.clear()
                             pending = set()
                             break
+                else:
+                    top_up()
         finally:
             if queue:
                 _kill(executor)

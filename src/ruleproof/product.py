@@ -18,6 +18,7 @@ Returns ("SAT", witness), ("UNSAT", None), or ("UNKNOWN", reason)
 when the explored product exceeds `max_states` (a resource control, never a guess).
 """
 import heapq
+from . import ablation
 from .charset import elementary_reps
 from .regex import NFA
 
@@ -106,6 +107,8 @@ def _universal_states(nfa):
     at the end and before a final newline cannot be lost. Patterns with a trailing '*', or
     '.*' under dotall, have such states. Each refinement round is linear in the NFA size."""
     from .charset import MAXCP
+    if ablation.off("universal"):
+        return frozenset()
     full = ((0, MAXCP),)
     n = len(nfa.trans)
     reverse_eps = [[] for _ in range(n)]

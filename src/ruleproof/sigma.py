@@ -397,6 +397,11 @@ def _encode_utf16(parts, codec, bom):
 
 
 COMPARE_OPS = {"lt", "lte", "gt", "gte"}
+# pySigma 2.x raises SigmaTypeError for these on a number or Boolean ("incompatible to value
+# type"), so such a rule never deploys there (and RSigma 0.28 never matches it).
+STRING_ONLY_MODIFIERS = frozenset({"contains", "startswith", "endswith", "windash", "base64",
+                                   "base64offset", "wide", "utf16le", "utf16be", "utf16", "cased"})
+_REGEX_FLAG_ALIASES = {"ignorecase": "i", "dotall": "s", "multiline": "m"}
 KNOWN_UNSUP = {"fieldref": "cross-field reference not modelled",
                "expand": "placeholder expansion depends on a pipeline",
                "minute": "timestamp part", "hour": "timestamp part", "day": "timestamp part",
@@ -449,14 +454,25 @@ def compile_value(fieldname: str, mods: list, value, keytext: str):
     if any(m in COMPARE_OPS for m in chain):
         if len(chain) != 1:
             return unsupported("numeric comparison cannot be combined with another value modifier")
+        if isinstance(value, str):
+            # pySigma 2.x raises SigmaTypeError for a comparison on a string value, so the rule
+            # never deploys there; an exact reading would describe a rule nobody runs.
+            return unsupported(f"{chain[0]} on a quoted string (pySigma rejects it; write the number unquoted)")
         try:
             return ("atom", Atom(fieldname, "num", (chain[0], _comparison_bound(value)), text))
         except ValueError as exc:
             return unsupported(str(exc))
+    if not isinstance(value, str):
+        bad = next((m for m in chain if m in STRING_ONLY_MODIFIERS), None)
+        if bad is not None:
+            return unsupported(f"{bad} on a non-string value (pySigma rejects it; quote the value)")
     if "re" in mods:
         if chain[0] != "re" or not isinstance(value, str):
             return unsupported("re must be the first value modifier on a string")
-        rest = chain[1:]
+        # pySigma accepts the long spellings of the regex flags as the same modifier classes.
+        rest = [_REGEX_FLAG_ALIASES.get(m, m) for m in chain[1:]]
+        if len(set(rest)) != len(rest):
+            return unsupported("repeated regex flag")
         ci = "i" in rest
         dotall = "s" in rest
         bad = [m for m in rest if m not in ("i", "s", "m")]
@@ -803,6 +819,21 @@ def cond_to_formula(ast, idf):
 # ---------------------------------------------------------------------------
 # Rule
 # ---------------------------------------------------------------------------
+# The Sigma specification describes `definition` as free text for the analyst, and pySigma
+# matches log sources (processing pipelines, backends) on category, product and service only.
+# Two declarations that differ only in `definition` therefore select the same events. Every
+# other key, including custom ones, is kept: a pipeline or backend could select on it.
+NON_SEMANTIC_LOGSOURCE_KEYS = frozenset({"definition"})
+LOGSOURCE_MATCH_KEYS = frozenset({"category", "product", "service"})
+
+
+def logsource_scope(logsource):
+    """The part of a logsource declaration that decides which events a rule is applied to."""
+    if not isinstance(logsource, dict):
+        return logsource
+    return {k: v for k, v in logsource.items() if k not in NON_SEMANTIC_LOGSOURCE_KEYS}
+
+
 @dataclass
 class Rule:
     path: str
@@ -818,6 +849,10 @@ class Rule:
     @property
     def ok(self):
         return self.error is None
+
+    @property
+    def scope(self):
+        return logsource_scope(self.logsource)
 
 
 def compile_rule(doc: dict, path: str = "<memory>") -> Rule:
@@ -840,8 +875,12 @@ def compile_rule(doc: dict, path: str = "<memory>") -> Rule:
         r.error = "no detection section"
         return r
     try:
-        if not isinstance(r.logsource, dict) or any(not isinstance(key, str) or not isinstance(value, str)
-                                                    for key, value in r.logsource.items()):
+        # pySigma matches log sources on category/product/service only; other keys are custom
+        # attributes (e.g. a `references:` list) and may hold any YAML value. They still take part
+        # in the scope comparison (by equality), which can only make a verdict undetermined.
+        if not isinstance(r.logsource, dict) or any(
+                not isinstance(key, str) or (key in LOGSOURCE_MATCH_KEYS and not isinstance(value, str))
+                for key, value in r.logsource.items()):
             raise ConditionError("invalid logsource")
         if "timeframe" in det:
             raise ConditionError("timeframe semantics are not supported")
@@ -850,7 +889,7 @@ def compile_rule(doc: dict, path: str = "<memory>") -> Rule:
                 raise ConditionError(f"search identifier {k!r} carries a modifier; modifiers belong on field "
                                      "names. pySigma accepts this name and ignores the modifier, so the deployed "
                                      "rule compares the values exactly")
-            if not isinstance(k, str) or not re.fullmatch(r"[\w.-]+", k):
+            if not isinstance(k, str) or not re.fullmatch(r"[^\s|]+", k):
                 raise ConditionError(f"invalid search identifier {k!r}")
         r.ids = {k: compile_search(v) for k, v in det.items() if k != "condition"}
         cond = det.get("condition")
@@ -932,6 +971,14 @@ def load_rules(path: str):
             raise ValueError(f"rule file exceeds {MAX_RULE_BYTES} bytes")
         text = raw.decode("utf-8")
         docs = load_yaml_docs(text)
+    except OSError as e:
+        # An unreadable input is an undetermined result for this file, not an aborted run.
+        return [Rule(path=path, doc={}, error=f"cannot read file: {e.strerror or type(e).__name__}")]
+    except yaml.MarkedYAMLError as e:
+        # The problem and position only: PyYAML's message quotes the source line, which must not
+        # copy file content into reports.
+        where = f" at line {e.problem_mark.line + 1}, column {e.problem_mark.column + 1}" if e.problem_mark else ""
+        return [Rule(path=path, doc={}, error=f"yaml: {e.problem or e.context or 'invalid YAML'}{where}")]
     except (yaml.YAMLError, ValueError, RecursionError, OverflowError) as e:
         rr = Rule(path=path, doc={}, error=f"yaml: {e}")
         return [rr]

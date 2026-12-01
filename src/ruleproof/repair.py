@@ -107,7 +107,7 @@ def prove(rule, candidate, cfg):
     if not candidate.ok:
         out["why"] = candidate.error
         return out
-    if rule.logsource != candidate.logsource:
+    if rule.scope != candidate.scope:
         out["why"] = "candidate changes the logsource"
         return out
     if any(a.kind == "unsup" for a in (*atoms(rule.formula), *atoms(candidate.formula))):

@@ -35,7 +35,7 @@ def classify(rule_level, by_level, mutual):
 
 
 def _scope(rule):
-    return json.dumps(rule.logsource, sort_keys=True, default=str)
+    return json.dumps(rule.scope, sort_keys=True, default=str)
 
 
 def _budget(cfg, seconds):

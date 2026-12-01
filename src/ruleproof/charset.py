@@ -144,14 +144,18 @@ def elementary_reps(charsets) -> list:
             else:
                 rep = chr(lo)
         reps.append(rep)
-    # explore readable characters first (shortest witness is still guaranteed by BFS depth)
+    # explore readable characters first (shortest witness is still guaranteed by BFS depth).
+    # Outside ASCII, prefer a character that is its own case fold (μ U+03BC before the micro
+    # sign µ U+00B5, which folds to it): backends with simple lower-casing match the former too.
+    canonical, _ = _unicode_folds()
+
     def rank(c):
         if c.islower() and c.isascii():
-            return (0, c)
+            return (0, 0, c)
         if c.isdigit() and c.isascii():
-            return (1, c)
+            return (1, 0, c)
         if c.isascii() and c.isprintable():
-            return (2, c)
-        return (3, c)
+            return (2, 0, c)
+        return (3, 0 if ord(c) not in canonical and c.isprintable() else 1, c)
     reps.sort(key=rank)
     return reps

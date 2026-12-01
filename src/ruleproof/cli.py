@@ -23,6 +23,7 @@ from . import analyses as A
 from . import matcher
 from .semantics import PROFILES, SCALAR
 from .limits import wall_limit, WallTimeout
+from .text import json_safe, printable
 from .sigma import load_rules, load_yaml_docs, dump_rules, Rule
 from . import clear_caches
 
@@ -55,13 +56,17 @@ def _timeout_row(kind, path):
 
 
 def _iter_paths(paths):
+    """Rule files named on the command line, and regular .yml/.yaml files found by walking the
+    named directories. The walk skips symbolic links: a link in a repository (for example from a
+    pull request) could otherwise point at a local secret, which would reach the report."""
     for p in paths:
         if os.path.isdir(p):
             for root, dirs, files in os.walk(p):
                 dirs.sort()
                 for f in sorted(files):
-                    if f.lower().endswith((".yml", ".yaml")):
-                        yield os.path.join(root, f)
+                    full = os.path.join(root, f)
+                    if f.lower().endswith((".yml", ".yaml")) and not os.path.islink(full) and os.path.isfile(full):
+                        yield full
         else:
             yield p
 
@@ -149,8 +154,7 @@ def _analyse(a, kind, path, callback):
 def _u(value):
     """One untrusted field on one line: line breaks are escaped, undecodable path bytes are shown
     as backslash escapes. Control and bidirectional characters are escaped by _SafeText."""
-    text = value if isinstance(value, str) else str(value)
-    text = text.encode("utf-8", "surrogateescape").decode("utf-8", "backslashreplace")
+    text = printable(value)
     return text.replace("\r", "\\r").replace("\n", "\\n")
 
 
@@ -159,13 +163,23 @@ def _title(value, width=70):
     return text if len(text) <= width else text[:width - 1] + "…"
 
 
+def _label(r, *keys, width=70):
+    """A row's title, or its path when it has none (load errors, timeouts). A long path keeps
+    its end, where the file name is."""
+    for key in keys:
+        if r.get(key):
+            return _title(r[key], width)
+    path = _u(r.get("path") or r.get("b") or "")
+    return path if len(path) <= width else "…" + path[-(width - 1):]
+
+
 def _reasons(values):
     return "; ".join(_u(v) for v in values)
 
 
 def _txt_check(r):
     s = r.get("rule_satisfiable", {})
-    line = f"{_title(r.get('rule',''))}: rule {s.get('status')}"
+    line = f"{_label(r, 'rule')}: rule {s.get('status')}"
     if r.get("unsatisfiable_identifiers"):
         line += f"; dead identifiers: {', '.join(_u(x) for x in r['unsatisfiable_identifiers'])}"
     for name, kind in (r.get("redundant_identifiers") or {}).items():
@@ -181,7 +195,7 @@ def _txt_check(r):
 
 def _txt_excl(r):
     scope = f" (profile {r['profile']})" if r.get("profile") else ""
-    out = [f"{_title(r.get('rule',''))}: {r.get('verdict')}{scope}"]
+    out = [f"{_label(r, 'rule')}: {r.get('verdict')}{scope}"]
     for key in ("error", "profile_error"):
         if r.get(key):
             out.append(f"  {_u(r[key])}")
@@ -202,30 +216,58 @@ def _txt_excl(r):
                    + (f", possible at {possible} (within the capability bound, outside the catalogue)"
                       if possible else "")
                    + ("; minimum undetermined" if witnessed and not cap else "")
-                   + (f"\n      e.g. {json.dumps(w)}" if w is not None and st == "SAT" else "")
-                   + (f"\n      bound witness at {possible}: {json.dumps(b['possible_witness'])}"
+                   + (f"\n      e.g. {_dumps(w)}" if w is not None and st == "SAT" else "")
+                   + (f"\n      bound witness at {possible}: {_dumps(b['possible_witness'])}"
                       if possible and b.get("possible_witness") is not None else ""))
     return "\n".join(out)
 
 
 def _txt_diff(r):
-    out = [f"{_title(r.get('title',''))}: {r.get('verdict')}"]
+    out = [f"{_label(r, 'title')}: {r.get('verdict')}"]
     if r.get("error"):
         out.append(f"  {_u(r['error'])}")
     change = r.get("logsource_change")
     if change:
-        out.append(f"  logsource changed from {_u(json.dumps(change['before'], default=str))} to "
-                   f"{_u(json.dumps(change['after'], default=str))}; detection logic alone: {change['detection_logic']}")
+        out.append(f"  logsource changed from {_u(_dumps(change['before'], default=str))} to "
+                   f"{_u(_dumps(change['after'], default=str))}; detection logic alone: {change['detection_logic']}")
+    agg = r.get("aggregation")
+    if agg:
+        out.append(f"  aggregation: {_u(r.get('verdict_basis') or agg.get('reason', 'undetermined'))}")
+    contract = r.get("contract")
+    if contract:
+        if r.get("verdict_basis"):
+            out.append(f"  verdict holds under the deployment contract {_u(contract['contract'])}")
+        else:
+            out.append(f"  contract {_u(contract['contract'])}: {_u(contract.get('reason', 'undetermined'))}")
     for k in ("lost_detections", "new_matches"):
         v = r.get(k) or {}
-        if v.get("status") == "SAT":
-            out.append(f"  {k.replace('_', ' ')}: e.g. {json.dumps(v.get('witness'))}")
+        if v.get("status") == "SAT" and v.get("witness_stream"):
+            stream = v["witness_stream"]
+            out.append(f"  {k.replace('_', ' ')}: a window of {len(stream)} events, e.g. {_u(_dumps(stream[0]))}")
+        elif v.get("status") == "SAT":
+            out.append(f"  {k.replace('_', ' ')}: e.g. {_dumps(v.get('witness'))}")
         elif v.get("status") == "UNKNOWN":
             out.append(f"  {k.replace('_', ' ')}: UNKNOWN ({_reasons(v.get('reasons', []))})")
     return "\n".join(out)
 
 
 # ---------------------------------------------------------------------------- SARIF
+def _uri(path):
+    """A SARIF artifact URI: forward slashes, percent-encoded (spaces, '#', '%', undecodable bytes)."""
+    from urllib.parse import quote, quote_from_bytes
+    text = str(path)
+    if os.sep != "/":
+        text = text.replace(os.sep, "/")
+    try:
+        return quote_from_bytes(os.fsencode(text), safe="/:")
+    except (UnicodeEncodeError, ValueError):
+        return quote(printable(text), safe="/:")
+
+
+def _dumps(obj, **kw):
+    return json.dumps(json_safe(obj), **kw)
+
+
 def _sarif(kind, results):
     rules = {"check": ("RP001", "Unsatisfiable rule or dead search identifier"),
              "exclusions": ("RP002", "Exclusion suppresses a hit with a catalogued low-capability event"),
@@ -243,7 +285,7 @@ def _sarif(kind, results):
             if show:
                 res.append({"ruleId": rule_id, "level": level, "message": {"text": _sarif_text(msg)},
                             "properties": {"semanticProfile": r.get("semantic_profile", SCALAR)},
-                            "locations": [{"physicalLocation": {"artifactLocation": {"uri": loc}}}] if loc else []})
+                            "locations": [{"physicalLocation": {"artifactLocation": {"uri": _uri(loc)}}}] if loc else []})
     return {"version": "2.1.0", "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
             "runs": [{"tool": {"driver": {"name": "ruleproof", "version": __version__,
                                           "rules": [{"id": rid, "shortDescription": {"text": desc}},
@@ -255,9 +297,9 @@ def _sarif(kind, results):
 
 def _emit(a, kind, results, txt):
     if a.sarif:
-        print(json.dumps(_sarif(kind, results), indent=1, default=str))
+        print(_dumps(_sarif(kind, results), indent=1, default=str))
     elif a.json:
-        print(json.dumps(results, indent=1, default=str))
+        print(_dumps(results, indent=1, default=str))
     else:
         for r in results:
             print(f"[{a.semantic_profile}] {txt(r)}")
@@ -305,7 +347,23 @@ def cmd_diff(a):
         old, new = load_rules(a.old), load_rules(a.new)
         if len(old) != 1 or len(new) != 1:
             raise ValueError("diff needs exactly one rule per file")
-        return A.diff(old[0], new[0], cfg)
+        result = A.diff(old[0], new[0], cfg)
+        if result["verdict"] == "UNDETERMINED" and any(
+                r.error and ("pipe" in r.error or "timeframe" in r.error) for r in (old[0], new[0])):
+            from . import aggregation
+            lifted = aggregation.diff(old[0].doc, new[0].doc, cfg)
+            result["aggregation"] = lifted
+            if lifted["verdict"] != "UNDETERMINED":
+                result.update(verdict=lifted["verdict"], verdict_basis="aggregation stream model (T-AGG)",
+                              lost_detections=lifted["lost_detections"], new_matches=lifted["new_matches"])
+        if getattr(a, "logsource_contract", None) and result.get("logsource_changed"):
+            from .contracts import diff_under_contract
+            under = diff_under_contract(old[0].doc, new[0].doc, a.logsource_contract, cfg)
+            result["contract"] = under
+            if under["verdict"] != "UNDETERMINED":
+                result.update(verdict=under["verdict"], verdict_basis=f"contract {a.logsource_contract}",
+                              lost_detections=under["lost_detections"], new_matches=under["new_matches"])
+        return result
 
     return _emit(a, "diff", [_analyse(a, "diff", a.new, compare)], _txt_diff)
 
@@ -347,7 +405,7 @@ def cmd_harden(a):
         finally:
             os.unlink(temporary.name)
     if a.json:
-        print(json.dumps(out, indent=1, default=str))
+        print(_dumps(out, indent=1, default=str))
     else:
         for res in out:
             props = [res] if "accepted" in res else res.get("proposals", [])
@@ -359,7 +417,7 @@ def cmd_harden(a):
                     print(p["patch"], end="")
                 fp = p.get("false_positive_impact") if p.get("accepted") else None
                 if fp:
-                    print("  alerts on previously excluded events, e.g. " + json.dumps(fp.get("example"))
+                    print("  alerts on previously excluded events, e.g. " + _dumps(fp.get("example"))
                           + (f"; benign replay: {fp['benign_new_alerts']} new alerts in {fp['benign_events']} events"
                              if fp.get("measured") else "; false-positive impact not measured (no benign events supplied)"))
     return 3 if any(p.get("error") or p.get("no_lost_detections") == "UNKNOWN"
@@ -368,7 +426,7 @@ def cmd_harden(a):
 
 
 def _txt_repair(r):
-    out = [f"{_title(r.get('rule', ''))}: {r.get('decision')}"
+    out = [f"{_label(r, 'rule')}: {r.get('decision')}"
            + (f" (recommended: {r['recommended']})" if r.get("recommended") else "")
            + (f" (least alerting beneficial candidate: {r['suggested']})" if r.get("suggested") else "")]
     if r.get("frontier"):
@@ -450,7 +508,7 @@ def cmd_repair(a):
         except (CERT.CertificateError, OSError) as exc:
             rows[0]["written"]["preservation_certificate"] = {"unavailable": str(exc)}
     if a.json:
-        print(json.dumps(rows, indent=1, default=str))
+        print(_dumps(rows, indent=1, default=str))
     else:
         for row in rows:
             print(_txt_repair(row))
@@ -491,7 +549,7 @@ def cmd_replay(a):
             elif sh is None:
                 s["undecided"] += 1
     if a.json:
-        print(json.dumps({"events": n, "rules": stats, "semantic_profile": a.semantic_profile}, indent=1))
+        print(_dumps({"events": n, "rules": stats, "semantic_profile": a.semantic_profile}, indent=1))
     else:
         print(f"[{a.semantic_profile}] {n} events")
         for s in stats:
@@ -511,7 +569,7 @@ def cmd_xcheck(a):
         except (ValueError, WallTimeout) as exc:
             row = {"title": "", "path": a.pipeline, "skip": str(exc),
                    "semantic_profile": a.semantic_profile}
-            print(json.dumps([row]) if a.json else f"UNDETERMINED {exc}")
+            print(_dumps([row]) if a.json else f"UNDETERMINED {exc}")
             return 3
         rows = [row for p in _iter_paths(a.rules)
                 for row in one(p, a.rule_seconds, semantic_profile=a.semantic_profile, pipeline=pipeline)]
@@ -523,14 +581,14 @@ def cmd_xcheck(a):
                           or any(row.get(mode, {}).get("skip") for mode in ("portable", "unicode")))
                      for row in rows)
     if a.json:
-        print(json.dumps(rows, indent=1, default=str))
+        print(_dumps(rows, indent=1, default=str))
     for row in rows:
         for mode in ("portable", "unicode"):
             m = row.get(mode) or {}
             if m.get("disagreements"):
                 bad += 1
                 if not a.json:
-                    print(f"{row['title'][:60]} [{mode}]: {m['disagreements']} disagreement(s), e.g. {json.dumps(m['examples'][0])}")
+                    print(f"{row['title'][:60]} [{mode}]: {m['disagreements']} disagreement(s), e.g. {_dumps(m['examples'][0])}")
     if not a.json:
         print(f"{len(rows)} rules, {bad} rule/mode pairs with disagreements, {incomplete} incomplete checks")
     if incomplete:
@@ -569,13 +627,16 @@ def _apply_policy(a, given):
     checks = {"semantic_profile": lambda v: v in PROFILES, "on_unknown": lambda v: v in ("fail", "report"),
               "on_findings": lambda v: v in ("fail", "report"), "exclusions": lambda v: type(v) is bool,
               "pathspec": lambda v: isinstance(v, list) and all(isinstance(x, str) and x for x in v),
-              "rule_seconds": lambda v: type(v) in (int, float) and 0 < v <= 3600}
+              # The policy loader reads decimals as Decimal (2.5 is a valid budget).
+              "rule_seconds": lambda v: type(v) in (int, float, Decimal) and 0 < v <= 3600}
     for key, value in policy.items():
         ok = checks.get(key, lambda v: type(v) is int and v > 0)(value)
         if not ok:
             raise ValueError(f"invalid policy value for {key}")
         attr = {"on_findings": "no_fail", "max_states": "max_states"}.get(key, key)
         if attr not in given and not (key == "on_findings" and "on_findings" in given):
+            if isinstance(value, Decimal):
+                value = float(value)
             setattr(a, attr, (value == "report") if key == "on_findings" else value)
     return policy
 
@@ -587,20 +648,18 @@ def _txt_review(row):
         line += f" ({_u(row['error'])})"
     lost = row.get("lost_detections") or {}
     if lost.get("status") == "SAT" and lost.get("witness") is not None:
-        line += f"\n  lost detection, e.g. {json.dumps(lost['witness'])}"
+        line += f"\n  lost detection, e.g. {_dumps(lost['witness'])}"
     change = row.get("exclusion_change") or {}
     if change:
         line += f"\n  exclusions {change.get('before')} -> {change.get('after')}"
         if change.get("regressed"):
             line += (f"; new catalogued evasion at {change.get('level')} through {change.get('branch')}"
-                     f", e.g. {json.dumps(change.get('evasion_witness'))}")
+                     f", e.g. {_dumps(change.get('evasion_witness'))}")
     return line
 
 
 def cmd_review(a):
     from .review import run
-    from urllib.parse import quote_from_bytes
-
     policy = _apply_policy(a, getattr(a, "_given", set()))
     if getattr(a, "on_findings", None):
         a.no_fail = a.on_findings == "report"
@@ -631,23 +690,19 @@ def cmd_review(a):
         for row in regressed:
             sarif["runs"][0]["results"].append({
                 "ruleId": "RP006", "level": "warning", "message": {"text": _sarif_text(_txt_review(row))},
-                "locations": [{"physicalLocation": {"artifactLocation": {"uri": row["path"]}}}] if row.get("path") else []})
+                "locations": [{"physicalLocation": {"artifactLocation": {"uri": _uri(row["path"])}}}] if row.get("path") else []})
         for row in rows:
             if (row.get("exclusion_change") or {}).get("undetermined") and not _incomplete("diff", row):
                 sarif["runs"][0]["results"].append({
                     "ruleId": "RP004", "level": "warning",
                     "message": {"text": _sarif_text("exclusion analysis undetermined: " + _txt_review(row))},
-                    "locations": [{"physicalLocation": {"artifactLocation": {"uri": row["path"]}}}] if row.get("path") else []})
+                    "locations": [{"physicalLocation": {"artifactLocation": {"uri": _uri(row["path"])}}}] if row.get("path") else []})
         for run_result in sarif["runs"]:
             run_result["properties"] = {key: result[key] for key in
                                         ("base", "head", "semantic_profile", "policy", "budget", "pathspecs")}
-            for finding in run_result["results"]:
-                for location in finding.get("locations", []):
-                    uri = location["physicalLocation"]["artifactLocation"]
-                    uri["uri"] = quote_from_bytes(os.fsencode(uri["uri"]), safe="/")
-        print(json.dumps(sarif))
+        print(_dumps(sarif))
     elif a.json:
-        print(json.dumps(result, indent=2))
+        print(_dumps(result, indent=2))
     else:
         print(f"[{a.semantic_profile}] {result['changed_files']} changed rule files")
         for row in rows:
@@ -674,14 +729,14 @@ def cmd_overlap(a):
         results = [{"ruleId": "RP007", "level": "warning" if f["kind"] in ("duplicate", "redundant") else "note",
                     "message": {"text": _sarif_text(_txt_overlap(f))},
                     "properties": {"kind": f["kind"], "by": f["by"]["path"], "semanticProfile": a.semantic_profile},
-                    "locations": [{"physicalLocation": {"artifactLocation": {"uri": f["rule"]["path"]}}}]}
+                    "locations": [{"physicalLocation": {"artifactLocation": {"uri": _uri(f["rule"]["path"])}}}]}
                    for f in findings]
-        print(json.dumps({"version": "2.1.0", "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+        print(_dumps({"version": "2.1.0", "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
                           "runs": [{"tool": {"driver": {"name": "ruleproof", "version": __version__, "rules": [
                               {"id": "RP007", "shortDescription": {"text": "Rule is subsumed by or duplicates another rule"}}]}},
                               "results": results, "properties": {"stats": result["stats"]}}]}))
     elif a.json:
-        print(json.dumps(result, indent=1, default=str))
+        print(_dumps(result, indent=1, default=str))
     else:
         st = result["stats"]
         print(f"[{a.semantic_profile}] {st['rules']} rules in {st['scopes']} logsource scopes; {st['pairs']:,} ordered pairs, "
@@ -754,12 +809,13 @@ def cmd_assure(a):
                             "docs/concepts/limitations.md are reported as undetermined, never as passing"}
     report = REPORT.build(check_rows, exclusion_rows, overlap_result, scope=scope, certificates=certificates)
     if a.html:
+        page = REPORT.render_html(report)     # render first: a failure must not truncate an old report
         with open(a.html, "w", encoding="utf-8") as stream:
-            stream.write(REPORT.render_html(report))
+            stream.write(page)
     if a.sarif:
-        print(json.dumps(_assure_sarif(report)))
+        print(_dumps(_assure_sarif(report)))
     elif a.json:
-        print(json.dumps(report, indent=1, default=str))
+        print(_dumps(report, indent=1, default=str))
     else:
         counts = report["counts"]
         print(f"[{a.semantic_profile}] {scope['rules']} rules: "
@@ -790,7 +846,7 @@ def _assure_sarif(report):
     for f in report["findings"]:
         level = "note" if f["kind"] in ("refinement", "subsumed", "possible-evasion") else "warning"
         text = f"{REPORT.KINDS[f['kind']][0]} ({f['evidence']})" + (f": {f['detail']}" if f.get("detail") else "")
-        location = ([{"physicalLocation": {"artifactLocation": {"uri": f["path"]}}}]
+        location = ([{"physicalLocation": {"artifactLocation": {"uri": _uri(f["path"])}}}]
                     if f.get("path") and not str(f["path"]).startswith("(") else [])
         results.append({"ruleId": _ASSURE_RULE_IDS[f["kind"]], "level": level, "message": {"text": _sarif_text(text)},
                         "properties": {"kind": f["kind"], "evidence": f["evidence"]}, "locations": location})
@@ -815,8 +871,9 @@ def cmd_certify(a):
             payload = certificate.serialize(proof)
         print(payload)
         return 0
-    except (certificate.CertificateError, WallTimeout, RecursionError) as exc:
-        print(f"ruleproof: {exc}", file=sys.stderr)
+    except (certificate.CertificateError, WallTimeout, RecursionError, OSError) as exc:
+        # Unreadable input exits 3 like every other certificate refusal (docs/guides/certificates.md).
+        print(f"ruleproof: {_u(exc)}", file=sys.stderr)
         return 3
 
 
@@ -828,7 +885,7 @@ def cmd_verify(a):
             proof = certificate.load_certificate(a.certificate)
             header = certificate.verify(proof, a.rules, semantic_profile=a.semantic_profile, claim=a.claim,
                                         max_seconds=a.rule_seconds)
-        print(json.dumps(dict(header, verified=True)))
+        print(_dumps(dict(header, verified=True)))
         return 0
     except (certificate.CertificateError, WallTimeout, RecursionError, OSError) as exc:
         print(f"ruleproof: certificate rejected: {exc}", file=sys.stderr)
@@ -866,7 +923,11 @@ def build_parser():
     s = isolation(common(sub.add_parser("exclusions", help="test whether exclusions let a low-capability attacker hide")))
     s.add_argument("rules", nargs="+")
     s.add_argument("--profile", help="threat profile name (windows, linux) or path"); s.set_defaults(f=cmd_exclusions)
-    s = common(sub.add_parser("diff", help="compare two versions of a rule")); s.add_argument("old"); s.add_argument("new"); s.set_defaults(f=cmd_diff)
+    s = common(sub.add_parser("diff", help="compare two versions of a rule")); s.add_argument("old"); s.add_argument("new")
+    s.add_argument("--logsource-contract", choices=("windows-sysmon",),
+                   help="compare versions with different logsource declarations under a deployment "
+                        "contract (pySigma sysmon and windows-logsources pipelines; needs the contracts extra)")
+    s.set_defaults(f=cmd_diff)
     s = common(sub.add_parser("harden", help="single-candidate exclusion repair (superseded by repair)"), sarif=False); s.add_argument("rules", nargs="+")
     s.add_argument("--evidence", help="benign events (JSONL[.gz]) the exclusions were observed suppressing")
     s.add_argument("--max-events", type=_positive_integer, default=MAX_EVENTS,
@@ -953,10 +1014,15 @@ def _positive_integer(raw):
     return value
 
 
+MAX_SECONDS = 1_000_000.0   # about 11.6 days; far below the platform timer limits
+
+
 def _positive_seconds(raw):
     value = float(raw)
     if not math.isfinite(value) or value <= 0:
         raise argparse.ArgumentTypeError("expected a positive finite duration")
+    if value > MAX_SECONDS:
+        raise argparse.ArgumentTypeError(f"duration above the {MAX_SECONDS:.0f}-second maximum")
     return value
 
 
@@ -984,6 +1050,21 @@ class _SafeText:
         return getattr(self._stream, name)
 
 
+def _utf8(stream):
+    """Write UTF-8 when the stream would otherwise use a legacy code page.
+
+    On Windows, output redirected to a file or pipe uses the ANSI code page (cp1252), which
+    cannot encode many rule titles (Greek and Cyrillic homoglyph rules, for example), and the
+    command failed with a UnicodeEncodeError. A Windows console already writes Unicode."""
+    encoding = (getattr(stream, "encoding", None) or "").lower().replace("-", "").replace("_", "")
+    if encoding in ("utf8", "utf8sig"):
+        return
+    try:
+        stream.reconfigure(encoding="utf-8", errors="backslashreplace")
+    except (AttributeError, ValueError, OSError):
+        pass
+
+
 def main(argv=None):
     p = build_parser()
     argv = sys.argv[1:] if argv is None else list(argv)
@@ -993,6 +1074,8 @@ def main(argv=None):
     if not hasattr(a, "sarif"):
         a.sarif = False
     stdout, stderr = sys.stdout, sys.stderr
+    for stream in (stdout, stderr):
+        _utf8(stream)
     sys.stdout, sys.stderr = _SafeText(stdout), _SafeText(stderr)
     try:
         return a.f(a)

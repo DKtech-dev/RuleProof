@@ -32,11 +32,21 @@ def rule(condition="s", *, source=None, **items):
     ("1e-900", "2e-900"),
 ])
 def test_narrow_open_intervals_have_exact_replayable_witnesses(low, high):
-    r = rule("lo and hi", lo={"N|gt": low}, hi={"N|lt": high})
+    # Bounds are numbers (an unquoted YAML decimal loads as Decimal); a quoted string bound is
+    # unsupported because pySigma rejects it.
+    as_number = (lambda v: Decimal(v) if isinstance(v, str) else v)
+    r = rule("lo and hi", lo={"N|gt": as_number(low)}, hi={"N|lt": as_number(high)})
     result = analyses.check(r)["rule_satisfiable"]
     assert result["status"] == SAT, result
     assert Fraction(str(low)) < Fraction(result["witness"]["N"]) < Fraction(str(high))
     assert result["witness_confirmed"] is True
+
+
+def test_comparison_on_quoted_string_is_unsupported():
+    r = rule("s", s={"N|gt": "202"})
+    out = analyses.check(r)["rule_satisfiable"]
+    assert out["status"] == "UNKNOWN" and "pySigma rejects it" in out["reasons"][0]
+    assert matcher.evaluate(r.doc, {"N": "300"}) is None
 
 
 def test_yaml_preserves_numeric_lexemes_through_round_trip(tmp_path):
@@ -96,7 +106,7 @@ def test_independent_z3_numeric_differential():
                 encoded[name] = kind <= 1
             else:
                 bound = rng.choice(values)
-                searches[name] = {field + "|" + op: bound}
+                searches[name] = {field + "|" + op: Decimal(bound)}
                 q = Fraction(bound)
                 encoded[name] = z3.And(kind == 3, ops[op](value, z3.Q(q.numerator, q.denominator)))
         condition = "s0 and (s1 or not s2) and (not s3 or s4) and s5"

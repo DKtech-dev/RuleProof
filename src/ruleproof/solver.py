@@ -12,11 +12,13 @@ without any UNKNOWN; budgets and unsupported atoms yield UNKNOWN, never UNSAT.
 from __future__ import annotations
 import re
 from dataclasses import dataclass, field as dfield
+import math
 from decimal import Decimal, InvalidOperation
 from fractions import Fraction
 from time import monotonic
 from typing import Optional
 
+from . import ablation
 from .logic import And, Or, nnf
 from .product import search as product_search, union_nfa
 from .regex import Unsupported
@@ -67,7 +69,9 @@ def _num_holds(op, bound, value):
 
 
 def _fmt_num(value: Fraction):
-    """Render a terminating rational exactly. Bounds and their midpoints only use 2 and 5."""
+    """Render a terminating rational exactly as a plain decimal (`9.5`, `-0.05`). Bounds and their
+    midpoints only use 2 and 5. No exponent: backends and the Sigma specification do not fix the
+    numeric reading of `95e-1`, so a witness spelled that way is not portable."""
     places = 0
     numerator, denominator = value.as_integer_ratio()
     while denominator != 1:
@@ -75,7 +79,11 @@ def _fmt_num(value: Fraction):
         numerator *= 10 // factor
         denominator //= factor
         places += 1
-    return str(numerator) if not places else f"{numerator}e-{places}"
+    if not places:
+        return str(numerator)
+    digits = str(abs(numerator)).rjust(places + 1, "0")
+    whole, frac = digits[:-places], digits[-places:].rstrip("0")
+    return ("-" if numerator < 0 else "") + whole + ("." + frac if frac else "")
 
 
 _FIELD_CACHE: dict = {}
@@ -178,12 +186,13 @@ def _field_theory(lits, budget):
         neg_str = [a for a in text_neg if a.kind == "str"]
         # Excluded languages are joined by the product anyway; one trie keeps subsets small.
         current = neg_str
-        neg = [text_union_nfa(neg_str)] if len(neg_str) > 1 else []
+        neg = [text_union_nfa(neg_str)] if len(neg_str) > 1 and not ablation.off("trie") else []
         for a in text_neg:
-            if a.kind != "str" or len(neg_str) == 1:
+            if a.kind != "str" or len(neg_str) == 1 or ablation.off("trie"):
                 current = a
                 neg.append(_nfa(a))
-        probe = _member_probe(text_pos, neg, budget) if not nums else (UNKNOWN, None)
+        probe = (_member_probe(text_pos, neg, budget) if not nums and not ablation.off("probe")
+                 else (UNKNOWN, None))
         pos = []
         if probe[0] != SAT:
             for a in text_pos:
@@ -193,7 +202,7 @@ def _field_theory(lits, budget):
         what = current.text if isinstance(current, Atom) else "excluded value list"
         return UNKNOWN, None, f"unsupported: {what} ({e})"
     if nums:
-        status, value, reason = _numeric(pos, neg, nums, budget)
+        status, value, reason = _numeric(pos, neg, nums, budget, text_pos)
     elif probe[0] == SAT:
         status, value, reason = SAT, probe[1], None
     else:
@@ -225,6 +234,8 @@ def text_union_nfa(members):
         return cached
     wild = [m for m in members if m.kind == "str"]
     others = [atom_nfa(m) for m in members if m.kind != "str"]
+    if ablation.off("trie"):
+        others, wild = others + [atom_nfa(m) for m in wild], []
     automata = others + ([_trie_nfa(wild)] if wild else [])
     result = automata[0] if len(automata) == 1 else union_nfa(automata)
     _UNION_CACHE[key] = result
@@ -276,6 +287,8 @@ def group_text_disjunctions(f):
     rewrite is therefore an equivalence over the event model. It removes value-list branching
     from the Boolean search and gives the automaton product one positive language instead of
     one search per alternative."""
+    if ablation.off("union"):
+        return f
     k = f[0]
     if k == "and":
         return And(*[group_text_disjunctions(x) for x in f[1]])
@@ -342,9 +355,70 @@ def _field_result(value, unsupported):
     return SAT, value, None
 
 
-def _numeric(pos, neg, nums, budget):
+def _literal_members(atom):
+    """The texts of a literal atom (no wildcard) or of a union of literal atoms, else None."""
+    members = atom.payload if atom.kind == "union" else (atom,)
+    out = []
+    for m in members:
+        if m.kind != "str" or any(part[0] != "c" for part in m.payload[0]):
+            return None
+        out.append(("".join(part[1] for part in m.payload[0]), m))
+    return out
+
+
+_NUMERAL_SEARCH = 400
+_NUMERIC_ALPHABET = frozenset("0123456789+-.eE \t\n\r\f\v")
+
+
+def _spellings(value, extra):
+    """Plain-decimal spellings of one value: canonical, then with trailing zeros, then signed.
+    Pairwise different under case folding, so each excluded literal rules out at most one."""
+    text = _fmt_num(value)
+    point = text if "." in text else text + "."
+    out = [text] + [point + "0" * i for i in range(1, extra + 1)]
+    if not text.startswith("-"):
+        out.append("+" + text)
+    return out
+
+
+def _numeric(pos, neg, nums, budget, text_pos=()):
     def num_ok(v):
         return all(_num_holds(op, b, v) == pol for (op, b), pol in nums)
+
+    def text_num_ok(s):
+        try:
+            return num_ok(_num_value(s))
+        except (InvalidOperation, OverflowError, ValueError):
+            return False
+
+    # A positive comparison needs a numeral, whose characters all lie in the numeric alphabet;
+    # folding never maps into or out of it (see below). A positive wildcard atom with a literal
+    # character outside it therefore admits no numeral.
+    if any(pol for _, pol in nums):
+        for atom in text_pos:
+            if atom.kind == "str" and any(part[0] == "c" and part[1] not in _NUMERIC_ALPHABET
+                                          for part in atom.payload[0]):
+                return UNSAT, None, None
+    # Exact case: a positive literal (or list of literals) fixes the numeric reading of every
+    # text it admits. Case folding never maps a character into or out of the numeric alphabet
+    # (digits, sign, point, e/E, whitespace) except e <-> E, which does not change the value
+    # (checked against the Unicode table in tests/test_omega_mixed_numeric.py). So the numeric
+    # constraints hold for all of a member's texts or for none: drop the failing members and
+    # the remaining question is the exact text search.
+    for index, atom in enumerate(text_pos):
+        members = _literal_members(atom)
+        if members is None:
+            continue
+        good = [m for text, m in members if text_num_ok(text)]
+        if not good:
+            return UNSAT, None, None
+        narrowed = list(pos)
+        if len(good) < len(members):
+            narrowed[index] = text_union_nfa(tuple(good)) if len(good) > 1 else atom_nfa(good[0])
+        status, witness = product_search(narrowed, neg, budget.product_states, expired=budget.expired)
+        if status == SAT and not text_num_ok(witness):   # cannot happen; never return it unchecked
+            return UNKNOWN, None, "mixed numeric/string witness failed its numeric check"
+        return (status, witness, None) if status != UNKNOWN else (UNKNOWN, None, witness)
 
     def text_ok(s):
         return all(n.accepts(s) for n in pos) and not any(n.accepts(s) for n in neg)
@@ -384,19 +458,32 @@ def _numeric(pos, neg, nums, budget):
             candidates.append(upper[0] - 1)
         for value in candidates:
             if num_ok(value):
-                witness = _fmt_num(value)
-                if text_ok(witness):
-                    return SAT, witness, None
+                for witness in _spellings(value, len(neg) + 1):
+                    if text_ok(witness):
+                        return SAT, witness, None
     status, witness = product_search(pos, neg, budget.product_states, expired=budget.expired)
     if status == UNSAT:
         return UNSAT, None, None
     if status == UNKNOWN:
         return UNKNOWN, None, witness
-    try:
-        if num_ok(_num_value(witness)):
-            return SAT, witness, None
-    except (InvalidOperation, OverflowError, ValueError):
-        pass
+    if text_num_ok(witness):
+        return SAT, witness, None
+    # Bounded witness search: small numerals of the feasible interval (integers, then one and
+    # two decimal places), each in every plain spelling. Only SAT is concluded here.
+    if not empty:
+        start = lower[0] if lower is not None else (upper[0] - _NUMERAL_SEARCH if upper is not None else 0)
+        base = Fraction(math.floor(start))
+        for scale, count in ((1, _NUMERAL_SEARCH), (10, _NUMERAL_SEARCH), (100, _NUMERAL_SEARCH)):
+            for k in range(count):
+                if budget.expired():
+                    return UNKNOWN, None, "timeout"
+                value = base + Fraction(k, scale)
+                if upper is not None and value > upper[0]:
+                    break
+                if num_ok(value):
+                    for text in _spellings(value, 1):
+                        if text_ok(text):
+                            return SAT, text, None
     return UNKNOWN, None, "mixed numeric/string constraints on one field not decided"
 
 

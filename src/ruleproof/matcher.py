@@ -57,6 +57,10 @@ def _b64(data):
     return base64.b64encode(data).decode()
 
 
+_STRING_ONLY = frozenset({"contains", "startswith", "endswith", "windash", "base64", "base64offset",
+                          "wide", "utf16le", "utf16be", "utf16", "cased"})
+
+
 def _value_patterns(mods, value):
     """-> list of (kind, payload): ('re', compiled) | ('null',) | ('exists', bool) | ('num', op, v)."""
     chain = [m for m in mods if m != "all"]
@@ -71,7 +75,7 @@ def _value_patterns(mods, value):
             raise Undecided("exists takes only a boolean")
         return [("exists", value)]
     if any(op in _COMPARISONS for op in chain):
-        if len(chain) != 1 or isinstance(value, bool):
+        if len(chain) != 1 or isinstance(value, (bool, str)):
             raise Undecided("comparison combination")
         bound = _decimal(_text(value))
         if bound is None:
@@ -80,10 +84,14 @@ def _value_patterns(mods, value):
         if len(digits) > 512 or abs(exponent) > 1000:
             raise Undecided("comparison bound exceeds decimal limits")
         return [("num", chain[0], bound)]
+    if not isinstance(value, str) and any(m in _STRING_ONLY for m in chain):
+        raise Undecided("string modifier on a non-string value (pySigma rejects it)")
     if "re" in chain:
-        if chain[0] != "re" or not set(chain[1:]) <= {"i", "s"} or not isinstance(value, str):
+        flags = [{"ignorecase": "i", "dotall": "s"}.get(m, m) for m in chain[1:]]
+        if (chain[0] != "re" or not set(flags) <= {"i", "s"} or len(set(flags)) != len(flags)
+                or not isinstance(value, str)):
             raise Undecided("re combination")
-        fl = re.ASCII | (re.I if "i" in chain else 0) | (re.S if "s" in chain else 0)
+        fl = re.ASCII | (re.I if "i" in flags else 0) | (re.S if "s" in flags else 0)
         return [("re", re.compile(value, fl))]
     if "cidr" in chain:
         if chain != ["cidr"] or not isinstance(value, str):
@@ -487,7 +495,7 @@ def evaluate(rule_doc: dict, event: dict, shadow: bool = False, *, semantic_prof
             return None
         det = rule_doc["detection"]
         if not isinstance(det, dict) or "timeframe" in det or any(
-                not isinstance(k, str) or re.fullmatch(r"[\w.-]+", k) is None for k in det):
+                not isinstance(k, str) or re.fullmatch(r"[^\s|]+", k) is None for k in det):
             return None
         cond = det.get("condition")
         conds = cond if isinstance(cond, list) else [cond]

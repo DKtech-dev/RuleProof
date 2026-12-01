@@ -6,7 +6,10 @@ symbolic compiler, automata or decision engine, except for the safe YAML reader.
 """
 from __future__ import annotations
 
+from decimal import Decimal
+from fractions import Fraction
 from hashlib import sha256
+import ipaddress
 from itertools import combinations
 import json
 import re
@@ -35,6 +38,15 @@ _OTHER = object()
 
 class CertificateError(ValueError):
     """An unsupported query or a rejected certificate."""
+
+
+def _scope(doc):
+    """Logsource without `definition`, which is analyst documentation in the Sigma
+    specification and never selects events (kept separate from the compiler on purpose)."""
+    logsource = doc.get("logsource", {})
+    if not isinstance(logsource, dict):
+        return logsource
+    return {key: value for key, value in logsource.items() if key != "definition"}
 
 
 def _read(path, limit):
@@ -115,7 +127,7 @@ def _parse(doc, fields, modes):
         raise CertificateError("correlation and external filters are outside the certificate fragment")
     det = doc.get("detection")
     if (not isinstance(det, dict) or "timeframe" in det or
-            any(not isinstance(key, str) or not re.fullmatch(r"[\w.-]+", key) for key in det)):
+            any(not isinstance(key, str) or not re.fullmatch(r"[^\s|]+", key) for key in det)):
         raise CertificateError("invalid certificate detection mapping")
     logsource = doc.get("logsource", {})
     if not isinstance(logsource, dict) or any(not isinstance(k, str) or not isinstance(v, str)
@@ -140,7 +152,7 @@ def _query(paths, claim, semantic_profile):
     if len(paths) not in (1, 2):
         raise CertificateError("invalid certificate rule count")
     digests, docs = zip(*map(_read_rule, paths))
-    if len(docs) == 2 and docs[0].get("logsource", {}) != docs[1].get("logsource", {}):
+    if len(docs) == 2 and _scope(docs[0]) != _scope(docs[1]):
         raise CertificateError("certificate comparison requires equal logsource scopes")
     fields, modes = {}, {}
     parsed = [_parse(doc, fields, modes) for doc in docs]
@@ -351,7 +363,8 @@ def _check_deadline(budget):
         raise CertificateError("certificate check exceeded its time limit")
 # Value transformations the independent matcher expands into finite sets of wildcard patterns.
 _V2_MODIFIERS = {"all", "cased", "exists", "contains", "startswith", "endswith", "windash",
-                 "base64", "base64offset", "wide", "utf16le", "utf16be", "utf16"}
+                 "base64", "base64offset", "wide", "utf16le", "utf16be", "utf16",
+                 "lt", "lte", "gt", "gte", "cidr"}
 _STAR, _ONE = matcher._STAR, matcher._ONE
 
 
@@ -374,8 +387,13 @@ def _members(field, mods, value, atoms):
         if [m for m in mods if m != "all"] != ["exists"] or type(value) is not bool:
             raise CertificateError("certificate exists requires an unmodified Boolean")
         return [("exists", value)]
-    if not (value is None or type(value) in (str, int, bool)) or (isinstance(value, str) and len(value) > MAX_LITERAL_LENGTH):
-        raise CertificateError("certificate values must be bounded strings, integers, Booleans or null")
+    # A decimal is admitted as a comparison bound only (an unquoted YAML decimal loads as
+    # Decimal; a quoted bound is refused, as pySigma refuses it). SpelledDecimal keeps its value.
+    numeric_bound = isinstance(value, Decimal) and any(m in ("lt", "lte", "gt", "gte") for m in mods)
+    if (not (value is None or type(value) in (str, int, bool) or numeric_bound)
+            or (isinstance(value, str) and len(value) > MAX_LITERAL_LENGTH)):
+        raise CertificateError("certificate values must be bounded strings, integers, Booleans, "
+                               "decimal comparison bounds or null")
     try:
         patterns = matcher._value_patterns(tuple(mods), value)
     except (matcher.Undecided, ValueError, TypeError) as exc:
@@ -388,7 +406,13 @@ def _members(field, mods, value, atoms):
             cased = pattern[2]
             if atoms.modes.setdefault(field, cased) != cased:
                 raise CertificateError("mixed casing on one field is outside the certificate fragment")
-            out.append(("wild", tuple(None if t is _STAR else 1 if t is _ONE else t for t in pattern[1])))
+            # The case mode is part of the member so that atom identity never merges a cased and
+            # a folded pattern (mixed modes on one field are also rejected above).
+            out.append(("wild", tuple(None if t is _STAR else 1 if t is _ONE else t for t in pattern[1]), cased))
+        elif pattern[0] == "num" and atoms.profile == SCALAR:
+            out.append(("num", pattern[1], pattern[2]))
+        elif pattern[0] == "cidr" and atoms.profile == SCALAR and pattern[1].version == 4:
+            out.append(("cidr", int(pattern[1].network_address), int(pattern[1].broadcast_address)))
         else:
             raise CertificateError("predicate outside the certificate fragment")
     return out
@@ -424,7 +448,7 @@ def _parse_v2(doc, atoms):
         raise CertificateError("correlation and external filters are outside the certificate fragment")
     det = doc.get("detection")
     if (not isinstance(det, dict) or "timeframe" in det or
-            any(not isinstance(key, str) or not re.fullmatch(r"[\w.-]+", key) for key in det)):
+            any(not isinstance(key, str) or not re.fullmatch(r"[^\s|]+", key) for key in det)):
         raise CertificateError("invalid certificate detection mapping")
     conditions = det.get("condition")
     conditions = conditions if isinstance(conditions, list) else [conditions]
@@ -442,7 +466,7 @@ def _query_v2(paths, claim, semantic_profile):
     if claim not in CLAIMS or len(paths) != (1 if claim == "unsat" else 2):
         raise CertificateError("claim and rule count do not agree")
     digests, docs = zip(*map(_read_rule, paths))
-    if len(docs) == 2 and docs[0].get("logsource", {}) != docs[1].get("logsource", {}):
+    if len(docs) == 2 and _scope(docs[0]) != _scope(docs[1]):
         raise CertificateError("certificate comparison requires equal logsource scopes")
     for doc in docs:
         logsource = doc.get("logsource", {})
@@ -613,8 +637,98 @@ def _item_value(atom, value, accepted):
     return all(truths) if conj else any(truths)
 
 
+def _ordered_members(atoms, literals):
+    return [m for a, _ in literals for g in atoms[a][2] for m in g if m[0] in ("num", "cidr")]
+
+
+def _representatives(members):
+    """Text values that realise every combination of numeric and IPv4 member truths.
+
+    A numeric member's truth depends only on whether the text spells a decimal and on its
+    value; an IPv4 member's only on whether the text is a canonical IPv4 address and on its
+    integer value. Truths are constant between consecutive bounds (numbers) and between
+    consecutive network boundaries (addresses), so one value per region suffices; any other
+    text makes every such member false."""
+    out = ["x"]
+    bounds = sorted({Fraction(m[2]) for m in members if m[0] == "num"})
+    points = set(bounds)
+    if bounds:
+        points.update((bounds[0] - 1, bounds[-1] + 1))
+        points.update((a + b) / 2 for a, b in zip(bounds, bounds[1:]))
+    for q in sorted(points):
+        text = _decimal_text(q)
+        if text is not None:
+            out.append(text)
+    edges = {0, 2 ** 32 - 1}
+    for m in members:
+        if m[0] == "cidr":
+            edges.update(x for x in (m[1], m[2] + 1) if 0 <= x < 2 ** 32)
+    if any(m[0] == "cidr" for m in members):
+        out.extend(str(ipaddress.IPv4Address(x)) for x in sorted(edges))
+    return out
+
+
+def _decimal_text(q):
+    """Positional decimal spelling of a rational with a finite expansion, else None."""
+    num, den = q.numerator, q.denominator
+    twos = fives = 0
+    while den % 2 == 0:
+        den //= 2
+        twos += 1
+    while den % 5 == 0:
+        den //= 5
+        fives += 1
+    if den != 1:
+        return None
+    scale = max(twos, fives)
+    digits = abs(num) * (10 ** scale) // q.denominator
+    text = str(digits).rjust(scale + 1, "0")
+    text = (text[:-scale] + "." + text[-scale:]) if scale else text
+    text = ("-" if num < 0 else "") + text
+    if Fraction(Decimal(text)) != q:
+        return None
+    return text
+
+
+def _member_truth(m, text):
+    """The reference meaning of a numeric or IPv4 member on a present, non-null text value."""
+    if m[0] == "num":
+        value = matcher._decimal(text)
+        if value is None:
+            return False
+        return {"lt": value < m[2], "lte": value <= m[2], "gt": value > m[2], "gte": value >= m[2]}[m[1]]
+    try:
+        address = ipaddress.ip_address(text)
+    except ValueError:
+        return False
+    return address.version == 4 and m[1] <= int(address) <= m[2]
+
+
+def _item_on_text(atom, text):
+    _, conj, groups = atom
+
+    def member(m):
+        if m[0] == "exists":
+            return m[1]
+        if m[0] == "null":
+            return False
+        return _member_truth(m, text)
+
+    truths = [any(member(m) for m in group) for group in groups]
+    return all(truths) if conj else any(truths)
+
+
 def _realizable(atoms, literals, profile, budget):
     """Can one field take a value making every (atom, truth) literal hold?"""
+    if profile == SCALAR and _ordered_members(atoms, literals):
+        if any(m[0] == "wild" for a, _ in literals for g in atoms[a][2] for m in g):
+            raise CertificateError("wildcard and numeric or cidr predicates on one field are outside the "
+                                   "certificate fragment")
+        for value in ("missing", "null"):
+            if all(_item_value(atoms[a], value, set()) == t for a, t in literals):
+                return True
+        return any(all(_item_on_text(atoms[a], text) == t for a, t in literals)
+                   for text in _representatives(_ordered_members(atoms, literals)))
     if profile == SCALAR:
         for value in ("missing", "null"):
             if all(_item_value(atoms[a], value, set()) == t for a, t in literals):

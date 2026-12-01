@@ -10,6 +10,7 @@ import html
 import json
 
 from . import __version__
+from .text import json_safe, printable
 
 SCHEMA = "ruleproof-assurance-report-v1"
 
@@ -185,8 +186,8 @@ _CONTROL.update({c: f"\\u{c:04x}" for c in [*range(0x202a, 0x202f), *range(0x206
 
 
 def _e(value):
-    text = "" if value is None else str(value)
-    text = text.encode("utf-8", "surrogateescape").decode("utf-8", "backslashreplace").translate(_CONTROL)
+    text = "" if value is None else printable(value)
+    text = text.translate(_CONTROL)
     return html.escape(text, quote=True)
 
 
@@ -267,9 +268,9 @@ def render_html(report):
             parts.append(f"<p><strong>Detail:</strong> {_e(f['detail'])}</p>")
         if f.get("witness") is not None:
             parts.append(f"<p><strong>Example event</strong> (replayed by the independent matcher):</p>"
-                         f"<pre>{_e(json.dumps(f['witness'], indent=2, default=str))}</pre>")
+                         f"<pre>{_e(json.dumps(json_safe(f['witness']), indent=2, default=str))}</pre>")
         if f.get("certificate"):
-            parts.append(f"<p><strong>Certificate:</strong></p><pre>{_e(json.dumps(f['certificate'], indent=2))}</pre>")
+            parts.append(f"<p><strong>Certificate:</strong></p><pre>{_e(json.dumps(json_safe(f['certificate']), indent=2))}</pre>")
         parts.append(f"<p class=title>analysis: {_e(f.get('analysis'))} · id {_e(f.get('id'))}</p></div></details>")
     parts.append("<p id=none class=empty hidden>No findings match the filter.</p>")
     if not report["findings"]:

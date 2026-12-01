@@ -311,7 +311,7 @@ def diff(rule_a, rule_b, cfg=None):
     gained = subsumes(rule_b, rule_a, cfg)
     out["lost_detections"] = _res(lost)
     out["new_matches"] = _res(gained)
-    out["logsource_changed"] = rule_a.logsource != rule_b.logsource
+    out["logsource_changed"] = rule_a.scope != rule_b.scope
     if out["logsource_changed"] and rule_a.ok and rule_b.ok:
         # The overall verdict stays undetermined: comparing scopes needs field mapping. The logic
         # comparison tells a reviewer whether anything besides the declared scope changed.
@@ -437,7 +437,7 @@ def subsumes(rule_a, rule_b, cfg=None, *, ignore_scope=False):
     """Decide whether A has a witnessed match outside B in the same logsource scope."""
     if not (rule_a.ok and rule_b.ok):
         return Result(UNKNOWN, reasons=[rule_a.error or rule_b.error])
-    if rule_a.logsource != rule_b.logsource and not ignore_scope:
+    if rule_a.scope != rule_b.scope and not ignore_scope:
         return Result(UNKNOWN, reasons=["rules have different logsource scopes"])
     result = solve(And(rule_a.formula, Not(rule_b.formula)), _budget(cfg))
     return _validated(result, lambda w: _pair(rule_a.doc, rule_b.doc, w, True, False, _profile(cfg)), cfg)

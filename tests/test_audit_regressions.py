@@ -143,6 +143,7 @@ def test_text_output_keeps_untrusted_fields_on_one_line(tmp_path):
     assert "\\r[scalar-v1]" in out and "\\nsecond" in out
 
 
+@pytest.mark.skipif(os.name == "nt", reason="non-UTF-8 file name bytes are a POSIX notion; Windows paths are Unicode")
 def test_review_survives_non_utf8_file_names(repo):
     path, git = repo
     _commit(path, git, BASE, "base")
@@ -186,7 +187,7 @@ def test_windash_and_encoding_modifiers_are_certifiable(tmp_path):
         "title": "windash contradiction", "logsource": {"product": "windows"},
         "detection": {"sel": {"CommandLine|windash|contains": "-enc"},
                       "filter": {"CommandLine|contains": ["-enc", "/enc", "–enc", "—enc", "―enc"]},
-                      "condition": "sel and not filter"}}))
+                      "condition": "sel and not filter"}}), encoding="utf-8")
     proof = C.certify([str(dead)], "unsat")
     assert proof["schema"] == C.SCHEMA_V2
     C.verify(json.loads(C.serialize(proof)), [str(dead)], claim="unsat")
@@ -195,7 +196,7 @@ def test_windash_and_encoding_modifiers_are_certifiable(tmp_path):
         "title": "one dash form left", "logsource": {"product": "windows"},
         "detection": {"sel": {"CommandLine|windash|contains": "-enc"},
                       "filter": {"CommandLine|contains": ["-enc", "/enc", "–enc", "—enc"]},
-                      "condition": "sel and not filter"}}))
+                      "condition": "sel and not filter"}}), encoding="utf-8")
     with pytest.raises(C.CertificateError, match="counterexample"):
         C.certify([str(live)], "unsat")
     encoded = tmp_path / "b64.yml"
@@ -336,6 +337,7 @@ def test_assure_reports_skipped_overlap_rules_and_sarif(tmp_path):
     assert {r["ruleId"] for r in data["runs"][0]["results"]} >= {"RP007"}
 
 
+@pytest.mark.skipif(os.name == "nt", reason="undecodable path bytes are a POSIX notion; Windows paths are Unicode")
 def test_html_report_escapes_undecodable_path_bytes():
     from ruleproof import report as R
     import os
