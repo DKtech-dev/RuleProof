@@ -1,7 +1,10 @@
 # Benchmarks
 
-Every number in the README comes from this page or from the generated
-[validation results](validation-results.md). All runs used one laptop: Intel Core i5-12450H
+The 1.0.0rc3 confirmatory results, with their protocol, deviations and every cross-check, are on
+their own generated page: [confirmatory validation results](validation-confirmatory.md) (charts
+`assets/val-*.svg`, rendered by `scripts/render_validation_figures.py`). This page records the
+earlier experiments; every other number in the README comes from here or from the generated
+1.0.0rc2 [validation results](validation-results.md). All runs used one laptop: Intel Core i5-12450H
 (12 threads), 16 GB RAM, Fedora 45, CPython 3.13.17 unless stated. Inputs are public and pinned:
 SigmaHQ at `ddf1d4f8`, the Nextron `evtx-baseline` v0.8.5 Sysmon logs, EVTX-ATTACK-SAMPLES and OTRF
 Security-Datasets (see [data provenance](data-provenance.md)). Commands are in
@@ -30,9 +33,10 @@ decided-verdict change between the two).
 | SigmaHQ's own matcher (pySigma `sigma.matching`) | Agrees on 472 of 473 recorded regression events. Boundary differences are type-strict integers (402 rules) and a pySigma escaping defect (7 rules) | [E9](#agreement-with-sigmahqs-own-matcher-e9) |
 | Compared with pySigma validators and sigma-cli | 0 of 5 planted semantic defects reported by either, 5 of 5 by RuleProof | [Conventional checkers](#conventional-checkers) |
 
-Hosted CI (GitHub Actions, Ubuntu): the test suite on CPython 3.10–3.14, lint, documentation checks,
-harness smoke runs, the reproducible build and an isolated wheel install. Not measured: macOS and
-Windows, and Elasticsearch, Splunk or Sentinel execution.
+Hosted CI (GitHub Actions): the test suite on CPython 3.10–3.14 (Ubuntu) and on Windows and macOS,
+the separately written oracle's tests, the Coq build, lint, documentation checks, harness smoke runs,
+the reproducible build and an isolated wheel install. Not measured: Elasticsearch, Splunk or
+Sentinel execution.
 
 ## Methods and results
 

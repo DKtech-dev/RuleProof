@@ -22,8 +22,8 @@ independently checkable certificates for these relations. The closest scientific
 outside detection engineering: Zelkova (Backes et al., FMCAD 2018) classifies AWS access
 policies as equivalent, more or less permissive, or incomparable with an automata-based string
 solver, and its successors for Cedar add machine-checked encodings. RuleProof applies the same
-kind of semantic comparison to Sigma rules and their history; the full prior-art comparison is in
-the research artifact.
+kind of semantic comparison to Sigma rules and their history. A recorded comparison with
+sigma-blindspot on the same rules is in [docs/evidence](evidence/e17-sigma-blindspot.json).
 
 Several things RuleProof does are covered well, and often better, by existing tools: syntax and
 convention linting (RSigma, pySigma validators, SigmaHQ CI), fast runtime matching on EVTX and

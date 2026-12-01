@@ -14,6 +14,10 @@ COMMANDS = {
     "term-exclusions.svg": (["exclusions", "examples/rule_vss.yml"], 16),
     "term-diff.svg": (["diff", "examples/rule_v1.yml", "examples/rule_v2.yml"], 10),
     "term-repair.svg": (["repair", "examples/repair/raw_disk.yml", "--benign", "examples/repair/benign.jsonl"], 22),
+    # A sequence: certify writes proof.json (shown as a redirect), then a separate checker verifies it.
+    "term-verify.svg": ([(["certify", "examples/rule_v2.yml", "examples/rule_v1.yml", "--claim", "subsumes"], "proof.json"),
+                         (["verify", "proof.json", "examples/rule_v2.yml", "examples/rule_v1.yml", "--claim", "subsumes"],
+                          None)], 14),
 }
 WIDTH_CHARS, CHAR_W, LINE_H = 104, 7.6, 18
 COLORS = {"bg": "#ffffff", "bar": "#f3f5f8", "edge": "#dde3ea", "fg": "#1b2b40", "dim": "#7a8899", "prompt": "#0f766e",
@@ -31,16 +35,39 @@ def colour(line):
     return COLORS["fg"]
 
 
-def render(args, max_lines):
+def _run(args, workdir):
     env = dict(os.environ, PYTHONPATH=os.path.join(ROOT, "src"), COLUMNS="120")
-    result = subprocess.run([sys.executable, "-m", "ruleproof", *args], cwd=ROOT, env=env,
-                            capture_output=True, text=True, timeout=300)
+    real = [os.path.join(workdir, a) if a == "proof.json" else a for a in args]
+    return subprocess.run([sys.executable, "-m", "ruleproof", *real], cwd=ROOT, env=env,
+                          capture_output=True, text=True, timeout=300)
+
+
+def _wrap(text):
     lines = []
-    for raw in result.stdout.rstrip().splitlines():
+    for raw in text.rstrip().splitlines():
         indent = len(raw) - len(raw.lstrip())
         lines.extend(textwrap.wrap(raw, WIDTH_CHARS, subsequent_indent=" " * (indent + 2)) or [""])
-    shown = lines[:max_lines] + (["…"] if len(lines) > max_lines else [])
-    rows = [("$ ruleproof " + " ".join(args), COLORS["prompt"])] + [(l, colour(l)) for l in shown]
+    return lines
+
+
+def render(args, max_lines):
+    import tempfile
+    steps = args if isinstance(args[0], tuple) else [(args, None)]
+    rows, code = [], 0
+    with tempfile.TemporaryDirectory() as workdir:
+        for step_args, redirect in steps:
+            result = _run(step_args, workdir)
+            code = result.returncode
+            shown_cmd = "$ ruleproof " + " ".join(step_args) + (f" > {redirect}" if redirect else "")
+            rows.append((shown_cmd, COLORS["prompt"]))
+            if redirect:
+                with open(os.path.join(workdir, redirect), "w", encoding="utf-8") as fh:
+                    fh.write(result.stdout)
+                continue
+            lines = _wrap(result.stdout)
+            shown = lines[:max_lines] + (["…"] if len(lines) > max_lines else [])
+            rows.extend((l, colour(l)) for l in shown)
+    args = steps[-1][0]
     width = int(WIDTH_CHARS * CHAR_W + 40)
     height = 44 + len(rows) * LINE_H + 16
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" '
@@ -57,7 +84,7 @@ def render(args, max_lines):
                    f'font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5">'
                    f'{html.escape(line)}</text>')
     out.append("</svg>\n")
-    return "".join(out), result.returncode
+    return "".join(out), code
 
 
 def main():
