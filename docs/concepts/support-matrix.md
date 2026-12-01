@@ -27,9 +27,9 @@ disagreements and their causes are documented in [benchmarks](../benchmarks.md#b
 | `wide` / `utf16*`, `base64` | Yes (literal input) | Yes | Yes | Yes | v2 | S, I | Not executed |
 | `re` with `i`, `s` (admitted fragment) | Yes | Yes | Yes | Yes | No | S, I | SQLite, OpenSearch (86 rules; Lucene anchoring differs) |
 | `re` with `m`, backreferences, lookarounds, word boundaries | Unsupported | — | — | — | — | — | — |
-| `cidr` IPv4 | Yes | Yes | Yes | Yes | No | S, I | SQLite, OpenSearch (1 rule; keyword fields differ) |
+| `cidr` IPv4 | Yes | Yes | Yes | Yes | v2 (S only) | S, I | SQLite, OpenSearch (1 rule; keyword fields differ) |
 | `cidr` IPv6 | Unsupported | — | — | — | — | — | — |
-| `lt`, `lte`, `gt`, `gte` (exact decimals) | Yes | Yes | Yes | Yes | No | S, I | Not executed (no compared corpus rule) |
+| `lt`, `lte`, `gt`, `gte` (exact decimals, unquoted bounds) | Yes | Yes | Yes | Yes | v2 (S only) | S, I | Not executed (no compared corpus rule) |
 | Keywords (field-less values) | Yes | Yes | Yes | Yes | No | S, I | Not executed (skipped by both harnesses) |
 | `and`, `or`, `not`, parentheses, condition lists | Yes | Yes | Yes | Yes | v1, v2 | S, I | SQLite, OpenSearch |
 | `1 of`, `any of`, `all of`, `them`, `*` patterns | Yes | Yes | Yes | Yes | v1, v2 | S, I | SQLite, OpenSearch |

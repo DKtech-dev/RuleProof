@@ -45,7 +45,7 @@ Logsource-only edits, detection logic: BROADENED 186, EQUIVALENT 1089, CHANGED 6
 - Certificates verified: 102 of 117. Others: modifier outside the certificate fragment 7, certificate requires nonempty named field maps 1, certificate emptiness check exceeds its work budget 7.
 - Found by SigmaHQ CI's dict-equality duplicate test: 0.
 - Time: overlap 71.8 s, certificates 151.4 s; peak RSS 456 MiB.
-- Manual review (protocol hypothesis 3, sample seed 11): the three redundant findings in the sample were read in full and are genuine (a duplicated filter, a sub-case selection, a pipe name outside an exclusion list); the seven refinements were checked by their certificates or solver proofs only.
+- Manual review (protocol hypothesis 3, sample seed 11): the three redundant findings in the sample were read and are genuine (two sub-case selections: WMIC started from Office within Office child processes, and PowerShell with a direct IP within web-request commands; and an Impacket PsExec pipe name outside a first-seen named-pipe exclusion list; the longest rule was read only in part); the seven refinements were checked by their certificates or solver proofs only.
 
 ## Metamorphic mutations (E12)
 

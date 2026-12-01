@@ -271,8 +271,9 @@ def markdown(s):
                 f"- Found by SigmaHQ CI's dict-equality duplicate test: {e['sigmahq_ci_duplicates']}.",
                 f"- Time: overlap {e['seconds']['overlap']} s, certificates {e['seconds']['certificates']} s; peak RSS {e['peak_rss_mib']} MiB.",
                 "- Manual review (protocol hypothesis 3, sample seed 11): the three redundant findings in the sample were "
-                "read in full and are genuine (a duplicated filter, a sub-case selection, a pipe name outside an exclusion "
-                "list); the seven refinements were checked by their certificates or solver proofs only.", ""]
+                "read and are genuine (two sub-case selections: WMIC started from Office within Office child processes, "
+                "and PowerShell with a direct IP within web-request commands; and an Impacket PsExec pipe name outside a "
+                "first-seen named-pipe exclusion list; the longest rule was read only in part); the seven refinements were checked by their certificates or solver proofs only.", ""]
     if "e12" in s:
         e = s["e12"]
         out += ["## Metamorphic mutations (E12)", "",

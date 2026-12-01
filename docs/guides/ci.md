@@ -79,7 +79,12 @@ yet been exercised in a hosted pull request.
 `check`, `exclusions` and `repair` accept `--jobs N` to analyse files in N isolated worker
 processes, and `--memory-mib M` to cap each worker's address space (Linux). A file that exhausts
 its memory, crashes its worker or exceeds a hard per-file deadline is reported as UNDETERMINED
-(exit 3). It never takes down the run. Results are identical to the in-process mode.
+(exit 3). It never takes down the run. Results are identical to the in-process mode. The per-file
+deadline is `max(120, 10 × --rule-seconds)` seconds; a multi-rule collection file shares one
+deadline. `assure --memory-mib` bounds only the check and exclusion workers: the overlap,
+certification and verification stages run in the parent process. Directory walks skip symbolic
+links, so a link in a repository cannot pull local files into a report; files named explicitly on
+the command line are read as given.
 
 ```sh
 ruleproof exclusions rules/ --jobs 8 --memory-mib 1024 --sarif > exclusions.sarif

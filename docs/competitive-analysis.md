@@ -6,10 +6,24 @@ confirmed in source or documentation it is marked unverified.
 
 ## Summary
 
-No surveyed tool or paper decides anything about a Sigma rule over *all* possible events:
-satisfiability, equivalence, subsumption, exclusion evasion against an attacker model,
-repairs proven over the whole event space, or independently checkable certificates. Those are
-RuleProof's differentiated capabilities.
+One other tool decides a property of Sigma rules over all events:
+[sigma-blindspot](https://github.com/AbrASM1/sigma-blindspot) (Z3 prover added October 2026) proves
+that a rule contradicts itself (`RULE_UNSAT`) or that top-level OR branches can never fire
+(`PARTIAL`) for Windows Sysmon categories, and confirms its Z3 example events with a Sysmon
+emulator and a Sigma evaluator before reporting them. It does not cover regular expressions,
+CIDR, numeric comparisons, `cased` or keywords, and it has no edit comparison, subsumption,
+exclusion analysis or certificates. (An earlier version of this page, written before that prover
+was located, said no tool decided anything over all events; that was wrong.)
+
+No surveyed tool or paper decides the relation between two Sigma rules or two versions of one
+rule over all events (equivalence, broadening, narrowing, subsumption), evaluates exclusion
+evasion against an attacker model, proves repairs over the whole event space, or emits
+independently checkable certificates for these relations. The closest scientific analogue is
+outside detection engineering: Zelkova (Backes et al., FMCAD 2018) classifies AWS access
+policies as equivalent, more or less permissive, or incomparable with an automata-based string
+solver, and its successors for Cedar add machine-checked encodings. RuleProof applies the same
+kind of semantic comparison to Sigma rules and their history; the full prior-art comparison is in
+the research artifact.
 
 Several things RuleProof does are covered well, and often better, by existing tools: syntax and
 convention linting (RSigma, pySigma validators, SigmaHQ CI), fast runtime matching on EVTX and

@@ -17,7 +17,7 @@
 9. pySigma-backend-sqlite 2.3.0 — translation target for E6; its README documents the COLLATE NOCASE table contract. Read (source and README).
 10. Nextron Systems evtx-baseline v0.8.5 (win11-client) — benign Windows 11 baseline used for E4. Read (release assets).
 11. RSigma (rsigma.io) — Rust Sigma engine with lint/tune/backtest/diff. Read (site pages).
-12. sigma-blindspot / detection-coverage-audit — telemetry-coverage checkers. Read (READMEs).
+12. sigma-blindspot (https://github.com/AbrASM1/sigma-blindspot, commit 6405134, 2026-10-27) — telemetry-coverage checker with a Z3 prover for self-contradictory rules (`RULE_UNSAT`) and dead top-level branches (`PARTIAL`). Read (source). detection-coverage-audit — telemetry-coverage checker. Read (README).
 13. Z3 theorem prover (z3-solver 5.4.1.0) — differential oracle in tests. Used.
 14. SARIF 2.1.0, OASIS — output format of `--sarif`. *Prior knowledge.*
 15. K. Thompson, *Regular expression search algorithm*, CACM 1968 — NFA construction. *Prior knowledge.*

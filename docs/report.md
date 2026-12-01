@@ -1,4 +1,4 @@
-# RuleProof: proof-carrying assurance for Sigma detection content
+# RuleProof: witnessed and certified assurance for Sigma detection content
 
 *Technical report, release candidate 1.0.0rc2, 2026-11-30. Figures come from
 [benchmarks](benchmarks.md) and the generated [validation results](validation-results.md); commands
@@ -18,11 +18,13 @@ numeric and presence predicates. Every satisfiable answer carries a witness even
 separately written matcher replays; every refutation for the supported fragment can be exported
 as a certificate that a separately written checker verifies, bound to the exact rule bytes;
 everything else is reported as undetermined with a reason. On the pinned SigmaHQ corpus
-(3,164 rules) RuleProof analyses satisfiability, redundant selections and exclusions in 38 seconds on a laptop,
-found 13 rules with a selection or filter that can be removed without changing any match (in one,
+(3,164 rules) RuleProof analyses satisfiability, redundant selections and exclusions in 38 seconds on a laptop (E1);
+a separate redundancy run with its own budget (E13) found 13 rules with a selection or filter that can be removed without changing any match (in one,
 a location restriction is void), a rule whose branch pySigma deploys as an exact match that a real
 binary path does not satisfy, and 117 proven subsumptions between rules, and gave a semantic
-verdict to 78% of the 10,457 detection edits in SigmaHQ's history. Adversarial reviews (four reviews
+verdict to 78% of the 10,457 detection edits in SigmaHQ's history (1.0.0rc3, confirmatory: 80.6% of
+10,415, with no contradiction against Z3, a separately written oracle or a second certificate
+checker; see [confirmatory results](validation-confirmatory.md)). Adversarial reviews (four reviews
 in five passes) found four critical defects (rule collections and three integration defects in the
 new analyses), all fixed. The core techniques are established; the
 contribution is their engineering for Sigma's semantics, an evidence discipline in which no
@@ -49,9 +51,15 @@ pySigma into a SIEM query. Mistakes in rules are common and silent:
 - *Unsafe repairs.* A false-positive fix that narrows an exclusion to values one host produced
   looks safe on that host and pages analysts on the next one.
 
-Existing tools address syntax and conventions (pySigma validators, RSigma's 102 lint checks,
-SigmaHQ CI) and runtime matching on finite event sets (RSigma, pySigma `sigma.matching`,
-Chainsaw, Hayabusa, Zircolite). None of the tools surveyed decides properties over all events
+Most existing tools address syntax and conventions (pySigma validators, RSigma's 102 lint
+checks, SigmaHQ CI) or runtime matching on finite event sets (RSigma, pySigma `sigma.matching`,
+Chainsaw, Hayabusa, Zircolite). One tool reasons over all events: sigma-blindspot (Z3, October
+2026) proves rules and branches unsatisfiable. It does not compare rule versions, produce
+certificates or model exclusion evasion. Closest in technique outside the Sigma domain is
+Zelkova (AWS, FMCAD 2018), which decides relations between access policies with SMT; closest
+in domain is the Exclusion Ratchet (Dhananjeyan and U, 2026), which classifies SigmaHQ edits
+with structural and count-based criteria; RuleProof's E15 measures how often such proxies
+mislabel the direction of an edit. Virkud et al. detect duplicate detection rules
 ([competitive analysis](competitive-analysis.md)).
 
 ## 2. Semantic and threat models
@@ -201,6 +209,15 @@ All runs: Intel Core i5-12450H, 16 GB RAM, Fedora, CPython 3.13, SigmaHQ at `ddf
   ([validation results](validation-results.md#sigmahq-history-e10)).
 - A defect in pySigma's own matcher (escaped wildcards compared in escaped form), present in
   pySigma 2.2.0 ([draft report](reports/pysigma-matcher-escaped-literals.md)).
+- 1.0.0rc3 confirmatory runs at a frozen commit, under a protocol written before them
+  ([confirmatory results](validation-confirmatory.md)): history 10,415 detection edits, 8,392
+  (80.6%) decided (78.6% when definition-only logsource edits are scored as in rc2); 0
+  contradictions with Z3 (7,254 UNSAT directions), with a separately written oracle (9,323 UNSAT
+  directions refuted by both, witnesses replayed across both matchers) and with a second certificate
+  checker (981 of 1,000 sampled certificates accepted, the rest outside its reach; all 1,233 forged
+  false claims rejected by both checkers); RSigma fires on every corpus witness; overlap 120
+  subsumptions (all 117 of rc2 kept; 3 new from the `definition` fix); 0 incorrect answers and full
+  abstention on unsupported constructs on the 794-item RSAC holdout.
 
 ### 8.3 Attack preservation and benign impact
 
@@ -221,8 +238,8 @@ case folding, SQLite's numeric affinity)
 
 ### 8.5 Performance
 
-Whole-corpus satisfiability, redundancy and exclusion analysis takes 37.6 seconds on five workers with
-a 216 MB peak per worker; overlap takes about 75 seconds; CLI start-up is about 0.1 seconds and a
+Whole-corpus satisfiability, redundancy and exclusion analysis (E1) takes 37.6 seconds on five workers with
+a 216 MiB peak per worker (the redundancy findings quoted in this report come from the separate E13 run); overlap takes about 75 seconds; CLI start-up is about 0.1 seconds and a
 single-rule check about 0.25 seconds; a certificate verifies in milliseconds at the median
 ([benchmarks](benchmarks.md)).
 
@@ -232,8 +249,9 @@ single-rule check about 0.25 seconds; a certificate verifies in milliseconds at 
   backend collation and typing need separate validation (`xcheck` covers SQLite).
 - Unsupported: correlation rules, `fieldref`, `expand`, `neq`, IPv6 CIDR, regex outside the
   admitted fragment, nested objects. These are undetermined, never verdicts.
-- Certificates cover literals, presence, Boolean structure, wildcards, `windash` and encodings;
-  regex, CIDR, numeric and threat-bound refutations are solver results only.
+- Certificates cover literals, presence, Boolean structure, wildcards, `windash`, encodings,
+  and under `scalar-v1` numeric comparisons and IPv4 `cidr`; regex, keyword and threat-bound
+  refutations are solver results only.
 - Exclusion findings are relative to a threat profile; the default bounds refute path-based
   exclusions only at PRIV and above.
 - Benign impact describes the hosts measured; it does not predict another estate.

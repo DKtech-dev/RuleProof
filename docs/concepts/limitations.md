@@ -4,7 +4,9 @@
   General processing pipelines, routing, external filters and correlation need a
   deployment model. SQLite comparison supports unconditional field-name pipelines. Logsource changes are undetermined in semantic diff.
 - `fieldref`, `expand`, `neq`, IPv6, temporal operators and parts of the regex dialect remain
-  unsupported. Mixed text/numeric predicates can stay undetermined. Keyword search assumes
+  unsupported. Mixed text/numeric predicates on one field are exact when a positive
+  constraint is a literal; with wildcard patterns they are witnessed by a bounded search and can
+  otherwise stay undetermined. Keyword search assumes
   arbitrary field names and independent values in a finite event.
 - Unicode wildcard strings use single-code-point equivalence. Multi-character case expansion
   and backend collation are outside the model. The SQLite check tests finite samples and has
@@ -23,11 +25,13 @@
   cooperative deadlines or elapsed-time checks. The standalone matcher can still spend
   substantial time in Python's backtracking regex engine. Long-running services also need
   memory and cache controls.
-- Independent certificates cover literals, presence, Boolean structure and the wildcard
-  modifiers `contains`, `startswith`, `endswith`, `all` and `cased` (see the
-  [support matrix](support-matrix.md)). Regex, CIDR, numeric comparison, encodings, keywords,
-  collections and threat-bound refutations use the decision engine and have differential
-  coverage only.
+- Independent certificates cover literals, presence, Boolean structure, the wildcard
+  modifiers, `windash` and the encodings, and (under `scalar-v1`) numeric comparisons and IPv4
+  `cidr` (see the [support matrix](support-matrix.md)). Regex, keywords, collections and
+  threat-bound refutations use the decision engine and have differential coverage only.
+- The test suite runs on Linux (Python 3.10 to 3.15) and on Windows (CPython 3.13). Address-space
+  limits for workers are Linux-only; macOS is not tested on this machine (CI covers it when
+  enabled).
 - Evidence-guided repair checks the supplied confirmed benign suppressions. Unseen benign
   variants can still alert. Measured coverage, scope and release gates are recorded in the
   [release scope](../release.md).

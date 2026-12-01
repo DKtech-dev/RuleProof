@@ -9,8 +9,10 @@ Security-Datasets (see [data provenance](data-provenance.md)). Commands are in
 from [`assets/benchmarks.json`](assets/benchmarks.json) and
 [`assets/validation-results.json`](assets/validation-results.json).
 
-E1 was run at 1.0.0rc2 (commit `7890f30`), E10–E14 at `05d061c` and `c65f18c` as recorded in their
-result files, and E2 at `05d061c`. The repair, attack, backend and matcher experiments (E4–E9) were
+E1 was run at 1.0.0rc2 (commit `7890f30`); E2 and E12 at `05d061c` (the E1, E2 and E12 result files
+do not record a commit); E10's first pass, which computed the Z3 checks and pySigma baselines, at
+the development commit `299126c`, with its verdicts and certificates recomputed at `c65f18c`; and
+E11, E13 and E14 at `c65f18c`. The repair, attack, backend and matcher experiments (E4–E9) were
 run on 1.0.0rc1; the analysis code they exercise is unchanged in its verdicts (E1 shows no
 decided-verdict change between the two).
 
@@ -242,7 +244,8 @@ Classification of the 414 rules:
 - **7** come from a **defect in pySigma's matcher**. For values without wildcards,
   `MatchCompiler._compile_string_match` compares against `str(value)`, the re-escaped
   representation (`'a\\*b'`), instead of the parsed literal (`a*b`). A rule value with an escaped
-  `*`, `?` or `\` therefore matches the wrong string. pySigma's own parser and RuleProof agree on
+  `*` or `?` therefore matches the wrong string (reproduced for `\*` and `\?`; an escaped `\\` was
+  not reproduced). pySigma's own parser and RuleProof agree on
   the literal. An affected SigmaHQ rule is *Hiding Files with Attrib.exe*. Not yet reported
   upstream.
 - **2** use keywords: pySigma searches the serialized raw event, field names included, while the
@@ -299,8 +302,8 @@ Mutations of real rules whose effect on detection follows from Sigma's semantics
 
 ### Redundant search identifiers (E13)
 
-Selections that provably never change whether their rule matches, confirmed by Z3 and by
-certificates. See [validation results](validation-results.md#redundant-search-identifiers-e13).
+Search identifiers that can provably be replaced by `false` (15 of 17) or that never affect the
+result either way (2 of 17) without changing any match, confirmed by Z3 and by certificates. See [validation results](validation-results.md#redundant-search-identifiers-e13).
 
 ### Certificate coverage (E14)
 

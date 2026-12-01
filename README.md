@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="docs/assets/banner.svg" alt="RuleProof: proof-carrying assurance for Sigma detection rules" width="100%">
+  <img src="docs/assets/banner.svg" alt="RuleProof: witnessed and certified assurance for Sigma detection rules" width="100%">
 </p>
 
 <p align="center">
   <a href="https://github.com/DKtech-dev/RuleProof/actions/workflows/verification.yml"><img alt="Verify RuleProof" src="https://github.com/DKtech-dev/RuleProof/actions/workflows/verification.yml/badge.svg"></a>
   <img alt="Python 3.10–3.14" src="https://img.shields.io/badge/python-3.10%E2%80%933.14-0f1f35?style=flat-square">
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-0f766e?style=flat-square">
-  <img alt="Release 1.0.0rc2" src="https://img.shields.io/badge/release-1.0.0rc2-5a6b80?style=flat-square">
+  <img alt="Release 1.0.0rc3" src="https://img.shields.io/badge/release-1.0.0rc3-5a6b80?style=flat-square">
   <img alt="Runtime dependency: PyYAML only" src="https://img.shields.io/badge/runtime%20deps-PyYAML%20only-5a6b80?style=flat-square">
   <img alt="Runs offline" src="https://img.shields.io/badge/runs-offline-5a6b80?style=flat-square">
 </p>
@@ -40,9 +40,9 @@ and backs each answer with evidence you can check:
 
 ## At a glance
 
-| 3,164 | 117 | 13 | 0 |
+| 3,164 | 120 | 0 | 0 |
 |:---:|:---:|:---:|:---:|
-| SigmaHQ rules checked for dead logic and exclusion evasion in 38 s on a laptop | proven subsumptions between SigmaHQ rules, none visible to SigmaHQ's own duplicate check | SigmaHQ rules with selections or filters that can be removed without changing any match | verdicts outside the expected direction in 13,996 metamorphic mutations of real rules |
+| SigmaHQ rules checked for dead logic and exclusion evasion in 55 s on a laptop | proven subsumptions between SigmaHQ rules; SigmaHQ CI's duplicate check, which compares raw mappings, catches none of them | contradictions with a separately written oracle (own parser and SMT encoding) over 9,979 SigmaHQ rule edits, both directions | incorrect answers on the 794-item hidden RSAC benchmark (694 definitive, all correct) |
 
 ## What it answers
 
@@ -93,7 +93,8 @@ ruleproof certify old.yml new.yml --claim subsumes > proof.json
 ruleproof verify proof.json old.yml new.yml --claim subsumes
 ```
 
-Exit codes: `0` clean, `1` finding, `2` invalid input, `3` the analysis could not finish. An
+Exit codes: `0` clean, `1` finding, `2` usage error (invalid options, configuration or repository),
+`3` the analysis could not finish (including an unsupported construct or an unreadable file). An
 unfinished analysis never reads as a pass. Two commands differ: `repair` reports its decision in the
 output and exits 0 or 3, and `verify` exits 3 for any rejected certificate.
 
@@ -121,7 +122,7 @@ Maintainer-ready write-ups, not yet submitted upstream, are in [docs/reports](do
   satisfies. RuleProof refuses the rule and says why.
 - **Selections and filters without effect.** In 13 rules, a selection or filter can be removed
   without changing any match, for example a filter fully covered by a broader one.
-- **Rules inside other rules.** 117 proven subsumptions, 33 of them redundant: the narrower rule
+- **Rules inside other rules.** 120 proven subsumptions, 34 of them redundant: the narrower rule
   never raises an alert that a rule of equal or higher level does not also raise.
 - **A defect in pySigma's own matcher.** Values with an escaped `*` or `?` are compared in their
   escaped form. Still present in pySigma 2.2.0.
@@ -134,12 +135,15 @@ experiments E10–E12 followed a [protocol](docs/benchmark-protocol.md) written 
 
 <p align="center"><img src="docs/assets/bench-history.svg" alt="Semantic verdicts for every detection edit in SigmaHQ history" width="900"></p>
 
-**SigmaHQ's own history.** All 10,457 edits that changed a detection in SigmaHQ's history were
-analysed, and 78% received a verdict; most of the rest changed the logsource, which needs field
-mapping to compare. A text or query diff only says that something changed; RuleProof says whether
-detections were lost, gained or neither, with an example event for each direction, and certifies
-the verdict where
-the proof fragment allows.
+**SigmaHQ's own history.** All 10,415 edits that changed a detection in SigmaHQ's history were
+analysed, and 80.6% received a verdict (78.6% when edits to the logsource's `definition` text are
+scored as rc2 did); most of the rest changed the logsource, which needs field mapping to compare,
+or have a version that pySigma itself rejects. A text or query diff only says that something
+changed; RuleProof says whether detections were lost, gained or neither, with an example event for
+each direction, and certifies the verdict where the proof fragment allows. Every number of the
+confirmatory runs, with its protocol and deviations, is in
+[confirmatory validation results](docs/validation-confirmatory.md). The figure shows the 1.0.0rc2
+run.
 
 <p align="center"><img src="docs/assets/bench-certificates.svg" alt="Certificate coverage of the corpus" width="760"></p>
 

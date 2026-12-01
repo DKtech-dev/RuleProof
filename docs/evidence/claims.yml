@@ -101,7 +101,7 @@
     direction implied by Sigma's semantics; 201 were undetermined.
   class: empirically-supported
   values: ["13,996"]
-  appears_in: [README.md, docs/report.md]
+  appears_in: [docs/report.md]
   evidence:
     implementation: [experiments/exp_mutations.py, src/ruleproof/analyses.py]
     results: [docs/validation-results.md, docs/assets/validation-results.json]
@@ -147,7 +147,7 @@
     UNSAT directions with no contradiction.
   class: replay-confirmed
   values: ["10,457", "78%"]
-  appears_in: [README.md]
+  appears_in: [docs/report.md]
   evidence:
     implementation: [experiments/exp_history.py, experiments/exp_history_supplement.py, experiments/exp_history_baseline.py]
     results: [docs/validation-results.md]
@@ -165,3 +165,38 @@
     results: [docs/assets/validation-results.json]
   reproduce: experiments/exp_certificates.py /tmp/sigma/rules /tmp/e14.json --workers 4
   limitations: Coverage of rules, measured by fragment membership and a stress test; a real query may still exceed budgets.
+
+- id: C-history-confirmatory
+  claim: >-
+    At the frozen commit of 1.0.0rc3, diff gave a verdict to 8,392 of the 10,415 detection-changing
+    edits in SigmaHQ's history (80.6%); scoring edits to the logsource `definition` text as rc2 did
+    gives 78.6%. Z3 found no contradiction on 7,254 UNSAT directions and no certificate was rejected.
+  class: replay-confirmed
+  values: ["10,415", "80.6", "78.6"]
+  appears_in: [README.md]
+  evidence:
+    implementation: [src/ruleproof/analyses.py, scripts/summarize_confirmatory.py]
+    results: [docs/validation-confirmatory.md]
+    documents: [docs/benchmark-protocol.md]
+  reproduce: python scripts/summarize_confirmatory.py <confirmatory results directory>
+  limitations: >-
+    Every history pair had been seen in a development run before the confirmatory run; the
+    threshold of 80% is met under the protocol's definition and not under rc2's scoring of
+    definition-only edits.
+
+- id: C-oracle-differential
+  claim: >-
+    On 9,979 single-document SigmaHQ edits, a separately written oracle (own parser, folding and
+    SMT encodings) and RuleProof never disagreed on a decided direction, and every witness of each
+    side replayed in the other side's matcher where the other side could decide it.
+  class: replay-confirmed
+  values: ["9,979"]
+  appears_in: [README.md]
+  evidence:
+    implementation: [scripts/summarize_confirmatory.py]
+    results: [docs/validation-confirmatory.md]
+    documents: [docs/benchmark-protocol.md]
+  reproduce: see docs/validation-confirmatory.md
+  limitations: >-
+    The oracle was written from RuleProof's semantics document, so agreement checks conformance to
+    that specification, not to deployed backends; multi-document files are outside the oracle.

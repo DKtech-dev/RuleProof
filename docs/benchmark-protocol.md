@@ -91,3 +91,41 @@ A development run on 150 rules (659 mutations) found none; that run is developme
 **Limit:** the oracle checks the direction, not the full verdict. A wrong EQUIVALENT inside an
 expected set (for example, for an added value that is not redundant) is not detected. The
 witness replay and the Z3 cross-check in E10 cover that case.
+
+## 1.0.0rc3 confirmatory protocol
+
+Written on 2026-11-30, before the confirmatory runs at the frozen commit `ff6de2e`; results in
+[confirmatory validation results](validation-confirmatory.md). The 1.0.0rc2 results above remain
+the earlier record.
+
+**Development evidence (cannot be confirmatory).** An exploratory run over every history pair, the
+development split of the RSAC benchmark and exploratory runs of the comparisons below were used to
+find and fix defects. Every history pair was therefore seen before the confirmatory run; the only
+unseen evidence is the RSAC holdout (generated with a secret seed committed by hash before any tool
+ran on it).
+
+**Inputs.** SigmaHQ `ddf1d4f8`; the frozen list of 39,991 rc2 pairs; budgets as in rc2 (5 s per pair,
+30 s per certificate); independent oracle 5 s per query.
+
+**Hypotheses and criteria.**
+
+1. *Soundness:* no RuleProof UNSAT direction refuted by Z3, by the independent oracle or by a
+   certificate check; every RuleProof witness replays in RuleProof's matcher and, where the oracle
+   decides, in the oracle's matcher. Any contradiction is investigated and reported with its
+   resolution.
+2. *Decision coverage:* the full partition and the causes of every UNDETERMINED edit are reported.
+   Primary metric: decided / detection-changing edits, threshold 80 % (inherited from rc2). A second
+   ratio excludes edits where one version is invalid Sigma; edits decided only under a deployment
+   contract are a separate column.
+3. *Proxy error:* descriptive, no threshold.
+4. *Independent replay (RSigma):* witnesses fire as expected or the difference is explained.
+5. *RSAC holdout:* reported per capability, holdout separate from development; expected zero
+   incorrect definitive answers and full abstention on unsupported constructs.
+6. *Second certificate checker:* on a seeded sample of 1,000 certificates (amended before the run for
+   memory and time), acceptance or a classified rejection; forged false claims must all be rejected.
+7. *Ablation:* verdicts consistent across settings; timings reported.
+
+**Deviations, disclosed.** After the confirmatory run, the UNDETERMINED classifier gained a class for
+inputs pySigma rejects with a type error, and the RSigma harness learned to report a rule RSigma
+cannot load as an error rather than a non-match; both the original and the revised outputs are kept.
+Coverage under rc2's own partition is reported next to the primary metric.

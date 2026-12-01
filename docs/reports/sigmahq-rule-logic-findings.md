@@ -70,8 +70,8 @@ rewritten rule was accepted by the separate checker.
 | `windows/process_creation/proc_creation_win_hktl_sharpersist.yml` | `selection_cli_4` | ` -t schtask -c ` with ` -m add` is covered by `selection_cli_1` (` -t schtask -c `) | yes |
 | `windows/file/file_event/file_event_win_creation_system_file.yml` | `filter_main_healtray` | its path lies under `C:\Windows\System32\`, already excluded by `filter_main_generic` | no (budget) |
 
-The final run found 17 identifiers in 13 rules; the complete list, with the confirmation status
-of each, is in [validation results](../validation-results.md#redundant-search-identifiers-e13).
+The final run found 17 identifiers in 13 rules; the complete list of identifiers and
+their kinds is in [validation results](../validation-results.md#redundant-search-identifiers-e13).
 `filter_main_healtray` is not in that list: it was proven, and confirmed by Z3, with a full
 10-second budget for this analysis, while the final run gives the analysis half of each rule's
 budget and reports it as incomplete.

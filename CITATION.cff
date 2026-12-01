@@ -1,12 +1,12 @@
 cff-version: 1.2.0
 message: "If you use RuleProof in research or in a published evaluation, please cite it as below."
-title: "RuleProof: proof-carrying assurance for Sigma detection rules"
+title: "RuleProof: witnessed and certified assurance for Sigma detection rules"
 type: software
 authors:
   - given-names: "Dinesh karthick"
     family-names: "B"
-version: "1.0.0rc2"
-date-released: "2026-11-30"
+version: "1.0.0rc3"
+date-released: 2026-12-01
 license: MIT
 repository-code: "https://github.com/DKtech-dev/RuleProof"
 keywords:

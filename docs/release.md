@@ -1,6 +1,6 @@
 # RuleProof 1.0 release scope
 
-RuleProof is a proof-carrying assurance engine for Sigma detection content. It answers, with a
+RuleProof is a witnessed and certified assurance engine for Sigma detection content. It answers, with a
 replayed example event or an exact refutation, whether a rule can fire, whether a change
 loses detections, whether an exclusion lets a catalogued low-capability attacker hide, and
 whether a proposed repair keeps every detection, at what defensive benefit and at what
@@ -55,7 +55,10 @@ new rules inside `review`.
 
 | Gate | Status |
 |---|---|
-| Full test suite on CPython 3.10, 3.11, 3.12, 3.13 and 3.14 | See [benchmarks](benchmarks.md#tests) |
+| Full test suite on CPython 3.10, 3.11, 3.12, 3.13 and 3.14 | See [benchmarks](benchmarks.md#tests). 1.0.0rc3: passed on Linux with 3.10–3.15 (pySigma extras on 3.11–3.14) and on Windows (CPython 3.13.1 under Wine: 1,758 passed, 4 POSIX-only skips) |
+| Confirmatory validation at a frozen commit | 1.0.0rc3: done under a protocol written before the runs; 0 contradictions with Z3, the separately written oracle and both certificate checkers; 0 incorrect answers on the RSAC holdout ([results](validation-confirmatory.md)) |
+| Release analysis identical to the frozen analysis | 1.0.0rc3: the only source changes after the frozen commit are CLI input/output hardening; E1 and E11–E14 rerun at the release commit with identical verdicts |
+| Independent reviews | 1.0.0rc3: two automated adversarial reviews (scientific; production and security), recorded with responses. Not human review |
 | Differential harnesses (pipeline, indexed, regex, certificate, malformed input) | Passed: no counterexample, no accepted forgery |
 | Pinned SigmaHQ corpus sweep and per-rule comparison with the previous release | Passed: 0 contradictions, 0 decided-verdict changes, 10 timeouts (22 in 1.0.0rc1) |
 | Regression-event agreement | Passed: 442 of 447, 0 definitive disagreements |
@@ -69,4 +72,5 @@ new rules inside `review`.
 
 ## Version
 
-`1.0.0rc2`. A final `1.0.0` should follow hosted runs on macOS and Windows as well as Linux.
+`1.0.0rc3`. A final `1.0.0` should follow hosted CI runs on macOS and Windows (the workflow now
+includes both) and an external human review.

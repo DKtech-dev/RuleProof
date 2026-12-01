@@ -1,5 +1,62 @@
 # Changelog
 
+## 1.0.0rc3 (2026-12-01)
+
+Third release candidate: confirmatory validation at a frozen commit under a protocol
+written before them, a separately written oracle and a second certificate checker, an unseen
+benchmark (RSAC holdout), Windows and Python 3.15 testing, mutation testing of the matcher, and two
+adversarial reviews with every finding answered. See
+[docs/validation-confirmatory.md](docs/validation-confirmatory.md).
+
+**New**
+- `diff --logsource-contract windows-sysmon`: compare versions with different logsource
+  declarations under the pySigma sysmon and windows-logsources pipelines (`contracts` extra).
+- `count()` aggregations over an edited base selection are decided, with replayed window
+  witnesses.
+- Certificates cover numeric comparisons and IPv4 `cidr` (`scalar-v1`).
+- A getting-started guide and a command reference generated from the argument parser.
+
+- Mixed numeric and string constraints on one field (`Size: 5` against `Size|gte: 5` and
+  `Size|lte: 5`) are decided: exactly when a positive constraint is a literal, otherwise by a
+  bounded search for a witness spelling.
+
+**Fixed (production-readiness review)**
+- A rule whose text holds a lone surrogate (YAML `"\ud800"`) no longer aborts `check`, `diff`,
+  `exclusions`, `review` or `assure`: it is shown as `\ud800`, and JSON and SARIF stay valid for
+  strict parsers. `assure --html` renders before it writes, so a failure cannot truncate a report.
+- Directory walks skip symbolic links, and YAML errors report the problem and position without
+  quoting the file, so a link in a repository cannot copy local content into a report.
+- An unreadable file is an undetermined row (exit 3) instead of aborting the run; `certify` exits 3
+  on an unreadable input, like `verify`.
+- `--jobs`: the per-file deadline is only started for files a worker has taken, so a slow file can
+  no longer cause a different file to be reported as over its limit.
+- SARIF locations are percent-encoded in every command; durations above 1,000,000 seconds are
+  rejected; review policies accept decimal `rule_seconds`; text rows without a title name their
+  file; a Git step over its review budget is an undetermined result, not a usage error.
+- The GitHub Action pins `upload-sarif` by commit.
+
+**Fixed**
+- Windows: text output redirected to a file or pipe no longer fails on rule titles outside the
+  ANSI code page; the CLI writes UTF-8 when the stream would use a legacy code page.
+- `logsource.definition` is documentation, not scope: diff, overlap, repair and certificates
+  no longer treat a definition-only change as a logsource change.
+- The regex flag spellings `ignorecase` and `dotall` are accepted, as in pySigma.
+- Certificates keep the case mode in each wildcard member's identity.
+- Non-ASCII witness characters prefer the case-fold canonical form (`μ`, not the micro sign
+  `µ`), so backends with simple lower-casing also match them.
+- Numeric witnesses are printed as plain decimals instead of exponent spellings (`9.5`, not `95e-1`).
+- `diff --logsource-contract` reports UNDETERMINED with the reason when pySigma cannot serialise a
+  rule (it raised `SigmaDetectionError` before).
+- String modifiers on an unquoted number or Boolean (`startswith: 202`) are reported as
+  unsupported instead of being matched as text: pySigma rejects such rules and RSigma never
+  matches them.
+- A numeric comparison on a quoted string (`gt: '202'`) is reported as unsupported: pySigma
+  rejects it. Write the bound unquoted; certificates now accept unquoted decimal bounds.
+- Search identifiers whose names fall outside the condition token characters (`filter_notepad++`)
+  are accepted when a condition pattern reaches them, as in pySigma.
+- A logsource custom attribute holding a non-string value (such as a `references` list) no longer
+  makes the rule invalid; `category`, `product` and `service` must still be strings.
+
 ## 1.0.0rc2
 
 Second release candidate: an adversarial audit, three new analyses, wider certificates,

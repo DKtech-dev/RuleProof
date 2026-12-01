@@ -23,7 +23,7 @@ pair is outside.
 
 | | `ruleproof-literal-refutation-v1` | `ruleproof-refutation-v2` |
 |---|---|---|
-| Predicates | exact strings, `cased`, `all`, `exists`, `null` | v1 plus `contains`, `startswith`, `endswith`, embedded `*` and `?`, `windash`, `base64`, `base64offset`, `wide`/`utf16*`, integer and Boolean values |
+| Predicates | exact strings, `cased`, `all`, `exists`, `null` | v1 plus `contains`, `startswith`, `endswith`, embedded `*` and `?`, `windash`, `base64`, `base64offset`, `wide`/`utf16*`, integer and Boolean values; `lt`/`lte`/`gt`/`gte` with integer or unquoted decimal bounds and IPv4 `cidr` on fields without wildcard patterns (`scalar-v1`) |
 | Proof node | split a field into a derived finite partition (missing, null, each literal class, other text) | split an atom (one map item) into false and true |
 | Leaf | Boolean closure | Boolean closure, or `["empty", field]`: the assigned atoms on that field are unrealizable |
 | Leaf check | evaluate the claim on the partition cell | re-derive emptiness with the checker's own position-set wildcard automata |
@@ -39,6 +39,13 @@ element avoids every pattern of the negated items.
 
 `windash` and the encoding modifiers need no new checker code: the independent matcher expands
 each such value into a finite set of wildcard patterns, and the automata check those patterns.
+
+Numeric comparisons and IPv4 `cidr` are decided without automata. A numeric member's truth
+depends only on whether the text spells a decimal and on its value, and an IPv4 member's only on
+whether the text is a canonical address and on its integer value. Truths are constant between
+consecutive bounds and between consecutive network boundaries, so the checker evaluates one
+representative text per region (each bound, the midpoints, one point outside, each network
+edge, and a text that is neither), which is exact.
 
 The scalar emptiness search uses two monotone facts, both exact. A pattern whose position set
 contains the start of its all-star suffix accepts the text read so far and every extension, so
@@ -88,9 +95,14 @@ The verifier rejects:
 
 Every rejection, unreadable input and memory exhaustion exits 3.
 
+In the Python API, `certificate.verify(cert, paths)` without `claim=` checks the claim the
+certificate states and returns it; pass `claim=` to require a specific claim, as the command
+line always does.
+
 The generator can fail on a true claim when it exceeds a budget, and v2 generation is
 exponential in the number of atoms it must split. Outside both schemas are regular
-expressions, `cidr`, numeric comparisons, keywords, `fieldref`, collections (a certificate input
+expressions, IPv6 `cidr`, numeric comparisons or `cidr` on a field that also has wildcard
+patterns, keywords, `fieldref`, collections (a certificate input
 must hold exactly one rule document), mixed `cased` and folded predicates on one field,
 capability-bound (threat profile) claims, and any claim across different logsources. Those results remain decision-engine
 results with replayed witnesses. They are never labelled as independently certified.

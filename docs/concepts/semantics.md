@@ -90,10 +90,20 @@ lookarounds, word boundaries, comments, atomic groups, possessive quantifiers an
 character-class modes are outside the admitted fragment. Regex repetition and automaton sizes
 are bounded. `$` is zero width at the end or before a final newline and `\Z` is strict end.
 IPv6, fieldless modifier keys, empty searches and nested detection values are unsupported.
+String modifiers (`contains`, `startswith`, `endswith`, `windash`, the encodings and `cased`) on
+an unquoted number or Boolean are unsupported: pySigma rejects them with a type error, so such a
+rule does not deploy; quote the value to match its text. For the same reason a comparison
+(`lt`, `lte`, `gt`, `gte`) on a quoted string is unsupported: write the bound unquoted.
 
 Pure numeric conjunctions are decided with exact rational interval bounds. A conjunction that
-also restricts the spelling of the value can be witnessed or exactly refuted in some cases.
-An unresolved lexical/numeric intersection yields `UNKNOWN`.
+also restricts the spelling of the value is decided exactly when a positive constraint is a
+literal or a list of literals (a literal fixes the numeric reading of every text it admits, since
+case folding never maps a character into or out of the numeric alphabet), or when a positive
+comparison meets a positive pattern with a character no numeral contains. Otherwise a witness is
+searched among plain spellings of small numerals in the feasible interval (`5`, `5.0`, `+5`).
+An unresolved lexical/numeric intersection yields `UNKNOWN`. Numeric witness values are plain
+decimals (`9.5`, `-0.05`), never exponent spellings such as `95e-1`, whose numeric reading the
+Sigma specification does not fix.
 
 ## Searches and conditions
 
@@ -129,7 +139,10 @@ to one suppression.
 - `UNKNOWN` records unsupported or incomplete analysis, a rejected or undecidable replay, or
   resource exhaustion. A clean CLI run requires completion. Exit 3 and SARIF `RP004` mark
   undetermined analyses.
-- Diff and subsumption compare rules within the same declared logsource. Repair additionally
+- Diff and subsumption compare rules within the same declared logsource. The comparison uses
+  every logsource key except `definition` (documentation). `category`, `product` and `service`
+  must be strings; other keys are custom attributes, may hold any YAML value (for example a
+  `references` list) and are compared by equality. Repair additionally
   proves that every edited exclusion stays within its original matches and that the rule
   loses no detection. A newly detected event must replay successfully before the repair is
   accepted.
