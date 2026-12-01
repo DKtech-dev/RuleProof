@@ -11,18 +11,18 @@ const results = [];
 // 0. every example, with certificates where offered
 {
   const p = await (await b.newContext()).newPage();
-  await p.goto(base + "playground.html"); await p.waitForSelector("#engine-pill.ready", { timeout: 90000 });
-  const expect = { narrowed: "NARROWED", equivalent: "EQUIVALENT", broadened: "BROADENED", changed: "CHANGED", scope: "UNDETERMINED",
-                   dead: "NEVER FIRES", swallowed: "NEVER FIRES", inert: "CAN FIRE", healthy: "CAN FIRE" };
+  await p.goto(base + "playground.html"); await p.waitForSelector("#engine.ready", { timeout: 90000 });
+  const expect = { narrowed: "Narrowed", equivalent: "Equivalent", broadened: "Broadened", changed: "Changed", scope: "Undetermined",
+                   dead: "Never fires", swallowed: "Never fires", inert: "Can fire", healthy: "Can fire" };
   for (const mode of ["diff", "check"]) {
     await p.click(`label[for=mode-${mode}]`);
     for (const key of await p.$$eval("#example option", (o) => o.map((x) => x.value))) {
       await p.selectOption("#example", key); await p.click("#run");
-      await p.waitForSelector("#result .result, #status.error", { timeout: 30000 });
+      await p.waitForSelector("#result .report-card, #status.error", { timeout: 30000 });
       const verdict = await p.textContent("#result .verdict").catch(() => "error");
       let cert = "";
-      const button = await p.$("#result .proof button");
-      if (button) { await button.click(); await p.waitForSelector("#result .proof .ok, #result .proof .bad", { timeout: 30000 }); cert = (await p.textContent("#result .proof .ok, #result .proof .bad")).trim(); }
+      const button = await p.$("#result .certificate button");
+      if (button) { await button.click(); await p.waitForSelector("#result .cert-seal", { timeout: 30000 }); cert = (await p.textContent("#result .cert-seal")).trim(); }
       results.push(`${verdict === expect[key] && !cert.startsWith("Rejected") ? "ok  " : "FAIL"} ${mode} ${key}: ${verdict}${cert ? " | " + cert : ""}`);
     }
   }
@@ -32,7 +32,7 @@ const results = [];
 {
   const p = await (await b.newContext()).newPage();
   let dialogs = 0; p.on("dialog", (d) => { dialogs++; d.dismiss(); });
-  await p.goto(base + "playground.html"); await p.waitForSelector("#engine-pill.ready", { timeout: 90000 });
+  await p.goto(base + "playground.html"); await p.waitForSelector("#engine.ready", { timeout: 90000 });
   const evil = `title: "<img src=x onerror=alert(1)><script>alert(2)</script>"
 logsource: {product: windows, category: process_creation}
 detection:
@@ -41,9 +41,9 @@ detection:
   condition: sel
 `;
   await p.fill("#rule-a", evil); await p.fill("#rule-b", evil.replace("alert(4)>", "alert(4)>x"));
-  await p.click("#run"); await p.waitForSelector("#result .result, #status.error", { timeout: 30000 });
+  await p.click("#run"); await p.waitForSelector("#result .report-card, #status.error", { timeout: 30000 });
   await p.waitForTimeout(1000);
-  const injected = await p.evaluate(() => document.querySelectorAll("#result img, #result svg, #result script").length);
+  const injected = await p.evaluate(() => [...document.querySelectorAll("#result *")].filter((n) => /^(img|script|iframe|object)$/i.test(n.tagName) || [...n.attributes].some((a) => /^on/i.test(a.name))).length);
   const shown = await p.evaluate(() => document.querySelector("#result").textContent.includes("<img src=y onerror=alert(4)>"));
   results.push(`injection: verdict=${await p.textContent("#result .verdict").catch(() => "none")} injected-elements=${injected} dialogs=${dialogs} hostile-text-shown-as-text=${shown}`);
   // 2. size cap
@@ -59,11 +59,11 @@ detection:
   await ctx.route("**/assets/engine-worker.js", (route) => { served++; route.fulfill({ contentType: "text/javascript",
     body: `self.onmessage = (e) => { if (e.data.type === "init") self.postMessage({ id: e.data.id, ok: true, info: { version: "stub", python: "-", unicode: "-" }, manifest: {} }); };` }); });
   const p = await ctx.newPage();
-  await p.goto(base + "playground.html"); await p.waitForSelector("#engine-pill.ready", { timeout: 30000 });
+  await p.goto(base + "playground.html"); await p.waitForSelector("#engine.ready", { timeout: 30000 });
   const t0 = Date.now(); await p.click("#run");
   await p.waitForSelector("#status.error", { timeout: 20000 });
   results.push(`hard stop: after ${((Date.now() - t0) / 1000).toFixed(1)} s status="${await p.textContent("#status")}"`);
-  await p.waitForSelector("#engine-pill.ready", { timeout: 20000 });
+  await p.waitForSelector("#engine.ready", { timeout: 20000 });
   results.push(`restart: worker script fetched ${served} times; pill="${await p.textContent("#engine-state")}"; run button enabled=${await p.isEnabled("#run")}`);
   await ctx.close();
 }

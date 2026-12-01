@@ -9,24 +9,29 @@
 <meta name="description" content="{{description}}">
 <link rel="canonical" href="{{site_url}}{{path}}">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="RuleProof">
 <meta property="og:title" content="{{title}}">
 <meta property="og:description" content="{{description}}">
 <meta property="og:url" content="{{site_url}}{{path}}">
 <meta property="og:image" content="{{site_url}}assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0c141e" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f8fafb">
+<meta name="color-scheme" content="light">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/HeptaSlab.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/IBMPlexSans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css">
-<script src="assets/theme.js"></script>
+<script src="assets/boot.js"></script>
 </head>
-<body>
+<body class="page-{{nav}}">
 <a class="skip" href="#main">Skip to content</a>
-<header class="site-header">
-  <div class="wrap">
-    <a class="brand" href="./" aria-label="RuleProof home">
-      <svg width="28" height="28" viewBox="0 0 68 68" aria-hidden="true"><rect width="68" height="68" rx="16" fill="#0f1f35"/><path d="M24 17 V51 M24 34 H49" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="50" cy="50" r="5.4" fill="#2dd4bf"/></svg>
-      <span>Rule<b>Proof</b></span>
+<header class="masthead">
+  <div class="wrap masthead-row">
+    <a class="wordmark" href="./" aria-label="RuleProof home">
+      <svg class="mark" width="30" height="30" viewBox="0 0 68 68" aria-hidden="true"><rect width="68" height="68" rx="15" class="mark-ground"/><path d="M24 17 V51 M24 34 H49" class="mark-stroke"/><circle cx="50" cy="50" r="5.4" class="mark-dot"/></svg>
+      <span>RuleProof</span>
     </a>
     <nav class="nav" aria-label="Main">
       <a href="playground.html"{{nav_playground}}>Playground</a>
@@ -35,27 +40,30 @@
       <a href="https://github.com/DKtech-dev/RuleProof/tree/main/docs">Docs</a>
       <a href="https://github.com/DKtech-dev/RuleProof">GitHub</a>
     </nav>
-    <button class="theme-toggle" type="button" id="theme-toggle" aria-label="Switch colour theme" title="Switch colour theme">
-      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13Zm0 1.5v10a5 5 0 0 1 0-10Z" fill="currentColor"/></svg>
-    </button>
   </div>
 </header>
 <main id="main">
 {{content}}
 </main>
-<footer class="site-footer">
-  <div class="wrap">
-    <div>RuleProof {{version}} · MIT licence · built by Dinesh karthick B</div>
-    <nav aria-label="Footer">
-      <a href="https://github.com/DKtech-dev/RuleProof/releases">Releases</a>
+<footer class="colophon">
+  <div class="wrap colophon-grid">
+    <div class="colophon-mark">
+      <a class="wordmark" href="./" aria-label="RuleProof home">
+        <svg class="mark" width="30" height="30" viewBox="0 0 68 68" aria-hidden="true"><rect width="68" height="68" rx="15" class="mark-ground"/><path d="M24 17 V51 M24 34 H49" class="mark-stroke"/><circle cx="50" cy="50" r="5.4" class="mark-dot"/></svg>
+        <span>RuleProof</span>
+      </a>
+      <p>Semantic analysis of Sigma detection rules. Built by Dinesh karthick B, MIT licence.</p>
+    </div>
+    <nav class="colophon-links" aria-label="Project">
+      <a href="https://github.com/DKtech-dev/RuleProof/releases/tag/v{{version}}">Release {{version}}</a>
       <a href="https://github.com/DKtech-dev/RuleProof/blob/main/CHANGELOG.md">Changelog</a>
-      <a href="https://github.com/DKtech-dev/RuleProof/blob/main/SECURITY.md">Security</a>
-      <a href="https://github.com/DKtech-dev/RuleProof/blob/main/CITATION.cff">Cite</a>
-      <a href="notices.html">Notices</a>
+      <a href="https://github.com/DKtech-dev/RuleProof/blob/main/SECURITY.md">Security policy</a>
+      <a href="https://github.com/DKtech-dev/RuleProof/blob/main/CITATION.cff">Citation</a>
+      <a href="notices.html">Third-party notices</a>
     </nav>
+    <p class="colophon-build">Built from commit <a href="https://github.com/DKtech-dev/RuleProof/commit/{{build_commit}}"><code>{{build_commit_short}}</code></a>. Every figure on this site is read from <a href="https://github.com/DKtech-dev/RuleProof/blob/main/docs/assets/validation-confirmatory.json"><code>validation-confirmatory.json</code></a> when the site is built.</p>
   </div>
 </footer>
-<script src="assets/motion.js" defer></script>
 {{scripts}}
 </body>
 </html>

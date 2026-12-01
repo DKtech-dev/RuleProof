@@ -9,7 +9,9 @@ Usage: python scripts/render_validation_figures.py
 import json
 import os
 
-from render_figures import (ACCENT, ACCENT_SOFT, ASSETS, BASE, FAINT, INK,
+import figure_style as fs
+
+from render_figures import (ACCENT, ACCENT_SOFT, ASSETS, BASE, INK,
                             MUTED, PANEL, RED, bar, svg, track)
 from render_figures import header as _header, text as _text
 
@@ -20,14 +22,12 @@ def text(x, y, value, size=12.5, fill=INK, anchor="start", weight=400):
 
 
 def header(title, subtitle, kicker=None):
-    head, top = _header(title, subtitle, kicker)
-    return head.replace('font-size="12" fill', 'font-size="13" fill', 1), top
+    return _header(title, subtitle)
 
 W = 960                      # every validation chart shares this canvas width
 # Verdict hues checked for colour-vision deficiency, separation and contrast on white (the website
 # uses the same four); undetermined stays the neutral base grey.
-VERDICT_COLORS = {"EQUIVALENT": "#2457c5", "BROADENED": "#0a8f80", "NARROWED": "#c27a12", "CHANGED": "#8e44ad",
-                  "UNDETERMINED": BASE}
+VERDICT_COLORS = dict(fs.VERDICT, UNDETERMINED=BASE)
 
 
 def n(x):
@@ -56,7 +56,7 @@ def history(d):
     for i, k in enumerate(order):
         cx = left + i * col
         body.append(bar(cx, y - 10, 10, 10, VERDICT_COLORS[k], 2))
-        body.append(text(cx + 16, y, k, 12, INK, weight=650))
+        body.append(text(cx + 16, y, k.capitalize(), 12.5, INK, weight=600))
         body.append(text(cx, y + 24, n(v.get(k, 0)), 20, INK, weight=700))
         body.append(text(cx, y + 44, meaning[k], 12, MUTED))
     # undetermined causes
@@ -126,9 +126,9 @@ def evidence(d):
                        "Soundness evidence")
     body = [head]
     row = 44
-    body.append(text(28, top, "CHECK", 10.5, FAINT, weight=700))
-    body.append(text(400, top, "SCOPE", 10.5, FAINT, weight=700))
-    body.append(text(W - 40, top, "CONTRADICTED", 10.5, FAINT, "end", weight=700))
+    body.append(text(28, top, "Check", 12, MUTED))
+    body.append(text(400, top, "Scope", 12, MUTED))
+    body.append(text(W - 40, top, "Contradicted", 12, MUTED, "end"))
     y = top + 16
     for i, (name, how, scope, bad) in enumerate(rows):
         if i % 2 == 0:
@@ -265,8 +265,7 @@ def main():
         data = json.load(fh)
     for name, fn in (("val-history", history), ("val-evidence", evidence), ("val-proxy", proxy),
                      ("val-rsac", rsac), ("val-ablation", ablation)):
-        with open(os.path.join(ASSETS, name + ".svg"), "w", encoding="utf-8") as fh:
-            fh.write(fn(data))
+        fs.write(os.path.join(ASSETS, name + ".svg"), fn(data))
         print("wrote", name)
 
 

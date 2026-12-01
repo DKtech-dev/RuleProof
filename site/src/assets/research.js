@@ -1,6 +1,7 @@
 // Copy buttons for citation blocks.
 "use strict";
 document.querySelectorAll("[data-copy]").forEach((button) => {
+  const label = button.textContent;
   button.addEventListener("click", async () => {
     const source = document.getElementById(button.dataset.copy);
     const text = source ? source.textContent : "";
@@ -15,6 +16,6 @@ document.querySelectorAll("[data-copy]").forEach((button) => {
       sel.addRange(range);
       button.textContent = "Selected";
     }
-    setTimeout(() => { button.textContent = "Copy"; }, 1800);
+    setTimeout(() => { button.textContent = label; }, 1800);
   });
 });

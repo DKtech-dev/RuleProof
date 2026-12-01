@@ -3,8 +3,12 @@
 "use strict";
 (function () {
   const NS = "http://www.w3.org/2000/svg";
-  const INK = "#0f1f35", INK2 = "#5a6b80", GRID = "#e3e8ee", NEUTRAL = "#7b8ba0", BRAND = "#0f766e";
-  const VERDICT = { EQUIVALENT: "#2457c5", BROADENED: "#0a8f80", NARROWED: "#c27a12", CHANGED: "#8e44ad", UNDETERMINED: "#a3afbd" };
+  // Colours come from the stylesheet's tokens, so charts and page share one palette.
+  const css = getComputedStyle(document.documentElement);
+  const tok = (name) => css.getPropertyValue(name).trim();
+  const INK = tok("--color-ink"), INK2 = tok("--color-muted"), GRID = tok("--color-rule"), NEUTRAL = tok("--color-faint"), BRAND = tok("--color-accent");
+  const ERR = tok("--color-err");
+  const VERDICT = { EQUIVALENT: tok("--color-eq"), BROADENED: tok("--color-broad"), NARROWED: tok("--color-narrow"), CHANGED: tok("--color-changed"), UNDETERMINED: tok("--color-und") };
   const nf = new Intl.NumberFormat("en-US");
   const n = (x) => nf.format(x);
   const pc = (a, b) => (b ? (100 * a / b).toFixed(1) + "%" : "–");
@@ -236,11 +240,11 @@
         const t = tables[which];
         const labels = [...new Set(Object.keys(t).map((k) => k.split(" | ")[0]))];
         const rows = labels.map((l) => ({ label: l, parts: keys.map((k) => ({ key: k, value: t[l + " | " + k] || 0 })) }));
-        const ctx = card(body, names[which] + " vs what RuleProof proved", "Rows: the proxy's label. Segments: RuleProof's witnessed or refuted verdict.",
+        const ctx = card(body, names[which] + " vs what RuleProof proved", "Rows: the proxy’s label. Segments: RuleProof’s witnessed or refuted verdict.",
           keys.map((k) => [k.charAt(0) + k.slice(1).toLowerCase(), VERDICT[k]]),
           rows.map((r) => [r.label, ...r.parts.map((p) => n(p.value))]), ["Proxy label", ...keys]);
         stacked(ctx, rows, keys, VERDICT, { aria: "Proxy labels against proven verdicts", labelW: 110 });
-        if (window.ruleproofStagger) window.ruleproofStagger(body);
+        stagger(body);
       }
       draw("structural");
     },
@@ -251,7 +255,7 @@
       const keys = ["correct", "nowitness", "incorrect", "justified", "unjustified"];
       const names = { correct: "Strict-correct", nowitness: "Right verdict, example event missing or invalid", incorrect: "Incorrect",
                       justified: "Justified abstention", unjustified: "Unjustified abstention" };
-      const colors = { correct: "#2457c5", nowitness: "#0a8f80", incorrect: "#b42318", justified: "#a3afbd", unjustified: "#c27a12" };
+      const colors = { correct: VERDICT.EQUIVALENT, nowitness: VERDICT.BROADENED, incorrect: ERR, justified: VERDICT.UNDETERMINED, unjustified: VERDICT.NARROWED };
       const rows = tools.filter((t) => r[t]).map((t) => {
         const x = r[t];
         return { label: label[t], strong: t === "ruleproof", parts: [
@@ -272,7 +276,7 @@
       const o = b.outcomes, rep = b.browser_witnesses_replayed_natively || {};
       const items = Object.keys(o).sort((a, c) => o[c] - o[a]).map((k) => ({ label: k, value: o[k], color: k === "same verdict" ? BRAND : NEUTRAL,
         note: pc(o[k], b.pairs), tip: [k, n(o[k]) + " of " + n(b.pairs) + " edits"] }));
-      items.push({ label: "contradictions", value: b.contradictions, color: "#b42318", note: "", tip: ["Contradictions", "a verdict that disagrees with the native engine in a decided direction, or an example event the native matcher rejects: " + n(b.contradictions)] });
+      items.push({ label: "contradictions", value: b.contradictions, color: ERR, note: "", tip: ["Contradictions", "a verdict that disagrees with the native engine in a decided direction, or an example event the native matcher rejects: " + n(b.contradictions)] });
       const ctx = card(root, "Browser against native on " + n(b.pairs) + " edits", b.runtime + "; " + n(rep.valid || 0) + " browser example events replayed natively, " + n(rep.INVALID || 0) + " rejected.",
         null, items.map((i) => [i.label, n(i.value), pc(i.value, b.pairs)]), ["Outcome", "Edits", "Share"]);
       hbars(ctx, items, { aria: "Browser and native verdict agreement", labelW: 240, valueW: 110 });
@@ -290,11 +294,21 @@
     },
   };
 
+  // The page's one reveal: bars grow once when their chart scrolls into view.
+  function stagger(root) {
+    root.querySelectorAll(".mark").forEach((m, i) => m.style.setProperty("--d", Math.min(i * 30, 480) + "ms"));
+  }
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (e.isIntersecting) { e.target.classList.add("grow"); io.unobserve(e.target); }
+    }), { threshold: 0.2 });
+    document.querySelectorAll("[data-chart]").forEach((c) => io.observe(c));
+  }
   let data = null, lastWidth = 0, timer = null;
   function drawAll() {
     lastWidth = window.innerWidth;
     document.querySelectorAll("[data-chart]").forEach((root) => {
-      try { charts[root.dataset.chart](root, data); if (window.ruleproofStagger) window.ruleproofStagger(root); }
+      try { charts[root.dataset.chart](root, data); stagger(root); }
       catch (e) { root.textContent = "This chart could not be drawn: " + e.message; }
     });
   }

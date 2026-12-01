@@ -1,8 +1,8 @@
-Inter: Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter)
-JetBrains Mono: Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
-Schibsted Grotesk: Copyright 2022 The Schibsted Grotesk Project Authors (https://github.com/schibsted/schibsted-grotesk)
+Hepta Slab: Copyright 2018 The Hepta Slab Project Authors (https://github.com/mjlagattuta/Hepta-Slab)
+IBM Plex Sans and IBM Plex Mono: Copyright 2017 IBM Corp. (https://github.com/IBM/plex)
+STIX Two Math: Copyright 2001-2021 The STIX Fonts Project Authors (https://github.com/stipub/stixfonts)
 
-These fonts are subset to Latin and served as WOFF2.
+These fonts are subset (Latin; STIX Two Math to set and logic symbols) and served as WOFF2.
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
 https://openfontlicense.org

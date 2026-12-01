@@ -7,6 +7,8 @@ import subprocess
 import sys
 import textwrap
 
+import figure_style as fs
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 COMMANDS = {
     "term-check.svg": (["check", "examples/comparison/inert_alternatives.yml"], 6),
@@ -20,8 +22,8 @@ COMMANDS = {
                           None)], 14),
 }
 WIDTH_CHARS, CHAR_W, LINE_H = 104, 7.6, 18
-COLORS = {"bg": "#ffffff", "bar": "#f3f5f8", "edge": "#dde3ea", "fg": "#1b2b40", "dim": "#7a8899", "prompt": "#0f766e",
-          "warn": "#a15c07", "bad": "#b42318", "good": "#0f766e"}
+COLORS = {"bg": "#ffffff", "bar": fs.PAPER_2, "edge": fs.RULE, "fg": fs.INK, "dim": fs.MUTED, "prompt": fs.ACCENT_INK,
+          "warn": fs.T_NARROW, "bad": fs.ERR, "good": fs.T_BROAD}
 
 
 def colour(line):
@@ -73,16 +75,11 @@ def render(args, max_lines):
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" '
            f'role="img" aria-label="Output of ruleproof {html.escape(args[0])}">',
            f'<rect x="0.5" y="0.5" width="{width - 1}" height="{height - 1}" rx="12" fill="{COLORS["bg"]}" stroke="{COLORS["edge"]}"/>',
-           f'<path d="M0.5 30 V12.5 a12 12 0 0 1 12 -12 H{width - 12.5} a12 12 0 0 1 12 12 V30 Z" fill="{COLORS["bar"]}" stroke="{COLORS["edge"]}"/>']
-    for i in range(3):
-        out.append(f'<circle cx="{22 + i * 16}" cy="15.5" r="4.5" fill="#d3dae3"/>')
-    out.append(f'<text x="{width / 2}" y="19.5" text-anchor="middle" fill="{COLORS["dim"]}" '
-               f'font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11">ruleproof</text>')
+           f'<path d="M0.5 30 V12.5 a12 12 0 0 1 12 -12 H{width - 12.5} a12 12 0 0 1 12 12 V30 Z" fill="{COLORS["bar"]}" stroke="{COLORS["edge"]}"/>',
+           fs.text(20, 20, "Terminal", 11.5, COLORS["dim"])]
     for i, (line, fill) in enumerate(rows):
         y = 52 + i * LINE_H
-        out.append(f'<text x="20" y="{y}" fill="{fill}" xml:space="preserve" '
-                   f'font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5">'
-                   f'{html.escape(line)}</text>')
+        out.append(fs.text(20, y, line, 12.5, fill, family=fs.MONO))
     out.append("</svg>\n")
     return "".join(out), code
 
@@ -90,8 +87,7 @@ def render(args, max_lines):
 def main():
     for name, (args, max_lines) in COMMANDS.items():
         svg, code = render(args, max_lines)
-        with open(os.path.join(ROOT, "docs", "assets", name), "w", encoding="utf-8") as fh:
-            fh.write(svg)
+        fs.write(os.path.join(ROOT, "docs", "assets", name), svg)
         print(f"wrote {name} (exit {code})")
 
 

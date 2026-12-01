@@ -15,7 +15,9 @@ import hashlib
 import html
 import json
 import re
+import os
 import shutil
+import subprocess
 import sys
 import urllib.request
 from pathlib import Path
@@ -27,7 +29,7 @@ SITE_URL = "https://dktech-dev.github.io/RuleProof/"
 PYODIDE_VERSION = "0.27.7"
 PYODIDE_FILES = ("pyodide.js", "pyodide.asm.js", "pyodide.asm.wasm", "python_stdlib.zip", "pyodide-lock.json")
 PYODIDE_CDN = f"https://cdn.jsdelivr.net/pyodide/v{PYODIDE_VERSION}/full/"
-DOC_IMAGES = ("term-diff.svg", "term-verify.svg", "val-evidence.svg", "social-preview.png", "architecture.svg")
+DOC_IMAGES = ("social-preview.png", "architecture.svg")
 BASE_PATH = "/RuleProof/"
 
 
@@ -64,7 +66,7 @@ def numbers(data: dict, equiv: dict) -> dict:
     return {
         "h_detection_edits": fmt(h["detection_edits"]),
         "h_decided_pct": pct(decided, h["detection_edits"]),
-        "h_alt_range": f"{shares[0]:.1f}–{shares[-1]:.1f}%",
+        "h_alt_range": f"{shares[0]:.1f} to {shares[-1]:.1f}%",
         "p_decided": fmt(p["decided"]),
         "p_structural_wrong": fmt(wrong),
         "p_ratchet_other_narrowed": fmt(p["tables"]["ratchet"]["other | NARROWED"]),
@@ -155,19 +157,21 @@ def examples() -> list:
         return text.replace(old, new)
 
     return [
-        {"key": "narrowed", "mode": "diff", "label": "Tightened image list (narrowed)", "a": v1, "b": read("rule_v2.yml"),
-         "note": "examples/rule_v1.yml → rule_v2.yml: pwsh.exe and the dash variants of -enc were dropped."},
-        {"key": "equivalent", "mode": "diff", "label": "Rewritten with the same meaning (equivalent)",
-         "a": read("overlap/broad_cmd.yml"), "b": read("overlap/rewritten_broad.yml"),
-         "note": "examples/overlap: the selections were split and recombined; nothing changed."},
-        {"key": "broadened", "mode": "diff", "label": "Specific rule replaced by a broad one (broadened)",
-         "a": read("overlap/specific_cmd.yml"), "b": read("overlap/broad_cmd.yml"),
-         "note": "examples/overlap: matching is case-insensitive, so WINWORD.EXE and winword.exe agree."},
-        {"key": "changed", "mode": "diff", "label": "Exclusion moved to another parent (changed)", "a": lolbin,
+        {"key": "narrowed", "mode": "diff", "label": "Tightened image list", "a": v1, "b": read("rule_v2.yml"),
+         "files": ["rule_v1.yml", "rule_v2.yml"],
+         "note": "From examples/rule_v1.yml and rule_v2.yml: pwsh.exe and the dash variants of -enc were dropped."},
+        {"key": "broadened", "mode": "diff", "label": "Specific rule made broad",
+         "a": read("overlap/specific_cmd.yml"), "b": read("overlap/broad_cmd.yml"), "files": ["specific_cmd.yml", "broad_cmd.yml"],
+         "note": "From examples/overlap. Matching is case-insensitive, so WINWORD.EXE and winword.exe agree."},
+        {"key": "equivalent", "mode": "diff", "label": "Selections rewritten",
+         "a": read("overlap/broad_cmd.yml"), "b": read("overlap/rewritten_broad.yml"), "files": ["broad_cmd.yml", "rewritten_broad.yml"],
+         "note": "From examples/overlap. The selections were split and recombined; nothing changed."},
+        {"key": "changed", "mode": "diff", "label": "Exclusion moved", "a": lolbin,
          "b": edit(lolbin, "ParentImage|endswith: '\\explorer.exe'", "ParentImage|endswith: '\\cmd.exe'"),
+         "files": ["lolbin_exclusion.yml", "edited.yml"],
          "note": "The old version ignored explorer.exe children; the new one ignores cmd.exe children instead."},
-        {"key": "scope", "mode": "diff", "label": "Log source changed (undetermined)", "a": v1,
-         "b": edit(v1, "category: process_creation", "category: ps_script"),
+        {"key": "scope", "mode": "diff", "label": "Log source changed", "a": v1,
+         "b": edit(v1, "category: process_creation", "category: ps_script"), "files": ["rule_v1.yml", "edited.yml"],
          "note": "Different log sources need a field mapping to compare, so RuleProof abstains and compares the logic alone."},
         {"key": "dead", "mode": "check", "label": "Contradictory selections (dead rule)", "a": read("comparison/dead_rule.yml")},
         {"key": "swallowed", "mode": "check", "label": "Exclusion swallows the selection", "a": read("comparison/inert_selection.yml")},
@@ -177,9 +181,9 @@ def examples() -> list:
 
 
 def favicon() -> str:
-    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 68 68"><rect width="68" height="68" rx="16" fill="#0f1f35"/>'
+    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 68 68"><rect width="68" height="68" rx="15" fill="#0f1f35"/>'
             '<path d="M24 17 V51 M24 34 H49" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none"/>'
-            '<circle cx="50" cy="50" r="5.4" fill="#2dd4bf"/></svg>\n')
+            '<circle cx="50" cy="50" r="5.4" fill="#52d7c1"/></svg>\n')
 
 
 def main() -> int:
@@ -214,8 +218,26 @@ def main() -> int:
     (out / "engine/engine.json").write_text(json.dumps(manifest, indent=1) + "\n")
     vendor_pyodide(a.pyodide, out)
 
+    import tempfile
+    import zipfile
+    engine_dir = Path(tempfile.mkdtemp(prefix="ruleproof-engine-"))
+    zipfile.ZipFile(a.wheel).extractall(engine_dir)
+    sys.path.insert(0, str(engine_dir))
+    os.environ["RULEPROOF_ENGINE_PATH"] = str(engine_dir)
+    import render
+    if not render.analyses.__file__.startswith(str(engine_dir)):
+        raise SystemExit("build: the page fragments must be computed by the release wheel")
+    ex = {x["key"]: x for x in examples()}
+    specs = [render.specimen(ex[k]) for k in ("narrowed", "broadened", "equivalent", "changed")]
+    scope = render.specimen(ex["scope"])
+    (out / "assets/specimens.json").write_text(json.dumps({s["key"]: {"verdict": s["verdict"]} for s in specs + [scope]}))
+    commit = os.environ.get("GITHUB_SHA") or subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"],
+                                                           capture_output=True, text=True).stdout.strip() or "unknown"
     values = dict(numbers(data, equiv), version=ver, site_url=SITE_URL, wheel_sha256=manifest["sha256"],
-                  pyodide_version=PYODIDE_VERSION)
+                  pyodide_version=PYODIDE_VERSION, build_commit=commit, build_commit_short=commit[:7],
+                  bench=render.bench(specs, ver), blindspots=render.blindspots(),
+                  derivation=render.derivation(specs[0], scope), ledger=render.ledger(data, equiv),
+                  relation_never=render.relation_svg("EMPTY", "No page in the set of pages at this address"))
     layout = (SRC / "_layout.html").read_text(encoding="utf-8")
     pages = []
     for page in sorted(SRC.glob("*.html")):
@@ -227,6 +249,7 @@ def main() -> int:
         page_values = dict(values, title=html.escape(meta.get("title", "RuleProof")),
                            description=html.escape(meta.get("description", "")), path=meta.get("path", page.name),
                            scripts=scripts, content=fill(body, values))
+        page_values["nav"] = nav or "page"
         for item in ("playground", "evidence", "research"):
             page_values[f"nav_{item}"] = ' aria-current="page"' if nav == item else ""
         rendered = fix_image_sizes(fill(layout, page_values), out)

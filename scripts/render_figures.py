@@ -11,37 +11,36 @@ import json
 import math
 import os
 
+import figure_style as fs
+
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 ASSETS = os.path.join(ROOT, "docs", "assets")
 
-INK, MUTED, FAINT = "#0f1f35", "#5a6b80", "#8a98aa"
-GRID, CARD_EDGE, PANEL = "#e8edf3", "#dde3ea", "#f5f7fa"
-BASE, ACCENT, ACCENT_SOFT = "#c5cfda", "#0f766e", "#d6efe9"
-AMBER, RED, BLUE = "#b7791f", "#b42318", "#2457c5"
-FONT = "Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif"
+# The website's palette and type (scripts/figure_style.py); text is outlined when written.
+INK, MUTED, FAINT = fs.INK, fs.MUTED, fs.FAINT
+GRID, CARD_EDGE, PANEL = "#e8edf1", fs.RULE, fs.PAPER_2
+BASE, ACCENT, ACCENT_SOFT = "#c5cfda", fs.ACCENT, fs.ACCENT_WASH
+AMBER, RED, BLUE = fs.NARROW, fs.ERR, fs.EQ
 
 
 def svg(width, height, body, label):
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
-            f'viewBox="0 0 {width} {height}" role="img" aria-label="{html.escape(label)}" font-family="{FONT}">'
+            f'viewBox="0 0 {width} {height}" role="img" aria-label="{html.escape(label)}">'
             f'<rect x="0.5" y="0.5" width="{width - 1}" height="{height - 1}" rx="14" fill="#ffffff" stroke="{CARD_EDGE}"/>'
             f"{body}</svg>\n")
 
 
-def text(x, y, value, size=12.5, fill=INK, anchor="start", weight=400):
+def text(x, y, value, size=12.5, fill=INK, anchor="start", weight=400, family=fs.SANS):
     return (f'<text x="{x}" y="{y}" font-size="{size}" fill="{fill}" text-anchor="{anchor}" '
-            f'font-weight="{weight}">{html.escape(str(value))}</text>')
+            f'font-weight="{min(weight, 600)}" font-family="{family}">{html.escape(str(value))}</text>')
 
 
 def header(title, subtitle, kicker=None):
-    out = []
-    y = 34
-    if kicker:
-        out.append(text(28, 30, kicker.upper(), 10.5, ACCENT, weight=700))
-        y = 52
-    out.append(text(28, y, title, 17, INK, weight=650))
-    out.append(text(28, y + 20, subtitle, 12, MUTED))
-    return "".join(out), y + 44
+    """Title in the display face and a one-line subtitle; the kicker argument is kept for callers
+    but no longer drawn (no tracked-capital labels above headings)."""
+    y = 40
+    out = [text(28, y, title, 19, INK, weight=600, family=fs.SLAB), text(28, y + 22, subtitle, 12.5, MUTED)]
+    return "".join(out), y + 46
 
 
 def bar(x, y, w, h, fill, r=4):
@@ -178,8 +177,8 @@ def history(_, results):
         return None
     v = e["verdicts"]
     total = e["detection_changed"]
-    parts = [("EQUIVALENT", "pure refactor", BLUE), ("BROADENED", "nothing lost", ACCENT),
-             ("NARROWED", "detections lost", AMBER), ("CHANGED", "lost and gained", "#8a4b0f"),
+    parts = [("EQUIVALENT", "pure refactor", BLUE), ("BROADENED", "nothing lost", fs.BROAD),
+             ("NARROWED", "detections lost", AMBER), ("CHANGED", "lost and gained", fs.CHANGED),
              ("UNDETERMINED", "outside the model", BASE)]
     w = 1000
     head, top = header(f"What {total:,} real rule edits did to detection coverage",
@@ -197,7 +196,7 @@ def history(_, results):
     for i, (key, note, fill) in enumerate(parts):
         cx = left + i * (full / len(parts))
         body.append(bar(cx, top + 52, 10, 10, fill, 2))
-        body.append(text(cx + 16, top + 62, key, 11.5, INK, weight=650))
+        body.append(text(cx + 16, top + 62, key.capitalize(), 12.5, INK, weight=600))
         body.append(text(cx + 16, top + 82, f'{v.get(key, 0):,}', 20, INK, weight=650))
         body.append(text(cx + 16, top + 100, note, 11.5, MUTED))
     body.append(text(left, h - 22, 'Each lost or gained detection comes with a replayed example event. A diff of the converted '
@@ -215,8 +214,7 @@ def main():
         result = render(data, results)
         if result is None:
             continue
-        with open(os.path.join(ASSETS, name), "w", encoding="utf-8") as fh:
-            fh.write(result)
+        fs.write(os.path.join(ASSETS, name), result)
         print("wrote", name)
 
 

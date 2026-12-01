@@ -16,6 +16,6 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/ruleproof   # or a pinned copy of integrations/github-action
         with:
-          ruleproof-spec: ./vendor/ruleproof-1.0.0rc2-py3-none-any.whl
+          ruleproof-spec: ./vendor/ruleproof-1.0.0rc3-py3-none-any.whl
           pathspec: rules
           config: .ruleproof.yml
