@@ -70,7 +70,7 @@ scripts: assets/evidence.js, assets/toc.js
           <p>The release wheel on Pyodide, against the native verdicts on {{e_pairs}} SigmaHQ edits with the same 5-second budget. Every event the browser produced was replayed natively.</p>
         </header>
         <div class="chart" data-chart="browser"></div>
-        <p class="note">Pyodide’s Python uses Unicode 15.0.0 and a 32-bit address space; the native runs used Unicode 15.1.0. RuleProof’s case-folding table computed in the browser was identical to the native one (1,616 code points). Certificates record the Unicode version, so one made in the browser is rejected by a checker with a different Unicode database rather than accepted on a guess.</p>
+        <p class="note">Pyodide’s Python uses Unicode 15.0.0 and a 32-bit address space; the native runs used Unicode 15.1.0. RuleProof’s case-folding table computed in the browser was identical to the native one (1,616 code points). Certificates record the Unicode version, so a checker with a different Unicode database rejects one made in the browser.</p>
         <p class="source">From <code>site/tests/equivalence-result.json</code></p>
       </section>
 
@@ -91,7 +91,7 @@ scripts: assets/evidence.js, assets/toc.js
           <li>Results hold for RuleProof’s <a href="https://github.com/DKtech-dev/RuleProof/blob/main/docs/concepts/semantics.md">reference semantics</a>: flat events, one value per field, the documented modifiers. A SIEM backend can differ; the repository measures agreement with SQLite, OpenSearch and pySigma’s own matcher.</li>
           <li>No external human review of the method or the code has taken place yet.</li>
           <li>Coverage depends on how edits are counted: {{h_decided_pct}} under the 1.0.0rc3 partition, {{h_alt_range}} under the three definitions 1.0.0rc2 used.</li>
-          <li>All runs were on one laptop; times are indicative, not a performance benchmark.</li>
+          <li>All runs were on one laptop, so the times are indicative only.</li>
           <li>The <a href="https://github.com/DKtech-dev/RuleProof/blob/main/docs/concepts/limitations.md">limitations page</a> lists every refused construct and known gap.</li>
         </ul>
       </section>
