@@ -108,6 +108,7 @@ jobs:
           python scripts/render_figures.py
           python scripts/render_validation_figures.py
           python scripts/render_brand.py
+          python scripts/render_comparison.py
           git diff --exit-code -- docs/assets ':!docs/assets/social-preview.png'
       - name: Reproducible build, then install the wheel in isolation
         run: |

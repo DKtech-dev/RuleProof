@@ -481,3 +481,74 @@ html[data-buttons="pill"] .btn--secondary:hover { background: color-mix(in oklab
   .rp-hero-media .yaml .ln:first-child { display: none; }
   #method .rp-steps > .card > .rp-panel { min-height: 290px; }
 }
+
+/* ===== layout v2: wider on large screens, sections sized to their content ===================== */
+@media (min-width: 1600px) { :root { --container: 1440px; } }
+@media (min-width: 1920px) { :root { --container: 1600px; } }
+main > section:not(.hero), main > .section:not(.hero) { height: auto !important; min-height: 0 !important; padding-top: 112px; padding-bottom: 112px; }
+main > section:not(.hero) > .wrap { height: auto; }
+@media (max-width: 1023px) { main > section:not(.hero), main > .section:not(.hero) { padding-top: 88px; padding-bottom: 88px; } }
+@media (max-width: 639px) { main > section:not(.hero), main > .section:not(.hero) { padding-top: 64px; padding-bottom: 64px; } }
+.doc main > section:first-child { padding-top: calc(var(--nav) + 72px); }
+/* the app frame has its own height now that the section no longer gives it one */
+@media (min-width: 1024px) { #bench .rp-app.fill { flex: none; height: clamp(600px, 72vh, 720px); } }
+/* panels are as tall as what they show */
+#method .rp-steps > .card > .rp-panel { flex: none; height: 240px; min-height: 0; }
+#features .rp-panel { --p-h: 260px; height: 260px; }
+#features .group > .grid, #features .wrap > .grid { margin-top: var(--s-6); }
+@media (max-width: 639px) { #method .rp-steps > .card > .rp-panel { height: 220px; min-height: 0; } #features .rp-panel { height: 200px; } }
+/* the hero window: one composition, no floating card */
+.rp-hero-media { align-self: stretch; }
+.rp-win { right: 0; bottom: 0; border-radius: 12px 0 0 0; }
+.rp-win__body { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+.rp-win__result { flex: 1 1 auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 300px); gap: var(--s-4); padding: var(--s-4) var(--s-5); align-items: start; }
+.rp-win__text { display: grid; gap: var(--s-2); align-content: start; }
+.rp-win__event { margin-top: var(--s-2); border-top: 1px solid var(--line); padding-top: var(--s-3); }
+.rp-win__rel .relation { max-width: 300px; margin: 0; }
+@media (max-width: 1279px) { .rp-win__result { grid-template-columns: minmax(0, 1fr); } .rp-win__rel { display: none; } }
+#method .rp-steps { flex: none !important; min-height: 0; }
+#features > .wrap { display: flex; flex-direction: column; gap: var(--s-6); }
+#features > .wrap > .grid, #features .group > .grid { margin-top: 0; }
+#features .group { display: flex; flex-direction: column; gap: var(--s-6); }
+#evidence .rp-frame, #ci .rp-frame { align-self: start; }
+#ci .rp-frame > .ui-win, #evidence .rp-frame > .ui-win { height: auto; }
+
+/* ===== comparison with other tools =================================================================== */
+.cmp-grid { margin-top: var(--s-6); align-items: stretch; }
+.cmp-card { background: #fff; border: 1px solid var(--line); border-radius: var(--r-lg); padding: var(--s-5); display: flex; flex-direction: column; gap: var(--s-2); }
+.cmp-card h3 { margin: 0; font-size: var(--t-card); }
+.cmp-sub { margin: 0; color: #2f3d50; font-size: 14px; line-height: 1.5; }
+.cmp-plot { margin-top: var(--s-3); flex: 1 1 auto; }
+.cmp-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.cmp-label { font: 500 13px var(--font-text); fill: var(--ink); }
+.cmp-val { font: 12.5px var(--font-mono); fill: #2f3d50; }
+.cmp-bar { fill: #8a97a8; }
+.cmp-bar--rp { fill: var(--p-accent); }
+.cmp-right { fill: var(--v-broad); background: var(--v-broad); }
+.cmp-wrong { fill: var(--v-changed); background: var(--v-changed); }
+.cmp-none { fill: #c5ced8; background: #c5ced8; }
+.cmp-legend { display: flex; gap: var(--s-4); margin: var(--s-3) 0 0; font-size: 13px; color: #2f3d50; }
+.cmp-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.cmp-legend i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+.cmp-src { margin: var(--s-3) 0 0; padding-top: var(--s-3); border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+.cmp-src a { color: inherit; }
+.cap-win { margin-top: var(--s-6); }
+.cap-scroll { overflow-x: auto; }
+.cap-table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 860px; }
+.cap-table th, .cap-table td { padding: 11px 14px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+.cap-table thead th { font-weight: 500; font-size: 12.5px; color: var(--muted); line-height: 1.3; }
+.cap-table tbody th { font-weight: 500; white-space: nowrap; }
+.cap-table tr.cap-rp { background: color-mix(in oklab, var(--p-accent) 7%, #fff); }
+.cap-table tr.cap-rp th { color: var(--p-accent); }
+.cap { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+.cap::before { content: ""; width: 9px; height: 9px; border-radius: 50%; }
+.cap--y::before { background: var(--p-accent); }
+.cap--p::before { background: transparent; box-shadow: inset 0 0 0 2px var(--p-accent); }
+.cap--n { color: var(--muted); }
+.cap--n::before { background: #d3dae1; }
+.cmp-foot { margin: var(--s-5) 0 0; color: var(--muted); font-size: 14px; }
+@media (min-width: 640px) and (max-width: 1023px) { .cmp-grid > .cmp-card { grid-column: 1 / -1; } }
+.cap-win.ui-win, .cap-win { width: 100%; max-width: none; }
+.cmp-val { font-size: 12px; }
+.cap-table tbody th, .cap-table thead th:first-child { position: sticky; left: 0; background: #fff; z-index: 1; }
+.cap-table tr.cap-rp th { background: color-mix(in oklab, var(--p-accent) 7%, #fff); }

@@ -290,6 +290,8 @@ def main() -> int:
                   steps=render.steps3(specs[0]), bento_row1=row1, bento_row2=row2,
                   counters=render.counters(data, equiv), ledger_panel=render.ledger_panel(data, equiv),
                   ci_panel=render.ci_panel(outs), faq_window=render.reason_window(scope),
+                  compare_cards=render.comparison_cards(render.comparison_numbers(data, json.loads((ROOT / "docs/evidence/e17-sigma-blindspot.json").read_text()))),
+                  capability_table=render.capability_table(),
                   menu_relation=render.relation_svg("NARROWED", "A narrowing edit"),
                   relation_never=render.relation_svg("EMPTY", "No page in the set of pages at this address"),
                   bench="", blindspots="", derivation="", ledger=render.ledger(data, equiv))

@@ -396,21 +396,25 @@ def yaml_single(text):
 
 
 def hero_window(spec, version):
-    """The hero's picture: RuleProof's own window on the narrowed edit, and the float card."""
+    """The hero's picture: RuleProof's own window on the narrowed edit, with its verdict, the set
+    relation and the lost event, all computed by the release wheel at build time."""
     old_name, new_name = spec["files"]
-    w = spec["directions"]["lost_detections"]["witness"]
+    lost = spec["directions"]["lost_detections"]
     return f'''<div class="hero__media rp-hero-media span-6 start-7">
   <div class="ui ui-panel ui-win rp-win" role="img" aria-label="RuleProof comparing {e(old_name)} with {e(new_name)}: narrowed, with the lost event">
     <div class="ui-win__bar"><span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="ui-win__crumb">ruleproof diff <i>/</i> <b>{e(old_name)}</b> <i>to</i> <b>{e(new_name)}</b></span></div>
     <div class="rp-win__body">
       <pre class="yaml rp-yaml--tight">{yaml_lines(spec["a"], spec["b"], "old")}</pre>
       <pre class="yaml rp-yaml--tight">{yaml_lines(spec["b"], spec["a"], "new")}</pre>
-      <div class="rp-win__verdict"><span class="rp-verdict v-{spec["verdict"]}">{e(word_of(spec))}</span><span class="rp-win__line">{e(VERDICT_LINE[spec["verdict"]])}</span></div>
+      <div class="rp-win__result">
+        <div class="rp-win__text">
+          <span class="rp-verdict v-{spec["verdict"]}">{e(word_of(spec))}</span>
+          <span class="rp-win__line">{e(VERDICT_LINE[spec["verdict"]])}</span>
+          <div class="rp-win__event"><p class="witness-title">Lost event, replayed</p>{kv(event_rows(lost["witness"]))}{replay_line(lost["replay"])}</div>
+        </div>
+        <div class="rp-win__rel">{relation_any(spec)}</div>
+      </div>
     </div>
-  </div>
-  <div class="ly-float rp-float">
-    <div class="ly-float__row"><span class="ly-live">Lost event</span><span>replayed by the matcher</span></div>
-    <div class="ly-float__title rp-float__event">{e(", ".join(f"{k} {json.dumps(v)}" for k, v in sorted(w.items())))}</div>
   </div>
 </div>'''
 
@@ -584,3 +588,108 @@ def counters(data, equiv):
     return ('<div class="stats rp-stats" data-moment="counter-rolls">' +
             "".join(f'<div class="stat"><p class="t-stat">{e(v)}</p><p class="t-small muted">{e(t)}</p></div>' for v, t in items) + "</div>")
 
+
+
+# ---- comparison with other tools -------------------------------------------------------------------
+# Every figure below is read from a recorded experiment or copied from docs/competitive-analysis.md,
+# never typed in for the page: E17 (docs/evidence/e17-sigma-blindspot.json), the conventional-checker
+# experiment (docs/benchmarks.md, "Conventional checkers") and the confirmatory proxy tables
+# (docs/assets/validation-confirmatory.json, "proxy").
+DEFECTS = [("RuleProof", 5), ("pySigma 2.2.0 validators", 0), ("sigma-cli 4.1.0 + SigmaHQ validators", 0)]
+CAPS = ["Lint", "Runtime matching", "Can it fire, over all events", "Semantic diff", "Subsumption", "Exclusion evasion", "Proven repair", "Certificates"]
+CAP_ROWS = [  # from the capability matrix in docs/competitive-analysis.md (2026-12-01)
+    ("RSigma 0.28.0", "YYNPPNPN"),
+    ("pySigma 2.2.0", "YYNNPNNN"),
+    ("SigmaHQ CI", "YYNNPNNN"),
+    ("sigma-blindspot", "NPYNNNNN"),
+    ("RuleScope 1.0.0", "PNNPPNNN"),
+    ("SIGMASimTest", "NNNPPNNN"),
+    ("RuleProof", "PPYYYYYY"),
+]
+CAP_WORD = {"Y": "yes", "P": "partly", "N": "no"}
+
+
+def comparison_numbers(conf, e17):
+    """The three measured comparisons, computed from the recorded tables."""
+    total = sum(e17["crosstab"].values())
+    rp = sum(v for k, v in e17["crosstab"].items() if k.endswith("| SAT") or k.endswith("| UNSAT"))
+    sb = sum(v for k, v in e17["sigma_blindspot"]["summary"].items() if k in ("OK", "BLIND", "PARTIAL", "RULE_UNSAT"))
+    both = sum(v for k, v in e17["crosstab"].items() if k.split(" | ")[0] in ("OK", "BLIND", "PARTIAL", "RULE_UNSAT") and k.split(" | ")[1] in ("SAT", "UNSAT"))
+    t = conf["proxy"]["tables"]
+    n = conf["proxy"]["decided"]
+
+    def split(table, right, nocall, wrong_anyway=()):
+        # right: the cheap signal's call matches the verified verdict; no direction: it makes no call
+        # (a mixed tree change, an unclassified edit, a changed query, an error); wrong: everything else,
+        # plus a changed query for an edit that changed nothing (a refactor reported as a change).
+        r = sum(table.get(k, 0) for k in right)
+        w = sum(v for k, v in table.items() if k not in right and (k.split(" | ")[0] not in nocall or k in wrong_anyway))
+        return r, w, n - r - w
+    rows = [
+        ("Structural diff of the rule tree", split(t["structural"], {"broadened | BROADENED", "narrowed | NARROWED", "unchanged | EQUIVALENT"}, {"mixed"})),
+        ("Exclusion-Ratchet classification", split(t["ratchet"], {"suppression | NARROWED", "relaxation | BROADENED"}, {"other"})),
+        ("pySigma query text diff", split(t["pysigma"], {"no change | EQUIVALENT"}, {"changed", "error"}, {"changed | EQUIVALENT"})),
+    ]
+    for _, (a, b, c) in rows:
+        assert a + b + c == n
+    return {"total": total, "ruleproof": rp, "blindspot": sb, "both": both, "edits": n, "direction": rows}
+
+
+def _hbar(rows, width=360, unit="%", maxv=100.0, accent_first=True):
+    """Horizontal bars: label above, bar, value at its end. rows: (label, value, text)."""
+    h, out, y = 0, [], 0
+    for i, (label, value, text) in enumerate(rows):
+        w = max(2.0, (width - 118) * value / maxv)
+        cls = "cmp-bar cmp-bar--rp" if (accent_first and i == 0) else "cmp-bar"
+        out.append(f'<text class="cmp-label" x="0" y="{y + 13}">{e(label)}</text>'
+                   f'<rect class="{cls}" x="0" y="{y + 20}" width="{w:.1f}" height="14" rx="3"/>'
+                   f'<text class="cmp-val" x="{w + 8:.1f}" y="{y + 32}">{e(text)}</text>')
+        y += 52
+    return f'<svg class="cmp-svg" viewBox="0 0 {width} {y}" role="img" aria-label="{e("; ".join(f"{l}: {t}" for l, _, t in rows))}">{"".join(out)}</svg>'
+
+
+def _stacked(rows, n, width=360):
+    out, y = [], 0
+    for label, (r, w, c) in rows:
+        x = 0.0
+        out.append(f'<text class="cmp-label" x="0" y="{y + 13}">{e(label)}</text>')
+        for cls, v in (("cmp-right", r), ("cmp-wrong", w), ("cmp-none", c)):
+            ww = width * v / n
+            out.append(f'<rect class="{cls}" x="{x:.1f}" y="{y + 20}" width="{max(ww - 2, 0):.1f}" height="14" rx="2"/>')
+            x += ww
+        out.append(f'<text class="cmp-val" x="0" y="{y + 50}">{100 * r / n:.1f}% right, {100 * w / n:.1f}% wrong, {100 * c / n:.1f}% no direction</text>')
+        y += 66
+    aria = "; ".join(f"{l}: {100 * r / n:.1f}% right, {100 * w / n:.1f}% wrong, {100 * c / n:.1f}% no direction" for l, (r, w, c) in rows)
+    return f'<svg class="cmp-svg" viewBox="0 0 {width} {y}" role="img" aria-label="{e(aria)}">{"".join(out)}</svg>'
+
+
+def comparison_cards(c):
+    pct = lambda a, b: 100 * a / b
+    a = _hbar([("RuleProof", pct(c["ruleproof"], c["total"]), f'{pct(c["ruleproof"], c["total"]):.1f}%  ({c["ruleproof"]:,})'),
+               ("sigma-blindspot", pct(c["blindspot"], c["total"]), f'{pct(c["blindspot"], c["total"]):.1f}%  ({c["blindspot"]:,})')])
+    b = _hbar([(name, 100 * k / 5, f"{k} of 5") for name, k in DEFECTS])
+    s = _stacked(c["direction"], c["edits"])
+    card = lambda title, sub, svg, src: (f'<article class="card card--row cmp-card span-4"><h3>{e(title)}</h3><p class="cmp-sub">{sub}</p>'
+                                         f'<div class="cmp-plot">{svg}</div><p class="cmp-src">{src}</p></article>')
+    return "".join([
+        card("Rules decided: can the rule fire?",
+             f'{c["total"]:,} SigmaHQ rules, the same question, a Sysmon configuration that logs every event. Where both decided ({c["both"]:,} rules), they agreed on every one.',
+             a, 'Experiment E17, <a href="https://github.com/DKtech-dev/RuleProof/blob/main/docs/evidence/e17-sigma-blindspot.json">recorded output</a>'),
+        card("Planted semantic defects found",
+             "Five rules with a defect in what they match: a dead rule, a swallowed selection, an evadable exclusion, an ambiguous scalar, inert selections.",
+             b, '<a href="https://github.com/DKtech-dev/RuleProof/blob/main/docs/benchmarks.md#conventional-checkers">Conventional checkers</a>, same five files'),
+        card("Direction of a rule edit",
+             f'{c["edits"]:,} SigmaHQ history edits RuleProof decided, each with a replayed event or a refutation that seven independent checks never contradicted. What cheaper signals say about them:',
+             s + '<p class="cmp-legend"><span><i class="cmp-right"></i>right</span><span><i class="cmp-wrong"></i>wrong</span><span><i class="cmp-none"></i>no direction</span></p>',
+             'Confirmatory run, <a href="https://github.com/DKtech-dev/RuleProof/blob/main/docs/validation-confirmatory.md">proxy tables</a>'),
+    ])
+
+
+def capability_table():
+    mark = {"Y": '<span class="cap cap--y">yes</span>', "P": '<span class="cap cap--p">partly</span>', "N": '<span class="cap cap--n">no</span>'}
+    head = "".join(f'<th scope="col">{e(h)}</th>' for h in CAPS)
+    body = "".join(('<tr class="cap-rp">' if name == "RuleProof" else "<tr>") + f'<th scope="row">{e(name)}</th>' + "".join(f"<td>{mark[x]}</td>" for x in row) + "</tr>"
+                   for name, row in CAP_ROWS)
+    return ('<div class="ui ui-panel ui-win cap-win"><div class="ui-win__bar"><span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>'
+            '<span class="ui-win__crumb">competitive-analysis.md <i>/</i> <b>capabilities</b></span></div>'
+            f'<div class="cap-scroll"><table class="cap-table"><thead><tr><th scope="col">Tool</th>{head}</tr></thead><tbody>{body}</tbody></table></div></div>')

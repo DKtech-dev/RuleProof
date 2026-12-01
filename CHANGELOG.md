@@ -19,6 +19,15 @@
   chosen for separation from the other verdict colours under the three common colour-vision
   deficiencies.
 
+- Comparison with other Sigma tools on the website and in the README (`docs/assets/compare.svg`,
+  `scripts/render_comparison.py`): rules decided on the same 2,427 SigmaHQ rules (RuleProof 98.9%,
+  sigma-blindspot 74.5%, agreeing wherever both decided), planted semantic defects found (5 of 5
+  against 0 of 5 for pySigma's and SigmaHQ's validators) and how often cheaper signals get the
+  direction of 8,221 decided edits right, all computed from recorded runs; plus the sourced
+  capability matrix, including where other tools are stronger.
+- Website layout: wider on large screens, sections sized to their content, the hero window shows
+  the verdict, set relation and lost event together.
+
 **Testing**
 - Replay-matcher contract tests (`tests/test_matcher_contract.py`, `tests/test_matcher_refusals.py`)
   pin every modifier, encoding, condition form and refusal reason, with expected values derived

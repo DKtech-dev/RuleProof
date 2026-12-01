@@ -27,6 +27,7 @@ playground runs the released engine locally through WebAssembly; rules never lea
 The [website](https://dktech-dev.github.io/RuleProof/) also has the
 [interactive evidence](https://dktech-dev.github.io/RuleProof/evidence.html).
 
+[How it compares](#how-it-compares) ·
 [Why](#why-detection-rules-need-semantic-review) ·
 [What it does](#what-it-does) ·
 [How it works](#how-it-works) ·
@@ -35,6 +36,30 @@ The [website](https://dktech-dev.github.io/RuleProof/) also has the
 [CI](#in-continuous-integration) ·
 [Limits](#guarantees-and-limits) ·
 [Reproduce](#reproducing-the-results)
+
+## How it compares
+
+RuleProof is the only surveyed tool that decides how two Sigma rules, or two versions of one rule,
+relate over every event, and the only one whose answers come with independently checkable
+certificates. Where the same question can be put to another tool, the results on the same input are:
+
+<p align="center"><img src="docs/assets/compare.svg" alt="RuleProof compared with sigma-blindspot, pySigma validators, sigma-cli and cheaper edit signals on the same rules and edits" width="860"></p>
+
+| Capability (checked in each tool's source or documentation, 2026-12-01) | RSigma 0.28.0 | pySigma 2.2.0 | SigmaHQ CI | sigma-blindspot | RuleScope 1.0.0 | **RuleProof** |
+|---|---|---|---|---|---|---|
+| Lint (syntax, conventions) | yes | yes | yes | no | partly | partly |
+| Runtime matching on logs | yes | yes | yes | partly | no | partly (its own witnesses) |
+| Can the rule fire, over all events | no | no | no | yes (Sysmon rules) | no | **yes** |
+| Semantic diff of two versions | partly (text of the AST) | no | no | no | partly (counts) | **yes** |
+| Subsumption and duplicates | partly (ids, names) | partly | partly | no | partly (similarity) | **yes** |
+| Exclusion evasion under an attacker model | no | no | no | no | no | **yes** |
+| Repair proven to keep every detection | partly (supplied events) | no | no | no | no | **yes**, experimental |
+| Certificates a separate checker verifies | no | no | no | no | no | **yes**, supported fragments |
+
+RSigma, pySigma and SigmaHQ CI are better linters and runtime engines, and RuleProof complements
+them. The edit-direction scores use RuleProof's verdicts as the reference; those verdicts were
+contradicted by none of seven independent checks. Details, versions and the remaining tools are in
+the [competitive analysis](docs/competitive-analysis.md).
 
 ## Why detection rules need semantic review
 

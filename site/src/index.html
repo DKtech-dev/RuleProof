@@ -35,7 +35,7 @@ scripts: assets/relation.js, assets/home.js
   </div>
 </section>
 
-<section class="section g2 ground-surface" id="features" aria-labelledby="features-h">
+<section class="section ground-surface" id="features" aria-labelledby="features-h">
   <div class="wrap">
     <div class="group">
       <div class="section-head"><h2 id="features-h">Five more RuleProof reports</h2><p>The same engine answers five more questions a reviewer asks, captured from the command line. <a class="rp-more" href="https://github.com/DKtech-dev/RuleProof/blob/main/docs/reference/cli.md">Read the CLI reference</a></p></div>
@@ -56,6 +56,15 @@ scripts: assets/relation.js, assets/home.js
       </div>
       <div class="frame frame--split rp-frame span-6 start-7">{{ledger_panel}}</div>
     </div>
+  </div>
+</section>
+
+<section class="section" id="compare" aria-labelledby="compare-h">
+  <div class="wrap">
+    <div class="section-head"><h2 id="compare-h">RuleProof against 6 other Sigma tools</h2><p>Measured on the same rules and edits with each tool's own output, and every capability checked in the tool's source or documentation. Where another tool is stronger, the table says so.</p></div>
+    <div class="grid cmp-grid">{{compare_cards}}</div>
+    {{capability_table}}
+    <p class="cmp-foot">RuleProof's repair is experimental, and its certificates cover the supported fragments. Versions and sources: <a class="rp-more" href="https://github.com/DKtech-dev/RuleProof/blob/main/docs/competitive-analysis.md">Read the competitive analysis</a></p>
   </div>
 </section>
 
