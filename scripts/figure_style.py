@@ -1,7 +1,7 @@
 """Shared look of RuleProof's figures: the website's palette and type, and text outlined to paths.
 
 GitHub shows README images under a content security policy that blocks web fonts, so a figure
-that names Hepta Slab or IBM Plex would fall back to whatever the reader's system has. Every
+that names Schibsted Grotesk or JetBrains Mono would fall back to whatever the reader's system has. Every
 figure is therefore drawn with ordinary <text> elements and then passed through outline(), which
 replaces each one with a path built from the font files the website serves (site/src/assets/fonts).
 The figure keeps its accessible name in aria-label.
@@ -16,7 +16,7 @@ from functools import lru_cache
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 FONTS = os.path.join(ROOT, "site", "src", "assets", "fonts")
 
-# The website's tokens (site/src/assets/site.css), as hex for SVG.
+# The website's tokens (site/src/assets/theme.css), as hex for SVG.
 PAPER = "#f8fbfc"
 RAISED = "#fcfeff"
 PAPER_2 = "#f0f5f7"
@@ -33,17 +33,17 @@ SET_OLD = "#e5eaf0"
 SET_NEW = "#c8eee8"
 LOST_FILL = "#f6c88f"
 GLOW = "#52d7c1"
-EQ, BROAD, NARROW, CHANGED, UND = "#2457c5", "#0a8f80", "#c27a12", "#8e44ad", "#a3afbd"
+EQ, BROAD, NARROW, CHANGED, UND = "#2457c5", "#0a8f80", "#c27a12", "#c92038", "#a3afbd"
 T_NARROW, T_BROAD = "#9a5b0a", "#0b6f64"
 ERR = "#b42318"
 VERDICT = {"EQUIVALENT": EQ, "BROADENED": BROAD, "NARROWED": NARROW, "CHANGED": CHANGED, "UNDETERMINED": UND}
 
-SANS = "IBM Plex Sans"
-SLAB = "Hepta Slab"
-MONO = "IBM Plex Mono"
+SANS = "Schibsted Grotesk"
+SLAB = "Schibsted Grotesk Display"   # headings: the same face as the site's display type, at most weight 500
+MONO = "JetBrains Mono"
 
-_FILES = {SANS: "IBMPlexSans.woff2", SLAB: "HeptaSlab.woff2", (MONO, 400): "IBMPlexMono-400.woff2",
-          (MONO, 500): "IBMPlexMono-500.woff2", "math": "STIXTwoMath-subset.woff2"}
+_FILES = {SANS: "SchibstedGrotesk-var.woff2", SLAB: "SchibstedGrotesk-var.woff2", MONO: "JetBrainsMono-var.woff2",
+          "math": "STIXTwoMath-subset.woff2"}
 
 
 def esc(value):
@@ -71,8 +71,8 @@ def svg(width, height, body, label, background=PAPER, radius=14, border=True):
 def _font(family, weight):
     from fontTools.ttLib import TTFont
     from fontTools.varLib import instancer
-    if family == MONO:
-        return TTFont(os.path.join(FONTS, _FILES[(MONO, 500 if weight >= 500 else 400)]))
+    if family == SLAB:
+        weight = min(weight, 500)
     if family == "math":
         return TTFont(os.path.join(FONTS, _FILES["math"]))
     font = TTFont(os.path.join(FONTS, _FILES[family]))
@@ -86,7 +86,7 @@ def _family(attr):
     attr = attr or SANS
     if "Mono" in attr or "mono" in attr:
         return MONO
-    if "Hepta" in attr or "Slab" in attr:
+    if "Display" in attr:
         return SLAB
     return SANS
 
