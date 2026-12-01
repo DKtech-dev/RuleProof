@@ -34,3 +34,10 @@ matcher. The site build refuses to publish if the result records any contradicti
 Recorded result (1.0.0rc3 wheel `86bb96d5…`): 9,952 same verdict, 27 undetermined on one side
 within the time budget, 0 contradictions; 8,139 browser example events replayed natively, 0
 rejected. Run in Node 22 on the laptop used for the confirmatory runs (about 26 minutes).
+
+## Browser checks
+
+`browser_checks.mjs` drives Chrome through the playground: every example and certificate, then
+the security properties (rule text and example events rendered as text, the 64 KiB cap, the
+12-second hard stop with a worker that never answers, no request to another origin). It needs
+`playwright-core` and a Chrome binary, so it is run by hand against a local build or the live site.
