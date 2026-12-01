@@ -188,6 +188,13 @@ version that pySigma itself rejects.
 edit unchanged. But a structural diff misreads the direction of hundreds of edits, and it cannot
 separate the 1,567 edits that both lost and gained detections from the 580 that changed nothing.
 
+**What commit messages miss.** Of the 3,944 SigmaHQ edits that provably removed detections, 2,233
+(56.6%) have a commit message with no word for a reduction (false positive, filter, exclusion,
+tighten, narrow, remove), and 506 call themselves typo, formatting or metadata fixes, among them
+"fix: typo in field name". Each comes with a lost event that a separate matcher replays
+([E19](docs/benchmarks.md#commit-messages-and-detection-loss-e19)). A reviewer reading the message
+alone would miss more than half of the coverage these edits removed.
+
 <p align="center"><img src="docs/assets/val-rsac.svg" alt="Held-out benchmark results" width="860"></p>
 
 **Held-out benchmark.** RSAC is a 1,278-item benchmark built from the semantics document by a

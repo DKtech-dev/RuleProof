@@ -8,6 +8,12 @@
   engine gave the native verdict on 9,952 of 9,979 SigmaHQ history edits, left 27 undetermined on
   one side within the time budget, and contradicted none (`site/tests`).
 
+**Research**
+- Experiment E19 (`experiments/exp_commit_disclosure.py`): of the 3,944 SigmaHQ edits RuleProof
+  proved to lose detections, 2,233 (56.6%) have a commit message that names no reduction, and 506
+  describe only cosmetic or metadata changes (base rate among edits that changed nothing: 13.0% of
+  messages name a reduction). Results in `docs/benchmarks.md` and on the evidence page.
+
 **Changed**
 - An undetermined witness replay now says which construct the replay matcher refused, for example
   "witness replay was undecided: re combination", and certificate errors name the construct

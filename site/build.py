@@ -244,6 +244,7 @@ def main() -> int:
         raise SystemExit(f"build: wheel {a.wheel.name} is not RuleProof {ver}")
     data = json.loads((ROOT / "docs/assets/validation-confirmatory.json").read_text())
     equiv = json.loads((SITE / "tests/equivalence-result.json").read_text())
+    e19 = json.loads((ROOT / "docs/evidence/e19-commit-disclosure.json").read_text())
     if equiv["contradictions"]:
         raise SystemExit("build: the browser engine contradicts the native engine; not publishing")
 
@@ -292,6 +293,10 @@ def main() -> int:
                   ci_panel=render.ci_panel(outs), faq_window=render.reason_window(scope),
                   compare_cards=render.comparison_cards(render.comparison_numbers(data, json.loads((ROOT / "docs/evidence/e17-sigma-blindspot.json").read_text()))),
                   capability_table=render.capability_table(),
+                  disclosure_chart=render.disclosure_chart(e19), e19_lost=f'{sum(e19["counts"]["lost"].values()):,}',
+                  e19_silent=f'{e19["counts"]["lost"]["cosmetic"] + e19["counts"]["lost"]["generic"]:,}',
+                  e19_silent_pct=f'{100 * (e19["counts"]["lost"]["cosmetic"] + e19["counts"]["lost"]["generic"]) / sum(e19["counts"]["lost"].values()):.1f}%',
+                  e19_cosmetic=f'{e19["counts"]["lost"]["cosmetic"]:,}',
                   menu_relation=render.relation_svg("NARROWED", "A narrowing edit"),
                   relation_never=render.relation_svg("EMPTY", "No page in the set of pages at this address"),
                   bench="", blindspots="", derivation="", ledger=render.ledger(data, equiv))

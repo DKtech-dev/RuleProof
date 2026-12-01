@@ -566,3 +566,4 @@ footer.closing .closing__links { margin-top: 0; }
 /* the hero window keeps every rule line; only the result area may be cut by the window's edge */
 .rp-win__body > pre { flex: none; }
 .rp-win__result { min-height: 0; overflow: hidden; }
+.cmp-chart .cmp-svg { max-width: 760px; }

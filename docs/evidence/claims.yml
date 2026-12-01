@@ -288,3 +288,17 @@
     documents: [docs/guides/assurance.md]
   reproduce: ruleproof assure rules/windows/process_creation --html report.html (in a SigmaHQ clone at ddf1d4f8)
   limitations: A screenshot of one run.
+
+- id: C-commit-disclosure
+  claim: >-
+    Of the 3,944 SigmaHQ edits RuleProof proved to lose detections, 2,233 (56.6%) have a commit
+    message that names no reduction under the published patterns; 506 describe only cosmetic or
+    metadata changes.
+  class: empirically-supported
+  values: ["3,944", "2,233", "56.6"]
+  appears_in: [README.md, docs/benchmarks.md]
+  evidence:
+    implementation: [experiments/exp_commit_disclosure.py]
+    results: [docs/evidence/e19-commit-disclosure.json, docs/benchmarks.md]
+  reproduce: experiments/exp_commit_disclosure.py --history e18-history.jsonl --sigma /tmp/sigma --out /tmp/e19.json
+  limitations: Keyword patterns over whole messages, not a judgement of intent; 13.0% of equivalent edits also match the reduction pattern.

@@ -313,3 +313,35 @@ result either way (2 of 17) without changing any match, confirmed by Z3 and by c
 
 Which rules a separate checker can certify, and at what cost. See
 [validation results](validation-results.md#certificate-coverage-e14).
+
+## After 1.0.0rc3
+
+### Commit messages and detection loss (E19)
+
+Do SigmaHQ commit messages tell a reviewer that an edit removed detections? The 1.0.0rc3
+confirmatory history run (`e18-history.jsonl` in the release's evidence archive) decided both
+directions of 9,979 rule edits. E19 joins each verdict with the commit message of the edit
+(SigmaHQ at `ddf1d4f8`) and classifies the message with two published patterns: it *names a
+reduction* (false positives, a filter or exclusion, tightening, narrowing, noise, removal), it
+describes the edit only in *cosmetic or metadata* terms (typos, formatting, titles, references,
+tags, renames), or it is *generic* (for example GitHub's default "Update file.yml"). Script:
+`experiments/exp_commit_disclosure.py`; output: [e19-commit-disclosure.json](evidence/e19-commit-disclosure.json).
+
+| Edits, by RuleProof's verdict | Message names a reduction | Cosmetic or metadata only | Generic |
+|---|---|---|---|
+| Lost detections, each with a replayed event (3,944) | 1,711 (43.4%) | 506 (12.8%) | 1,727 (43.8%) |
+| Equivalent: nothing changed (2,428) | 316 (13.0%) | 421 (17.3%) | 1,691 (69.6%) |
+| Broadened only (2,747) | 376 (13.7%) | 475 (17.3%) | 1,896 (69.0%) |
+
+2,233 of the 3,944 edits that provably removed detections (56.6%) have a message with no word for a
+reduction, and 506 describe themselves only as cosmetic or metadata changes. Among them, "fix: typo
+in field name" changed which events a malware rule matches, and "Update Okta Rules to use
+CamelCase fields" dropped a user-creation event; each such edit has a lost event that the
+separately written matcher replays (eight are in the output file with their events).
+
+Limits: the classes are keyword patterns over the whole message, including pull-request bodies,
+not a judgement of intent, and a word such as "filter" can appear for other reasons (13.0% of the
+messages of edits that changed nothing contain one). Some edits that removed detections were
+intended, and their message may explain the reason in words the patterns do not catch. The finding
+is about what a reviewer can see: for more than half of the edits that lost detections, the
+message alone would not tell them.

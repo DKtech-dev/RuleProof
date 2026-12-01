@@ -693,3 +693,27 @@ def capability_table():
     return ('<div class="ui ui-panel ui-win cap-win"><div class="ui-win__bar"><span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>'
             '<span class="ui-win__crumb">competitive-analysis.md <i>/</i> <b>capabilities</b></span></div>'
             f'<div class="cap-scroll"><table class="cap-table"><thead><tr><th scope="col">Tool</th>{head}</tr></thead><tbody>{body}</tbody></table></div></div>')
+
+
+def disclosure_chart(e19):
+    """E19: what commit messages say about edits, by RuleProof's verdict (stacked bars)."""
+    groups = [("lost", "Lost detections"), ("equivalent", "Changed nothing"), ("broadened", "Broadened only")]
+    classes = [("discloses", "cmp-right", "names a reduction"), ("cosmetic", "cmp-wrong", "cosmetic or metadata only"),
+               ("generic", "cmp-none", "generic")]
+    width, y, out, aria = 640, 0, [], []
+    for key, label in groups:
+        c = e19["counts"][key]
+        n = sum(c[k] for k, _, _ in classes)
+        out.append(f'<text class="cmp-label" x="0" y="{y + 13}">{e(label)} ({n:,} edits)</text>')
+        x = 0.0
+        for k, cls, _ in classes:
+            w = width * c[k] / n
+            out.append(f'<rect class="{cls}" x="{x:.1f}" y="{y + 20}" width="{max(w - 2, 0):.1f}" height="16" rx="2"/>')
+            x += w
+        parts = ", ".join(f"{100 * c[k] / n:.1f}% {t}" for k, _, t in classes)
+        out.append(f'<text class="cmp-val" x="0" y="{y + 54}">{e(parts)}</text>')
+        aria.append(f"{label}: {parts}")
+        y += 74
+    svg = f'<svg class="cmp-svg" viewBox="0 0 {width} {y}" role="img" aria-label="{e("; ".join(aria))}">{"".join(out)}</svg>'
+    legend = "".join(f'<span><i class="{cls}"></i>{e(t)}</span>' for _, cls, t in classes)
+    return f'<div class="chart cmp-chart">{svg}<p class="cmp-legend">{legend}</p></div>'

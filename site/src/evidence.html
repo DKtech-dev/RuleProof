@@ -15,6 +15,7 @@ scripts: assets/evidence.js, assets/toc.js
   <div class="report">
     <nav class="toc" aria-label="On this page">
       <a href="#history">SigmaHQ history</a>
+      <a href="#messages">Commit messages</a>
       <a href="#checks">Cross-checks</a>
       <a href="#proxies">Cheaper signals</a>
       <a href="#holdout">Unseen benchmark</a>
@@ -34,6 +35,16 @@ scripts: assets/evidence.js, assets/toc.js
         <div class="chart" data-chart="undetermined"></div>
         <div class="chart" data-chart="coverage"></div>
         <p class="source">From <code>history.verdicts</code>, <code>history.undetermined_by_class</code> and <code>history.coverage_definitions</code></p>
+      </section>
+
+      <section class="report-section" id="messages" aria-labelledby="h-messages">
+        <header>
+          <h2 id="h-messages">{{e19_silent_pct}} of detection losses go unmentioned</h2>
+          <p>Of the {{e19_lost}} edits that provably removed detections, {{e19_silent}} have a commit message with no word for a reduction, and {{e19_cosmetic}} describe themselves as cosmetic or metadata changes. Each has a lost event a separate matcher replays.</p>
+        </header>
+        {{disclosure_chart}}
+        <p class="note">Messages are classified with two published keyword patterns, not by intent; edits that changed nothing are the base rate. A reviewer reading the message alone would miss more than half of the coverage these edits removed.</p>
+        <p class="source">From experiment E19, <a href="https://github.com/DKtech-dev/RuleProof/blob/main/docs/evidence/e19-commit-disclosure.json">e19-commit-disclosure.json</a>, <a href="https://github.com/DKtech-dev/RuleProof/blob/main/docs/benchmarks.md#commit-messages-and-detection-loss-e19">method and limits</a></p>
       </section>
 
       <section class="report-section" id="checks" aria-labelledby="h-checks">

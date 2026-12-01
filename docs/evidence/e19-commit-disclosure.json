@@ -1,0 +1,113 @@
+{
+ "experiment": "E19 commit-message disclosure of detection loss in SigmaHQ history",
+ "inputs": {
+  "history": "e18-history.jsonl",
+  "sigma_head": "ddf1d4f87fd283513ac1dbf7e178c8a4064047df"
+ },
+ "patterns": {
+  "discloses": "\\bfps?\\b|false[ -]?positiv|filter|exclu|whitelist|allow ?list|tighten|narrow|reduc|noise|noisy|too broad|restrict|remov|drop",
+  "cosmetic": "typo|format|refactor|clean ?up|style|lint|indent|whitespace|cosmetic|rename|title|description|reference|\\btags?\\b|metadata|\\bdates?\\b|author|spelling|grammar"
+ },
+ "counts": {
+  "broadened": {
+   "discloses": 376,
+   "cosmetic": 475,
+   "generic": 1896,
+   "missing": 0
+  },
+  "equivalent": {
+   "discloses": 316,
+   "cosmetic": 421,
+   "generic": 1691,
+   "missing": 0
+  },
+  "lost": {
+   "discloses": 1711,
+   "cosmetic": 506,
+   "generic": 1727,
+   "missing": 0
+  }
+ },
+ "cosmetic_losses_total": 506,
+ "examples": [
+  {
+   "commit": "799acec38b9e0696cc1d5767a9416033f620aca0",
+   "path": "rules-emerging-threats/2019/Malware/Dtrack-RAT/proc_creation_win_malware_dtrack.yml",
+   "message": "Merge PR #5742 from @SethHanford - fix problematic regex with OR condition",
+   "verdict": "CHANGED",
+   "event": {
+    "CommandLine": "ping -n "
+   }
+  },
+  {
+   "commit": "ec2c559365013f02c19f098eb770ec2b61823c23",
+   "path": "rules-emerging-threats/2021/Malware/Small-Sieve/proxy_malware_small_sieve_telegram_communication.yml",
+   "message": "fix: typo in field name",
+   "verdict": "CHANGED",
+   "event": {
+    "cs-uri-query": "chat_id=2090761833text=com/",
+    "cs-host": "api.telegram.org",
+    "cs-method": "get"
+   }
+  },
+  {
+   "commit": "d68f19a88e1fc7c9f82918b3f374e840518e82fd",
+   "path": "rules-emerging-threats/2022/Exploits/CVE-2022-41120/proc_creation_win_exploit_cve_2022_41120_sysmon_eop.yml",
+   "message": "Merge PR #4443 from @Neo23x0 - Fix Null Edge Case & Add New String",
+   "verdict": "NARROWED",
+   "event": {
+    "ParentImage": "\\sysmon.exe"
+   }
+  },
+  {
+   "commit": "c72928b430bd5c8953c9cbe711a5fe0343eedf5f",
+   "path": "rules-emerging-threats/2023/Exploits/CVE-2023-23397/win_smbclient_connectivity_exploit_cve_2023_23397_outlook_remote_file.yml",
+   "message": "Merge PR #5241 from @Neo23x0 - Update `Potential CVE-2023-23397 Exploitation Attempt - SMB`",
+   "verdict": "NARROWED",
+   "event": {
+    "EventID": "30803",
+    "Address": "10."
+   }
+  },
+  {
+   "commit": "3921490664c9ebd4c03b4958d40e10f97b3a7291",
+   "path": "rules-emerging-threats/2023/Exploits/CVE-2023-36884/win_security_exploit_cve_2023_36884_office_windows_html_rce_share_access_pattern.yml",
+   "message": "feat: apply suggestions from code review",
+   "verdict": "NARROWED",
+   "event": {
+    "EventID": "5140",
+    "ShareName": "0.0.0.0\\\\mshtml_c7\\\\"
+   }
+  },
+  {
+   "commit": "40df0d4890b71a31590d915555e2bd126da80995",
+   "path": "rules-emerging-threats/2023/Malware/SNAKE/proc_creation_win_malware_snake_service_execution.yml",
+   "message": "fix: typo in field",
+   "verdict": "CHANGED",
+   "event": {
+    "Image": "\\werfault.exe",
+    "ImagePath": "c:\\windows\\winsxs\\",
+    "ParentImage": "\\services.exe"
+   }
+  },
+  {
+   "commit": "ccbb0369507f796db0b0ae6854c8a2be471b9d84",
+   "path": "rules-emerging-threats/2023/TA/FIN7/file_event_win_apt_fin7_powershell_scripts_naming_convention.yml",
+   "message": "Merge PR #6518 from @bacescuandrei - Fix FIN7 rules use exact matches on partial paths",
+   "verdict": "CHANGED",
+   "event": {
+    "TargetFilename": "host_ip.ps1"
+   }
+  },
+  {
+   "commit": "f627ff2270abb0e9fc1fa2f53a58ba83bfdf4b53",
+   "path": "rules-emerging-threats/2023/TA/Okta-Support-System-Breach/okta_apt_suspicious_user_creation.yml",
+   "message": "Merge PR #5964 from @mostafa - Update Okta Rules to use CamelCase fields",
+   "verdict": "CHANGED",
+   "event": {
+    "target.user.display.name": "svc_network_backup",
+    "eventtype": "user.lifecycle.create"
+   }
+  }
+ ]
+}
