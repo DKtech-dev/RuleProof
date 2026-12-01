@@ -7,6 +7,9 @@ file whose tests were measured by mutation testing.
 ## Setup
 
 - Tool: mutmut 3.9.0, Python 3.13.17, Linux, on `src/ruleproof/matcher.py` as of commit `1a75c03`.
+  `refusal()` was hardened after this run (it now refuses non-string keys, empty value lists and
+  empty mappings, and never raises); those added lines are covered by tests but not by this
+  measurement.
 - Tests: the whole suite except `tests/test_repository.py` (repository housekeeping), each test
   run with RuleProof's module-level caches cleared first (see below).
 - Every mutant was executed against the tests. None is counted without having run; timeouts are
