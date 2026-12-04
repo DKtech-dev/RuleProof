@@ -22,16 +22,44 @@ learned model. None of them answers the defender's questions with a guarantee:
 
 ## 2. Adversary
 
-The adversary is the support of ArgFuscator's generator restricted to its regular modifiers
-(CharacterInsertion, OptionCharSubstitution, QuoteInsertion, RandomCase), under each Windows
-profile of the executable (ArgFuscator `aeca415`, 68 Windows tools). The semantics is
+The adversary is the support of ArgFuscator's generator restricted to the modifiers modelled here
+(CharacterInsertion, FilePathTransformer, OptionCharSubstitution, QuoteInsertion, RandomCase and
+Sed), under each
+Windows profile of the executable (ArgFuscator `aeca415`, 68 Windows tools). The semantics is
 transliterated from the generator's source, including its tokeniser, its typing, the canonical
 modifier order, JavaScript case flips and trimming, with an explicit domain outside which the model
 abstains (`src/ruleproof/argfuscator.py`). It is validated by enumerative oracles
-(`tests/test_argfuscator.py`) and, for every reported bypass, by an independent re-implementation
-that replays the generation trace (`independent/argfuscator-replay/replay.py`). The generator was
-never executed (§7). Execution-equivalence of the outputs is ArgFuscator's published per-binary
-validation.
+(`tests/test_argfuscator.py`, `tests/test_argfuscator_sed.py`, `tests/test_argfuscator_fpt.py`)
+and, for every reported bypass, by
+an independent re-implementation that replays the generation trace
+(`independent/argfuscator-replay/replay.py`). The generator was never executed (§7).
+Execution-equivalence of the outputs is ArgFuscator's published per-binary validation.
+
+**Sed** (27 profiles; 634 statements) rewrites tokens with `s/find/r1|r2/i` statements: 592
+replace one character by homoglyphs (`a` -> `ᵃ`), the others rename options (`encodedcommand` ->
+`ec`, `/i` <-> `/package`, `net` -> `net1`). One-character statements are modelled exactly,
+including the generator's resumption of its search at `i + len(r) + 1` UTF-16 units (after a
+replacement the next character is never replaced); longer ones by a sound over-approximation;
+statements the generator cannot apply to a token (their Find string cannot occur at the start of
+the modifier) are dropped. The adversary is the generator's *well-formed* runs, in which every
+replacement replaces an occurrence of its Find string. This excludes one defect we found in the
+generator: the first, case-insensitive search returns an index into `toUpperCase()` of the token,
+which is longer than the token when a preceding character upper-cases to several (`ß` -> `SS`,
+reachable because CharacterInsertion inserts such characters), and the replacement then
+overwrites an unrelated character. Such outputs are corruptions, not obfuscations the per-binary
+validation vouches for; after such a character the model over-approximates, so ROBUST remains
+sound for the well-formed runs.
+
+**FilePathTransformer** (46 profiles; all with probability 0.5) rewrites `path` tokens in three
+optional passes, in the generator's order: *PathTraversal* inserts one or more `keyword\..\` or
+`.\` segments at each non-overlapping window `x\y` of the global expression
+`/([^\\/])([\\/])([^\\/])/g` (with *ValidFilePaths*, a Unix prefix instead); *SubstituteSlashes*
+swaps the slash kind of each slash run not preceded by `:` and not at position 0; *ExtraSlashes*
+repeats the slash of each window. Each pass is an exact transducer; the left-to-right matching of
+the global expressions (non-overlapping windows, the look-behind, the run boundaries) is part of
+the state. An oracle that transliterates the generator with an explicit matcher, bounded loops
+and every random choice validates each pass and their composition, and the replay re-checks each
+step without automata.
 
 ## 3. Method
 
@@ -51,6 +79,28 @@ proves a term robust when each literal is closed under the generator (`closed_co
 searches concrete members of the term with the exact per-command decision, and only then images
 the whole term. ROBUST is sound for the modelled adversary (§2, §6); every EVADABLE witness is
 re-derived exactly and replayed.
+
+Two devices keep the whole-language checks tractable without weakening them. A *local relation*
+`tau_loc` applies each modelled modifier's effect anywhere in the command, in the generator's
+order, after the re-spelling (`argfuscator_global.LocalModel`); every token-level step is a local
+step on that token's substring, so `tau(c) <= tau_loc(c)` (differential tests on synthetic and
+real profiles), and `tau_loc(L) <= M` proves `tau+(L) <= M` with one-state transducers on
+unmarked strings. When it fails, the exact relation decides. An inclusion `A <= B` complements
+the minimal DFA of `B` when it has at most 50,000 states, and otherwise uses an antichain search
+(De Wulf et al., CAV 2006) that never determinises `B`.
+
+**Bounded exact closures.** One profile's closure is exponential: `expand` combines
+CharacterInsertion (which can place any character after the first occurrence of a letter) with 30
+case-insensitive one-character Sed statements, each of which contributes one bit of state
+(whether its first, case-insensitive search has matched), and the residual languages for
+different bits differ. Each token is therefore composed exactly until its language exceeds a
+budget (2000 states after reduction; every other profile stays below 140 on real commands), and
+its remaining active statements are over-approximated. Inclusions in this superset prove
+robustness; each counterexample word is confirmed by exact membership, decided backwards from
+the word (`P_n = {x}`, `P_k = T_k^-1(P_{k+1})`, `sfa.preimage`), so its cost depends on the word,
+not on the forward images. Refuted words are excluded and the search repeated (at most 25 times,
+then UNDETERMINED). EVADABLE is never reported from the superset alone.
+
 Two domains of original commands are reported: `trimmed` (no surrounding whitespace, as an
 operator writes a command) and `all`.
 
@@ -97,16 +147,20 @@ The adversaries are complementary: ArgFuscator varies the *arguments* of one too
 
 ## 6. Limitations
 
-* **Adversary scope (the most important limitation).** Only ArgFuscator's four regular
-  modifiers are modelled. 60 of the 71 Windows profiles also enable modifiers that are not
-  modelled (FilePathTransformer 46, Sed 27, Regex 12, UrlTransformer 12, Shorthands 7,
-  ReorderArgs 1); they are analysed with those modifiers switched off. This can only *miss*
-  evasions, never invent one: every EVADABLE witness is a genuine generator output, but **ROBUST
-  and P3 hold against the regular-fragment adversary only**, and a rule proved robust here may
-  still be bypassed by, e.g., a path rewrite or an option shorthand. Also out of scope: tool
+* **Adversary scope (the most important limitation).** Six of ArgFuscator's ten modifiers are
+  modelled. 27 of the 71 Windows profiles also enable modifiers that are not (Regex 12,
+  UrlTransformer 12, Shorthands 7, ReorderArgs 1); they are analysed with those modifiers switched
+  off. This can only *miss* evasions, never invent one: every EVADABLE witness is a genuine
+  generator output, but **ROBUST and P3 hold against the modelled modifiers only**, and a rule
+  proved robust here may still be bypassed by, e.g., a URL rewrite or an option shorthand. The
+  ablation in §4 reports the results with the four modifiers of the original model alone. Sed's index-shift defect (§2) is excluded by definition. Also out of scope: tool
   substitution (SPECTRA), environment-variable and shell-level obfuscation, Linux/macOS
   profiles.
 * **Execution-equivalence** is ArgFuscator's validation, not re-verified here.
+* **Independent checking.** EVADABLE witnesses are replayed by an independent re-implementation of
+  the generator. ROBUST and P3 certificates for ArgFuscator profiles have no independent checker:
+  the robustness checker (`independent/robustness-checker`) covers only the legacy class-based
+  profiles and answers INCONCLUSIVE for ArgFuscator ones.
 * **Typing over-approximation** in the whole-language relation can produce spurious
   counterexamples; they are refined away or reported UNDETERMINED, never as EVADABLE.
 * **Filter entry.** Hardening does not widen exclusions; when an obfuscation can push a matched

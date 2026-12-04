@@ -84,6 +84,20 @@ class OutOfDomain(ValueError):
     """The command or model falls outside the domain on which the closure is exact."""
 
 
+class ClosureTooLarge(MemoryError):
+    """The exact closure of a command exceeds the state budget (see :meth:`ToolProfile.closure`).
+
+    One-character case-insensitive Sed statements make it exponential in the number of
+    statements once CharacterInsertion can put any character after the first occurrence: each
+    statement contributes one bit of state (whether its case-insensitive first search has
+    matched), and the residual languages for different bits differ. Callers then decide with
+    the over-approximation and confirm each counterexample with :meth:`ToolProfile.generates`."""
+
+
+# Largest token language (states, after reduction) composed exactly through Sed statements.
+CLOSURE_MAX_STATES = 2_000
+
+
 def _probability(params) -> float:
     try:
         return float(params.get("Probability", 0.1))     # ParseProbability: Number(Probability)
@@ -649,6 +663,49 @@ def sft_sed_over(st: SedStatement) -> SFT:
     return T
 
 
+def sft_sed_letters(stmts) -> SFT:
+    """The composition, in order, of :func:`sft_sed_over` for one-character statements whose
+    replacements are single characters: a one-state relation mapping each character to itself
+    or to any character the statements reachable after it can turn it into."""
+    guards = [ci_class(st.find) if st.ci else CharSet.of(st.find) for st in stmts]
+    parts = sfa.minterms(guards + [ANY])
+    T = SFT()
+    q = T.new()
+    T.start, T.final = {q}, {q}
+    T.add(q, ANY, ("copy",), q)
+    for part in parts:
+        rep = chr(part.iv[0][0])
+        reach = set()                       # outcomes other than the character itself
+        for st, g in zip(stmts, guards):
+            new = set()
+            if rep in g:
+                new |= set(st.replace)
+            for x in reach:
+                if x in g:
+                    new |= set(st.replace)
+            reach |= new
+        if reach:
+            T.add(q, part, ("set", CharSet.of("".join(sorted(reach)))), q)
+    return T
+
+
+def _sed_over_stages(stmts):
+    """Over-approximation of the statements in order, consecutive one-character statements
+    with one-character replacements merged into one stage."""
+    out, run = [], []
+    for st in stmts:
+        if len(st.find) == 1 and all(len(r) == 1 for r in st.replace):
+            run.append(st)
+            continue
+        if run:
+            out.append(sft_sed_letters(run))
+            run = []
+        out.append(sft_sed_over(st))
+    if run:
+        out.append(sft_sed_letters(run))
+    return out
+
+
 def sft_sed(st: SedStatement, forced: bool = False) -> SFT:
     """One Sed statement on one token (Sed.GenerateOutput), exact on its well-formed runs when
     ``find`` is one BMP character; :func:`sft_sed_over` otherwise.
@@ -732,7 +789,7 @@ class ToolProfile:
                 return sed_statements(p.get("SedStatements"))
         return []
 
-    def _token_stages(self, trs, tok, L0):
+    def _token_stages(self, trs, tok, L0, filter_sed=True):
         """The stages applied to a token: (name, T, active) in order. A Sed statement is inactive
         when it cannot match at the start of the modifier on any content the token can have
         then: the generator skips it, and the model leaves the content unchanged (it would
@@ -742,11 +799,11 @@ class ToolProfile:
         pre = None
         for name, applies, T in trs:
             st = None
-            if name == "Sed":
+            if name == "Sed" and filter_sed:
                 st, k = sts[k], k + 1
             if tok.type not in applies:
                 continue
-            if name == "Sed":
+            if name == "Sed" and filter_sed:
                 if pre is None:
                     pre = sfa.reduce(L)
                 _, nec = sed_match_bounds(st)
@@ -761,8 +818,9 @@ class ToolProfile:
     def transducers(self, over: bool = False):
         """[(name, applies_to, SFT)] for the modelled modifiers, in application order (Sed: one
         entry per compiled statement). ``over``: Sed statements by their one-state
-        over-approximation (for whole-language analyses, whose counterexamples are re-checked
-        exactly)."""
+        over-approximation, consecutive one-character ones merged (for whole-language
+        analyses, whose counterexamples are re-checked exactly); the entries then no longer
+        correspond to statements."""
         out = []
         for name, p in self.ordered():
             if name not in MODELLED or name not in ENABLED or _probability(p) <= 0:
@@ -794,8 +852,9 @@ class ToolProfile:
                 if _flag(p.get("ExtraSlashes")):
                     out.append((name, applies, sft_extra_slashes(forced)))
             elif name == "Sed":
-                for st in sed_statements(p.get("SedStatements")):
-                    out.append((name, applies, sft_sed_over(st) if over else sft_sed(st, forced)))
+                sts = sed_statements(p.get("SedStatements"))
+                for T in (_sed_over_stages(sts) if over else [sft_sed(st, forced) for st in sts]):
+                    out.append((name, applies, T))
         return out
 
     def check_domain(self, command: str, tokens=None):
@@ -816,34 +875,87 @@ class ToolProfile:
                     raise OutOfDomain("CharacterInsertion would duplicate a token's value character "
                                       "(generator artefact)")
 
-    def token_closures(self, command: str, over: bool = False):
-        """(tokens, [SNFA per token]) -- each token's set of reachable contents."""
+    def token_closures(self, command: str, over: bool = False, max_states: Optional[int] = None,
+                       fallback: bool = False):
+        """(tokens, [SNFA per token], exact) -- each token's set of reachable contents.
+
+        When a token's exact language exceeds ``max_states`` states after a Sed statement,
+        raises ClosureTooLarge, or with ``fallback`` over-approximates that token's remaining
+        active statements (:func:`_sed_over_stages`; a superset, ``exact`` False)."""
         tokens = tokenize(command, self.args)
         self.check_domain(command, tokens)
         trs = self.transducers(over)
-        langs = []
+        sts = [] if over else self.sed_statements()
+        langs, exact = [], True
         for tok in tokens:
             L = sfa.literal(tok.content)
-            for name, T, active in self._token_stages(trs, tok, L):
+            stages = self._token_stages(trs, tok, L, filter_sed=not over)
+            # statement behind each exact Sed stage (the stages list every statement in order)
+            stmt = iter(sts)
+            rest = None
+            for name, T, active in stages:
+                st = next(stmt) if name == "Sed" and not over else None
+                if rest is not None:
+                    if active and name == "Sed":
+                        rest.append(st)
+                    continue
                 if not active:
                     continue
                 L = sfa.image(L, T)
                 if name == "Sed":
                     L = sfa.reduce(L)
+                    if max_states is not None and len(L) > max_states:
+                        if not fallback:
+                            raise ClosureTooLarge(f"token {tok.content!r}: more than {max_states} states")
+                        rest, exact = [], False
+            if rest:
+                for T in _sed_over_stages(rest):
+                    L = sfa.reduce(sfa.image(L, T))
             langs.append(L)
-        return tokens, langs
+        return tokens, langs, exact
 
-    def closure(self, command: str, over: bool = False) -> SNFA:
+    def closure(self, command: str, over: bool = False, max_states: Optional[int] = None) -> SNFA:
         """tau(command): the command itself, or any output the generator can assemble from it
         using the modelled modifiers (``over``: with Sed's over-approximation, as in the
         whole-language model)."""
-        tokens, langs = self.token_closures(command, over)
+        return self._assemble(command, *self.token_closures(command, over, max_states)[:2])
+
+    @staticmethod
+    def _assemble(command, tokens, langs) -> SNFA:
         parts = []
         for i, (tok, L) in enumerate(zip(tokens, langs)):
             parts.append(L)
             if i < len(tokens) - 1 and tok.content[-1:] not in VALUE_CHARS:
                 parts.append(sfa.literal(" "))
         return sfa.union(sfa.literal(command), sfa.concat(*parts)) if parts else sfa.literal(command)
+
+    def closure_sound(self, command: str, max_states: int = None):
+        """(language, exact): the exact closure if every token fits the budget; otherwise a
+        superset in which the Sed statements a token reaches after exceeding the budget are
+        over-approximated (exact = False). Inclusions in the superset prove robustness; a word
+        of the superset is a generator output iff :meth:`generates`."""
+        tokens, langs, exact = self.token_closures(command, max_states=max_states or CLOSURE_MAX_STATES,
+                                                   fallback=True)
+        return self._assemble(command, tokens, langs), exact
+
+    def generates(self, command: str, x: str) -> bool:
+        """Exact membership of x in tau(command), without building the closure."""
+        return self.explain(command, x) is not None
+
+    def escapes(self, command: str, M: SNFA, max_refinements: int = 25):
+        """Is tau(command) included in M? (True, None), (False, x) with x a generator output
+        outside M, or (None, reason). Uses the exact closure when it fits the budget, else the
+        over-approximation with every counterexample confirmed exactly and refuted ones added
+        to M."""
+        L, exact = self.closure_sound(command)
+        for _ in range(max_refinements):
+            ok, x = sfa.included(L, M)
+            if ok is not False:
+                return ok, (None if ok else x)
+            if exact or self.generates(command, x):
+                return False, x
+            M = sfa.union(M, sfa.literal(x))
+        return None, f"{max_refinements} spurious counterexamples of the Sed over-approximation"
 
     def explain(self, command: str, x: str):
         """A generation trace for ``x`` in ``closure(command)``, or None if ``x`` is not in it.
@@ -858,23 +970,21 @@ class ToolProfile:
         tokens = tokenize(command, self.args)
         self.check_domain(command, tokens)
         trs = self.transducers()
+        # candidate token pieces from the over-approximating languages (supersets, small);
+        # each piece is then decided exactly backwards from the piece (sfa.word_chain)
+        _, over_langs, _ = self.token_closures(command, over=True)
         chains = []
         for tok in tokens:
             stages = self._token_stages(trs, tok, sfa.literal(tok.content))
             Ts = [(n_, T) for n_, T, active in stages if active]
-            langs = [sfa.literal(tok.content)]
-            for n_, T in Ts:
-                L = sfa.image(langs[-1], T)
-                langs.append(sfa.reduce(L) if n_ == "Sed" else L)
-            chains.append((tok, Ts, langs, [(n_, a) for n_, _, a in stages]))
+            chains.append((tok, Ts, [(n_, a) for n_, _, a in stages]))
         n = len(x)
-        # ends[i][p] = positions q such that token i can output x[p:q]
-        memo = {}
+        memo, exact = {}, {}
 
         def ends(i, p):
             key = (i, p)
             if key not in memo:
-                L = sfa.remove_eps(chains[i][2][-1])
+                L = sfa.remove_eps(over_langs[i])
                 S = L.eclose(L.start)
                 out = [p] if S & L.final else []
                 q = p
@@ -885,6 +995,14 @@ class ToolProfile:
                         out.append(q)
                 memo[key] = out
             return memo[key]
+
+        def chain_of(i, p, q):
+            key = (i, p, q)
+            if key not in exact:
+                tok, Ts, _ = chains[i]
+                exact[key] = sfa.word_chain(tok.content, [T for _, T in Ts], x[p:q],
+                                            prefer_identity=lambda k: Ts[k][0] == "Sed")
+            return exact[key]
         seen = set()
 
         def split(i, p):
@@ -893,7 +1011,7 @@ class ToolProfile:
             seen.add((i, p))
             for q in ends(i, p):
                 if i == len(tokens) - 1:
-                    if q == n:
+                    if q == n and chain_of(i, p, q) is not None:
                         return [(p, q)]
                     continue
                 r = q
@@ -902,6 +1020,8 @@ class ToolProfile:
                         r = q + 1
                     else:
                         continue
+                if chain_of(i, p, q) is None:
+                    continue
                 rest = split(i + 1, r)
                 if rest is not None:
                     return [(p, q)] + rest
@@ -910,11 +1030,8 @@ class ToolProfile:
         if spans is None:
             return None
         out = []
-        for (tok, Ts, langs, stages), (p, q) in zip(chains, spans):
-            piece = x[p:q]
-            chain = _chain(langs, Ts, piece)
-            if chain is None or chain[0] != tok.content:
-                return None
+        for i, ((tok, Ts, stages), (p, q)) in enumerate(zip(chains, spans)):
+            chain = chain_of(i, p, q)
             steps, k = [], 0
             for name, active in stages:       # an inactive Sed statement leaves the content
                 if active:
@@ -922,7 +1039,7 @@ class ToolProfile:
                     k += 1
                 else:
                     steps.append([name, chain[k], chain[k]])
-            out.append({"content": tok.content, "type": tok.type, "steps": steps, "output": piece})
+            out.append({"content": tok.content, "type": tok.type, "steps": steps, "output": x[p:q]})
         return {"tokens": out}
 
     # interface used by ruleproof.robustness
@@ -932,6 +1049,10 @@ class ToolProfile:
 
     def closure_nfa(self, command: str):
         return sfa.to_rp_nfa(self.closure(command))
+
+    def closure_nfa_sound(self, command: str):
+        L, exact = self.closure_sound(command)
+        return sfa.to_rp_nfa(L), exact
 
     def replay_model(self) -> dict:
         """The model as the independent replay reads it."""
@@ -948,27 +1069,6 @@ class ToolProfile:
     def from_spec(spec: dict) -> "ToolProfile":
         return ToolProfile(spec["tool"], spec["profile"], [tuple(m) for m in spec["modifiers"]],
                            [Arg(tuple(a[0]), a[1], a[2]) for a in spec.get("arguments", [])])
-
-
-def _chain(langs, Ts, x):
-    """[y0, ..., yn = x] with y0 in langs[0] and y_{k+1} in T_{k+1}(y_k). A Sed statement is
-    explained as leaving the content unchanged whenever it can: the generator applies only the
-    statements whose Find occurs at the start of the modifier, which the per-statement model
-    does not track, so this keeps traces of untouched statements faithful."""
-    chain = [x]
-    cur = x
-    for k in range(len(Ts) - 1, -1, -1):
-        name, T = Ts[k]
-        L = langs[k]
-        if name == "Sed" and L.accepts(cur) and sfa.image(sfa.literal(cur), T).accepts(cur):
-            y = cur
-        else:
-            y = sfa.preimage_witness(L, T, cur)
-        if y is None:
-            return None
-        chain.append(y)
-        cur = y
-    return list(reversed(chain))
 
 
 @dataclass(frozen=True)

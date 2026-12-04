@@ -132,7 +132,7 @@ def _language(f) -> sfa.SNFA:
     def atom_lang(a, pol):
         key = (_ident(a), pol)
         if key not in cache:
-            m = sfa.minimize(sfa.from_rp_nfa(atom_nfa(a)))
+            m = sfa.compact(sfa.from_rp_nfa(atom_nfa(a)))
             if not pol:
                 m = sfa.complement(m)
             cache[key] = m
@@ -149,12 +149,12 @@ def _language(f) -> sfa.SNFA:
         if k == "and":
             out = go(x[1][0])
             for y in x[1][1:]:
-                out = sfa.minimize(sfa.intersect(out, go(y)))
+                out = sfa.compact(sfa.intersect(out, go(y)))
             return out
         if k == "or":
-            return sfa.minimize(sfa.union(*[go(y) for y in x[1]]))
+            return sfa.compact(sfa.union(*[go(y) for y in x[1]]))
         raise ValueError(k)
-    return sfa.minimize(go(n))
+    return sfa.compact(go(n))
 
 
 MAX_TERMS = 256
@@ -230,8 +230,10 @@ def literal_closed(G, lit, max_states=400_000) -> bool:
     if hit is None:
         try:
             L = language(literal_formula(lit))
-            ok, _ = sfa.included(literal_image(G, lit), L)
-            hit = ok is True
+            hit = local_included(G.profile, L, L)
+            if not hit:
+                ok, _ = sfa.included(literal_image(G, lit), L)
+                hit = ok is True
         except MemoryError:
             hit = False
         _CLOSED[key] = hit
@@ -239,6 +241,19 @@ def literal_closed(G, lit, max_states=400_000) -> bool:
 
 
 _IMAGES = {}
+LOCAL_MAX_PAIRS = 200_000
+
+
+def local_included(profile, L, M) -> bool:
+    """tau_loc(L) <= M for the profile's local over-approximation of the generator
+    (argfuscator_global.LocalModel, which contains tau): a sufficient condition for
+    tau+(L) <= M. False when it fails or is inconclusive (the exact check then decides)."""
+    try:
+        img = ag.LocalModel.of(profile).image(L)
+        ok, _ = sfa.included(img, M, max_pairs=LOCAL_MAX_PAIRS)
+        return ok is True
+    except MemoryError:
+        return False
 
 
 def literal_image(G, lit):
@@ -404,7 +419,7 @@ def _concrete(res, rule, profile, Lt, ev, target, domain):
         return None
     L = Lt if domain == "all" else sfa.intersect(Lt, trimmed_commands())
     # canonical invocations "tool ..." of the term, shortest first, each one excluded in turn
-    L = sfa.minimize(sfa.intersect(L, sfa.concat(sfa.literal(profile.tool + " "), sfa.any_string())))
+    L = sfa.compact(sfa.intersect(L, sfa.concat(sfa.literal(profile.tool + " "), sfa.any_string())))
     samples = []
     for prefer in ("xaZ09_-. ", " ab-/:=.\\", "a "):
         for _ in range(CONCRETE_SAMPLES // 3):
@@ -412,7 +427,7 @@ def _concrete(res, rule, profile, Lt, ev, target, domain):
             if w is None:
                 break
             samples.append(w)
-            L = sfa.minimize(sfa.difference(L, sfa.literal(w)))
+            L = sfa.compact(sfa.difference(L, sfa.literal(w)))
     for c in samples:
         event = dict(ev)
         event[target] = c
@@ -434,7 +449,9 @@ def _concrete(res, rule, profile, Lt, ev, target, domain):
 def _check_term(res, rule, profile, G, Lv, Lt, ev, target, domain):
     """None if tau+(Lt) <= Lv (this term is robust); otherwise res, completed as EVADABLE or
     UNDETERMINED."""
-    L = Lt if domain == "all" else sfa.minimize(sfa.intersect(Lt, trimmed_commands()))
+    L = Lt if domain == "all" else sfa.compact(sfa.intersect(Lt, trimmed_commands()))
+    if local_included(profile, L, Lv):
+        return None                         # the local over-approximation already proves it
     mf = "over"
     attempt = 0
     while attempt <= MAX_REFINEMENTS:
@@ -463,7 +480,7 @@ def _check_term(res, rule, profile, G, Lv, Lt, ev, target, domain):
             res.refinements = attempt
             return res
         # spurious for the exact generator: exclude this original and retry
-        L = sfa.minimize(sfa.difference(L, sfa.literal(c)))
+        L = sfa.compact(sfa.difference(L, sfa.literal(c)))
         attempt += 1
         res.refinements = attempt
     else:
@@ -479,10 +496,10 @@ def _confirm(rule, profile, ev, target, c, x):
     try:
         if matcher.evaluate(rule.doc, event) is not True:
             return None
-        closure = profile.closure(c)
+        produced = profile.generates(c, x)      # exact membership, no closure built
     except (af.OutOfDomain, Exception):
         return None
-    if closure.accepts(x):
+    if produced:
         e2 = dict(event)
         e2[target] = x
         if matcher.evaluate(rule.doc, e2) is False:

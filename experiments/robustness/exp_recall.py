@@ -59,7 +59,7 @@ def main(argv=None):
     ap.add_argument("--models", required=True)
     ap.add_argument("--modifiers", choices=("all", "regular"), default="all",
                     help="'regular': only CharacterInsertion, OptionCharSubstitution, "
-                         "QuoteInsertion and RandomCase (no Sed), as in the earlier evaluation")
+                         "QuoteInsertion and RandomCase (no Sed, no FilePathTransformer), as in the earlier evaluation")
     ap.add_argument("--rules", required=True, help="SigmaHQ process_creation directory")
     ap.add_argument("--out", required=True)
     ap.add_argument("--samples", type=int, default=40)
@@ -106,7 +106,7 @@ def main(argv=None):
             assert matcher.evaluate(hard, ev) is True, ("P1 violated on a real event", r["rule"], c)
             for p in models[tool]:
                 try:
-                    clo = p.closure(c)
+                    clo, _ = p.closure_sound(c)    # samples are replayed below
                 except af.OutOfDomain:
                     continue
                 xs = []

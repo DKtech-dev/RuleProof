@@ -172,3 +172,12 @@ def test_bruteforce_agreement(det, command, classes):
         assert res.verdict != rb.ROBUST, "enumerated evasion exists but verdict is ROBUST"
     if res.verdict == rb.EVADABLE:
         assert matcher.evaluate(r.doc, dict(ev, CommandLine=res.witness)) is False
+
+
+def test_checker_declines_argfuscator_profiles():
+    cert = {"schema": "ruleproof-robustness-cert-v1", "claim": "ROBUST", "kind": "emptiness",
+            "command": "x -a", "phi": {"op": "true"},
+            "profile": {"name": "argfuscator:x#0", "semantics": "argfuscator-exact-v2",
+                        "modifiers": []}}
+    verdict, why = chk.check(cert)
+    assert verdict == "INCONCLUSIVE" and "argfuscator" in why

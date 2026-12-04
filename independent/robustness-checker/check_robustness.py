@@ -386,6 +386,11 @@ def check(cert):
         return "INVALID", f"unknown kind {cert['kind']!r}"
 
     command, profile, phi = cert["command"], cert["profile"], cert["phi"]
+    if "classes" not in profile:
+        # ArgFuscator profiles (semantics argfuscator-exact-v*) are outside this checker: their
+        # EVADABLE witnesses are replayed by independent/argfuscator-replay instead
+        return "INCONCLUSIVE", (f"profile semantics {profile.get('semantics')!r} is outside this "
+                                f"checker's fragment")
     try:
         tau = closure_nfa(command, profile)
         terms = dnf(nnf(phi, neg=True))
