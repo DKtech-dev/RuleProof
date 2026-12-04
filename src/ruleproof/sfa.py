@@ -28,6 +28,7 @@ second emptiness procedure to the trusted base.
 """
 from __future__ import annotations
 
+import bisect
 from collections import deque
 from typing import Iterable, Optional
 
@@ -441,6 +442,57 @@ def determinize(m: SNFA) -> SNFA:
     return out
 
 
+def minimize(m: SNFA) -> SNFA:
+    """Minimal complete DFA for L(m) (Moore partition refinement over the global minterms).
+    Returned as an SNFA whose transitions are deterministic and total; dead states are kept
+    only as needed for totality (one sink at most)."""
+    d = determinize(m)
+    n = len(d)
+    parts = minterms(d.charsets()) or [ANY]
+    reps = [chr(p.iv[0][0]) for p in parts]
+    delta = []
+    for s in range(n):
+        row = []
+        for r in reps:
+            tgt = None
+            for cs, t in d.trans[s]:
+                if r in cs:
+                    tgt = t
+                    break
+            row.append(tgt)
+        delta.append(row)
+    cls = [1 if s in d.final else 0 for s in range(n)]
+    nclass = len(set(cls))
+    while True:
+        sig = {}
+        new = []
+        for s in range(n):
+            key = (cls[s],) + tuple(-1 if t is None else cls[t] for t in delta[s])
+            new.append(sig.setdefault(key, len(sig)))
+        if len(sig) == nclass:
+            break
+        cls, nclass = new, len(sig)
+    out = SNFA()
+    for _ in range(nclass):
+        out.new()
+    done = set()
+    for s in range(n):
+        c = cls[s]
+        if c in done:
+            continue
+        done.add(c)
+        if s in d.final:
+            out.final.add(c)
+        grouped = {}
+        for p, t in zip(parts, delta[s]):
+            if t is not None:
+                grouped.setdefault(cls[t], []).append(p)
+        for tc, ps in grouped.items():
+            out.trans[c].append((cs_or(*ps), tc))
+    out.start = {cls[next(iter(d.start))]}
+    return out
+
+
 def complement(m: SNFA) -> SNFA:
     d = determinize(m)
     d.final = set(range(len(d))) - d.final
@@ -557,16 +609,36 @@ def flip_char(c: str) -> str:
 def flip_image(cs: CharSet):
     """Image of a CharSet under the JS case flip, split into the single-character part (a
     CharSet) and the characters whose flip is a multi-character string."""
+    key = tuple(cs.iv)
+    hit = _FLIP_CACHE.get(key)
+    if hit is None:
+        hit = _FLIP_CACHE[key] = _flip_image(cs)
+    return hit
+
+
+_FLIP_CACHE = {}
+_FLIP_KEYS = None
+
+
+def _flip_image(cs: CharSet):
+    global _FLIP_KEYS
     t = js_tables()["flip"]
+    if _FLIP_KEYS is None:
+        _FLIP_KEYS = sorted(t)
     moved_single, multi = [], []
     changed = []
-    for k, v in t.items():
-        if chr(k) in cs:
-            changed.append(k)
-            if len(v) == 1:
-                moved_single.append(ord(v))
-            else:
-                multi.append((chr(k), v))
+    keys = []
+    for lo, hi in cs.iv:
+        i = bisect.bisect_left(_FLIP_KEYS, lo)
+        j = bisect.bisect_right(_FLIP_KEYS, hi)
+        keys.extend(_FLIP_KEYS[i:j])
+    for k in keys:
+        v = t[k]
+        changed.append(k)
+        if len(v) == 1:
+            moved_single.append(ord(v))
+        else:
+            multi.append((chr(k), v))
     fixed = cs_minus(cs, CharSet([(k, k) for k in changed]))
     return cs_or(fixed, CharSet([(x, x) for x in moved_single])), multi
 
@@ -632,12 +704,31 @@ def _out_snfa_edges(out, cs, emit):
         raise ValueError(kind)
 
 
-def image(m: SNFA, T: SFT) -> SNFA:
-    """SNFA for T(L(m))."""
+def image(m: SNFA, T: SFT, multi_flip: str = "exact") -> SNFA:
+    """SNFA for T(L(m)).
+
+    ``multi_flip`` controls the case-flip outputs that are several characters long (``ß`` ->
+    ``SS``; at most three). "exact" spells each one; "over" replaces all of them, into a target
+    state, by one shared gadget accepting any two or three characters drawn from those outputs --
+    a sound over-approximation that keeps whole-language images small."""
     m = remove_eps(m)
     out = SNFA()
     ids = {}
     q = deque()
+    gadgets = {}
+    multi_chars = None
+    if multi_flip == "over":
+        multi_chars = CharSet.of("".join(v for v in js_tables()["flip"].values() if len(v) > 1))
+
+    def gadget(v):
+        g = gadgets.get(v)
+        if g is None:
+            a, b = out.new(), out.new()
+            out.add(a, multi_chars, v)
+            out.add(a, multi_chars, b)
+            out.add(b, multi_chars, v)
+            g = gadgets[v] = a
+        return g
 
     def sid(p):
         i = ids.get(p)
@@ -680,6 +771,13 @@ def image(m: SNFA, T: SFT) -> SNFA:
                 if c.is_empty():
                     continue
                 v = sid((s2, t2))
+                if o[0] == "flip" and multi_chars is not None:
+                    single, multi = flip_image(c)
+                    if not single.is_empty():
+                        out.add(u, single, v)
+                    if multi:
+                        out.add(u, CharSet.of("".join(ch for ch, _ in multi)), gadget(v))
+                    continue
                 _out_snfa_edges(o, c, lambda label: edge(u, label, v))
     return out.trim()
 
