@@ -81,15 +81,21 @@ def benign_events(path):
 MEMORY_LIMIT = 3 * 1024 ** 3     # per worker; exceeding it is recorded as an error, not a crash
 
 
-def _init(models_dir, rules_dir, benign_path):
-    import resource
-    resource.setrlimit(resource.RLIMIT_AS, (MEMORY_LIMIT, MEMORY_LIMIT))
+def _load(models_dir, rules_dir, benign_path):
+    """Loaded once in the parent; forked workers share it copy-on-write."""
     G["models"] = af.load_models(models_dir)
     G["rules"] = {}
     for path, rule, err in compiled_rules(rules_dir):
         if rule is not None and not rule.error:
             G["rules"].setdefault(path, []).append(rule)
     G["benign"] = benign_events(benign_path) if benign_path else []
+
+
+def _init():
+    # One fresh worker per pair (maxtasksperchild=1): the analysis caches of one pair can then
+    # never exhaust the memory limit of the next one.
+    import resource
+    resource.setrlimit(resource.RLIMIT_AS, (MEMORY_LIMIT, MEMORY_LIMIT))
 
 
 def tasks(models_dir, rules_dir):
@@ -243,7 +249,9 @@ def main(argv=None):
     t0 = time.time()
     recs = []
     out = os.path.join(a.out, "universal_records.jsonl")
-    with mp.Pool(a.jobs, initializer=_init, initargs=(a.models, a.rules, a.benign)) as pool, \
+    _load(a.models, a.rules, a.benign)
+    ctx = mp.get_context("fork")
+    with ctx.Pool(a.jobs, initializer=_init, maxtasksperchild=1) as pool, \
             open(out, "w", encoding="utf-8") as fh:
         for i, rec in enumerate(pool.imap_unordered(_run, [(t, a.timeout) for t in ts]), 1):
             recs.append(rec)

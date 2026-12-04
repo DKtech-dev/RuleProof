@@ -1,30 +1,42 @@
 """Certified obfuscation-hardening of Sigma rules (research extension).
 
 Given a rule ``R`` and the ArgFuscator profiles of the tool it targets, synthesise a rule ``R'``
-whose command-line atoms tolerate the generator's transformations, and *prove on the emitted
-rule text* (compiled back by RuleProof) that:
+whose command-line atoms tolerate the generator's transformations, and establish *on the
+emitted rule text* (compiled back by RuleProof):
 
-P1  no detection is lost:      R and not R'  is unsatisfiable over all events;
-P3  no evasion remains:        for every profile and every assignment v of R's other atoms,
-                               tau+(L_v) <= L'_v  (tau+ contains the exact generator);
-P2  confinement is measured:   whether L'_v <= L_v | tau+(L_v) (the least complete repair), and
-                               if not, a witness of the overshoot.
+P1  no detection is lost:      every event R matches, R' matches. Proved structurally -- every
+                               widened atom occurs positively and its language includes the
+                               original atom's (automata inclusion), and the condition is
+                               monotone in positive atoms (formal/theories/Robust.v,
+                               ``hardening_p1``) -- and re-checked by RuleProof's all-events
+                               solver on ``R and not R'``.
+P3  no evasion remains:        for every profile, every event R matches and every output x of
+                               the generator on its command line, R' matches the event with x.
+                               Reduced to one language inclusion per realised assignment of the
+                               other atoms (``hardening_p3``), split into DNF terms, and decided
+                               per literal (tau+(L(l)) <= L(l')) or, failing that, on the term's
+                               joint image with exact confirmation of any counterexample.
+P2  overshoot is measured:     a command R' accepts that is neither matched by R nor an output of
+                               a matched command (a certified witness when one is found).
 
-Synthesis is syntax-guided. Each command-line string atom (Sigma's ``contains``,
-``startswith``, ``endswith``, exact, with wildcards, ``windash`` sets and ``cased``) becomes a
-regular-expression atom over the same parts in which every literal character ``c`` is replaced
-by the class of characters the generator can turn it into, and an *insertion slot* -- any number
-of characters the generator can add -- follows every element:
+Synthesis is syntax-guided. Each command-line string atom that occurs *positively* (Sigma's
+``contains``, ``startswith``, ``endswith``, exact, with wildcards, ``windash`` sets and
+``cased``) becomes a regular-expression atom over the same parts in which every literal character
+``c`` is replaced by the class of characters the generator can turn it into, and an *insertion
+slot* -- any number of characters the generator can add -- follows every element:
 
-    class(c)  = {c} | case variants (Sigma's own folding, and the JavaScript flip RandomCase uses)
-                    | the option characters any profile substitutes, if c is one of them
-    slot      = [ inserted characters of CharacterInsertion | '"' if QuoteInsertion ]*
-    '"'       -> slot           (QuoteInsertion's parity fix can delete an original '"')
+    class(c)  = least set containing c, closed under Sigma's case folding and RandomCase's
+                JavaScript flip, plus the option characters any profile substitutes if c is one
+    slot      = characters CharacterInsertion inserts and '"' (QuoteInsertion), closed under the
+                flip, widened to every character whose flip orbit avoids printable ASCII
+    '"'       -> optional (QuoteInsertion's parity fix can delete an original '"')
+    ' ' run   -> ' +' (the generator collapses separator runs)
+    leading / trailing whitespace of the atom may vanish at the ends of the command (trim)
 
-The rewrite is the image of the atom under a token-agnostic, character-level over-approximation
-of the generator, so it is complete by construction; P3 re-establishes completeness against the
-token-aware relation by automata emptiness, and P1 by RuleProof's all-events solver. The output
-is an ordinary Sigma rule: one named selection per atom and a parenthesised condition.
+Atoms under a negation (filters) are kept as they are: widening them would lose detections. An
+obfuscation that makes a command *enter* a filter is reported as a ``filter-entry``
+counterexample to P3 rather than hidden. The output is an ordinary Sigma rule: one named
+selection per atom and a parenthesised condition.
 """
 from __future__ import annotations
 
@@ -429,7 +441,7 @@ def verify(rule, rep: Repair, profiles, tool, *, max_states=400_000):
 
         for g in groups:
             phi, phi2 = g.phi, g.others[0]
-            Lv2 = uv.language(phi2)
+            Lv2 = None                          # built only if some term needs it
             terms = uv.term_literals(phi)
             if terms is None:
                 terms = [None]
@@ -440,6 +452,8 @@ def verify(rule, rep: Repair, profiles, tool, *, max_states=400_000):
                 Lt = uv.language(uv.term_formula(term)) if term is not None else uv.language(phi)
                 if not Lt.final:
                     continue
+                if Lv2 is None:
+                    Lv2 = uv.language(phi2)
                 try:
                     ok, w, c = p3_term(G, p, Lt, Lv2)
                 except MemoryError:
