@@ -16,8 +16,20 @@ language ``L_v``. The rule is universally robust iff, for every such ``v``,
     tau(L_v) & ~L_v = {}                 (over the commands of L_v that invoke the tool)
 
 ``tau`` is ArgFuscator's generator as a rational relation (:mod:`ruleproof.argfuscator_global`),
-over-approximated in its token typing (``tau+``); emptiness is decided by RuleProof's product
-engine. Hence:
+over-approximated in its token typing (``tau+``). The reduction is mechanised in
+``formal/theories/Robust.v`` (``universal_reduction``, ``image_cover``, ``closed_conj``).
+
+Decision, per group of assignments inducing the same formula ``phi`` (a group no matched event
+realises is skipped; feasibility is asked of the solver only when needed):
+
+1. split ``phi`` into DNF terms (images distribute over union);
+2. a term whose every literal ``l`` is closed, ``tau+(L(l)) <= L(l)``, is robust
+   (``tau(A & B) <= tau(A) & tau(B)``);
+3. otherwise, look for an evasion on a few concrete members of the term with the exact
+   per-command decision (:func:`ruleproof.robustness.robustness`);
+4. otherwise, decide ``tau+(L_t) <= L_v`` on the term's joint image.
+
+Hence:
 
 * ROBUST is sound for the exact generator (``tau(L) <= tau+(L)``);
 * an EVADABLE verdict is reported only after the counterexample has been re-derived *exactly*:
@@ -344,22 +356,24 @@ def universal_robustness(rule, profile: af.ToolProfile, tool: str, *, target=rb.
     res.valuations = len(groups)
     for g in groups:
         phi = g.phi
-        try:
-            Lv = language(phi)
-        except Unsupported as e:
-            res.reason = f"a command-line atom is not regular: {e}"
-            return _done(res, t0)
-        if not Lv.final:
-            continue
-        if keep_languages:
-            res.languages.append((g.vals[0], Lv))
+        Lv = None                                # L_v is built only if some term needs it
         terms = term_literals(phi)
         if terms is None:
             terms = [None]                       # too many terms: the whole language at once
         for term in terms:
-            if term is not None and all(literal_closed(G, l) for l in term):
-                res.closed_terms += 1
-                continue
+            try:
+                if term is not None and all(literal_closed(G, l) for l in term):
+                    res.closed_terms += 1
+                    continue
+                if Lv is None:
+                    Lv = language(phi)
+                    if keep_languages:
+                        res.languages.append((g.vals[0], Lv))
+            except Unsupported as e:
+                res.reason = f"a command-line atom is not regular: {e}"
+                return _done(res, t0)
+            if not Lv.final:
+                break
             Lt = language(term_formula(term)) if term is not None else Lv
             if not Lt.final:
                 continue
