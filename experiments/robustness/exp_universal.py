@@ -53,7 +53,10 @@ _spec.loader.exec_module(replay)
 G = {}          # worker globals: models, rules by path, benign events
 
 
-class _Timeout(Exception):
+class _Timeout(BaseException):
+    """BaseException: library code that skips a failed candidate (``except Exception``) must
+    not swallow the time limit."""
+
     pass
 
 
@@ -168,6 +171,7 @@ def run(task, timeout):
         rec["error"] = f"{type(e).__name__}: {e}"
     finally:
         signal.alarm(0)
+        signal.signal(signal.SIGALRM, signal.SIG_IGN)   # a late, already-delivered alarm
     rec["seconds"] = round(time.time() - t0, 2)
     return rec
 
