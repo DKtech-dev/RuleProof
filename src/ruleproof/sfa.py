@@ -409,6 +409,69 @@ def intersect(a: SNFA, b: SNFA) -> SNFA:
     return out.trim()
 
 
+def _bisim_quotient(m: SNFA) -> SNFA:
+    """Quotient of an epsilon-free SNFA by its coarsest forward bisimulation (states with the
+    same finality and, per label, transitions into the same classes). Language-preserving."""
+    n = len(m)
+    first = {}
+    cls = [first.setdefault(s in m.final, len(first)) for s in range(n)]
+    k = len(first)
+    while True:
+        sig = {}
+        new = []
+        for s in range(n):
+            per = {}
+            for cs, t in m.trans[s]:
+                per.setdefault(cls[t], []).append(cs)
+            key = (cls[s], frozenset((tc, cs_or(*css)) for tc, css in per.items()))
+            new.append(sig.setdefault(key, len(sig)))
+        if len(sig) == k:
+            break
+        cls, k = new, len(sig)
+    out = SNFA()
+    for _ in range(k):
+        out.new()
+    seen = set()
+    for s in range(n):
+        c = cls[s]
+        if s in m.final:
+            out.final.add(c)
+        if c in seen:
+            continue
+        seen.add(c)
+        merged = {}
+        for cs, t in m.trans[s]:
+            merged.setdefault(cls[t], []).append(cs)
+        for tc, css in merged.items():
+            out.trans[c].append((cs_or(*css), tc))
+    out.start = {cls[s] for s in m.start}
+    return out
+
+
+def _reverse(m: SNFA) -> SNFA:
+    out = SNFA()
+    for _ in range(len(m)):
+        out.new()
+    for s in range(len(m)):
+        for cs, t in m.trans[s]:
+            out.trans[t].append((cs, s))
+    out.start, out.final = set(m.final), set(m.start)
+    return out
+
+
+def reduce(m: SNFA, rounds: int = 2) -> SNFA:
+    """Smaller SNFA for the same language, without determinising: epsilon removal, trimming,
+    and alternating forward and backward bisimulation quotients."""
+    m = remove_eps(m)
+    for _ in range(rounds):
+        n0 = len(m)
+        m = _bisim_quotient(m)
+        m = _reverse(_bisim_quotient(_reverse(m))).trim()
+        if len(m) == n0:
+            break
+    return m
+
+
 def determinize(m: SNFA) -> SNFA:
     """Complete DFA (as an SNFA with one start state and a deterministic, total transition
     relation). Labels are minterms of the automaton's CharSets."""
@@ -461,8 +524,9 @@ def minimize(m: SNFA) -> SNFA:
                     break
             row.append(tgt)
         delta.append(row)
-    cls = [1 if s in d.final else 0 for s in range(n)]
-    nclass = len(set(cls))
+    first = {}
+    cls = [first.setdefault(s in d.final, len(first)) for s in range(n)]   # dense class ids
+    nclass = len(first)
     while True:
         sig = {}
         new = []
@@ -501,6 +565,39 @@ def complement(m: SNFA) -> SNFA:
 
 def difference(a: SNFA, b: SNFA) -> SNFA:
     return intersect(a, complement(b))
+
+
+def shortest_word(m: SNFA, prefer: str = "xaZ09_-. ") -> Optional[str]:
+    """A shortest word of L(m) (breadth-first over the symbolic automaton), or None."""
+    m = remove_eps(m)
+    parent = {s: None for s in m.start}
+    q = deque(m.start)
+    while q:
+        s = q.popleft()
+        if s in m.final:
+            out = []
+            while parent[s] is not None:
+                s, ch = parent[s]
+                out.append(ch)
+            return "".join(reversed(out))
+        for cs, t in m.trans[s]:
+            if t not in parent and not cs.is_empty():
+                parent[t] = (s, cs_rep(cs, prefer))
+                q.append(t)
+    return None
+
+
+def included(a: SNFA, b: SNFA, max_dfa_states: int = 200_000):
+    """Decide L(a) <= L(b) by a symbolic product of ``a`` (kept nondeterministic) with the
+    complemented minimal DFA of ``b``. Suited to a large ``a`` and a small ``b``. Returns
+    (True, None), (False, counterexample) or (None, reason)."""
+    d = determinize(b)
+    if len(d) > max_dfa_states:
+        return None, f"budget: DFA of the including language exceeded {max_dfa_states} states"
+    d = minimize(d)
+    d.final = set(range(len(d))) - d.final
+    w = shortest_word(intersect(a, d))
+    return (True, None) if w is None else (False, w)
 
 
 # -------------------------------------------------------------- bridge to RuleProof's engine

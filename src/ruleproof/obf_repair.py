@@ -72,17 +72,62 @@ class Adversary:
         return Adversary(ins, q, "".join(sorted(opts)), rc)
 
     def slot(self, compact: bool = True) -> CharSet:
-        """Characters the generator can insert. ``compact`` widens the set to every character
-        outside printable ASCII (plus the printable ASCII ones actually inserted), which keeps
-        the emitted pattern short; completeness is unaffected, and the extra tolerance is
-        measured as overshoot."""
+        """Characters the generator can insert, closed under RandomCase's flip (an inserted
+        character can be flipped afterwards, and the hardened rule should be closed under the
+        generator again: see ``verify``'s P4). ``compact`` adds every character whose flip
+        orbit avoids printable ASCII, which keeps the emitted pattern short; completeness is
+        unaffected, and the extra tolerance is measured as overshoot."""
         s = self.inserted
         if self.quotes:
             s = sfa.cs_or(s, CharSet.of('"'))
-        if compact and not s.is_empty():
-            printable = CharSet([(0x20, 0x7E)])
-            s = sfa.cs_or(sfa.cs_minus(CharSet.any(), printable), sfa.cs_and(s, printable))
+        if s.is_empty():
+            return s
+        if self.random_case:
+            s = flip_closure(s)
+        if compact:
+            s = sfa.cs_or(s, _compact_extra())
         return s
+
+
+def flip_closure(cs: CharSet) -> CharSet:
+    """Least superset of ``cs`` closed under the JavaScript case flip (every character of a
+    multi-character flip included)."""
+    while True:
+        single, multi = sfa.flip_image(cs)
+        add = sfa.cs_or(single, *(CharSet.of(v) for _, v in multi))
+        nxt = sfa.cs_or(cs, add)
+        if nxt == cs:
+            return cs
+        cs = nxt
+
+
+_EXTRA = None
+
+
+def _compact_extra() -> CharSet:
+    """Characters outside printable ASCII from which no sequence of case flips reaches
+    printable ASCII (so adding them to a slot keeps the slot flip-closed)."""
+    global _EXTRA
+    if _EXTRA is None:
+        t = sfa.js_tables()["flip"]
+        pre = {}
+        for k, v in t.items():
+            for ch in v:
+                pre.setdefault(ord(ch), []).append(k)
+        bad = set(range(0x20, 0x7F))
+        todo = list(bad)
+        while todo:
+            b = todo.pop()
+            for k in pre.get(b, []):
+                if k not in bad:
+                    bad.add(k)
+                    todo.append(k)
+        cs = sfa.cs_minus(CharSet.any(), CharSet([(0x20, 0x7E)]))
+        for b in sorted(bad):
+            if b > 0x7E or b < 0x20:
+                cs = sfa.cs_minus(cs, CharSet([(b, b)]))
+        _EXTRA = cs
+    return _EXTRA
 
 
 # ----------------------------------------------------------------------------- regex emission
@@ -112,12 +157,16 @@ def char_class(c: str, cased: bool, adv: Adversary) -> CharSet:
     if not cased:
         cs = cs.casefold_closure()
     if adv.random_case:
-        single, multi = sfa.flip_image(cs)
-        if multi:
-            raise ValueError(f"multi-character case flip of {c!r} not supported in a class")
-        cs = sfa.cs_or(cs, single)
-        if not cased:
-            cs = cs.casefold_closure()
+        while True:                             # least class closed under the flip (and folding)
+            single, multi = sfa.flip_image(cs)
+            if multi:
+                raise ValueError(f"multi-character case flip of {c!r} not supported in a class")
+            nxt = sfa.cs_or(cs, single)
+            if not cased:
+                nxt = nxt.casefold_closure()
+            if nxt == cs:
+                break
+            cs = nxt
     if c in adv.option_chars or (c in "-/" and adv.option_chars):
         cs = sfa.cs_or(cs, CharSet.of(adv.option_chars + "-/"))
     return cs
@@ -132,12 +181,19 @@ def tolerant_pattern(parts, cased: bool, adv: Adversary, compact: bool = True) -
     generator trims (``String.prototype.trim``)."""
     slot = adv.slot(compact)
     s = "(?:" + _class(slot) + ")*" if not slot.is_empty() else ""
-    # The suffix made only of whitespace literals and '*' can, when the whitespace ends the
-    # command, be removed by the trim: then the text before it ends the command.
+    # A prefix (suffix) made only of '*' and whitespace literals can, when the whitespace
+    # starts (ends) the command, be removed by the generator's trim: then the rest of the
+    # pattern starts (ends) the command.
+    def ws_or_star(p):
+        return p[0] == "*" or (p[0] == "c" and p[1] in af.JS_TRIM)
+    j = 0
+    while j < len(parts) and ws_or_star(parts[j]):
+        j += 1
     k = len(parts)
-    while k > 0 and (parts[k - 1][0] == "*" or (parts[k - 1][0] == "c" and parts[k - 1][1] in af.JS_TRIM)):
+    while k > j and ws_or_star(parts[k - 1]):
         k -= 1
-    trimmable = any(p[0] == "c" for p in parts[k:])
+    lead = any(p[0] == "c" for p in parts[:j])
+    trail = any(p[0] == "c" for p in parts[k:])
 
     def render(ps):
         out = []
@@ -168,10 +224,20 @@ def tolerant_pattern(parts, cased: bool, adv: Adversary, compact: bool = True) -
                 raise ValueError(f"unsupported part {p!r}")
             i += 1
         return "".join(out)
-    body = render(parts)
-    if trimmable:
-        return r"\A(?:" + body + "|" + render(parts[:k]) + r")\Z"
-    return r"\A" + body + r"\Z"
+    variants = [(0, len(parts))]
+    if lead:
+        variants.append((j, len(parts)))
+    if trail:
+        variants.append((0, k))
+    if lead and trail:
+        variants.append((j, k))
+    alts = []
+    for a, b in variants:
+        # the insertion slot that followed the trimmed whitespace remains
+        alts.append((s if a else "") + render(parts[a:b]))
+    if len(alts) == 1:
+        return r"\A" + alts[0] + r"\Z"
+    return r"\A(?:" + "|".join(dict.fromkeys(alts)) + r")\Z"
 
 
 # ----------------------------------------------------------------------------- rule emission
@@ -188,13 +254,21 @@ class Repair:
     yaml_text: Optional[str] = None
     p1: Optional[bool] = None               # no detection lost
     p3: Optional[bool] = None               # complete under every profile
-    p2_tight: Optional[bool] = None         # equals the least complete repair
+    p2_tight: Optional[bool] = None         # False: a certified overshoot witness exists
     overshoot_example: Optional[str] = None
     counterexample: Optional[str] = None    # P3 failure
+    cex_kind: Optional[str] = None          # "filter-entry" or "residual"
+    counterexample_original: Optional[str] = None   # matched command it is generated from
+    overshoot: dict = field(default_factory=dict)   # widened atom -> overshoot witness or None
+    closed_terms: int = 0                   # DNF terms proved compositionally (per literal)
+    literal_checks: list = field(default_factory=list)  # (profile, atom, polarity, closed?)
+    imaged_terms: int = 0                   # DNF terms decided by their joint image
     rewritten_atoms: int = 0
     reason: Optional[str] = None
     seconds: float = 0.0
     details: list = field(default_factory=list)
+    widened: list = field(default_factory=list)
+    p1_solver: Optional[bool] = None        # P1 re-checked by the all-events solver
 
 
 def harden(rule, profiles, tool, *, check=True, max_states=400_000) -> Repair:
@@ -212,7 +286,9 @@ def harden(rule, profiles, tool, *, check=True, max_states=400_000) -> Repair:
             sels[names[key]] = atom_doc
         return names[key]
 
-    def emit(f):
+    widened = []                             # (original atom, emitted regex) pairs
+
+    def emit(f, pos=True):
         nonlocal rewritten
         k = f[0]
         if k == "true":
@@ -223,25 +299,29 @@ def harden(rule, profiles, tool, *, check=True, max_states=400_000) -> Repair:
             a = f[1]
             if a.kind == "unsup":
                 raise ValueError(f"unsupported atom: {a.text}")
-            if a.field == TARGET and a.kind == "str":
+            if pos and a.field == TARGET and a.kind == "str":
+                # only positive occurrences are widened: widening an atom under a negation
+                # (a filter) would lose detections
                 parts, cased = a.payload
                 pat = tolerant_pattern(parts, cased, adv)
                 rewritten += 1
+                widened.append((a, pat))
                 return sel_for({f"{TARGET}|re": pat})
             key, val = _key_value(a)
             if a.field is None or key.startswith("keywords"):
                 raise ValueError("keyword atoms are not re-emitted")
             return sel_for({key: val})
         if k == "not":
-            return f"not {emit(f[1])}"
+            return f"not {emit(f[1], not pos)}"
         if k in ("and", "or"):
-            return "(" + f" {k} ".join(emit(x) for x in f[1]) + ")"
+            return "(" + f" {k} ".join(emit(x, pos) for x in f[1]) + ")"
         raise ValueError(k)
     try:
         cond = emit(rule.formula)
     except (ValueError, SyntaxError) as e:
         rep.reason = str(e)
         return _fin(rep, t0)
+    rep.widened = widened
     doc = {
         "title": (rule.title or "") + " (obfuscation-hardened)",
         "status": "experimental",
@@ -258,6 +338,29 @@ def harden(rule, profiles, tool, *, check=True, max_states=400_000) -> Repair:
     return _fin(rep, t0)
 
 
+def _drop_negated_target(f, pos=True):
+    """f with every command-line atom under a negation replaced by false (filters dropped)."""
+    k = f[0]
+    if k == "atom":
+        return f if (pos or f[1].field != TARGET) else (logic.FALSE if not pos else f)
+    if k == "not":
+        return logic.Not(_drop_negated_target(f[1], not pos))
+    if k == "and":
+        return logic.And(*[_drop_negated_target(x, pos) for x in f[1]])
+    if k == "or":
+        return logic.Or(*[_drop_negated_target(x, pos) for x in f[1]])
+    return f
+
+
+def _regex_language(pat):
+    doc = {"title": "a", "logsource": {"product": "windows"},
+           "detection": {"s": {f"{TARGET}|re": pat}, "condition": "s"}}
+    r = compile_doc(doc)
+    if r.error:
+        raise ValueError(r.error)
+    return uv.language(r.formula)
+
+
 def compile_doc(doc):
     return sigma.compile_rule(yaml.safe_load(yaml.safe_dump(doc)))
 
@@ -268,38 +371,144 @@ def verify(rule, rep: Repair, profiles, tool, *, max_states=400_000):
     if R2.error:
         rep.reason = f"emitted rule does not compile: {R2.error}"
         return
+    # P1, structurally: the emitted condition has the original's shape, every widened atom
+    # occurs positively, and each widened atom includes the original atom's language; the
+    # condition is monotone in its positive atoms, so R <= R'.
+    p1 = True
+    for a, pat in rep.widened:
+        la = uv.language(("atom", a))
+        lb = _regex_language(pat)
+        ok, w = sfa.included(la, lb)
+        if ok is not True:
+            p1 = ok if ok is None else False
+            rep.reason = rep.reason or f"P1: widened atom misses {w!r}"
+    rep.p1 = p1
+    # ... and re-checked by RuleProof's all-events solver on the compiled rule text
     res = solve(logic.And(rule.formula, logic.Not(R2.formula)), Budget(deadline=time.monotonic() + 30))
-    rep.p1 = res.status == UNSAT
-    if res.status not in (SAT, UNSAT):
-        rep.p1 = None
-        rep.reason = f"P1 inconclusive: {res.reason}"
+    rep.p1_solver = {UNSAT: True, SAT: False}.get(res.status)
+    if rep.p1_solver is False:
+        rep.p1 = False
     try:
-        vals = uv.valuations(rule)
+        groups = uv.phi_groups(rule, TARGET, extra=(R2.formula,))
     except rb._Abstain as e:
         rep.reason = e.reason
         return
     p3, tight = True, True
+    wide = {uv._ident(a): _regex_language(pat) for a, pat in rep.widened}
     for p in profiles:
-        G = ag.GlobalModel(p, tool)
-        for val, phi, ev in vals:
-            Lv = uv.language(phi)
-            Lv2 = uv.language(uv._substitute(R2.formula, TARGET, val))
-            img = G.image(Lv)
-            st, w = sfa.search([img], [Lv2], max_states=max_states)
-            if st == "SAT":
-                p3 = False
-                rep.counterexample = w
-            elif st != "UNSAT":
-                p3 = None
-                rep.reason = f"P3 inconclusive: {w}"
-            st2, w2 = sfa.search([Lv2], [Lv, img], max_states=max_states)
-            if st2 == "SAT":
-                tight = False
-                rep.overshoot_example = rep.overshoot_example or w2
-            elif st2 != "UNSAT":
-                tight = None
-            rep.details.append({"profile": p.index, "p3": st, "tight": st2})
+        G = ag.GlobalModel.of(p, tool)
+        lit_ok = {}
+
+        def literal_ok(lit):
+            """tau+(L(lit)) <= L(lit'), lit' the emitted literal (widened if positive)."""
+            key = (uv._ident(lit[0]), lit[1])
+            if key not in lit_ok:
+                L = uv.language(uv.literal_formula(lit))
+                out = wide.get(key[0]) if lit[1] else None
+                if out is None:
+                    out = L
+                try:
+                    img = uv.literal_image(G, lit)
+                    ok, _ = sfa.included(img, out)
+                except MemoryError:
+                    img, ok = None, "memory"
+                lit_ok[key] = ok is True
+                rep.literal_checks.append((p.index, lit[0].text, lit[1], ok))
+                if img is not None and lit[1] and key[0] in wide and rep.overshoot.get(key[0]) is None:
+                    try:
+                        rep.overshoot[key[0]] = overshoot_witness(L, out, [img])
+                    except MemoryError:
+                        rep.overshoot.setdefault(key[0], None)
+            return lit_ok[key]
+
+        for g in groups:
+            phi, phi2 = g.phi, g.others[0]
+            Lv2 = uv.language(phi2)
+            terms = uv.term_literals(phi)
+            if terms is None:
+                terms = [None]
+            for term in terms:
+                if term is not None and all(literal_ok(l) for l in term):
+                    rep.closed_terms += 1
+                    continue
+                Lt = uv.language(uv.term_formula(term)) if term is not None else uv.language(phi)
+                if not Lt.final:
+                    continue
+                try:
+                    ok, w, c = p3_term(G, p, Lt, Lv2)
+                except MemoryError:
+                    ok, w, c = None, "state explosion in the whole-language image", None
+                rep.imaged_terms += 1
+                if ok is False and g.event(rule) is None:
+                    break                       # no event realises this group: vacuous
+                if ok is False:
+                    p3 = False
+                    if rep.counterexample is None:
+                        rep.counterexample, rep.counterexample_original = w, c
+                        # filter entry: the output escapes only through an exclusion (a
+                        # command-line atom under a negation) that the obfuscation made it match
+                        unfiltered = uv.language(_drop_negated_target(phi2))
+                        rep.cex_kind = "filter-entry" if unfiltered.accepts(w) else "residual"
+                    break
+                if ok is None:
+                    if p3 is True:
+                        p3 = None
+                    rep.reason = rep.reason or f"P3 inconclusive: {w}"
+    ws = [w for w in rep.overshoot.values() if w is not None]
+    tight = False if ws else None
+    rep.overshoot_example = ws[0] if ws else None
     rep.p3, rep.p2_tight = p3, tight
+
+
+MAX_P3_REFINEMENTS = 4
+
+
+def p3_term(G, profile, Lt, Lv2, langs=None):
+    """Decide tau(Lt) <= Lv2 for the exact generator: (True, None, None), or (False, x, c)
+    with x an exact generator output of the original c in Lt that Lv2 rejects, or
+    (None, reason, None). tau+ counterexamples that are spurious for the exact generator are
+    excluded (their original removed from Lt) and the check repeated."""
+    L = Lt
+    mf = "over"
+    for _ in range(MAX_P3_REFINEMENTS + 2):
+        if langs is None:
+            langs = G.chain(L, multi_flip=mf)
+        ok, x = sfa.included(langs[-1], Lv2)
+        if ok is not False:
+            return ok, x, None
+        c = G.preimage(L, langs, x)
+        langs = None
+        if c is None:
+            if mf == "over":
+                mf = "exact"
+                continue
+            return None, f"no original for {x!r}", None
+        try:
+            closure = profile.closure(c)
+        except af.OutOfDomain:
+            closure = None
+        if closure is not None:
+            ok2, x2 = sfa.included(closure, Lv2)
+            if ok2 is False:
+                return False, x2, c
+        L = sfa.minimize(sfa.difference(L, sfa.literal(c)))
+    return None, "refinement bound reached (typing over-approximation)", None
+
+
+def overshoot_witness(Lv, Lv2, imgs, samples=24):
+    """A command the hardened language accepts that is neither in Lv nor a generator output
+    of a command in Lv (exact NFA membership in the images), or None if none is found among
+    ``samples`` short words of Lv2 minus Lv."""
+    extra = sfa.minimize(sfa.intersect(Lv2, sfa.complement(Lv)))
+    for prefer in ("xaZ09_-. ", " a-", "\u00ad\""):
+        for _ in range(samples // 3):
+            w = sfa.shortest_word(extra, prefer)
+            if w is None:
+                break
+            if not any(img.accepts(w) for img in imgs):
+                return w
+            extra = sfa.minimize(sfa.difference(extra, sfa.literal(w)))
+    return None
 
 
 def _fin(rep, t0):

@@ -41,7 +41,7 @@ from .solver import atom_nfa, solve, Budget, SAT
 from .regex import Unsupported
 
 ROBUST, EVADABLE, UNDETERMINED = "ROBUST", "EVADABLE", "UNDETERMINED"
-MAX_FREE_ATOMS = 10
+MAX_FREE_ATOMS = 14
 MAX_REFINEMENTS = 4
 DOMAINS = ("all", "trimmed")
 
@@ -69,6 +69,9 @@ class UniversalResult:
     event: Optional[dict] = None            # EVADABLE: the matched event (other fields)
     trace: Optional[dict] = None            # EVADABLE: generation trace (replayable)
     refinements: int = 0
+    closed_terms: int = 0                   # DNF terms proved robust compositionally
+    imaged_terms: int = 0                   # DNF terms proved robust by their joint image
+    concrete: bool = False                  # EVADABLE found on a concrete member of a term
     seconds: float = 0.0
     languages: list = field(default_factory=list, repr=False)   # [(assignment, L_v)] if kept
 
@@ -95,8 +98,22 @@ def _substitute(f, target, val):
     raise ValueError(k)
 
 
+_LANG = {}
+
+
 def language(f) -> sfa.SNFA:
-    """SNFA of a formula over command-line atoms (via NNF; negated atoms complemented)."""
+    """SNFA of a formula over command-line atoms (via NNF; negated atoms complemented).
+    Results are cached by the formula's structure (they are not mutated by callers)."""
+    key = repr(f)
+    hit = _LANG.get(key)
+    if hit is None:
+        if len(_LANG) > 4000:
+            _LANG.clear()
+        hit = _LANG[key] = _language(f)
+    return hit
+
+
+def _language(f) -> sfa.SNFA:
     n = logic.nnf(f)
     cache = {}
 
@@ -128,29 +145,181 @@ def language(f) -> sfa.SNFA:
     return sfa.minimize(go(n))
 
 
-def valuations(rule, target=rb.DEFAULT_TARGET, budget_ms=4000):
-    """[(assignment, formula over target atoms, example event)] for every assignment of the
-    non-target atoms that is satisfiable together with the rule."""
+MAX_TERMS = 256
+
+
+def term_literals(f, max_terms=MAX_TERMS):
+    """DNF terms of f (a formula over command-line atoms) as lists of (atom, polarity), or
+    None when the DNF has more than ``max_terms`` terms."""
+    n = logic.nnf(f)
+
+    def dnf(x):
+        k = x[0]
+        if k == "true":
+            return [[]]
+        if k == "false":
+            return []
+        if k == "lit":
+            return [[(x[1], x[2])]]
+        if k == "or":
+            out = []
+            for y in x[1]:
+                out.extend(dnf(y))
+                if len(out) > max_terms:
+                    raise OverflowError
+            return out
+        if k == "and":
+            out = [[]]
+            for y in x[1]:
+                out = [a + b for a in out for b in dnf(y)]
+                if len(out) > max_terms:
+                    raise OverflowError
+            return out
+        raise ValueError(k)
+    try:
+        return dnf(n)
+    except OverflowError:
+        return None
+
+
+def literal_formula(lit):
+    a, pol = lit
+    return ("atom", a) if pol else logic.Not(("atom", a))
+
+
+def term_formula(term):
+    return logic.And(*[literal_formula(l) for l in term]) if term else logic.TRUE
+
+
+def term_languages(f, max_terms=MAX_TERMS) -> list:
+    """Languages of the DNF terms of f, whose union is L(f); [L(f)] when the DNF has more
+    than ``max_terms`` terms. Images distribute over union, so tau(L(f)) <= M iff
+    tau(L_i) <= M for every term."""
+    terms = term_literals(f, max_terms)
+    if terms is None:
+        return [language(f)]
+    out = []
+    for t in terms:
+        m = language(term_formula(t))
+        if m.final:
+            out.append(m)
+    return out
+
+
+_CLOSED = {}
+
+
+def literal_closed(G, lit, max_states=400_000) -> bool:
+    """tau+(L(lit)) <= L(lit) (over the commands that invoke the tool): the literal is closed
+    under the generator. A conjunction of closed literals is closed, since
+    tau(A & B) <= tau(A) & tau(B). False also when the check is inconclusive."""
+    key = (id(G), _ident(lit[0]), lit[1])
+    hit = _CLOSED.get(key)
+    if hit is None:
+        try:
+            L = language(literal_formula(lit))
+            ok, _ = sfa.included(literal_image(G, lit), L)
+            hit = ok is True
+        except MemoryError:
+            hit = False
+        _CLOSED[key] = hit
+    return hit
+
+
+_IMAGES = {}
+
+
+def literal_image(G, lit):
+    """tau+(L(lit)), cached per model and literal (bounded cache)."""
+    key = (id(G), _ident(lit[0]), lit[1])
+    hit = _IMAGES.get(key)
+    if hit is None:
+        if len(_IMAGES) >= 48:
+            _IMAGES.pop(next(iter(_IMAGES)))
+        hit = _IMAGES[key] = G.image(language(literal_formula(lit)))
+    return hit
+
+
+CONCRETE_SAMPLES = 12
+
+
+def free_atoms(rule, target=rb.DEFAULT_TARGET) -> dict:
+    """The rule's atoms on fields other than the target, by identity."""
     free = {}
     for a in logic.atoms(rule.formula):
         if a.field != target:
             free.setdefault(_ident(a), a)
+    return free
+
+
+_UNSET = object()
+
+
+class Group:
+    """Assignments of the non-target atoms that induce the same formula ``phi`` over target
+    atoms. Whether any of them is satisfiable together with the rule (and an example event) is
+    decided lazily, only when a counterexample needs an event."""
+
+    def __init__(self, phi, free):
+        self.phi, self.free, self.vals = phi, free, []
+        self._ev = _UNSET
+
+    def event(self, rule, budget_ms=4000):
+        """An event satisfying the rule under one of the assignments ({} if the solver gives
+        no concrete event), None if no assignment is satisfiable, or "unknown"."""
+        if self._ev is _UNSET:
+            ev, unknown = None, False
+            for val in self.vals:
+                lits = [("atom", self.free[k]) if b else logic.Not(("atom", self.free[k]))
+                        for k, b in val.items()]
+                res = solve(logic.And(rule.formula, *lits),
+                            Budget(deadline=time.monotonic() + budget_ms / 1000.0))
+                if res.status == SAT:
+                    ev = res.witness if isinstance(res.witness, dict) else {}
+                    break
+                if res.status != "UNSAT":
+                    unknown = True
+            self._ev = "unknown" if (ev is None and unknown) else ev
+        return self._ev
+
+
+def phi_groups(rule, target=rb.DEFAULT_TARGET, extra=()) -> list:
+    """Group the assignments of the non-target atoms by the formula they induce over target
+    atoms (and over the target atoms of each formula in ``extra``, e.g. a hardened rule)."""
+    free = free_atoms(rule, target)
     if len(free) > MAX_FREE_ATOMS:
         raise rb._Abstain(f"{len(free)} non-command-line atoms (more than {MAX_FREE_ATOMS})")
     keys = list(free)
-    out = []
+    groups = {}
     for bits in itertools.product((True, False), repeat=len(keys)):
         val = dict(zip(keys, bits))
-        lits = [("atom", free[k]) if b else logic.Not(("atom", free[k])) for k, b in val.items()]
-        res = solve(logic.And(rule.formula, *lits),
-                    Budget(deadline=time.monotonic() + budget_ms / 1000.0))
-        if res.status != SAT:
-            if res.status != "UNSAT":
-                raise rb._Abstain(f"solver inconclusive on an assignment: {res.reason}")
-            continue
         phi = _substitute(rule.formula, target, val)
-        ev = res.witness if isinstance(res.witness, dict) else None
-        out.append((val, phi, ev))
+        if phi == logic.FALSE:
+            continue
+        others = tuple(_substitute(f, target, val) for f in extra)
+        key = repr((phi, others))
+        g = groups.get(key)
+        if g is None:
+            g = groups[key] = Group(phi, free)
+            g.others = others
+        g.vals.append(val)
+    return list(groups.values())
+
+
+def valuations(rule, target=rb.DEFAULT_TARGET, budget_ms=4000):
+    """[(assignment, formula over target atoms, example event)] for every assignment of the
+    non-target atoms that is satisfiable together with the rule (eager; see phi_groups)."""
+    free = free_atoms(rule, target)
+    out = []
+    for g in phi_groups(rule, target):
+        for val in g.vals:
+            single = Group(g.phi, free)
+            single.vals = [val]
+            ev = single.event(rule, budget_ms)
+            if ev == "unknown":
+                raise rb._Abstain("solver inconclusive on an assignment")
+            if ev is not None:
+                out.append((val, g.phi, ev))
     return out
 
 
@@ -164,52 +333,129 @@ def universal_robustness(rule, profile: af.ToolProfile, tool: str, *, target=rb.
     t0 = time.time()
     res = UniversalResult(UNDETERMINED, rule.title or "", tool, profile.index)
     try:
-        G = ag.GlobalModel(profile, tool)
-        vals = valuations(rule, target)
+        G = ag.GlobalModel.of(profile, tool)
+        groups = phi_groups(rule, target)
     except rb._Abstain as e:
         res.reason = e.reason
         return _done(res, t0)
     except (Unsupported, af.OutOfDomain) as e:
         res.reason = str(e)
         return _done(res, t0)
-    res.valuations = len(vals)
-    for val, phi, ev in vals:
+    res.valuations = len(groups)
+    for g in groups:
+        phi = g.phi
         try:
             Lv = language(phi)
         except Unsupported as e:
             res.reason = f"a command-line atom is not regular: {e}"
             return _done(res, t0)
+        if not Lv.final:
+            continue
         if keep_languages:
-            res.languages.append((val, Lv))
-        L = Lv if domain == "all" else sfa.minimize(sfa.intersect(Lv, trimmed_commands()))
-        for attempt in range(MAX_REFINEMENTS + 1):
-            langs = G.chain(L)
-            status, x = sfa.search([langs[-1]], [Lv], max_states=max_states)
-            if status == "UNSAT":
-                break
-            if status != "SAT":
-                res.reason = f"emptiness check inconclusive: {x}"
+            res.languages.append((g.vals[0], Lv))
+        terms = term_literals(phi)
+        if terms is None:
+            terms = [None]                       # too many terms: the whole language at once
+        for term in terms:
+            if term is not None and all(literal_closed(G, l) for l in term):
+                res.closed_terms += 1
+                continue
+            Lt = language(term_formula(term)) if term is not None else Lv
+            if not Lt.final:
+                continue
+            ev = g.event(rule)
+            if ev is None:
+                break                            # no event realises this group: vacuous
+            if ev == "unknown":
+                res.reason = "solver inconclusive on the feasibility of an assignment"
                 return _done(res, t0)
-            c = G.preimage(L, langs, x)
-            if c is None or ev is None:
-                res.reason = "could not reconstruct an original command"
-                return _done(res, t0)
-            verdict = _confirm(rule, profile, ev, target, c, x)
-            if verdict is not None:
-                event, x2, trace = verdict
-                res.verdict, res.original, res.witness = EVADABLE, c, x2
-                res.event = {k: v for k, v in event.items() if k != target}
-                res.trace = trace
-                res.refinements = attempt
-                return _done(res, t0)
-            # spurious for the exact generator: exclude this original and retry
-            L = sfa.minimize(sfa.difference(L, sfa.literal(c)))
-            res.refinements = attempt + 1
-        else:
-            res.reason = f"{MAX_REFINEMENTS} spurious counterexamples (typing over-approximation)"
-            return _done(res, t0)
+            r = _concrete(res, rule, profile, Lt, ev, target, domain)
+            if r is None:
+                try:
+                    r = _check_term(res, rule, profile, G, Lv, Lt, ev, target, domain)
+                except MemoryError:
+                    res.reason = "state explosion in the whole-language image (memory limit)"
+                    r = res
+            if r is not None:
+                return _done(r, t0)
+            res.imaged_terms += 1
     res.verdict = ROBUST
     return _done(res, t0)
+
+
+def _concrete(res, rule, profile, Lt, ev, target, domain):
+    """Look for an evasion among a few concrete members of the term, by the exact
+    per-command decision; res completed as EVADABLE, or None."""
+    if ev is None:
+        return None
+    L = Lt if domain == "all" else sfa.intersect(Lt, trimmed_commands())
+    # canonical invocations "tool ..." of the term, shortest first, each one excluded in turn
+    L = sfa.minimize(sfa.intersect(L, sfa.concat(sfa.literal(profile.tool + " "), sfa.any_string())))
+    samples = []
+    for prefer in ("xaZ09_-. ", " ab-/:=.\\", "a "):
+        for _ in range(CONCRETE_SAMPLES // 3):
+            w = sfa.shortest_word(L, prefer)
+            if w is None:
+                break
+            samples.append(w)
+            L = sfa.minimize(sfa.difference(L, sfa.literal(w)))
+    for c in samples:
+        event = dict(ev)
+        event[target] = c
+        try:
+            if matcher.evaluate(rule.doc, event) is not True:
+                continue
+            r = rb.robustness(rule, event, profile, target_field=target)
+        except Exception:
+            continue
+        if r.verdict == rb.EVADABLE:
+            res.verdict, res.original, res.witness = EVADABLE, c, r.witness
+            res.event = {k: v for k, v in event.items() if k != target}
+            res.trace = profile.explain(c, r.witness)
+            res.concrete = True
+            return res
+    return None
+
+
+def _check_term(res, rule, profile, G, Lv, Lt, ev, target, domain):
+    """None if tau+(Lt) <= Lv (this term is robust); otherwise res, completed as EVADABLE or
+    UNDETERMINED."""
+    L = Lt if domain == "all" else sfa.minimize(sfa.intersect(Lt, trimmed_commands()))
+    mf = "over"
+    attempt = 0
+    while attempt <= MAX_REFINEMENTS:
+        langs = G.chain(L, multi_flip=mf)
+        ok, x = sfa.included(langs[-1], Lv)
+        if ok is True:
+            break
+        if ok is None:
+            res.reason = f"emptiness check inconclusive: {x}"
+            return res
+        c = G.preimage(L, langs, x)
+        if c is None and mf == "over":
+            # the counterexample may come from the multi-character flip gadget: redo this
+            # assignment with exact multi-character flips
+            mf = "exact"
+            continue
+        if c is None or ev is None:
+            res.reason = "could not reconstruct an original command"
+            return res
+        verdict = _confirm(rule, profile, ev, target, c, x)
+        if verdict is not None:
+            event, x2, trace = verdict
+            res.verdict, res.original, res.witness = EVADABLE, c, x2
+            res.event = {k: v for k, v in event.items() if k != target}
+            res.trace = trace
+            res.refinements = attempt
+            return res
+        # spurious for the exact generator: exclude this original and retry
+        L = sfa.minimize(sfa.difference(L, sfa.literal(c)))
+        attempt += 1
+        res.refinements = attempt
+    else:
+        res.reason = f"{MAX_REFINEMENTS} spurious counterexamples (typing over-approximation)"
+        return res
+    return None
 
 
 def _confirm(rule, profile, ev, target, c, x):

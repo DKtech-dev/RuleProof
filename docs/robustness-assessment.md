@@ -1,5 +1,10 @@
 # Obfuscation-robustness: final research assessment
 
+> **Superseded figures.** The numbers and witnesses in this document come from an obfuscation
+> model that did not match ArgFuscator's generator: 220 of its 229 reported witnesses are not
+> generator outputs. See [the correction record](robustness-correction.md) for the audit and the
+> corrected figures; this document is kept unchanged below for the record.
+
 > Isolated research branch. Not part of the Computers & Security submission
 > (COSE-D-26-07858); the submitted manuscript, results, release artifacts, `main` branch and Git
 > history are untouched. This assessment is written to the mission's required structure.

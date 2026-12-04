@@ -1,5 +1,10 @@
 # Obfuscation-robustness: evaluation
 
+> **Superseded figures.** The numbers and witnesses in this document come from an obfuscation
+> model that did not match ArgFuscator's generator: 220 of its 229 reported witnesses are not
+> generator outputs. See [the correction record](robustness-correction.md) for the audit and the
+> corrected figures; this document is kept unchanged below for the record.
+
 > Research extension on an isolated branch; not part of the Computers & Security submission.
 > Method: [`docs/concepts/obfuscation-robustness.md`](concepts/obfuscation-robustness.md).
 > Reproduce: [`experiments/robustness/README.md`](../experiments/robustness/README.md).
