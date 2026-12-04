@@ -2,7 +2,7 @@
     context" means the theorem depends on no axiom and no admitted lemma; all modelling
     parameters (field and character types, atom semantics, the fold, the emptiness oracle in
     the generic v2 theorem) are universally quantified in the theorem statements. *)
-From RuleProof Require Import Kleene Events CertV2 Glob PosSet ScalarOracle CertV1 CaseFold NumRep Example.
+From RuleProof Require Import Kleene Events CertV2 Glob PosSet ScalarOracle CertV1 CaseFold NumRep Example Robust.
 
 (* Part 1/2: formulas and strong Kleene evaluation *)
 Local Example audit_eval3_sound : True. Proof. idtac "[eval3_sound]". exact I. Qed.
@@ -111,3 +111,23 @@ Local Example audit_example_subsumes : True. Proof. idtac "[example_subsumes]". 
 Print Assumptions example_subsumes.
 Local Example audit_example_dead : True. Proof. idtac "[example_dead]". exact I. Qed.
 Print Assumptions example_dead.
+
+(* Research extension: obfuscation-robustness meta-theory (Robust.v) *)
+Local Example audit_eval_subst : True. Proof. idtac "[eval_subst]". exact I. Qed.
+Print Assumptions eval_subst.
+Local Example audit_universal_reduction : True. Proof. idtac "[universal_reduction]". exact I. Qed.
+Print Assumptions universal_reduction.
+Local Example audit_image_cover : True. Proof. idtac "[image_cover]". exact I. Qed.
+Print Assumptions image_cover.
+Local Example audit_image_conj : True. Proof. idtac "[image_conj]". exact I. Qed.
+Print Assumptions image_conj.
+Local Example audit_closed_conj : True. Proof. idtac "[closed_conj]". exact I. Qed.
+Print Assumptions closed_conj.
+Local Example audit_widen_mono : True. Proof. idtac "[widen_mono]". exact I. Qed.
+Print Assumptions widen_mono.
+Local Example audit_hardening_p1 : True. Proof. idtac "[hardening_p1]". exact I. Qed.
+Print Assumptions hardening_p1.
+Local Example audit_hardening_p3 : True. Proof. idtac "[hardening_p3]". exact I. Qed.
+Print Assumptions hardening_p3.
+Local Example audit_hardening_sound : True. Proof. idtac "[hardening_sound]". exact I. Qed.
+Print Assumptions hardening_sound.

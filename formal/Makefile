@@ -4,7 +4,7 @@ FLAGS := -R theories RuleProof
 T     := theories
 
 VO := $(T)/Kleene.vo $(T)/Events.vo $(T)/CertV2.vo $(T)/Glob.vo $(T)/PosSet.vo \
-      $(T)/ScalarOracle.vo $(T)/CertV1.vo $(T)/CaseFold.vo $(T)/NumRep.vo $(T)/Example.vo $(T)/Audit.vo
+      $(T)/ScalarOracle.vo $(T)/CertV1.vo $(T)/CaseFold.vo $(T)/NumRep.vo $(T)/Robust.vo $(T)/Example.vo $(T)/Audit.vo
 
 all: $(VO)
 
@@ -18,7 +18,7 @@ $(T)/ScalarOracle.vo: $(T)/Kleene.vo $(T)/Events.vo $(T)/Glob.vo $(T)/PosSet.vo 
 $(T)/CertV1.vo: $(T)/Kleene.vo $(T)/Events.vo $(T)/Glob.vo
 $(T)/CaseFold.vo: $(T)/Glob.vo
 $(T)/Example.vo: $(T)/ScalarOracle.vo
-$(T)/Audit.vo: $(T)/Example.vo $(T)/CertV1.vo $(T)/CaseFold.vo $(T)/NumRep.vo
+$(T)/Audit.vo: $(T)/Example.vo $(T)/CertV1.vo $(T)/CaseFold.vo $(T)/NumRep.vo $(T)/Robust.vo
 
 # No Admitted / admit / Axiom / Parameter / Abort anywhere in the sources.
 check:
