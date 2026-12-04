@@ -29,6 +29,7 @@ import argparse
 import importlib.util
 import json
 import multiprocessing as mp
+import multiprocessing.connection
 import os
 import signal
 import sys
@@ -60,8 +61,15 @@ class _Timeout(BaseException):
     pass
 
 
+_ARMED = [False]
+
+
 def _alarm(*_):
-    raise _Timeout()
+    # The timer repeats every second after the limit: an exception raised where Python discards
+    # it (a finaliser or a weakref callback: "Exception ignored") does not cancel the limit.
+    # Raises only while a pair runs: a handler Python runs late, inside the clean-up, is ignored.
+    if _ARMED[0]:
+        raise _Timeout()
 
 
 def benign_events(path):
@@ -129,9 +137,10 @@ def run(task, timeout):
     profiles = G["models"][tool]
     rec = {"rule": os.path.basename(path), "title": title, "tool": tool, "profiles": []}
     signal.signal(signal.SIGALRM, _alarm)
-    signal.alarm(timeout)
     t0 = time.time()
     try:
+        _ARMED[0] = True
+        signal.setitimer(signal.ITIMER_REAL, timeout, 1.0)
         for p in profiles:
             pr = {"profile": p.index, "modelled": p.modelled()}
             for dom in uv.DOMAINS:
@@ -164,20 +173,79 @@ def run(task, timeout):
                                                    "events": len(G["benign"])}
                 rec["hardening"]["yaml"] = h.yaml_text
     except _Timeout:
+        _ARMED[0] = False
         rec["timeout"] = timeout
     except MemoryError:
         rec["error"] = f"MemoryError (limit {MEMORY_LIMIT // 1024 ** 3} GiB)"
     except Exception as e:  # recorded, never hidden
         rec["error"] = f"{type(e).__name__}: {e}"
     finally:
-        signal.alarm(0)
-        signal.signal(signal.SIGALRM, signal.SIG_IGN)   # a late, already-delivered alarm
+        _ARMED[0] = False
+        signal.setitimer(signal.ITIMER_REAL, 0)
     rec["seconds"] = round(time.time() - t0, 2)
     return rec
 
 
 def _run(args):
-    return run(*args)
+    task, timeout = args
+    try:
+        return run(task, timeout)
+    except BaseException as e:      # never lose a task: the pool reports only Exceptions
+        return {"rule": os.path.basename(task[0]), "title": task[1], "tool": task[2],
+                "profiles": [], "error": f"{type(e).__name__} outside the time-limited section",
+                "seconds": None}
+
+
+def _child(conn, task, timeout):
+    _init()
+    conn.send(_run((task, timeout)))
+    conn.close()
+
+
+HARD_GRACE = 60      # seconds past the limit after which the parent kills a pair's process
+
+
+def _schedule(ts, timeout, jobs):
+    """Run each pair in its own process, forked by this (main) thread, at most ``jobs`` at a
+    time; yield the records as they complete. The pair's own time limit is a timer signal; a
+    process still running ``HARD_GRACE`` seconds past it is killed and recorded as a timeout,
+    and one that dies without a record is recorded as an error. (Workers of a
+    multiprocessing.Pool with maxtasksperchild are forked by a helper thread, and the timer
+    signal was not delivered reliably in them.)"""
+    ctx = mp.get_context("fork")
+    todo = list(ts)
+    running = {}                    # connection -> (process, task, start)
+
+    def blank(task):
+        return {"rule": os.path.basename(task[0]), "title": task[1], "tool": task[2],
+                "profiles": []}
+    while todo or running:
+        while todo and len(running) < jobs:
+            task = todo.pop(0)
+            rd, wr = ctx.Pipe(duplex=False)
+            pr = ctx.Process(target=_child, args=(wr, task, timeout), daemon=True)
+            pr.start()
+            wr.close()
+            running[rd] = (pr, task, time.time())
+        for rd in mp.connection.wait(list(running), timeout=1.0):
+            pr, task, _ = running.pop(rd)
+            try:
+                rec = rd.recv()
+            except (EOFError, OSError):
+                pr.join()
+                rec = dict(blank(task), error=f"process ended without a record (exit {pr.exitcode})",
+                           seconds=None)
+            rd.close()
+            pr.join()
+            yield rec
+        now = time.time()
+        for rd, (pr, task, t) in list(running.items()):
+            if now - t > timeout + HARD_GRACE:
+                pr.kill()
+                pr.join()
+                rd.close()
+                del running[rd]
+                yield dict(blank(task), timeout=timeout, killed=True, seconds=round(now - t, 2))
 
 
 def summarise(recs):
@@ -259,10 +327,8 @@ def main(argv=None):
     recs = []
     out = os.path.join(a.out, "universal_records.jsonl")
     _load(a.models, a.rules, a.benign)
-    ctx = mp.get_context("fork")
-    with ctx.Pool(a.jobs, initializer=_init, maxtasksperchild=1) as pool, \
-            open(out, "w", encoding="utf-8") as fh:
-        for i, rec in enumerate(pool.imap_unordered(_run, [(t, a.timeout) for t in ts]), 1):
+    with open(out, "w", encoding="utf-8") as fh:
+        for i, rec in enumerate(_schedule(ts, a.timeout, a.jobs), 1):
             recs.append(rec)
             fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
             fh.flush()
