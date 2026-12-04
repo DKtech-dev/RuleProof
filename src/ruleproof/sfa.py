@@ -567,6 +567,29 @@ def difference(a: SNFA, b: SNFA) -> SNFA:
     return intersect(a, complement(b))
 
 
+def random_word(m: SNFA, rnd, max_len: int = 400, stop: float = 0.15,
+                tries: int = 50) -> Optional[str]:
+    """A word of L(m) drawn by a random walk (each transition and each character of its label
+    uniformly; at a final state the walk stops with probability ``stop``), or None."""
+    m = remove_eps(m).trim()
+    if not m.start or not m.final:
+        return None
+    for _ in range(tries):
+        s = rnd.choice(sorted(m.start))
+        out = []
+        while len(out) <= max_len:
+            moves = m.trans[s]
+            if s in m.final and (not moves or rnd.random() < stop):
+                return "".join(out)
+            if not moves:
+                break
+            cs, t = rnd.choice(moves)
+            lo, hi = rnd.choice(cs.iv)
+            out.append(chr(rnd.randint(lo, hi)))
+            s = t
+    return None
+
+
 def shortest_word(m: SNFA, prefer: str = "xaZ09_-. ") -> Optional[str]:
     """A shortest word of L(m) (breadth-first over the symbolic automaton), or None."""
     m = remove_eps(m)

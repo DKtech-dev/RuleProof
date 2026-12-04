@@ -134,3 +134,24 @@ def test_tolerant_pattern_trailing_whitespace_and_separator_runs():
     for s, ok in [("t -x a", True), ("t -x", True), ("t   -X  a", True), ("t \u2010x a", True),
                   ("t -\u00adx a", True), ("t x a", False)]:
         assert bool(rx.fullmatch(s)) == ok, (s, pat)
+
+
+@pytest.mark.parametrize("value", ["* -decode *", "-x", "* -y ", "x*", '*"a b"*', "* /c*", "*\\\\temp\\\\*"])
+def test_emitted_regex_dialect_agrees_with_python_re(value):
+    """The automaton RuleProof builds for an emitted pattern and Python's re (the engine the
+    matcher and pySigma's reference semantics use) accept the same strings, on random members
+    and random non-members of the automaton's language."""
+    import re
+    adv = orp.Adversary.of([profile()])
+    pat = orp.tolerant_pattern(sigma.parse_sigma_string(value), False, adv)
+    rx = re.compile(pat)
+    L = orp._regex_language(pat)
+    N = sfa.complement(L)
+    rnd = random.Random(value)
+    for lang, expected in ((L, True), (N, False)):
+        for _ in range(150):
+            w = sfa.random_word(lang, rnd, max_len=30)
+            if w is None:
+                continue
+            assert bool(rx.fullmatch(w)) == expected, (value, w)
+            assert bool(rx.search(w)) == expected, (value, w)

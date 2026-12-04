@@ -18,8 +18,10 @@ cd formal
 # or: make clean all  (needs only coqc 8.18 and the Coq standard library)
 ```
 
+The build including the research extension (`Robust.v`) is recorded in `build-research.log`; `build.log` is kept as recorded for the submitted kernel.
+
 `make check` fails if any source contains `Admitted`, `admit`, `Axiom`, `Parameter`,
-`Conjecture` or `Abort`. `theories/Audit.v` runs `Print Assumptions` on 49 main theorems. Each
+`Conjecture` or `Abort`. `theories/Audit.v` runs `Print Assumptions` on 58 main theorems (49 for the submitted kernel, 9 for the research extension in `Robust.v`). Each
 reports `Closed under the global context`: no axiom, no admitted lemma, and no functional
 extensionality or classical logic. The full build takes about 21 s. `build.log` is the
 recorded output of `./build.sh`.
@@ -35,6 +37,7 @@ recorded output of `./build.sh`.
 | `theories/CertV1.v` | v1 partition certificates; scalar and indexed-values instances |
 | `theories/NumRep.v` | representative values for numeric comparisons and IPv4 ranges (`_representatives`) |
 | `theories/CaseFold.v` | case-insensitive matching through a per-code-point fold |
+| `theories/Robust.v` | research extension: obfuscation-robustness meta-theory -- all-events robustness reduces to one language inclusion per realised assignment, cover (DNF) splitting, compositional closure of conjunctions, P1 monotonicity of polarity-aware widening, P3 soundness of hardening; for an arbitrary obfuscation relation (the automata constructions and ArgFuscator's semantics are not mechanised) |
 | `theories/Example.v` | concrete certificates checked by computation (`vm_compute`) |
 | `theories/Audit.v` | `Print Assumptions` for every main theorem |
 

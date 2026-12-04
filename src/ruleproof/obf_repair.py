@@ -133,14 +133,24 @@ def _compact_extra() -> CharSet:
 # ----------------------------------------------------------------------------- regex emission
 def _esc_char(cp: int) -> str:
     c = chr(cp)
-    if c.isascii() and (c.isalnum() or c in " _,;'<>=!@#%&`~:"):
+    if c.isascii() and (c.isalnum() or c in "_,;'<>=!@#%&`~:"):
         return c
+    if cp == 0x20:
+        return "\\x20"
     if cp <= 0xFFFF:
         return f"\\u{cp:04x}"
     return f"\\U{cp:08x}"
 
 
 def _class(cs: CharSet) -> str:
+    """A regex character class for ``cs``; negated when that is shorter (the insertion slots
+    are 'everything but a few printable characters')."""
+    comp = sfa.cs_minus(CharSet.any(), cs)
+    if comp.is_empty():
+        return r"[\s\S]"
+    if len(comp.iv) < len(cs.iv) or any(hi > 0xFFFF for _, hi in cs.iv):
+        return "[^" + "".join(_esc_char(lo) if lo == hi else _esc_char(lo) + "-" + _esc_char(hi)
+                              for lo, hi in comp.iv) + "]"
     ivs = list(cs.iv)
     if len(ivs) == 1 and ivs[0][0] == ivs[0][1]:
         c = chr(ivs[0][0])
@@ -180,7 +190,7 @@ def tolerant_pattern(parts, cased: bool, adv: Adversary, compact: bool = True) -
     whitespace that ends the matched text may coincide with the end of the command, which the
     generator trims (``String.prototype.trim``)."""
     slot = adv.slot(compact)
-    s = "(?:" + _class(slot) + ")*" if not slot.is_empty() else ""
+    s = slot_re = "(?:" + _class(slot) + ")*" if not slot.is_empty() else ""
     # A prefix (suffix) made only of '*' and whitespace literals can, when the whitespace
     # starts (ends) the command, be removed by the generator's trim: then the rest of the
     # pattern starts (ends) the command.
@@ -224,20 +234,16 @@ def tolerant_pattern(parts, cased: bool, adv: Adversary, compact: bool = True) -
                 raise ValueError(f"unsupported part {p!r}")
             i += 1
         return "".join(out)
-    variants = [(0, len(parts))]
-    if lead:
-        variants.append((j, len(parts)))
-    if trail:
-        variants.append((0, k))
-    if lead and trail:
-        variants.append((j, k))
-    alts = []
-    for a, b in variants:
-        # the insertion slot that followed the trimmed whitespace remains
-        alts.append((s if a else "") + render(parts[a:b]))
-    if len(alts) == 1:
-        return r"\A" + alts[0] + r"\Z"
-    return r"\A(?:" + "|".join(dict.fromkeys(alts)) + r")\Z"
+    pre, mid, post = render(parts[:j]), render(parts[j:k]), render(parts[k:])
+    if lead and slot_re and pre.endswith(slot_re):
+        # (pre)? slot mid: the whitespace (and what precedes it) may be gone, the slot stays
+        head = "(?:" + pre[:-len(slot_re)] + ")?" + slot_re
+    elif lead:
+        head = "(?:" + pre + "|" + slot_re + ")"
+    else:
+        head = pre
+    tail = "(?:" + post + ")?" if trail else post
+    return r"\A" + head + mid + tail + r"\Z"
 
 
 # ----------------------------------------------------------------------------- rule emission
