@@ -50,7 +50,7 @@ countermeasure.
 * **Soundness of the decision procedure**: a brute-force cross-check (`tests/test_robustness.py`)
   enumerates a bounded concrete subset of the closure and confirms the procedure never contradicts
   exhaustive matcher evaluation — ROBUST implies every enumerated variant matches; an enumerated
-  evader implies the verdict is never ROBUST. The full existing suite (1,928 tests) still passes.
+  evader implies the verdict is never ROBUST. The full existing suite still passes (1,922 passed, 8 skipped).
 * **Soundness of reported evasions**: every EVADABLE witness is re-confirmed by RuleProof's
   independent matcher to miss the rule, and (sound layer) independently verified to lie inside the
   tool's ArgFuscator-validated closure — 229/229 witnesses passed this audit, 0 leaks.
