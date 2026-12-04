@@ -472,13 +472,30 @@ def reduce(m: SNFA, rounds: int = 2) -> SNFA:
     return m
 
 
-def determinize(m: SNFA) -> SNFA:
+class DFABudget(MemoryError):
+    """Raised by determinize when the subset construction exceeds its state budget."""
+
+
+def determinize(m: SNFA, max_states: Optional[int] = None) -> SNFA:
     """Complete DFA (as an SNFA with one start state and a deterministic, total transition
-    relation). Labels are minterms of the automaton's CharSets."""
+    relation). Labels are minterms of the automaton's CharSets. Raises DFABudget past
+    ``max_states`` states."""
     m = remove_eps(m)
     parts = minterms(m.charsets())
     if not parts:
         parts = [ANY]
+    reps = [chr(p.iv[0][0]) for p in parts]
+    # each distinct label -> the minterm indices it contains (minterms partition the labels)
+    idx = {}
+    rows = []
+    for s in range(len(m)):
+        row = []
+        for cs, t in m.trans[s]:
+            hit = idx.get(id(cs))
+            if hit is None or hit[0] is not cs:
+                hit = idx[id(cs)] = (cs, [i for i, r in enumerate(reps) if r in cs])
+            row.append((hit[1], 1 << t))
+        rows.append(row)
     out = SNFA()
     ids = {}
     q = deque()
@@ -487,29 +504,53 @@ def determinize(m: SNFA) -> SNFA:
         i = ids.get(S)
         if i is None:
             i = ids[S] = out.new()
+            if max_states is not None and len(ids) > max_states:
+                raise DFABudget(f"DFA exceeds {max_states} states")
             q.append(S)
         return i
-    out.start = {sid(frozenset(m.start))}
+    start = 0
+    for s in m.start:
+        start |= 1 << s
+    out.start = {sid(start)}
+    final = 0
+    for f in m.final:
+        final |= 1 << f
     while q:
         S = q.popleft()
         u = ids[S]
-        if not m.final.isdisjoint(S):
+        if S & final:
             out.final.add(u)
+        acc = [0] * len(parts)
+        x, s = S, 0
+        while x:
+            if x & 1:
+                for ms, bit in rows[s]:
+                    for i in ms:
+                        acc[i] |= bit
+            x >>= 1
+            s += 1
         targets = {}
-        for p in parts:
-            rep = chr(p.iv[0][0])
-            T = frozenset(t for s in S for cs, t in m.trans[s] if rep in cs)
-            targets.setdefault(T, []).append(p)
+        for i, T in enumerate(acc):
+            targets.setdefault(T, []).append(parts[i])
         for T, ps in targets.items():
             out.trans[u].append((cs_or(*ps), sid(T)))
     return out
 
 
+def compact(m: SNFA, max_dfa_states: int = 20_000) -> SNFA:
+    """A small automaton for L(m): the minimal DFA when its subset construction stays within
+    ``max_dfa_states``, otherwise a bisimulation-reduced NFA (same language either way)."""
+    try:
+        return minimize(determinize(m, max_dfa_states))
+    except DFABudget:
+        return reduce(m)
+
+
 def minimize(m: SNFA) -> SNFA:
     """Minimal complete DFA for L(m) (Moore partition refinement over the global minterms).
     Returned as an SNFA whose transitions are deterministic and total; dead states are kept
-    only as needed for totality (one sink at most)."""
-    d = determinize(m)
+    only as needed for totality (one sink at most). ``m`` may already be a DFA."""
+    d = m if _is_dfa(m) else determinize(m)
     n = len(d)
     parts = minterms(d.charsets()) or [ANY]
     reps = [chr(p.iv[0][0]) for p in parts]
@@ -555,6 +596,20 @@ def minimize(m: SNFA) -> SNFA:
             out.trans[c].append((cs_or(*ps), tc))
     out.start = {cls[next(iter(d.start))]}
     return out
+
+
+def _is_dfa(m: SNFA) -> bool:
+    if len(m.start) != 1 or any(m.eps[s] for s in range(len(m))):
+        return False
+    for s in range(len(m)):
+        seen = CharSet()
+        for cs, _ in m.trans[s]:
+            if not cs_and(seen, cs).is_empty():
+                return False
+            seen = cs_or(seen, cs)
+        if seen != ANY:
+            return False
+    return True
 
 
 def complement(m: SNFA) -> SNFA:
@@ -610,17 +665,80 @@ def shortest_word(m: SNFA, prefer: str = "xaZ09_-. ") -> Optional[str]:
     return None
 
 
-def included(a: SNFA, b: SNFA, max_dfa_states: int = 200_000):
-    """Decide L(a) <= L(b) by a symbolic product of ``a`` (kept nondeterministic) with the
-    complemented minimal DFA of ``b``. Suited to a large ``a`` and a small ``b``. Returns
-    (True, None), (False, counterexample) or (None, reason)."""
-    d = determinize(b)
-    if len(d) > max_dfa_states:
-        return None, f"budget: DFA of the including language exceeded {max_dfa_states} states"
-    d = minimize(d)
+def included(a: SNFA, b: SNFA, max_pairs: int = 400_000, max_dfa_states: int = 50_000):
+    """Decide L(a) <= L(b). When ``b`` determinises within ``max_dfa_states``, by a symbolic
+    product of ``a`` (kept nondeterministic) with the complemented minimal DFA of ``b`` (best for
+    a large ``a`` and a small ``b``); otherwise by an antichain search (:func:`included_antichain`).
+    Returns (True, None), (False, counterexample) or (None, reason)."""
+    try:
+        d = minimize(determinize(b, max_dfa_states))
+    except DFABudget:
+        return included_antichain(a, b, max_pairs)
     d.final = set(range(len(d))) - d.final
     w = shortest_word(intersect(a, d))
     return (True, None) if w is None else (False, w)
+
+
+def included_antichain(a: SNFA, b: SNFA, max_pairs: int = 400_000):
+    """Decide L(a) <= L(b) by an antichain search (De Wulf, Doyen, Henzinger, Raskin, CAV 2006):
+    pairs (state of ``a``, set of states of ``b``) explored breadth-first, the subset
+    construction of ``b`` built only along ``a``, and a pair pruned when another pair with the
+    same ``a`` state and a subset of its ``b`` states was explored. Returns (True, None),
+    (False, counterexample) or (None, reason)."""
+    a, b = remove_eps(a).trim(), remove_eps(b)
+    bfin = 0
+    for f in b.final:
+        bfin |= 1 << f
+    S0 = 0
+    for s in b.start:
+        S0 |= 1 << s
+    seen = {}                                   # a-state -> antichain of explored b-sets
+    parent = {}
+    q = deque()
+
+    def push(p, S, par):
+        chain = seen.setdefault(p, [])
+        for T in chain:
+            if T & ~S == 0:                     # an explored subset subsumes (p, S)
+                return
+        chain[:] = [T for T in chain if S & ~T != 0]
+        chain.append(S)
+        parent[(p, S)] = par
+        q.append((p, S))
+    for p in a.start:
+        push(p, S0, None)
+    n = 0
+    while q:
+        p, S = q.popleft()
+        n += 1
+        if n > max_pairs:
+            return None, f"budget: inclusion search exceeded {max_pairs} pairs"
+        if p in a.final and not (S & bfin):
+            out = []
+            k = (p, S)
+            while parent[k] is not None:
+                k, ch = parent[k]
+                out.append(ch)
+            return False, "".join(reversed(out))
+        blabels = []
+        x, s = S, 0
+        while x:
+            if x & 1:
+                blabels.extend(b.trans[s])
+            x >>= 1
+            s += 1
+        for cs, p2 in a.trans[p]:
+            rel = [(lb, t) for lb, t in blabels if not cs_and(lb, cs).is_empty()]
+            for part in minterms([cs] + [lb for lb, _ in rel]):
+                r = chr(part.iv[0][0])
+                if r not in cs:
+                    continue
+                T = 0
+                for lb, t in rel:
+                    if r in lb:
+                        T |= 1 << t
+                push(p2, T, ((p, S), cs_rep(part)))
+    return True, None
 
 
 # -------------------------------------------------------------- bridge to RuleProof's engine
@@ -960,6 +1078,131 @@ def preimage_witness(m: SNFA, T: SFT, x: str, prefer: str = "xaZ09_-. ") -> Opti
                             if x.startswith(f, i):
                                 push((s2, t2, i + len(f)), ch)
     return None
+
+
+_FLIP_KEYSET = None
+_FLIP_PRE_CACHE = {}
+
+
+def _flip_preimage(guard: CharSet, cs: CharSet) -> CharSet:
+    """{c in guard : flip(c) is one character and lies in cs}."""
+    global _FLIP_KEYSET, _FLIP_KEYS
+    key = (tuple(guard.iv), tuple(cs.iv))
+    hit = _FLIP_PRE_CACHE.get(key)
+    if hit is not None:
+        return hit
+    t = js_tables()["flip"]
+    if _FLIP_KEYS is None:
+        _FLIP_KEYS = sorted(t)
+    if _FLIP_KEYSET is None:
+        _FLIP_KEYSET = CharSet([(k, k) for k in _FLIP_KEYS])
+    fixed = cs_and(cs_minus(guard, _FLIP_KEYSET), cs)
+    moved = []
+    for lo, hi in guard.iv:
+        i = bisect.bisect_left(_FLIP_KEYS, lo)
+        j = bisect.bisect_right(_FLIP_KEYS, hi)
+        for k in _FLIP_KEYS[i:j]:
+            v = t[k]
+            if len(v) == 1 and v in cs:
+                moved.append((k, k))
+    res = cs_or(fixed, CharSet(moved)) if moved else fixed
+    _FLIP_PRE_CACHE[key] = res
+    return res
+
+
+def preimage(m: SNFA, T: SFT) -> SNFA:
+    """SNFA for {y : T(y) meets L(m)}, the inverse image of L(m) under T.
+
+    States are pairs (state of m, state of T); a transition of T that writes ``out`` while
+    reading a character in ``guard`` becomes a transition reading the characters of ``guard``
+    whose output m can read from its current state (all of ``guard`` for a constant output;
+    the matching characters for a copy or a case flip). A transition that reads nothing becomes
+    an epsilon move. Exact for every output kind of :class:`SFT`."""
+    m = remove_eps(m)
+    out = SNFA()
+    ids = {}
+    q = deque()
+
+    def sid(p):
+        i = ids.get(p)
+        if i is None:
+            i = ids[p] = out.new()
+            q.append(p)
+        return i
+
+    def read(s, w):
+        S = {s}
+        for ch in w:
+            S = {t for u in S for cs, t in m.trans[u] if ch in cs}
+            if not S:
+                break
+        return S
+
+    def read_set(s, g):
+        return {t for cs, t in m.trans[s] if not cs_and(cs, g).is_empty()}
+
+    for s in m.start:
+        for t in T.start:
+            out.start.add(sid((s, t)))
+    while q:
+        s, t = q.popleft()
+        u = ids[(s, t)]
+        if s in m.final and t in T.final:
+            out.final.add(u)
+        for guard, o, t2 in T.trans[t]:
+            kind = o[0]
+            if guard is None:
+                targets = read_set(s, o[1]) if kind == "set" else read(s, o[1])
+                for s2 in targets:
+                    out.add_eps(u, sid((s2, t2)))
+                continue
+            if kind == "copy":
+                for cs, s2 in m.trans[s]:
+                    out.add(u, cs_and(cs, guard), sid((s2, t2)))
+            elif kind == "set":
+                for s2 in read_set(s, o[1]):
+                    out.add(u, guard, sid((s2, t2)))
+            elif kind == "str":
+                for s2 in read(s, o[1]):
+                    out.add(u, guard, sid((s2, t2)))
+            elif kind == "flip":
+                for cs, s2 in m.trans[s]:
+                    out.add(u, _flip_preimage(guard, cs), sid((s2, t2)))
+                for ch, f in flip_image(guard)[1]:
+                    for s2 in read(s, f):
+                        out.add(u, CharSet.of(ch), sid((s2, t2)))
+            else:
+                raise ValueError(kind)
+    return out.trim()
+
+
+def word_chain(y0: str, transducers, x: str, prefer_identity=None) -> Optional[list]:
+    """[y0, y1, ..., yn = x] with y_{k+1} in T_{k+1}(y_k), or None if x is not in
+    T_n(...T_1(y0)). Decided backwards: P_n = {x}, P_k = T_{k+1}^-1(P_{k+1}), so the cost is
+    governed by the length of x, not by the size of the forward images; the chain is then
+    built forwards inside the P_k. ``prefer_identity(k)``: keep y_k unchanged at stage k+1
+    whenever that still reaches x."""
+    Ts = list(transducers)
+    P = [None] * (len(Ts) + 1)
+    P[-1] = literal(x)
+    for k in range(len(Ts) - 1, -1, -1):
+        P[k] = reduce(preimage(P[k + 1], Ts[k]))
+        if not P[k].start or not P[k].final:
+            return None
+    if not P[0].accepts(y0):
+        return None
+    chain = [y0]
+    for k, T in enumerate(Ts):
+        y = chain[-1]
+        if (prefer_identity is not None and prefer_identity(k) and P[k + 1].accepts(y)
+                and image(literal(y), T).accepts(y)):
+            chain.append(y)
+            continue
+        nxt = shortest_word(intersect(image(literal(y), T), P[k + 1]))
+        if nxt is None:                     # cannot happen: y in P[k]
+            return None
+        chain.append(nxt)
+    return chain if chain[-1] == x else None
 
 
 def compose_images(m: SNFA, transducers) -> list:

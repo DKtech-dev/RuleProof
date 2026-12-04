@@ -583,3 +583,130 @@ class GlobalModel:
         if ch is None:
             return None
         return sfa.preimage_witness(sfa.intersect(L, sfa.any_string(BMP)), self.tok, ch[0])
+
+
+# =============================================================================== local relation
+def _one_state():
+    T = SFT()
+    q = T.new()
+    T.start, T.final = {q}, {q}
+    T.add(q, ANY, ("copy",), q)
+    return T, q
+
+
+def normalise_sft() -> SFT:
+    """A superset of the generator's re-spelling of an in-domain command (``collapsed``):
+    leading and trailing JavaScript whitespace removed, a run of spaces kept or collapsed; or
+    the command unchanged."""
+    T = SFT()
+    lead, mid, sp, tail, same = T.new(), T.new(), T.new(), T.new(), T.new()
+    T.start = {lead, same}                       # same: the command itself (in tau by definition)
+    T.final = {lead, mid, sp, tail, same}
+    T.add(same, ANY, ("copy",), same)
+    T.add(lead, TRIM, ("str", ""), lead)
+    T.add(lead, cs_minus(ANY, TRIM), ("copy",), mid)
+    for s in (mid, sp):
+        T.add(s, cs_minus(ANY, _cs(SEP)), ("copy",), mid)
+        T.add(s, _cs(SEP), ("copy",), sp)
+        T.add(s, TRIM, ("str", ""), tail)
+    T.add(sp, _cs(SEP), ("str", ""), sp)
+    T.add(tail, TRIM, ("str", ""), tail)
+    return T
+
+
+def _local_paths(params) -> SFT:
+    """FilePathTransformer anywhere: a slash may become the other one (SubstituteSlashes) and be
+    followed by more slashes (ExtraSlashes) and traversal segments (PathTraversal)."""
+    T, q = _one_state()
+    sub = af._flag(params.get("SubstituteSlashes"))
+    extra = af._flag(params.get("ExtraSlashes"))
+    trav = af._flag(params.get("PathTraversal"))
+    if af._flag(params.get("ValidFilePaths")) and trav:
+        # the prefix is added in front of a token that starts with '/': anywhere, superset
+        for pre in af.PATH_KEYWORDS_NIX:
+            T.add(q, None, ("str", pre + "/.." * pre.count("/")), q)
+        trav = False
+    after = T.new()
+    for b in "\\/":
+        outs = {b} | ({"/" if b == "\\" else "\\"} if sub else set())
+        for o in outs:
+            T.add(q, _cs(b), ("str", o), after)
+    # slashes written after the original one (traversal segments, extra slashes): either kind
+    # (substitution acts on traversal output, and extra slashes repeat a possibly swapped one)
+    S = _cs("\\/")
+
+    def slashes(x, y):
+        """x -> y writing one slash, or a run of them with ExtraSlashes (which also acts on
+        the windows of the traversal text)."""
+        r = T.new()
+        T.add(x, None, ("set", S), r)
+        if extra:
+            T.add(r, None, ("set", S), r)
+        T.add(r, None, ("str", ""), y)
+    if extra:
+        T.add(after, None, ("set", S), after)
+    if trav:
+        for pre in list(af.PATH_KEYWORDS) + [""]:
+            a = T.new()
+            T.add(after, None, ("str", pre), a)
+            if pre:
+                b, c = T.new(), T.new()
+                slashes(a, b)
+                T.add(b, None, ("str", ".."), c)
+                slashes(c, after)
+            else:
+                b = T.new()
+                T.add(a, None, ("str", "."), b)
+                slashes(b, after)
+    T.add(after, None, ("str", ""), q)
+    return T
+
+
+class LocalModel:
+    """A token-agnostic over-approximation of tau for one profile: each modelled modifier's
+    effect allowed anywhere in the command, in the generator's order, after the re-spelling.
+    Every token-level step of the generator is a step of the corresponding local relation on
+    that token's part of the command, so tau(c) <= LocalModel.image({c}) for every in-domain c
+    (checked in tests/test_argfuscator_global.py). Used to prove inclusions cheaply; when it
+    fails, the exact relation (GlobalModel) decides."""
+
+    _CACHE = {}
+
+    @classmethod
+    def of(cls, profile):
+        key = id(profile)
+        hit = cls._CACHE.get(key)
+        if hit is None or hit[0] is not profile:
+            hit = cls._CACHE[key] = (profile, cls(profile))
+        return hit[1]
+
+    def __init__(self, profile: "af.ToolProfile"):
+        self.stages = [normalise_sft()]
+        for name, p in profile.ordered():
+            if name not in af.MODELLED or name not in af.ENABLED or af._probability(p) <= 0:
+                continue
+            if name == "CharacterInsertion":
+                T, q = _one_state()
+                T.add(q, None, ("set", CharSet.of("".join(p.get("Characters", [])))), q)
+                self.stages.append(T)
+            elif name == "FilePathTransformer":
+                self.stages.append(_local_paths(p))
+            elif name == "OptionCharSubstitution":
+                T, q = _one_state()
+                O = CharSet.of("".join(p["OutputOptionChars"]))
+                T.add(q, O, ("set", O), q)
+                self.stages.append(T)
+            elif name == "QuoteInsertion":
+                T, q = _one_state()
+                T.add(q, _cs('"'), ("str", ""), q)
+                T.add(q, None, ("str", '"'), q)
+                self.stages.append(T)
+            elif name == "RandomCase":
+                self.stages.append(af.sft_random_case())
+            elif name == "Sed":
+                self.stages.extend(af._sed_over_stages(af.sed_statements(p.get("SedStatements"))))
+
+    def image(self, L: SNFA, multi_flip: str = "over") -> SNFA:
+        for T in self.stages:
+            L = sfa.image(L, T, multi_flip=multi_flip)
+        return L

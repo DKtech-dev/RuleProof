@@ -25,12 +25,18 @@ Synthesis is syntax-guided. Each command-line string atom that occurs *positivel
 ``c`` is replaced by the class of characters the generator can turn it into, and an *insertion
 slot* -- any number of characters the generator can add -- follows every element:
 
-    class(c)  = least set containing c, closed under Sigma's case folding and RandomCase's
-                JavaScript flip, plus the option characters any profile substitutes if c is one
-    slot      = characters CharacterInsertion inserts and '"' (QuoteInsertion), closed under the
-                flip, widened to every character whose flip orbit avoids printable ASCII
+    class(c)  = least set containing c (and the option characters any profile substitutes, if
+                c is one), closed under Sigma's case folding, RandomCase's JavaScript flip and
+                the one-character Sed replacements (homoglyphs)
+    slot      = characters CharacterInsertion inserts and '"' (QuoteInsertion), widened to every
+                character whose flip orbit avoids printable ASCII, closed like a class
     '"'       -> optional (QuoteInsertion's parity fix can delete an original '"')
     ' ' run   -> ' +' (the generator collapses separator runs)
+    '\\', '/'  -> either slash, repeated, followed by any number of traversal segments
+                (FilePathTransformer)
+    literal runs -> alternatives for Sed statements with longer Find strings (option renamings
+                such as ``encodedcommand`` -> ``ec``), also where the Find string overlaps the
+                run and an adjacent ``*``
     leading / trailing whitespace of the atom may vanish at the ends of the command (trim)
 
 Atoms under a negation (filters) are kept as they are: widening them would lose detections. An
@@ -65,14 +71,25 @@ class Adversary:
     quotes: bool
     option_chars: str
     random_case: bool
+    sed: tuple = ()                     # Sed statements (any profile, any token type)
+    paths: frozenset = frozenset()      # FilePathTransformer rewrites enabled by some profile
 
     @staticmethod
     def of(profiles):
-        ins, q, opts, rc = CharSet(), False, set(), False
+        ins, q, opts, rc, sed, paths = CharSet(), False, set(), False, [], set()
         for p in profiles:
             for name, params in p.ordered():
-                if name not in af.MODELLED or af._probability(params) <= 0:
+                if name not in af.MODELLED or name not in af.ENABLED or af._probability(params) <= 0:
                     continue
+                if name == "FilePathTransformer":
+                    for k in ("PathTraversal", "SubstituteSlashes", "ExtraSlashes"):
+                        if af._flag(params.get(k)):
+                            paths.add(k)
+                    if af._flag(params.get("PathTraversal")) and af._flag(params.get("ValidFilePaths")):
+                        paths.add("ValidFilePaths")
+                if name == "Sed":
+                    sed += [st for st in af.sed_statements(params.get("SedStatements"))
+                            if st not in sed]
                 if name == "CharacterInsertion":
                     ins = sfa.cs_or(ins, CharSet.of("".join(params.get("Characters", []))))
                 elif name == "QuoteInsertion":
@@ -81,7 +98,7 @@ class Adversary:
                     opts |= set("".join(params.get("OutputOptionChars", [])))
                 elif name == "RandomCase":
                     rc = True
-        return Adversary(ins, q, "".join(sorted(opts)), rc)
+        return Adversary(ins, q, "".join(sorted(opts)), rc, tuple(sed), frozenset(paths))
 
     def slot(self, compact: bool = True) -> CharSet:
         """Characters the generator can insert, closed under RandomCase's flip (an inserted
@@ -98,7 +115,37 @@ class Adversary:
             s = flip_closure(s)
         if compact:
             s = sfa.cs_or(s, _compact_extra())
-        return s
+        return self.close(s, slot=True)
+
+    def close(self, cs: CharSet, slot: bool = False, cased: bool = True) -> CharSet:
+        """Least superset of ``cs`` closed under RandomCase's flip (if enabled), Sigma's case
+        folding (unless ``cased``) and the one-character Sed statements' replacements (in any
+        order: a superset of the generator's order). In a ``slot`` the characters of every
+        replacement are added, and window statements (longer Find strings) are applied when
+        all their characters can be in the slot; outside a slot a replacement longer than one
+        character is not representable and raises ValueError."""
+        while True:
+            nxt = cs
+            if self.random_case:
+                single, multi = sfa.flip_image(nxt)
+                if multi and not slot:
+                    raise ValueError("multi-character case flip not supported in a class")
+                nxt = sfa.cs_or(nxt, single, *(CharSet.of(v) for _, v in multi))
+            for st in self.sed:
+                guards = [af.ci_class(ch) if st.ci else CharSet.of(ch) for ch in st.find]
+                if len(guards) > 1 and not slot:
+                    continue                    # windows: handled by tolerant_pattern
+                if all(not sfa.cs_and(g, nxt).is_empty() for g in guards):
+                    for r in st.replace:
+                        if len(r) > 1 and not slot:
+                            raise ValueError(f"multi-character Sed replacement {r!r} in a class")
+                        if r:
+                            nxt = sfa.cs_or(nxt, CharSet.of(r))
+            if not cased:
+                nxt = nxt.casefold_closure()
+            if nxt == cs:
+                return cs
+            cs = nxt
 
 
 def flip_closure(cs: CharSet) -> CharSet:
@@ -175,23 +222,96 @@ def _class(cs: CharSet) -> str:
 
 
 def char_class(c: str, cased: bool, adv: Adversary) -> CharSet:
+    """Characters the generator can turn ``c`` into (an over-approximation), closed so that the
+    hardened rule is itself closed under the generator: option characters, the flip, folding
+    (for case-insensitive atoms) and Sed replacements."""
     cs = CharSet.of(c)
-    if not cased:
-        cs = cs.casefold_closure()
-    if adv.random_case:
-        while True:                             # least class closed under the flip (and folding)
-            single, multi = sfa.flip_image(cs)
-            if multi:
-                raise ValueError(f"multi-character case flip of {c!r} not supported in a class")
-            nxt = sfa.cs_or(cs, single)
-            if not cased:
-                nxt = nxt.casefold_closure()
-            if nxt == cs:
-                break
-            cs = nxt
     if c in adv.option_chars or (c in "-/" and adv.option_chars):
         cs = sfa.cs_or(cs, CharSet.of(adv.option_chars + "-/"))
-    return cs
+    return adv.close(cs, cased=cased)
+
+
+def path_slash(b: str, cased: bool, adv: Adversary, slot_re: str) -> str:
+    """Tolerant regex for a path separator under FilePathTransformer: the slash (or the other
+    one, SubstituteSlashes), repeated (ExtraSlashes), followed by any number of traversal
+    segments ``kw b .. b`` / ``. b`` (PathTraversal), whose characters the later modifiers
+    (quotes, case, Sed) may change like any other."""
+    if "ValidFilePaths" in adv.paths:
+        raise ValueError("FilePathTransformer with ValidFilePaths is not supported in hardening")
+    cs = char_class(b, cased, adv)
+    if "SubstituteSlashes" in adv.paths:
+        cs = sfa.cs_or(cs, char_class("/" if b == "\\" else "\\", cased, adv))
+    one = _class(cs) + slot_re
+    run = "(?:" + one + ")+" if "ExtraSlashes" in adv.paths or "PathTraversal" in adv.paths else one
+    if "PathTraversal" not in adv.paths:
+        return run
+
+    def lit(w):
+        return "".join(_class(char_class(ch, cased, adv)) + slot_re for ch in w)
+    kws = "|".join(lit(k) for k in af.PATH_KEYWORDS)
+    return run + "(?:(?:" + kws + ")" + run + lit("..") + run + "|" + lit(".") + run + ")*"
+
+
+MAX_VARIANTS = 32
+
+
+def window_variants(w: str, star_before: bool, star_after: bool, cased: bool, adv: Adversary):
+    """Spellings of the literal run ``w`` after Sed statements with a Find string longer than
+    one character (option renamings such as ``encodedcommand`` -> ``ec``), iterated: every
+    occurrence of a Find string that overlaps the run -- reaching into an adjacent ``*`` when
+    there is one -- may be replaced by one of its replacements. A character of the run is taken
+    to match a Find character when the generator can turn it into one (its class meets the
+    Find character's case class). None if the variants exceed MAX_VARIANTS."""
+    wins = [st for st in adv.sed if len(st.find) > 1]
+    if not wins:
+        return [w]
+    out, todo = [w], [w]
+    while todo:
+        v = todo.pop()
+        for st in wins:
+            n = len(st.find)
+            guards = [af.ci_class(ch) if st.ci else CharSet.of(ch) for ch in st.find]
+            lo = -(n - 1) if star_before else 0
+            hi = len(v) - 1 if star_after else len(v) - n
+            for o in range(lo, hi + 1):
+                if all(not (0 <= o + j < len(v))
+                       or not sfa.cs_and(char_class(v[o + j], cased, adv), guards[j]).is_empty()
+                       for j in range(n)):
+                    for r in st.replace:
+                        u = v[:max(0, o)] + r + v[min(len(v), o + n):]
+                        if u not in out:
+                            if len(out) >= MAX_VARIANTS:
+                                return None
+                            out.append(u)
+                            todo.append(u)
+    return out
+
+
+def _with_windows(parts, cased: bool, adv: Adversary):
+    """Replace each maximal run of literal characters (no separator or quote) by an ("alt",
+    variants) part when Sed window statements can rewrite it."""
+    if not any(len(st.find) > 1 for st in adv.sed):
+        return parts
+    out, i = [], 0
+    while i < len(parts):
+        if parts[i][0] == "c" and parts[i][1] not in (af.SEPARATION_CHAR, '"'):
+            j = i
+            while j < len(parts) and parts[j][0] == "c" and parts[j][1] not in (af.SEPARATION_CHAR, '"'):
+                j += 1
+            w = "".join(p[1] for p in parts[i:j])
+            vs = window_variants(w, i > 0 and parts[i - 1][0] == "*",
+                                 j < len(parts) and parts[j][0] == "*", cased, adv)
+            if vs is None:
+                raise ValueError(f"too many Sed window variants of {w!r}")
+            if len(vs) > 1:
+                out.append(("alt", vs))
+            else:
+                out.extend(parts[i:j])
+            i = j
+        else:
+            out.append(parts[i])
+            i += 1
+    return out
 
 
 def tolerant_pattern(parts, cased: bool, adv: Adversary, compact: bool = True) -> str:
@@ -203,6 +323,7 @@ def tolerant_pattern(parts, cased: bool, adv: Adversary, compact: bool = True) -
     generator trims (``String.prototype.trim``)."""
     slot = adv.slot(compact)
     s = slot_re = "(?:" + _class(slot) + ")*" if not slot.is_empty() else ""
+    parts = _with_windows(list(parts), cased, adv)
     # A prefix (suffix) made only of '*' and whitespace literals can, when the whitespace
     # starts (ends) the command, be removed by the generator's trim: then the rest of the
     # pattern starts (ends) the command.
@@ -233,10 +354,15 @@ def tolerant_pattern(parts, cased: bool, adv: Adversary, compact: bool = True) -
                 out.append(" +" + s)               # a run of separators collapses to one
                 i = j
                 continue
+            elif p[0] == "c" and p[1] in "\\/" and adv.paths:
+                out.append(path_slash(p[1], cased, adv, s))
             elif p[0] == "c" and p[1] == '"' and adv.quotes:
                 out.append('"?' + s)               # the parity fix may delete an original quote
             elif p[0] == "c":
                 out.append(_class(char_class(p[1], cased, adv)) + s)
+            elif p[0] == "alt":                 # Sed window variants of a literal run
+                out.append("(?:" + "|".join("".join(_class(char_class(ch, cased, adv)) + s for ch in v)
+                                            for v in p[1]) + ")")
             elif p[0] in ("set", "cls"):
                 cs = p[1] if cased else p[1].casefold_closure()
                 if any(ch in p[1] for ch in "-/"):
@@ -426,8 +552,12 @@ def verify(rule, rep: Repair, profiles, tool, *, max_states=400_000):
                 if out is None:
                     out = L
                 try:
-                    img = uv.literal_image(G, lit)
-                    ok, _ = sfa.included(img, out)
+                    # the local over-approximation first; the exact relation if it fails
+                    img = ag.LocalModel.of(p).image(L)
+                    ok, _ = sfa.included(img, out, max_pairs=uv.LOCAL_MAX_PAIRS)
+                    if ok is not True:
+                        img = uv.literal_image(G, lit)
+                        ok, _ = sfa.included(img, out)
                 except MemoryError:
                     img, ok = None, "memory"
                 lit_ok[key] = ok is True
@@ -489,6 +619,8 @@ def p3_term(G, profile, Lt, Lv2, langs=None):
     (None, reason, None). tau+ counterexamples that are spurious for the exact generator are
     excluded (their original removed from Lt) and the check repeated."""
     L = Lt
+    if langs is None and uv.local_included(profile, L, Lv2):
+        return True, None, None
     mf = "over"
     for _ in range(MAX_P3_REFINEMENTS + 2):
         if langs is None:
@@ -504,30 +636,33 @@ def p3_term(G, profile, Lt, Lv2, langs=None):
                 continue
             return None, f"no original for {x!r}", None
         try:
-            closure = profile.closure(c)
+            ok2, x2 = profile.escapes(c, Lv2)
         except af.OutOfDomain:
-            closure = None
-        if closure is not None:
-            ok2, x2 = sfa.included(closure, Lv2)
-            if ok2 is False:
-                return False, x2, c
-        L = sfa.minimize(sfa.difference(L, sfa.literal(c)))
+            ok2, x2 = True, None        # outside the exact domain: not a generator input
+        if ok2 is False:
+            return False, x2, c
+        if ok2 is None:
+            return None, x2, None
+        L = sfa.compact(sfa.difference(L, sfa.literal(c)))
     return None, "refinement bound reached (typing over-approximation)", None
 
 
-def overshoot_witness(Lv, Lv2, imgs, samples=24):
+def overshoot_witness(Lv, Lv2, imgs, samples=12):
     """A command the hardened language accepts that is neither in Lv nor a generator output
     of a command in Lv (exact NFA membership in the images), or None if none is found among
     ``samples`` short words of Lv2 minus Lv."""
-    extra = sfa.minimize(sfa.intersect(Lv2, sfa.complement(Lv)))
+    base = sfa.intersect(Lv2, sfa.complement(Lv))
     for prefer in ("xaZ09_-. ", " a-", "\u00ad\""):
+        extra = base
         for _ in range(samples // 3):
             w = sfa.shortest_word(extra, prefer)
             if w is None:
                 break
             if not any(img.accepts(w) for img in imgs):
                 return w
-            extra = sfa.minimize(sfa.difference(extra, sfa.literal(w)))
+            # exclude w: a product with the complement of one word (small, no determinisation
+            # of the large language)
+            extra = sfa.intersect(extra, sfa.complement(sfa.literal(w)))
     return None
 
 

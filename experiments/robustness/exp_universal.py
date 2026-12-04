@@ -238,7 +238,7 @@ def main(argv=None):
     ap.add_argument("--models", required=True)
     ap.add_argument("--modifiers", choices=("all", "regular"), default="all",
                     help="'regular': only CharacterInsertion, OptionCharSubstitution, "
-                         "QuoteInsertion and RandomCase (no Sed), as in the earlier evaluation")
+                         "QuoteInsertion and RandomCase (no Sed, no FilePathTransformer), as in the earlier evaluation")
     ap.add_argument("--benign")
     ap.add_argument("--out", required=True)
     ap.add_argument("--jobs", type=int, default=4)

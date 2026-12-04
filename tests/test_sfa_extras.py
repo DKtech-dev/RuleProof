@@ -35,6 +35,10 @@ def test_included_shortest_reduce_minimize(seed):
     a, b = rand_nfa(rnd), rand_nfa(rnd)
     A, B = lang(a), lang(b)
     ok, w = sfa.included(a, b)
+    ok2, w2 = sfa.included_antichain(a, b)
+    assert ok == ok2
+    if not ok2:
+        assert a.accepts(w2) and not b.accepts(w2)
     diff = sorted(A - B, key=lambda x: (len(x), x))
     if ok:
         assert not diff
@@ -63,3 +67,17 @@ def test_random_word_is_a_member(seed):
         w = sfa.random_word(m, rnd, max_len=20)
         if w is not None:
             assert m.accepts(w)
+
+
+@pytest.mark.parametrize("seed", range(20))
+def test_compact_and_budget(seed):
+    rnd = random.Random(100 + seed)
+    a = rand_nfa(rnd, n=6)
+    A = lang(a)
+    assert lang(sfa.compact(a)) == A
+    assert lang(sfa.compact(a, max_dfa_states=1)) == A          # falls back to a reduced NFA
+    d = sfa.determinize(a)
+    assert lang(sfa.minimize(d)) == A                            # minimize accepts a DFA
+    if len(d) > 2:
+        with pytest.raises(sfa.DFABudget):
+            sfa.determinize(a, max_states=1)

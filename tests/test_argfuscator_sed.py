@@ -245,3 +245,16 @@ def test_real_profiles_compile_identically():
                 assert a == replay.sed_compile(params["SedStatements"]), tool
                 n += 1
     assert n >= 27
+
+
+@pytest.mark.parametrize("text", PROFILE_SETS + ["s/a/ᵃ/i\ns/b/ᵇ/i\ns/\\//／/\ns/ab/x/\ns/x/y/"])
+def test_merged_over_stages_equal_their_composition(text):
+    stmts = af.sed_statements(text)
+    for tok in tokens(21, n=30, maxlen=5):
+        A = sfa.literal(tok)
+        for st in stmts:
+            A = sfa.image(A, af.sft_sed_over(st))
+        B = sfa.literal(tok)
+        for T in af._sed_over_stages(stmts):
+            B = sfa.image(B, T)
+        assert outputs(A) == outputs(B), tok

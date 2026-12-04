@@ -258,8 +258,14 @@ def robustness(rule, event, profile: Profile, *, target_field=DEFAULT_TARGET,
         return out(verdict=UNDETERMINED,
                    reason=f"rule depends on {target_field!r} but the event has no string there")
 
+    exact = True
     try:
-        tau = profile.closure_nfa(command)
+        if hasattr(profile, "closure_nfa_sound"):
+            # a closure too large to build exactly is over-approximated; every candidate
+            # evasion found in it is then confirmed by exact membership (profile.generates)
+            tau, exact = profile.closure_nfa_sound(command)
+        else:
+            tau = profile.closure_nfa(command)
     except Unsupported as e:
         return out(verdict=UNDETERMINED, reason=f"obfuscation closure too large: {e}")
     except OutOfDomain as e:
@@ -283,6 +289,15 @@ def robustness(rule, event, profile: Profile, *, target_field=DEFAULT_TARGET,
         except Unsupported:
             return out(verdict=UNDETERMINED, reason="a target-field atom is not regular")
         status, witness = product.search(pos, neg, max_states=max_states, expired=expired)
+        refuted = 0
+        while status == "SAT" and not exact and not profile.generates(command, witness):
+            refuted += 1
+            if refuted > MAX_SPURIOUS:
+                return out(verdict=UNDETERMINED, terms_checked=checked,
+                           reason=f"{MAX_SPURIOUS} candidate evasions of the over-approximated "
+                                  f"closure are not generator outputs")
+            neg.append(_literal_nfa(witness))
+            status, witness = product.search(pos, neg, max_states=max_states, expired=expired)
         if status == "UNKNOWN":
             return out(verdict=UNDETERMINED, reason=f"emptiness check inconclusive: {witness}",
                        terms_checked=checked)
@@ -306,8 +321,18 @@ def robustness(rule, event, profile: Profile, *, target_field=DEFAULT_TARGET,
 
     cert = _certificate("emptiness", rule, event, profile, target_field, cert_terms)
     cert["command"] = command
+    if not exact:
+        cert["closure"] = "over-approximated (Sed); robustness holds a fortiori"
     cert["phi"] = phi_spec
     return out(verdict=ROBUST, terms_checked=checked, cert=cert)
+
+
+MAX_SPURIOUS = 25
+
+
+def _literal_nfa(w: str):
+    from . import sfa
+    return sfa.to_rp_nfa(sfa.literal(w))
 
 
 def _serialize_formula(f):
