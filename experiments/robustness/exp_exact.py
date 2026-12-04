@@ -116,8 +116,7 @@ def analyse(rule, event, profile, budget_ms):
     cmd = event[rb.DEFAULT_TARGET]
     trace = profile.explain(cmd, res.witness)
     doc = {"command": cmd, "witness": res.witness, "trace": trace,
-           "model": {"modifiers": [[n, p] for n, p in profile.modifiers],
-                     "arguments": [[list(a.aliases), a.value_count, a.redundant] for a in profile.args]}}
+           "model": profile.replay_model()}
     ok, why = replay.check(doc) if trace is not None else (False, "no trace")
     rec.update(witness=res.witness, dropped=res.dropped, trace_mechanisms=mechanisms(trace or {}),
                normalisation_only=bool(trace) and not trace.get("identity") and not mechanisms(trace),
@@ -177,10 +176,16 @@ def main():
     ap.add_argument("--rules", required=True)
     ap.add_argument("--attacks", required=True)
     ap.add_argument("--models", required=True)
+    ap.add_argument("--modifiers", choices=("all", "regular"), default="all",
+                    help="'regular': only CharacterInsertion, OptionCharSubstitution, "
+                         "QuoteInsertion and RandomCase (no Sed), as in the earlier evaluation")
     ap.add_argument("--out", default=os.path.join(HERE, "data"))
     ap.add_argument("--budget-ms", type=int, default=6000)
     ap.add_argument("--limit", type=int, default=0)
     args = ap.parse_args()
+    if args.modifiers == "regular":
+        af.ENABLED.clear()
+        af.ENABLED.update(("CharacterInsertion", "OptionCharSubstitution", "QuoteInsertion", "RandomCase"))
 
     models = af.load_models(args.models, platform="windows")
     divergent = declared_typing_divergent(args.models)
@@ -240,6 +245,7 @@ def main():
         for r in recs:
             fh.write(json.dumps(r, ensure_ascii=False) + "\n")
     summary = summarise(recs, time.time() - t0, len(models), divergent)
+    summary["modifiers"] = sorted(af.ENABLED)
     json.dump(summary, open(os.path.join(args.out, "exact_summary.json"), "w"), indent=2)
     print(json.dumps(summary, indent=2))
 

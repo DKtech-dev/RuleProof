@@ -113,8 +113,7 @@ def tasks(models_dir, rules_dir):
 
 def _replay(profile, r):
     doc = {"command": r.original, "witness": r.witness, "trace": r.trace,
-           "model": {"modifiers": [[n, p] for n, p in profile.modifiers],
-                     "arguments": [[list(a.aliases), a.value_count, a.redundant] for a in profile.args]}}
+           "model": profile.replay_model()}
     if r.trace is None:
         return "NO TRACE"
     ok, why = replay.check(doc)
@@ -237,12 +236,18 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--rules", required=True)
     ap.add_argument("--models", required=True)
+    ap.add_argument("--modifiers", choices=("all", "regular"), default="all",
+                    help="'regular': only CharacterInsertion, OptionCharSubstitution, "
+                         "QuoteInsertion and RandomCase (no Sed), as in the earlier evaluation")
     ap.add_argument("--benign")
     ap.add_argument("--out", required=True)
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--timeout", type=int, default=600)
     ap.add_argument("--only", default="")
     a = ap.parse_args(argv)
+    if a.modifiers == "regular":
+        af.ENABLED.clear()
+        af.ENABLED.update(("CharacterInsertion", "OptionCharSubstitution", "QuoteInsertion", "RandomCase"))
     os.makedirs(a.out, exist_ok=True)
     ts = [t for t in tasks(a.models, a.rules) if a.only in t[0]]
     print(f"{len(ts)} rule-tool pairs", flush=True)
@@ -260,6 +265,7 @@ def main(argv=None):
             if i % 10 == 0:
                 print(f"  {i}/{len(ts)} pairs, {time.time() - t0:.0f}s", flush=True)
     s = summarise(recs)
+    s["modifiers"] = sorted(af.ENABLED)
     s["elapsed_s"] = round(time.time() - t0, 1)
     with open(os.path.join(a.out, "universal_summary.json"), "w", encoding="utf-8") as fh:
         json.dump(s, fh, indent=2)

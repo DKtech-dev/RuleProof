@@ -24,7 +24,19 @@ Faithfulness obligations, and how they are discharged (see tests/test_argfuscato
   the generator can produce is in the closure, and every closure string up to the bound is an
   output the generator can produce).
 
-Modifiers outside the regular fragment handled here (Sed, Shorthands, Regex, FilePathTransformer,
+Sed (token-level ``s/find/r1|r2/i`` replacements, mostly homoglyphs and option renamings) is
+modelled per statement, in statement order: exactly for one-character ``find`` strings (including
+the generator's resumption of the search at ``i + len(r) + 1`` in UTF-16 units), and by a sound
+over-approximation for longer ones (any disjoint occurrences replaced); every evasion found with
+it is re-checked by an independent simulation of the generator (independent/argfuscator-replay).
+The adversary is the generator's *well-formed* runs, in which every replacement replaces an
+occurrence of its ``find`` string. This excludes one defect of the generator: the first,
+case-insensitive search returns an index into ``toUpperCase()`` of the token, which is longer than
+the token when a character before the match upper-cases to several (``ß`` -> ``SS``), and the
+replacement then overwrites an unrelated character -- a corruption, not an obfuscation the
+per-binary validation vouches for. After such a character the model over-approximates.
+
+Modifiers outside the fragment handled here (Shorthands, Regex, FilePathTransformer,
 UrlTransformer, ReorderArgs) are *not modelled*. Skipping a modifier is the same as that modifier
 choosing to change nothing, an outcome its generator always allows, so ``tau(c)`` is a subset of
 the generator's support: every evasion found is produced by the validated generator, and a
@@ -51,7 +63,11 @@ QUOTE_CHARS = "\"'"                  # Modifier.QuoteChars
 SEPARATION_CHAR = " "                # Modifier.SeparationChar
 LINE_TERMINATORS = "\n\r  "   # characters JavaScript '.' does not match
 
-MODELLED = ("CharacterInsertion", "QuoteInsertion", "OptionCharSubstitution", "RandomCase")
+MODELLED = ("CharacterInsertion", "QuoteInsertion", "OptionCharSubstitution", "RandomCase", "Sed",
+            "FilePathTransformer")
+# The modifiers analyses use; experiments may restrict it (e.g. to the four regular modifiers of
+# the earlier evaluation) to measure what a modifier adds.
+ENABLED = set(MODELLED)
 # Application order. ApplyObfuscation runs the checked options in document order; the options are
 # generated from Modifier.Implementations, whose insertion order is the order the decorated classes
 # are defined in the deployed bundle (``tsc --project src/ --outfile``): alphabetical by file.
@@ -61,7 +77,7 @@ CANONICAL_ORDER = ("CharacterInsertion", "FilePathTransformer", "OptionCharSubst
 # String.prototype.trim: WhiteSpace (incl. Zs and U+FEFF) and LineTerminator.
 JS_TRIM = ("\t\n\v\f\r \u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007"
            "\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000\ufeff")
-NOT_MODELLED = ("Sed", "Shorthands", "Regex", "FilePathTransformer", "UrlTransformer", "ReorderArgs")
+NOT_MODELLED = ("Shorthands", "Regex", "UrlTransformer", "ReorderArgs")
 
 
 class OutOfDomain(ValueError):
@@ -394,6 +410,296 @@ def sft_random_case() -> SFT:
     return T
 
 
+# -------------------------------------------------------------------------- FilePathTransformer
+# src/Modifiers/FilePathTransformer.ts. Three rewrites of a token, in this order, each a
+# JavaScript String.replace with a global regular expression and a callback: every match is
+# found left to right on the input of that rewrite (non-overlapping, leftmost) and replaced
+# independently.
+PATH_KEYWORDS = ("debug", "system32", "compile", "winsxs", "temp", "update")
+PATH_KEYWORDS_NIX = ("/usr/bin", "/usr/sbin", "/etc", "/var", "/var/log", "/var/lib", "/tmp",
+                     "/usr/libexec", "/usr/share", "/usr/local")
+_SLASH = CharSet.of("\\/")
+_NOSLASH = cs_minus(ANY, _SLASH)
+
+
+def _flag(v) -> bool:
+    """A checkbox argument as the constructor receives it (absent: undefined, falsy)."""
+    return v is True or (isinstance(v, str) and v.strip().lower() == "true")
+
+
+def _sft_window(replacements, forced: bool) -> SFT:
+    """``replace(/([^\\/])([\\/])([^\\/])/g, ...)``: each match ``a b c`` becomes ``a + X +
+    c`` for ``X`` in ``replacements(b)`` (an SFT fragment builder), or stays (unless forced).
+    The leftmost-match scan is a guess-and-verify automaton: a non-slash is a match start iff
+    a slash and a non-slash follow it."""
+    T = SFT()
+    scan, nm, nms = T.new(), T.new(), T.new()   # nm: after a non-slash that started no match
+    T.start = {scan}                             # nms: ... followed by a slash
+    T.final = {scan, nm, nms}
+    for st in (scan, nm):
+        T.add(st, _SLASH, ("copy",), scan if st == scan else nms)
+        T.add(st, _NOSLASH, ("copy",), nm)       # not a match start (verified by nm / nms)
+        for b in "\\/":
+            a_ = T.new()
+            T.add(st, _NOSLASH, ("copy",), a_)    # a: a match starts here
+            c_ = T.new()
+            if not forced:
+                T.add(a_, CharSet.of(b), ("copy",), c_)
+            replacements(T, a_, b, c_)            # reads b, emits X, ends in c_
+            T.add(c_, _NOSLASH, ("copy",), scan)  # c; the scan resumes after it
+    T.add(nms, _SLASH, ("copy",), scan)          # a non-slash here would have made a match
+    return T
+
+
+def sft_path_traversal(forced: bool = False) -> SFT:
+    """PathTraversal without ValidFilePaths: after the slash ``b`` of a match, one or more of
+    ``kw b .. b`` (kw in the keywords) or ``. b``."""
+    def rep(T, a_, b, c_):
+        mid, loop = T.new(), T.new()
+        T.add(a_, CharSet.of(b), ("str", b), mid)
+        for o in [k + b + ".." + b for k in PATH_KEYWORDS] + ["." + b]:
+            T.add(mid, None, ("str", o), loop)              # do { ... } while (...): >= 1
+            T.add(loop, None, ("str", o), loop)
+        T.add(loop, None, ("str", ""), c_)
+    return _sft_window(rep, forced)
+
+
+def sft_path_prefix() -> SFT:
+    """PathTraversal with ValidFilePaths: a token starting with '/' always gets a prefix from
+    KeywordsNix followed by '/..' once per '/' of the prefix."""
+    T = SFT()
+    s0, rest = T.new(), T.new()
+    T.start = {s0}
+    T.final = {s0, rest}
+    for pre in PATH_KEYWORDS_NIX:
+        T.add(s0, CharSet.of("/"), ("str", pre + "/.." * pre.count("/") + "/"), rest)
+    T.add(s0, cs_minus(ANY, CharSet.of("/")), ("copy",), rest)
+    T.copy_loop(rest)
+    return T
+
+
+def sft_substitute_slashes(forced: bool = False) -> SFT:
+    """``replace(/(?<!:)(?:[/]+|[\\]+)/g, (a, i) => CoinFlip(p) && i > 0 ? other * len : a)``:
+    maximal runs of one kind of slash, not preceded by ':' (a run after ':' is matched from its
+    second character), each swapped to the other kind unless it starts the token."""
+    T = SFT()
+    p0, pc, po = T.new(), T.new(), T.new()       # at index 0 / after ':' / after anything else
+    T.start = {p0}
+    run = {}
+    for k in "\\/":
+        for swap in (0, 1):
+            run[(k, swap)] = T.new()
+    T.final = {p0, pc, po} | set(run.values())
+    other = {"\\": "/", "/": "\\"}
+
+    def at_scan(src, first):
+        T.add(src, CharSet.of(":"), ("copy",), pc)
+        T.add(src, cs_minus(ANY, CharSet.of(":\\/")), ("copy",), po)
+        for k in "\\/":
+            if src == pc:
+                T.add(src, CharSet.of(k), ("copy",), po)          # no match at this index
+                continue
+            if first or not forced:
+                T.add(src, CharSet.of(k), ("copy",), run[(k, 0)])
+            if not first:
+                T.add(src, CharSet.of(k), ("str", other[k]), run[(k, 1)])
+    at_scan(p0, True)
+    at_scan(pc, False)
+    at_scan(po, False)
+    for (k, swap), st in run.items():
+        T.add(st, CharSet.of(k), ("str", other[k]) if swap else ("copy",), st)
+        # the run ends; the next character is scanned with a slash before it
+        T.add(st, cs_minus(ANY, CharSet.of("\\/:")), ("copy",), po)
+        T.add(st, CharSet.of(":"), ("copy",), pc)
+        k2 = other[k]
+        if not forced:
+            T.add(st, CharSet.of(k2), ("copy",), run[(k2, 0)])
+        T.add(st, CharSet.of(k2), ("str", other[k2]), run[(k2, 1)])
+    return T
+
+
+def sft_extra_slashes(forced: bool = False) -> SFT:
+    """ExtraSlashes: with CoinFlip(p) for the token, each match's slash ``b`` becomes ``b``
+    repeated at least twice (or stays). Without forcing, staying is also the token-level
+    outcome, so the token-level coin adds nothing."""
+    def rep(T, a_, b, c_):
+        mid = T.new()
+        T.add(a_, CharSet.of(b), ("str", b + b), mid)
+        T.add(mid, None, ("str", b), mid)
+        T.add(mid, None, ("str", ""), c_)
+    return _sft_window(rep, forced)
+
+
+# ------------------------------------------------------------------------------------- Sed
+# src/Types/Sed.ts: SedStatement.FORMAT (JavaScript '$' without the m flag is the end of input).
+SED_FORMAT = re.compile(r"\As/((?:[^/\\]|\\(?:\\|/))+?)/((?:[^/\\]|\\(?:\\|/))*?)/([ig])?\Z")
+_SED_UNESCAPE = re.compile(r"\\(\\|/)")
+_ASTRAL = CharSet([(0x10000, 0x10FFFF)])
+_NOT_ASTRAL = CharSet([(0, 0xFFFF)])
+
+
+@dataclass(frozen=True)
+class SedStatement:
+    find: str
+    replace: tuple
+    ci: bool
+
+
+def sed_statements(text) -> list:
+    """The statements the Sed modifier compiles, in order. Empty lines are skipped; a line that
+    does not match FORMAT makes the constructor throw, which the modifier catches and logs: the
+    line is skipped."""
+    if not text:
+        raise OutOfDomain("Sed without statements (the modifier throws)")
+    out = []
+    for x in str(text).split("\n"):
+        if not x:
+            continue
+        m = SED_FORMAT.match(x)
+        if not m:
+            continue
+        find = _SED_UNESCAPE.sub(r"\1", m[1])
+        rep = tuple(_SED_UNESCAPE.sub(r"\1", m[2]).split("|"))
+        out.append(SedStatement(find, rep, m[3] is not None and "i" in m[3]))
+    return out
+
+
+def len16(s: str) -> int:
+    return sum(2 if ord(c) > 0xFFFF else 1 for c in s)
+
+
+def js_upper(c: str) -> str:
+    """String.prototype.toUpperCase of one BMP code unit (astral characters: unchanged; none of
+    them occurs in a statement or, but for Sed's own replacements, in a token)."""
+    return sfa.js_tables()["upper"].get(ord(c), c)
+
+
+_UPPER_INV = None
+_EXPANDING = None
+
+
+def _upper_tables():
+    global _UPPER_INV, _EXPANDING
+    if _UPPER_INV is None:
+        inv, exp = {}, []
+        for k, v in sfa.js_tables()["upper"].items():
+            inv.setdefault(v, []).append(k)
+            if len16(v) != 1:
+                exp.append(k)
+        _UPPER_INV = inv
+        _EXPANDING = CharSet([(k, k) for k in sorted(exp)])
+    return _UPPER_INV, _EXPANDING
+
+
+def ci_class(f: str) -> CharSet:
+    """{c : toUpperCase(c) == toUpperCase(f)} for one character f."""
+    inv, _ = _upper_tables()
+    u = js_upper(f)
+    cps = set(inv.get(u, []))
+    if len(u) == 1 and ord(u) not in sfa.js_tables()["upper"]:
+        cps.add(ord(u))                      # u upper-cases to itself
+    return CharSet([(k, k) for k in sorted(cps)])
+
+
+def expanding() -> CharSet:
+    """Characters whose upper case is not one UTF-16 code unit long (``ß`` -> ``SS``)."""
+    return _upper_tables()[1]
+
+
+def _contains_unit(u: str) -> CharSet:
+    """Characters whose upper case contains the code unit ``u``."""
+    cps = [k for k, v in sfa.js_tables()["upper"].items() if u in v]
+    if ord(u) not in sfa.js_tables()["upper"]:
+        cps.append(ord(u))
+    return CharSet([(k, k) for k in sorted(set(cps))])
+
+
+def sed_match_bounds(st: SedStatement):
+    """(sufficient, necessary): regular languages with sufficient <= {contents on which
+    StringIndex finds the statement} <= necessary. Exact for case-sensitive statements and for
+    one-character case-insensitive ones."""
+    if not st.ci:
+        L = sfa.concat(sfa.any_string(), sfa.literal(st.find), sfa.any_string())
+        return L, L
+    uf = js_upper(st.find[0]) if len(st.find) == 1 else None
+    if uf is not None and len(uf) == 1:
+        L = sfa.concat(sfa.any_string(), sfa.charset_lang(_contains_unit(uf)), sfa.any_string())
+        return L, L
+    suff = sfa.concat(sfa.any_string(), sfa.seq([ci_class(c) for c in st.find]), sfa.any_string())
+    u0 = "".join(js_upper(c) for c in st.find)[0]
+    nec = sfa.concat(sfa.any_string(), sfa.charset_lang(_contains_unit(u0)), sfa.any_string())
+    return suff, nec
+
+
+def sft_sed_over(st: SedStatement) -> SFT:
+    """A sound over-approximation of one statement: any set of disjoint occurrences of ``find``
+    (each character matched case-insensitively if the statement is) replaced by any of its
+    replacements. Every well-formed run of the generator is one of these."""
+    T = SFT()
+    q = T.new()
+    T.start, T.final = {q}, {q}
+    T.add(q, ANY, ("copy",), q)
+    guards = [ci_class(ch) if st.ci else CharSet.of(ch) for ch in st.find]
+    for r in sorted(set(st.replace)):
+        prev = q
+        for j, g in enumerate(guards):
+            nxt = q if j == len(guards) - 1 else T.new()
+            T.add(prev, g, ("str", r if j == 0 else ""), nxt)
+            prev = nxt
+    return T
+
+
+def sft_sed(st: SedStatement, forced: bool = False) -> SFT:
+    """One Sed statement on one token (Sed.GenerateOutput), exact on its well-formed runs when
+    ``find`` is one BMP character; :func:`sft_sed_over` otherwise.
+
+    The first occurrence is searched case-insensitively if the statement is (StringIndex), the
+    later ones case-sensitively (indexOf). At each occurrence ``i`` a replacement ``r`` is
+    chosen; with probability ``p`` it replaces the occurrence; the next search starts at
+    ``i + len(r) + 1`` (UTF-16 units) of the updated content: after a replacement one original
+    character is skipped, otherwise ``len(r)`` units are. ``forced`` (p >= 1): every occurrence
+    found is replaced. Before the first case-insensitive match, a character whose upper case is
+    longer shifts the index the generator uses (see the module docstring); the well-formed runs
+    from there on are over-approximated (state Z)."""
+    f = st.find
+    if len(f) != 1 or ord(f) > 0xFFFF or (st.ci and len16(js_upper(f)) != 1):
+        return sft_sed_over(st)
+    T = SFT()
+    S0, S1 = T.new(), T.new()
+    T.start = {S0}
+    m0 = ci_class(f) if st.ci else CharSet.of(f)
+    m1 = CharSet.of(f)
+    reps = sorted(set(st.replace))
+    width = max([1] + [len16(r) for r in reps])
+    K = {0: S1}
+    for n in range(1, width + 1):
+        K[n] = T.new()
+    for n in range(1, width + 1):
+        T.add(K[n], _NOT_ASTRAL, ("copy",), K[n - 1])
+        T.add(K[n], _ASTRAL, ("copy",), K[max(0, n - 2)])
+
+    def occurrence(s, guard):
+        for r in reps:
+            T.add(s, guard, ("str", r), K[1])
+            if not forced:
+                T.add(s, guard, ("copy",), K[len16(r)])
+    occurrence(S0, m0)
+    occurrence(S1, m1)
+    T.add(S1, cs_minus(ANY, m1), ("copy",), S1)
+    if st.ci:
+        shift = cs_minus(expanding(), m0)
+        T.add(S0, cs_minus(ANY, cs_or(m0, shift)), ("copy",), S0)
+        Z = T.new()
+        T.add(S0, shift, ("copy",), Z)
+        T.add(Z, ANY, ("copy",), Z)
+        for r in reps:
+            T.add(Z, m0, ("str", r), Z)
+    else:
+        T.add(S0, cs_minus(ANY, m0), ("copy",), S0)
+    T.final = set(range(len(T)))
+    return T
+
+
 # -------------------------------------------------------------------------- models and closures
 @dataclass
 class ToolProfile:
@@ -414,16 +720,52 @@ class ToolProfile:
                       if nm[0] in CANONICAL_ORDER else len(CANONICAL_ORDER))
 
     def modelled(self) -> list:
-        return [n for n, _ in self.ordered() if n in MODELLED and _probability(_) > 0]
+        return [n for n, _ in self.ordered() if n in MODELLED and n in ENABLED and _probability(_) > 0]
 
     def skipped(self) -> list:
-        return [n for n, _ in self.ordered() if n not in MODELLED]
+        return [n for n, _ in self.ordered() if n not in MODELLED or n not in ENABLED]
 
-    def transducers(self):
-        """[(name, applies_to, SFT)] for the modelled modifiers, in application order."""
+    def sed_statements(self) -> list:
+        """The compiled statements behind the Sed entries of :meth:`transducers`, in order."""
+        for name, p in self.ordered():
+            if name == "Sed" and name in ENABLED and _probability(p) > 0:
+                return sed_statements(p.get("SedStatements"))
+        return []
+
+    def _token_stages(self, trs, tok, L0):
+        """The stages applied to a token: (name, T, active) in order. A Sed statement is inactive
+        when it cannot match at the start of the modifier on any content the token can have
+        then: the generator skips it, and the model leaves the content unchanged (it would
+        otherwise over-approximate it)."""
+        out, sts, k = [], self.sed_statements(), 0
+        L = L0
+        pre = None
+        for name, applies, T in trs:
+            st = None
+            if name == "Sed":
+                st, k = sts[k], k + 1
+            if tok.type not in applies:
+                continue
+            if name == "Sed":
+                if pre is None:
+                    pre = sfa.reduce(L)
+                _, nec = sed_match_bounds(st)
+                if sfa.intersect(pre, nec).is_empty():
+                    out.append((name, T, False))
+                    continue
+            else:
+                L = sfa.image(L, T)
+            out.append((name, T, True))
+        return out
+
+    def transducers(self, over: bool = False):
+        """[(name, applies_to, SFT)] for the modelled modifiers, in application order (Sed: one
+        entry per compiled statement). ``over``: Sed statements by their one-state
+        over-approximation (for whole-language analyses, whose counterexamples are re-checked
+        exactly)."""
         out = []
         for name, p in self.ordered():
-            if name not in MODELLED or _probability(p) <= 0:
+            if name not in MODELLED or name not in ENABLED or _probability(p) <= 0:
                 continue
             applies = set(p.get("AppliesTo", []))
             forced = _probability(p) >= 1
@@ -442,6 +784,18 @@ class ToolProfile:
                 if forced:
                     raise OutOfDomain("RandomCase with Probability 1 is not modelled")
                 out.append((name, applies, sft_random_case()))
+            elif name == "FilePathTransformer":
+                # one stage per enabled rewrite, in the generator's order
+                if _flag(p.get("PathTraversal")):
+                    out.append((name, applies, sft_path_prefix() if _flag(p.get("ValidFilePaths"))
+                                else sft_path_traversal(forced)))
+                if _flag(p.get("SubstituteSlashes")):
+                    out.append((name, applies, sft_substitute_slashes(forced)))
+                if _flag(p.get("ExtraSlashes")):
+                    out.append((name, applies, sft_extra_slashes(forced)))
+            elif name == "Sed":
+                for st in sed_statements(p.get("SedStatements")):
+                    out.append((name, applies, sft_sed_over(st) if over else sft_sed(st, forced)))
         return out
 
     def check_domain(self, command: str, tokens=None):
@@ -462,24 +816,28 @@ class ToolProfile:
                     raise OutOfDomain("CharacterInsertion would duplicate a token's value character "
                                       "(generator artefact)")
 
-    def token_closures(self, command: str):
+    def token_closures(self, command: str, over: bool = False):
         """(tokens, [SNFA per token]) -- each token's set of reachable contents."""
         tokens = tokenize(command, self.args)
         self.check_domain(command, tokens)
-        trs = self.transducers()
+        trs = self.transducers(over)
         langs = []
         for tok in tokens:
             L = sfa.literal(tok.content)
-            for _, applies, T in trs:
-                if tok.type in applies:
-                    L = sfa.image(L, T)
+            for name, T, active in self._token_stages(trs, tok, L):
+                if not active:
+                    continue
+                L = sfa.image(L, T)
+                if name == "Sed":
+                    L = sfa.reduce(L)
             langs.append(L)
         return tokens, langs
 
-    def closure(self, command: str) -> SNFA:
+    def closure(self, command: str, over: bool = False) -> SNFA:
         """tau(command): the command itself, or any output the generator can assemble from it
-        using the modelled modifiers."""
-        tokens, langs = self.token_closures(command)
+        using the modelled modifiers (``over``: with Sed's over-approximation, as in the
+        whole-language model)."""
+        tokens, langs = self.token_closures(command, over)
         parts = []
         for i, (tok, L) in enumerate(zip(tokens, langs)):
             parts.append(L)
@@ -502,9 +860,13 @@ class ToolProfile:
         trs = self.transducers()
         chains = []
         for tok in tokens:
-            Ts = [(n, T) for n, applies, T in trs if tok.type in applies]
-            langs = sfa.compose_images(sfa.literal(tok.content), [T for _, T in Ts])
-            chains.append((tok, Ts, langs))
+            stages = self._token_stages(trs, tok, sfa.literal(tok.content))
+            Ts = [(n_, T) for n_, T, active in stages if active]
+            langs = [sfa.literal(tok.content)]
+            for n_, T in Ts:
+                L = sfa.image(langs[-1], T)
+                langs.append(sfa.reduce(L) if n_ == "Sed" else L)
+            chains.append((tok, Ts, langs, [(n_, a) for n_, _, a in stages]))
         n = len(x)
         # ends[i][p] = positions q such that token i can output x[p:q]
         memo = {}
@@ -548,12 +910,18 @@ class ToolProfile:
         if spans is None:
             return None
         out = []
-        for (tok, Ts, langs), (p, q) in zip(chains, spans):
+        for (tok, Ts, langs, stages), (p, q) in zip(chains, spans):
             piece = x[p:q]
-            chain = sfa.chain_preimage(langs, [T for _, T in Ts], piece)
+            chain = _chain(langs, Ts, piece)
             if chain is None or chain[0] != tok.content:
                 return None
-            steps = [[name, chain[k], chain[k + 1]] for k, (name, _) in enumerate(Ts)]
+            steps, k = [], 0
+            for name, active in stages:       # an inactive Sed statement leaves the content
+                if active:
+                    steps.append([name, chain[k], chain[k + 1]])
+                    k += 1
+                else:
+                    steps.append([name, chain[k], chain[k]])
             out.append({"content": tok.content, "type": tok.type, "steps": steps, "output": piece})
         return {"tokens": out}
 
@@ -565,16 +933,42 @@ class ToolProfile:
     def closure_nfa(self, command: str):
         return sfa.to_rp_nfa(self.closure(command))
 
+    def replay_model(self) -> dict:
+        """The model as the independent replay reads it."""
+        return {"modifiers": [[n, p] for n, p in self.modifiers],
+                "arguments": [[list(a.aliases), a.value_count, a.redundant] for a in self.args],
+                "enabled": sorted(ENABLED)}
+
     def to_spec(self) -> dict:
         return {"name": self.name, "tool": self.tool, "profile": self.index,
-                "modifiers": [[n, p] for n, p in self.modifiers],
-                "arguments": [[list(a.aliases), a.value_count, a.redundant] for a in self.args],
-                "semantics": "argfuscator-exact-v1"}
+                **self.replay_model(),
+                "semantics": "argfuscator-exact-v2"}
 
     @staticmethod
     def from_spec(spec: dict) -> "ToolProfile":
         return ToolProfile(spec["tool"], spec["profile"], [tuple(m) for m in spec["modifiers"]],
                            [Arg(tuple(a[0]), a[1], a[2]) for a in spec.get("arguments", [])])
+
+
+def _chain(langs, Ts, x):
+    """[y0, ..., yn = x] with y0 in langs[0] and y_{k+1} in T_{k+1}(y_k). A Sed statement is
+    explained as leaving the content unchanged whenever it can: the generator applies only the
+    statements whose Find occurs at the start of the modifier, which the per-statement model
+    does not track, so this keeps traces of untouched statements faithful."""
+    chain = [x]
+    cur = x
+    for k in range(len(Ts) - 1, -1, -1):
+        name, T = Ts[k]
+        L = langs[k]
+        if name == "Sed" and L.accepts(cur) and sfa.image(sfa.literal(cur), T).accepts(cur):
+            y = cur
+        else:
+            y = sfa.preimage_witness(L, T, cur)
+        if y is None:
+            return None
+        chain.append(y)
+        cur = y
+    return list(reversed(chain))
 
 
 @dataclass(frozen=True)

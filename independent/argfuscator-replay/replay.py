@@ -9,10 +9,15 @@ into its part of the witness. This program accepts the witness only if
    types, and the tokenisation is faithful: printing the unmodified tokens gives back the command
    (up to runs of separators), so the generator did not re-spell it;
 2. each trace step is a modifier the model enables, for a token type the modifier applies to,
-   applied in the generator's order (CharacterInsertion, OptionCharSubstitution, QuoteInsertion,
-   RandomCase among the modelled ones), with nothing skipped out of order;
+   applied in the generator's order (CharacterInsertion, FilePathTransformer,
+   OptionCharSubstitution, QuoteInsertion, RandomCase, Sed among the modelled ones; Sed as one
+   step per compiled statement, FilePathTransformer as one per enabled rewrite), with nothing
+   skipped out of order;
 3. each step's output is one the modifier's ``GenerateOutput`` can produce from its input --
-   decided by a direct recursive reading of that code, not by an automaton;
+   decided by a direct recursive reading of that code, not by an automaton. For Sed this is a
+   simulation of its search-and-replace loop over UTF-16 code units, with the statements
+   filtered as the generator does at the start of the modifier, restricted to well-formed runs
+   (each replacement replaces an occurrence of its Find string; see ruleproof.argfuscator);
 4. the outputs, joined the way the GUI joins tokens, spell the witness exactly.
 
 It needs only the trace file (``{"command", "witness", "model": {"modifiers", "arguments"},
@@ -239,6 +244,186 @@ def can_case(before, after):
     return len(after) in reach
 
 
+# ----------------------------------------------------------------------------- FilePathTransformer
+# FilePathTransformer.ts, read directly: up to three String.replace calls with a global regular
+# expression and a callback. For a given input, the matches are fixed (Python's re finds the same
+# ones for these patterns); the possible outputs are the concatenations of the unmatched text and,
+# per match, one of the callback's outcomes -- written here as a regular expression.
+KEYWORDS = ["debug", "system32", "compile", "winsxs", "temp", "update"]
+KEYWORDS_NIX = ["/usr/bin", "/usr/sbin", "/etc", "/var", "/var/log", "/var/lib", "/tmp",
+                "/usr/libexec", "/usr/share", "/usr/local"]
+WINDOW = re.compile(r"([^\\/])([\\/])([^\\/])")
+SLASH_RUN = re.compile(r"(?<!:)(?:/+|\\+)")
+
+
+def flag(v):
+    return v is True or (isinstance(v, str) and v.strip().lower() == "true")
+
+
+def outcomes(before, pattern, choices):
+    """Regex for every output of before.replace(pattern /g, callback) given, per match m,
+    the regex of the callback's possible results choices(m)."""
+    out, last = [], 0
+    for m in pattern.finditer(before):
+        out.append(re.escape(before[last:m.start()]))
+        out.append("(?:" + choices(m) + ")")
+        last = m.end()
+    out.append(re.escape(before[last:]))
+    return "".join(out)
+
+
+def can_traverse(before, after, params):
+    p = prob(params)
+    if flag(params.get("ValidFilePaths")):
+        if not before.startswith("/"):
+            return after == before
+        return any(after == x + "/.." * x.count("/") + before for x in KEYWORDS_NIX)
+
+    def choices(m):
+        a, b, c = (re.escape(x) for x in m.groups())
+        opts = "|".join(re.escape(k + m.group(2) + ".." + m.group(2)) for k in KEYWORDS)
+        opts += "|" + re.escape("." + m.group(2))
+        replaced = a + b + "(?:" + opts + ")+" + c
+        return replaced if p >= 1 else replaced + "|" + re.escape(m.group(0))
+    return re.fullmatch(outcomes(before, WINDOW, choices), after, re.S) is not None
+
+
+def can_substitute(before, after, params):
+    p = prob(params)
+
+    def choices(m):
+        same = re.escape(m.group(0))
+        if m.start() == 0:
+            return same
+        swapped = re.escape(("/" if m.group(0)[0] == "\\" else "\\") * len(m.group(0)))
+        return swapped if p >= 1 else same + "|" + swapped
+    return re.fullmatch(outcomes(before, SLASH_RUN, choices), after, re.S) is not None
+
+
+def can_extra(before, after, params):
+    p = prob(params)
+    if p < 1 and after == before:                # the token-level CoinFlip
+        return True
+
+    def choices(m):
+        a, b, c = (re.escape(x) for x in m.groups())
+        more = a + b + b + "+" + c
+        return more if p >= 1 else more + "|" + re.escape(m.group(0))
+    return re.fullmatch(outcomes(before, WINDOW, choices), after, re.S) is not None
+
+
+def fpt_steps(params):
+    out = []
+    if flag(params.get("PathTraversal")):
+        out.append(can_traverse)
+    if flag(params.get("SubstituteSlashes")):
+        out.append(can_substitute)
+    if flag(params.get("ExtraSlashes")):
+        out.append(can_extra)
+    return out
+
+
+# ----------------------------------------------------------------------------- Sed
+# Sed.ts / Types/Sed.ts, read directly: statements compiled from the 'SedStatements' text; per
+# token, the statements whose Find occurs at the start of the modifier are applied in order to
+# the evolving content. Strings are handled as UTF-16 code units, as in JavaScript.
+_SED = re.compile(r"\As/((?:[^/\\]|\\(?:\\|/))+?)/((?:[^/\\]|\\(?:\\|/))*?)/([ig])?\Z")
+
+
+def sed_compile(text):
+    out = []
+    for line in str(text or "").split("\n"):
+        m = _SED.match(line) if line else None
+        if m is None:
+            continue
+        un = lambda t: re.sub(r"\\(\\|/)", r"\1", t)
+        out.append((un(m.group(1)), un(m.group(2)).split("|"), bool(m.group(3) and "i" in m.group(3))))
+    return out
+
+
+def units(s):
+    b = s.encode("utf-16-le", "surrogatepass")
+    return tuple(int.from_bytes(b[i:i + 2], "little") for i in range(0, len(b), 2))
+
+
+def upper_units(us):
+    """toUpperCase on a code-unit string (code point by code point)."""
+    out = []
+    s = bytes(b for u in us for b in u.to_bytes(2, "little")).decode("utf-16-le", "surrogatepass")
+    for ch in s:
+        out.extend(units(js_upper(ch) if ord(ch) <= 0xFFFF else ch.upper()))
+    return tuple(out)
+
+
+def index_of(s, f, start=0):
+    if start > len(s):
+        return -1
+    for i in range(start, len(s) - len(f) + 1):
+        if s[i:i + len(f)] == f:
+            return i
+    return -1
+
+
+def string_index(s, f, ci):
+    return index_of(upper_units(s), upper_units(f)) if ci else index_of(s, f)
+
+
+def well_formed(s, i, f, ci):
+    """The replacement at i replaces an occurrence of Find (per character, case-insensitively
+    for a case-insensitive statement)."""
+    w = s[i:i + len(f)]
+    if len(w) < len(f):
+        return False
+    if not ci:
+        return w == f
+    return all(upper_units((a,)) == upper_units((b,)) for a, b in zip(w, f))
+
+
+def can_sed_statement(before, after, find, reps, ci, p):
+    s0, goal, f = units(before), units(after), units(find)
+    forced = p >= 1
+    todo = [(s0, string_index(s0, f, ci), True)]
+    seen = set()
+    while todo:
+        s, i, first = todo.pop()
+        if (s, i, first) in seen:
+            continue
+        seen.add((s, i, first))
+        if i < 0:
+            if s == goal:
+                return True
+            continue
+        for r in set(reps):
+            ru = units(r)
+            # replaced (a run is kept only if it is well-formed); content before the next
+            # search position is final
+            # (indexOf finds exact occurrences; only the first, upper-cased search can land
+            # elsewhere)
+            if not (first and ci) or well_formed(s, i, f, ci):
+                s2 = s[:i] + ru + s[i + len(f):]
+                if s2[:i + len(ru)] == goal[:i + len(ru)]:
+                    todo.append((s2, index_of(s2, f, i + len(ru) + 1), False))
+            if not forced and s[:i + 1] == goal[:i + 1]:
+                todo.append((s, index_of(s, f, i + len(ru) + 1), False))
+    return False
+
+
+def can_sed(steps, params):
+    """steps: [(before, after)] for the compiled statements, in order."""
+    stmts = sed_compile(params.get("SedStatements"))
+    if len(steps) != len(stmts):
+        return False
+    start = steps[0][0] if steps else None
+    p = prob(params)
+    for (find, reps, ci), (before, after) in zip(stmts, steps):
+        if string_index(units(start), units(find), ci) < 0:
+            if after != before:                 # not among the matches at the start
+                return False
+        elif not can_sed_statement(before, after, find, reps, ci, p):
+            return False
+    return True
+
+
 def step_ok(name, params, before, after):
     if name == "CharacterInsertion":
         return can_insert(before, after, params)
@@ -302,19 +487,36 @@ def check(doc):
         return False, "tokenisation or typing differs"
     if any(0xD800 <= ord(c) <= 0xDFFF or ord(c) > 0xFFFF for c in cmd):
         return False, "outside the BMP domain"
-    expected_steps = [n for n in ORDER if n in mods and n in
-                      ("CharacterInsertion", "OptionCharSubstitution", "QuoteInsertion", "RandomCase")
-                      and prob(mods[n]) > 0]
+    enabled = doc["model"].get("enabled", ["CharacterInsertion", "OptionCharSubstitution",
+                                           "QuoteInsertion", "RandomCase"])
+    expected_steps = [n for n in ORDER if n in mods and n in enabled and prob(mods[n]) > 0]
     pieces = []
     for t, typ in zip(tt, types):
-        applicable = [n for n in expected_steps if typ in mods[n].get("AppliesTo", [])]
+        applicable = []
+        for n in expected_steps:
+            if typ in mods[n].get("AppliesTo", []):
+                k = (len(sed_compile(mods[n].get("SedStatements"))) if n == "Sed" else
+                     len(fpt_steps(mods[n])) if n == "FilePathTransformer" else 1)
+                applicable += [n] * k           # Sed: one step per compiled statement;
+                                                # FilePathTransformer: one per enabled rewrite
         if [s[0] for s in t["steps"]] != applicable:
             return False, f"token {t['content']!r}: steps {[s[0] for s in t['steps']]} != {applicable}"
         cur = t["content"]
+        sed = []
+        fpt = fpt_steps(mods["FilePathTransformer"]) if "FilePathTransformer" in mods else []
         for name, before, after in t["steps"]:
-            if before != cur or not step_ok(name, mods[name], before, after):
+            if before != cur:
+                return False, f"token {t['content']!r}: broken chain at {name}"
+            if name == "Sed":
+                sed.append((before, after))
+            elif name == "FilePathTransformer":
+                if not fpt.pop(0)(before, after, mods[name]):
+                    return False, f"token {t['content']!r}: {name} cannot produce {after!r} from {before!r}"
+            elif not step_ok(name, mods[name], before, after):
                 return False, f"token {t['content']!r}: {name} cannot produce {after!r} from {before!r}"
             cur = after
+        if sed and not can_sed(sed, mods["Sed"]):
+            return False, f"token {t['content']!r}: Sed cannot produce {cur!r} from {sed[0][0]!r}"
         if cur != t["output"]:
             return False, "trace output mismatch"
         pieces.append(cur)

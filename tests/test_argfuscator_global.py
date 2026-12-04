@@ -179,3 +179,39 @@ def test_exact_type_languages_match_typing():
                 if k2 != k:
                     assert not ag.content_language(k2, prev.endswith(":"), False, False,
                                                    "command").accepts(tok), (prev, tok, k, k2)
+
+
+SED_MODS = MODS + [
+    ("Sed", {"AppliesTo": ["argument", "value"], "Probability": "0.5",
+             "SedStatements": "s/a/ᵃ/i\ns/b/ᵇ|\U0001d41b/i\ns/\\//／/\ns/-a/-xyz/i"}),
+]
+
+
+@pytest.fixture(scope="module")
+def sed_model():
+    p = af.ToolProfile("t", 0, SED_MODS, ARGS)
+    return p, ag.GlobalModel(p)
+
+
+@pytest.mark.parametrize("seed", range(8))
+def test_image_contains_exact_closure_with_sed(sed_model, seed):
+    """With Sed (one-character, astral and multi-character statements) the whole-language
+    relation still contains every per-command output."""
+    p, G = sed_model
+    for c in commands(300 + seed, 12):
+        try:
+            clo = p.closure(c)
+        except af.OutOfDomain:
+            continue
+        if not af.tokenize(c, p.args):
+            continue
+        img = G.image(sfa.literal(c))
+        ok, w = sfa.subset(clo, sfa.union(img, sfa.literal(c)))
+        assert ok is True, (c, w)
+
+
+def test_sed_outputs_survive_erasure(sed_model):
+    p, G = sed_model
+    img = G.image(sfa.literal("t -a b"))
+    for x in ("t -ᵃ b", "t -xyz b", "t -a \U0001d41b", "t -ᵃ ᵇ"):
+        assert img.accepts(x), x
