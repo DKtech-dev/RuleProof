@@ -52,6 +52,7 @@ from dataclasses import dataclass, field as dfield
 from typing import Optional
 
 from . import logic, matcher, product
+from .argfuscator import OutOfDomain
 from .solver import atom_nfa, Budget
 from .sigma import Atom
 from .regex import Unsupported
@@ -261,6 +262,8 @@ def robustness(rule, event, profile: Profile, *, target_field=DEFAULT_TARGET,
         tau = profile.closure_nfa(command)
     except Unsupported as e:
         return out(verdict=UNDETERMINED, reason=f"obfuscation closure too large: {e}")
+    except OutOfDomain as e:
+        return out(verdict=UNDETERMINED, reason=f"outside the exact model's domain: {e}")
 
     try:
         terms = _dnf_terms(logic.nnf(logic.Not(phi)))
