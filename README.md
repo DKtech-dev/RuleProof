@@ -320,6 +320,20 @@ recorded outputs of the published run are attached to the release. Earlier exper
 | [Competitive analysis](docs/competitive-analysis.md) · [references](docs/references.md) | Related tools and research |
 | [Release scope](docs/release.md) · [changelog](CHANGELOG.md) · [audit records](docs/history/) | What is stable, what changed, what was found and fixed |
 
+## Research preview: obfuscation-robustness
+
+> On an isolated research branch, not part of the current journal submission and changing none of
+> its claims. It builds on the engine above.
+
+A new analysis decides whether a detection rule can be **evaded by command-line obfuscation**: given
+a rule, a command it matches, and a declared obfuscation model, it proves the rule robust over the
+entire (infinite) obfuscation closure, or returns a concrete evasion the independent matcher
+confirms. Per-tool obfuscations are gated by ArgFuscator's binary-validated models, so each
+reported evasion rests on published validation. See
+[concepts](docs/concepts/obfuscation-robustness.md), [evaluation](docs/robustness-evaluation.md)
+and [`experiments/robustness/`](experiments/robustness/). It also proves a gap in SigmaHQ's own
+`windash` countermeasure.
+
 ## Citing
 
 If you use RuleProof in research, please cite it using [CITATION.cff](CITATION.cff).

@@ -126,7 +126,7 @@ def main():
     os.makedirs(args.out, exist_ok=True)
     with open(os.path.join(args.out, "robustness_corpus.jsonl"), "w") as fh:
         for r in recs:
-            fh.write(json.dumps(r) + "\n")
+            fh.write(json.dumps(r, default=str) + "\n")
     summary = summarize(recs)
     summary["elapsed_s"] = round(time.time() - t0, 1)
     summary["rules_seen"] = n

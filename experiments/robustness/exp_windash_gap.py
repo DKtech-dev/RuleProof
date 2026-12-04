@@ -66,7 +66,6 @@ def main():
                 return P[k]
 
     quote_p = ob.Profile("quote", (ob.quote_insertion(),))
-    lead_p = ob.Profile("lead", (ob.option_char_substitution(WINDASH + NON_WINDASH_LEADS),))
 
     total = modeled = ev_quote = ev_leadgap = both = 0
     recs = []
@@ -90,13 +89,22 @@ def main():
             continue
         exe, (_prof, imported, _) = g[0]
         modeled += 1
-        rq = rb.robustness(r, res.witness, quote_p, budget=Budget(deadline=time.monotonic() + 4))
-        q = rq.verdict == "EVADABLE"
+        # inner-quote evasion counts only when ArgFuscator validates QuoteInsertion for this tool
+        q = False
+        if "QuoteInsertion" in imported:
+            rq = rb.robustness(r, res.witness, quote_p, budget=Budget(deadline=time.monotonic() + 4))
+            q = rq.verdict == "EVADABLE"
         l = False
         lw = None
-        if "OptionCharSubstitution" in imported:
-            rl = rb.robustness(r, res.witness, lead_p, budget=Budget(deadline=time.monotonic() + 4))
-            if rl.verdict == "EVADABLE" and any(ch in (rl.witness or "") for ch in NON_WINDASH_LEADS):
+        # Use the tool's OWN ArgFuscator-validated option-lead set, not a hardcoded one, so a
+        # lead-gap evasion is genuinely backed by ArgFuscator for this executable.
+        optcls = next((c for c in _prof.classes if c.name == "option_char_substitution"), None)
+        tool_leads = dict(optcls.params).get("leads", "") if optcls else ""
+        gap_leads = [ch for ch in tool_leads if ch not in WINDASH]
+        if optcls and gap_leads:
+            lead_only = ob.Profile("lead", (optcls,))
+            rl = rb.robustness(r, res.witness, lead_only, budget=Budget(deadline=time.monotonic() + 4))
+            if rl.verdict == "EVADABLE" and any(ch in (rl.witness or "") for ch in gap_leads):
                 l, lw = True, rl.witness
         ev_quote += q
         ev_leadgap += l

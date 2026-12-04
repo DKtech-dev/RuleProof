@@ -2,9 +2,9 @@
  "summary": {
   "windash_rules": 81,
   "windash_rules_modeled_tool": 39,
-  "evadable_by_inner_quote": 12,
-  "evadable_by_option_lead_outside_windash": 10,
-  "evadable_by_both": 10,
+  "evadable_by_inner_quote": 10,
+  "evadable_by_option_lead_outside_windash": 3,
+  "evadable_by_both": 3,
   "windash_set": [
    "0x2d",
    "0x2f",
@@ -23,58 +23,46 @@
  },
  "records": [
   {
-   "rule": "proc_creation_win_cmdkey_adding_generic_creds.yml",
-   "exe": "cmdkey.exe",
-   "quote_evasion": " -g -p -\"u",
-   "lead_gap_evasion": " -g -p \u2212u"
-  },
-  {
    "rule": "proc_creation_win_findstr_download.yml",
    "exe": "findstr.exe",
    "quote_evasion": " -l -v findst\"r\\\\",
-   "lead_gap_evasion": " -l \u2212v findstr\\\\"
+   "lead_gap_evasion": " -l \u2010v findstr\\\\"
   },
   {
    "rule": "proc_creation_win_findstr_subfolder_search.yml",
    "exe": "findstr.exe",
    "quote_evasion": " -i -s findst\"r",
-   "lead_gap_evasion": " -i \u2212s findstr"
-  },
-  {
-   "rule": "proc_creation_win_msiexec_dll.yml",
-   "exe": "msiexec.exe",
-   "quote_evasion": " -z .dl\"l",
-   "lead_gap_evasion": null
+   "lead_gap_evasion": " -i \u2010s findstr"
   },
   {
    "rule": "proc_creation_win_powershell_applocker_policy_discovery_via_get_applockerpolicy.yml",
    "exe": "powershell.exe",
    "quote_evasion": "get-applockerpolicy -lda\"p ",
-   "lead_gap_evasion": "get-applockerpolicy \u2212ldap "
+   "lead_gap_evasion": null
   },
   {
    "rule": "proc_creation_win_reg_service_imagepath_change.yml",
    "exe": "reg.exe",
    "quote_evasion": " imagepath -d ad\"d system\\currentcontrolset\\services\\",
-   "lead_gap_evasion": " imagepath \u2212d add system\\currentcontrolset\\services\\"
+   "lead_gap_evasion": " imagepath \ufe63d add system\\currentcontrolset\\services\\"
   },
   {
    "rule": "proc_creation_win_regedit_export_critical_keys.yml",
    "exe": "regedit.exe",
    "quote_evasion": "hklm -\"e \\sam",
-   "lead_gap_evasion": "hklm \u2212e \\sam"
+   "lead_gap_evasion": null
   },
   {
    "rule": "proc_creation_win_renamed_schtasks_execution.yml",
    "exe": "schtasks.exe",
    "quote_evasion": " -ru -en\"d ",
-   "lead_gap_evasion": " -ru \u2212end "
+   "lead_gap_evasion": null
   },
   {
    "rule": "proc_creation_win_schtasks_curl_and_powershell_combo.yml",
    "exe": "schtasks.exe",
    "quote_evasion": "curl -creat\"e httpowershell-o",
-   "lead_gap_evasion": "curl \u2212create httpowershell-o"
+   "lead_gap_evasion": null
   },
   {
    "rule": "proc_creation_win_schtasks_env_folder.yml",
@@ -86,13 +74,13 @@
    "rule": "proc_creation_win_schtasks_system_process.yml",
    "exe": "schtasks.exe",
    "quote_evasion": " lsm -creat\"e ",
-   "lead_gap_evasion": " lsm \u2212create "
+   "lead_gap_evasion": null
   },
   {
    "rule": "proc_creation_win_susp_etw_trace_evasion.yml",
    "exe": "powershell.exe",
    "quote_evasion": " cl -trac\"e",
-   "lead_gap_evasion": " cl \u2212trace"
+   "lead_gap_evasion": null
   }
  ]
 }
