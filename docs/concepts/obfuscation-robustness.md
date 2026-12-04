@@ -1,5 +1,10 @@
 # Obfuscation-robustness of detection rules
 
+> **Superseded figures.** The numbers and witnesses in this document come from an obfuscation
+> model that did not match ArgFuscator's generator: 220 of its 229 reported witnesses are not
+> generator outputs. See [the correction record](../robustness-correction.md) for the audit and the
+> corrected figures; this document is kept unchanged below for the record.
+
 > Status: research extension, developed on an isolated branch. It is **not** part of the
 > Computers & Security submission (COSE-D-26-07858) and changes none of the submitted claims,
 > code paths, results or manuscript. It builds on the submitted engine.

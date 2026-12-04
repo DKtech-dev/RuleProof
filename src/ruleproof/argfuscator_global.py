@@ -530,6 +530,18 @@ def erase_sft() -> SFT:
 class GlobalModel:
     """tau for one ArgFuscator tool profile, on whole languages of command lines."""
 
+    _CACHE = {}
+
+    @classmethod
+    def of(cls, profile, tool=None):
+        """Shared instance per (profile object, tool): building the transducers is the costly
+        part and they do not depend on the language analysed."""
+        key = (id(profile), tool)
+        hit = cls._CACHE.get(key)
+        if hit is None or hit[0] is not profile:
+            hit = cls._CACHE[key] = (profile, cls(profile, tool))
+        return hit[1]
+
     def __init__(self, profile: "af.ToolProfile", tool: str = None):
         self.profile = profile
         self.tool = tool
@@ -543,11 +555,13 @@ class GlobalModel:
         """Correctly tokenised and typed markings of the commands in L (within the domain)."""
         return sfa.intersect(sfa.image(sfa.intersect(L, sfa.any_string(BMP)), self.tok), self.typeok)
 
-    def chain(self, L: SNFA) -> list:
-        """[marked, after each modifier ..., erased]."""
+    def chain(self, L: SNFA, multi_flip: str = "over") -> list:
+        """[marked, after each modifier ..., erased]. With ``multi_flip="over"`` the case flips
+        that output several characters are over-approximated by one shared gadget (smaller
+        automata; a counterexample may then have no original); "exact" keeps them exact."""
         langs = [self.marked(L)]
         for _, D in self.stages:
-            langs.append(sfa.image(langs[-1], D, multi_flip="over"))
+            langs.append(sfa.image(langs[-1], D, multi_flip=multi_flip))
         langs.append(sfa.image(langs[-1], self.erase))
         return langs
 
