@@ -14,6 +14,9 @@ re-checks every such witness against the *exact* per-command closure of ArgFusca
 Usage:
     python audit_old_witnesses.py --pairs data/sound_attack_pairs.json \
         --models $EXT/argfuscator/models --out data/old_witness_audit.json
+
+Only the summary is written to ``--out`` (and committed); the per-pair records, which contain
+AMIDES command lines, go to ``<out>.records.json`` and are not redistributed.
 """
 from __future__ import annotations
 
@@ -69,7 +72,10 @@ def main(argv=None):
          "rules_only_not_generated": sum(v == {"not_generated"} for v in rules.values()),
          "not_generated_by_declared_classes": dict(by_class)}
     with open(a.out, "w", encoding="utf-8") as fh:
-        json.dump({"summary": s, "records": out}, fh, indent=1, ensure_ascii=False)
+        json.dump({"summary": s}, fh, indent=1, ensure_ascii=False)
+    with open(a.out[:-5] + ".records.json" if a.out.endswith(".json") else a.out + ".records",
+              "w", encoding="utf-8") as fh:
+        json.dump(out, fh, indent=1, ensure_ascii=False)
     print(json.dumps(s, indent=2))
 
 

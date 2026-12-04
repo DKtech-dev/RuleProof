@@ -8,3 +8,7 @@ dist/
 release/
 site/_site/
 site/node_modules/
+# research extension: per-record outputs containing third-party corpus data are not redistributed
+experiments/robustness/data/*.records.json
+experiments/robustness/data/*_records.jsonl
+experiments/robustness/data/recall_records.json
