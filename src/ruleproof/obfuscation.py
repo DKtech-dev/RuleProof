@@ -159,6 +159,7 @@ class ObfClass:
     provenance: str
     kinds: frozenset            # token kinds this class may act on
     build: Callable
+    params: tuple = ()          # (key, value) pairs that reconstruct this class; see to_spec
 
 
 def _per_char_builder(name, assumption, provenance, kinds, between, within):
@@ -207,7 +208,7 @@ _IGNORED_REPRESENTATIVES = CharSet([
 
 def char_insertion(ignored: Optional[CharSet] = None) -> ObfClass:
     ins = ignored if ignored is not None else _IGNORED_REPRESENTATIVES
-    return _per_char_builder(
+    cls = _per_char_builder(
         "char_insertion",
         "the invoked program discards the inserted code points while parsing its arguments, "
         "so the executed action is unchanged; the inserted code points remain in the command "
@@ -218,6 +219,11 @@ def char_insertion(ignored: Optional[CharSet] = None) -> ObfClass:
         between=lambda: _star(("set", ins)),
         within=lambda ch: _lit(ch),
     )
+    return _with_params(cls, (("ignored_intervals", tuple(ins.iv)),))
+
+
+def _with_params(cls: ObfClass, params):
+    return ObfClass(cls.name, cls.assumption, cls.provenance, cls.kinds, cls.build, tuple(params))
 
 
 # -- quote insertion: quotation marks the argument parser strips ------------------------------
@@ -285,6 +291,7 @@ def option_char_substitution(leads: str = "-/–—−") -> ObfClass:
         "ArgFuscator OptionCharSubstitution modifier (per-executable, binary-validated).",
         frozenset({"argument"}),
         build,
+        (("leads", leads),),
     )
 
 
@@ -330,6 +337,33 @@ class Profile:
     name: str
     classes: tuple
 
+    def to_spec(self) -> dict:
+        """A JSON-serialisable description that reconstructs this profile (for certificates)."""
+        return {"name": self.name,
+                "classes": [{"name": c.name, "params": {k: v for k, v in c.params}}
+                            for c in self.classes]}
+
+    @staticmethod
+    def from_spec(spec: dict) -> "Profile":
+        classes = []
+        for c in spec["classes"]:
+            name, params = c["name"], c.get("params", {})
+            if name == "char_insertion":
+                iv = params.get("ignored_intervals")
+                cs = CharSet([tuple(x) for x in iv]) if iv else None
+                classes.append(char_insertion(cs))
+            elif name == "quote_insertion":
+                classes.append(quote_insertion())
+            elif name == "random_case":
+                classes.append(random_case())
+            elif name == "option_char_substitution":
+                classes.append(option_char_substitution(params.get("leads", "-/–—−")))
+            elif name == "exe_drop":
+                classes.append(exe_drop())
+            else:
+                raise ValueError(f"unknown obfuscation class {name!r}")
+        return Profile(spec["name"], tuple(classes))
+
     def closure_nfa(self, command: str) -> NFA:
         """NFA for tau(command): all classes in this profile applied together.
 
@@ -354,18 +388,24 @@ def _composed_ast(command: str, classes):
         # dedupe trivially identical alternatives
         return alts[0] if len(alts) == 1 else ("alt", alts)
 
+    def _ignored_of(c):
+        iv = dict(c.params).get("ignored_intervals")
+        return CharSet([tuple(x) for x in iv]) if iv else _IGNORED_REPRESENTATIVES
+
     def between_nodes(kind):
         outs = []
         for c in classes:
             if kind in c.kinds and c.name == "char_insertion":
-                outs.append(_star(("set", _IGNORED_REPRESENTATIVES)))
+                outs.append(_star(("set", _ignored_of(c))))
             if kind in c.kinds and c.name == "quote_insertion":
                 outs.append(_opt(_lit('"')))
         return outs
 
     has_optsub = any(c.name == "option_char_substitution" for c in classes)
     has_exedrop = any(c.name == "exe_drop" for c in classes)
-    opt_leads = CharSet.of("-/–—−")
+    _optcls = next((c for c in classes if c.name == "option_char_substitution"), None)
+    opt_leads = CharSet.of(dict(_optcls.params).get("leads", "-/–—−")) if _optcls \
+        else CharSet.of("-/–—−")
 
     nodes = []
     i, n = 0, len(command)

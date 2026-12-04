@@ -46,6 +46,8 @@ verified (RuleProof executes no binaries).
 """
 from __future__ import annotations
 
+import hashlib
+import json
 from dataclasses import dataclass, field as dfield
 from typing import Optional
 
@@ -247,7 +249,7 @@ def robustness(rule, event, profile: Profile, *, target_field=DEFAULT_TARGET,
         # the command line, so no command-line obfuscation can evade it. (Such a rule may still
         # be evadable by other means -- e.g. renaming the image -- which is outside this field.)
         return out(verdict=ROBUST, terms_checked=0,
-                   cert={"kind": "no_target_dependence", "target": target_field})
+                   cert=_certificate("no_target_dependence", rule, event, profile, target_field, None))
 
     # Beyond this point phi genuinely depends on the target field, so we need a string to obfuscate.
     command = event.get(target_field)
@@ -265,6 +267,7 @@ def robustness(rule, event, profile: Profile, *, target_field=DEFAULT_TARGET,
     except _Abstain as e:
         return out(verdict=UNDETERMINED, reason=e.reason)
 
+    phi_spec = _serialize_formula(phi)
     checked = 0
     cert_terms = []
     for term in terms:
@@ -298,12 +301,128 @@ def robustness(rule, event, profile: Profile, *, target_field=DEFAULT_TARGET,
                        reason="candidate evasion not confirmed by the independent matcher")
         cert_terms.append(_term_cert(term))
 
-    return out(verdict=ROBUST, terms_checked=checked,
-               cert={"kind": "emptiness", "target": target_field, "command": command,
-                     "profile": profile.name, "classes": [c.name for c in profile.classes],
-                     "terms": cert_terms})
+    cert = _certificate("emptiness", rule, event, profile, target_field, cert_terms)
+    cert["command"] = command
+    cert["phi"] = phi_spec
+    return out(verdict=ROBUST, terms_checked=checked, cert=cert)
+
+
+def _serialize_formula(f):
+    """Serialise a projected formula over target-field atoms into JSON-safe structure.
+
+    Atoms are given as specs an independent checker can turn into automata without RuleProof:
+    'str' -> {parts, cased}; 'regex' -> {pattern, ci, dotall}. Only the regular string/regex
+    kinds reach here (the projection abstains otherwise), so this never loses information.
+    """
+    k = f[0]
+    if k in ("true", "false"):
+        return {"op": k}
+    if k == "atom":
+        return {"op": "atom", "atom": _serialize_atom(f[1])}
+    if k == "not":
+        return {"op": "not", "x": _serialize_formula(f[1])}
+    if k in ("and", "or"):
+        return {"op": k, "xs": [_serialize_formula(x) for x in f[1]]}
+    raise _Abstain(f"cannot serialise formula node {k!r}")
+
+
+def _serialize_atom(a: Atom):
+    if a.kind == "str":
+        parts, cased = a.payload
+        out_parts = []
+        for p in parts:
+            if p[0] == "cls":
+                out_parts.append(["cls", [list(iv) for iv in p[1].iv]])
+            elif p[0] == "c":
+                out_parts.append(["c", p[1]])
+            else:
+                out_parts.append([p[0]])
+        return {"kind": "str", "parts": out_parts, "cased": cased, "text": a.text}
+    if a.kind == "regex":
+        pat, ci, dotall = a.payload
+        return {"kind": "regex", "pattern": pat, "ci": ci, "dotall": dotall, "text": a.text}
+    raise _Abstain(f"cannot serialise atom kind {a.kind!r}")
 
 
 def _term_cert(term):
     return [{"field": a.field, "kind": a.kind, "text": a.text, "polarity": pol}
             for a, pol in term.values()]
+
+
+def rule_digest(doc) -> str:
+    """SHA-256 of the rule document in a canonical JSON form; binds a certificate to the rule."""
+    return hashlib.sha256(
+        json.dumps(doc, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+
+
+def analyse_file(rule_path, event, class_names, *, target_field=DEFAULT_TARGET):
+    """Convenience wrapper: compile a rule file and decide robustness for one event."""
+    from .sigma import load_rules
+    from .obfuscation import profile as make_profile
+    rules = load_rules(rule_path)
+    if not rules:
+        raise ValueError(f"no rule in {rule_path}")
+    return robustness(rules[0], event, make_profile("+".join(class_names), class_names),
+                      target_field=target_field)
+
+
+def main(argv=None):
+    import argparse
+    from .obfuscation import BUILTIN
+    ap = argparse.ArgumentParser(
+        prog="python -m ruleproof.robustness",
+        description="Decide whether a detection rule can be evaded by command-line obfuscation.")
+    ap.add_argument("rule", help="path to a Sigma rule file")
+    g = ap.add_mutually_exclusive_group(required=True)
+    g.add_argument("--command", help="value of the target field (the matched command line)")
+    g.add_argument("--event", help="path to a JSON event the rule matches")
+    ap.add_argument("--field", default=DEFAULT_TARGET, help="target string field (default CommandLine)")
+    ap.add_argument("--classes", default="char_insertion,quote_insertion,option_char_substitution",
+                    help=f"comma-separated obfuscation classes from: {','.join(BUILTIN)}")
+    ap.add_argument("--cert", help="write the robustness certificate here (ROBUST verdicts)")
+    a = ap.parse_args(argv)
+
+    event = {a.field: a.command} if a.command is not None else json.load(open(a.event, encoding="utf-8"))
+    classes = [c.strip() for c in a.classes.split(",") if c.strip()]
+    res = analyse_file(a.rule, event, classes, target_field=a.field)
+    print(f"verdict: {res.verdict}")
+    if res.witness is not None:
+        print(f"evasion: {res.witness!r}")
+        if res.dropped:
+            print(f"defeats: {res.dropped}")
+    if res.reason:
+        print(f"reason:  {res.reason}")
+    if res.assumption:
+        print(f"assumes: {res.assumption}")
+    if res.verdict == ROBUST and a.cert:
+        json.dump(res.cert, open(a.cert, "w"), indent=1)
+        print(f"certificate written to {a.cert}")
+    return 0 if res.verdict in (ROBUST, EVADABLE) else 2
+
+
+def _certificate(kind, rule, event, profile, target_field, terms):
+    """A self-describing, re-checkable robustness certificate.
+
+    It carries everything an independent checker needs to re-derive the claim from scratch:
+    the rule document and its digest, the concrete event (whose non-target fields fix the
+    projection and whose target field is the command obfuscated), the target field, and the
+    declared obfuscation profile. The independent checker (``independent/robustness-checker``)
+    re-derives the projected condition, its DNF, the obfuscation closure and the atom automata
+    with its own code and re-verifies emptiness; it does not trust ``terms``, which are included
+    only as a human-readable witness of what was checked.
+    """
+    return {
+        "schema": "ruleproof-robustness-cert-v1",
+        "kind": kind,
+        "claim": "ROBUST",
+        "target_field": target_field,
+        "rule_sha256": rule_digest(rule.doc),
+        "rule_doc": rule.doc,
+        "event": {k: v for k, v in event.items() if not k.startswith("_")},
+        "profile": profile.to_spec(),
+        "assumption": "; ".join(sorted({c.assumption for c in profile.classes})),
+        "checked_terms": terms,
+    }
+if __name__ == "__main__":
+    raise SystemExit(main())
