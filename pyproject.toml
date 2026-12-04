@@ -58,7 +58,7 @@ ruleproof = "ruleproof.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-ruleproof = ["profiles/*.yml"]
+ruleproof = ["profiles/*.yml", "data/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
