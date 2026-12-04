@@ -1,5 +1,5 @@
 {
- "note": "Illustrative sound evasions (AMIDES real attack commands, ArgFuscator-validated classes). Full outputs regenerate from pinned sources via the scripts.",
+ "note": "Illustrative sound evasions: real AMIDES attack commands, obfuscated only under classes ArgFuscator validated for that executable (every witness independently confirmed to lie in the tool's validated closure). Full outputs regenerate from pinned sources.",
  "examples": [
   {
    "rule": "proc_creation_win_at_interactive_execution.yml",
@@ -56,7 +56,7 @@
     "RandomCase"
    ],
    "attack_command": "cmdkey /list Server01",
-   "evasion_witness": "cmdkey \u2212list server01",
+   "evasion_witness": "cmdkey -alist server01",
    "defeats": "CommandLine|contains|windash: ' -l'"
   },
   {
@@ -118,7 +118,7 @@
     "RandomCase"
    ],
    "attack_command": "findstr /S /I cpassword \\\\ComputerName\\sysvol\\ComputerName\\policies\\*.xml",
-   "evasion_witness": "findstr \u2212s -i cpassword \\\\computername\\sysvol\\computername\\policies\\*.xml",
+   "evasion_witness": "findstr \u2010s -i cpassword \\\\computername\\sysvol\\computername\\policies\\*.xml",
    "defeats": "CommandLine|contains|windash: ' -s '"
   },
   {

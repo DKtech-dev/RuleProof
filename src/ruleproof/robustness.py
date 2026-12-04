@@ -349,10 +349,24 @@ def _term_cert(term):
             for a, pol in term.values()]
 
 
+def _json_safe(obj):
+    """Recursively convert YAML scalars that JSON cannot encode (dates, datetimes) to strings,
+    so a certificate -- which embeds the rule document -- always serialises."""
+    import datetime
+    if isinstance(obj, dict):
+        return {str(k): _json_safe(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [_json_safe(v) for v in obj]
+    if isinstance(obj, (datetime.date, datetime.datetime)):
+        return obj.isoformat()
+    return obj
+
+
 def rule_digest(doc) -> str:
     """SHA-256 of the rule document in a canonical JSON form; binds a certificate to the rule."""
     return hashlib.sha256(
-        json.dumps(doc, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        json.dumps(_json_safe(doc), sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+        .encode("utf-8")
     ).hexdigest()
 
 
@@ -418,8 +432,8 @@ def _certificate(kind, rule, event, profile, target_field, terms):
         "claim": "ROBUST",
         "target_field": target_field,
         "rule_sha256": rule_digest(rule.doc),
-        "rule_doc": rule.doc,
-        "event": {k: v for k, v in event.items() if not k.startswith("_")},
+        "rule_doc": _json_safe(rule.doc),
+        "event": _json_safe({k: v for k, v in event.items() if not k.startswith("_")}),
         "profile": profile.to_spec(),
         "assumption": "; ".join(sorted({c.assumption for c in profile.classes})),
         "checked_terms": terms,

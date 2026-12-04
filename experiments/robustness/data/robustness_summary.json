@@ -5,33 +5,33 @@
   "by_profile": {
     "char_insertion": {
       "EVADABLE": 284,
-      "ROBUST": 534,
-      "UNDETERMINED": 372
+      "ROBUST": 878,
+      "UNDETERMINED": 28
     },
     "quote_insertion": {
       "EVADABLE": 284,
-      "ROBUST": 534,
-      "UNDETERMINED": 372
+      "ROBUST": 878,
+      "UNDETERMINED": 28
     },
     "option_char_substitution": {
       "EVADABLE": 133,
-      "ROBUST": 685,
-      "UNDETERMINED": 372
+      "ROBUST": 1029,
+      "UNDETERMINED": 28
     },
     "exe_drop": {
       "EVADABLE": 21,
-      "ROBUST": 797,
-      "UNDETERMINED": 372
+      "ROBUST": 1141,
+      "UNDETERMINED": 28
     },
     "random_case": {
       "EVADABLE": 16,
-      "ROBUST": 802,
-      "UNDETERMINED": 372
+      "ROBUST": 1146,
+      "UNDETERMINED": 28
     },
     "arg_surface": {
       "EVADABLE": 285,
-      "ROBUST": 533,
-      "UNDETERMINED": 372
+      "ROBUST": 877,
+      "UNDETERMINED": 28
     }
   },
   "attack_seeded": {
@@ -41,6 +41,6 @@
     "ROBUST": 157,
     "UNDETERMINED": 41
   },
-  "elapsed_s": 96.0,
+  "elapsed_s": 91.9,
   "rules_seen": 1193
 }
