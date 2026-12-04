@@ -47,8 +47,7 @@ def replayed(profile, c, x):
     if trace is None:
         return False
     doc = {"command": c, "witness": x, "trace": trace,
-           "model": {"modifiers": [[n, p] for n, p in profile.modifiers],
-                     "arguments": [[list(a.aliases), a.value_count, a.redundant] for a in profile.args]}}
+           "model": profile.replay_model()}
     ok, _ = replay.check(doc)
     return ok
 
@@ -58,11 +57,17 @@ def main(argv=None):
     ap.add_argument("--records", required=True)
     ap.add_argument("--attacks", required=True)
     ap.add_argument("--models", required=True)
+    ap.add_argument("--modifiers", choices=("all", "regular"), default="all",
+                    help="'regular': only CharacterInsertion, OptionCharSubstitution, "
+                         "QuoteInsertion and RandomCase (no Sed), as in the earlier evaluation")
     ap.add_argument("--rules", required=True, help="SigmaHQ process_creation directory")
     ap.add_argument("--out", required=True)
     ap.add_argument("--samples", type=int, default=40)
     ap.add_argument("--seed", type=int, default=7)
     a = ap.parse_args(argv)
+    if a.modifiers == "regular":
+        af.ENABLED.clear()
+        af.ENABLED.update(("CharacterInsertion", "OptionCharSubstitution", "QuoteInsertion", "RandomCase"))
     rnd = random.Random(a.seed)
     models = af.load_models(a.models)
     attacks = [r["event"] for r in json.load(open(a.attacks, encoding="utf-8")) if r["event"].get("CommandLine")]

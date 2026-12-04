@@ -8,7 +8,8 @@ command a rule matches -- universal robustness, and the certified repair of a ru
 tokeniser and the typing must themselves be symbolic. This module expresses the generator as a
 composition of rational relations over command lines,
 
-    tau = Erase o D_RandomCase o D_Quote o D_OptionChar o D_CharInsertion o Filter_TypeOK o Tok
+    tau = Erase o D_Sed_n o ... o D_Sed_1 o D_RandomCase o D_Quote o D_OptionChar o D_CharInsertion
+          o Filter_TypeOK o Tok
 
 where
 
@@ -32,8 +33,9 @@ without surrogates).
 
 The construction is checked by differential testing against the per-command closure
 (tests/test_argfuscator_global.py): the true marking of a command is always admissible, and the
-modifier and erasing stages applied to it reproduce the per-command closure exactly; that closure
-is itself tested against an enumerative transliteration of the generator. Because the typing is
+modifier and erasing stages applied to it reproduce the per-command closure exactly (with Sed's
+over-approximation in both); that closure is itself tested against an enumerative
+transliteration of the generator. Because the typing and, for Sed, the search positions are
 over-approximated, every counterexample found with this relation is re-checked with the exact
 per-command closure before it is reported (:mod:`ruleproof.universal`).
 """
@@ -53,6 +55,8 @@ MARKS = CharSet.of("".join(OPEN.values()) + CLOSE_SP + CLOSE_NONE + CLOSE_LAST)
 OPENS = CharSet.of("".join(OPEN.values()))
 CLOSES = CharSet.of(CLOSE_SP + CLOSE_NONE + CLOSE_LAST)
 BMP = CharSet([(0, 0xD7FF), (0xE000, 0xFFFF)])
+# Token content after the modifiers: commands are BMP, but Sed may write astral characters.
+CONTENT = cs_minus(CharSet([(0, 0xD7FF), (0xE000, 0x10FFFF)]), MARKS)
 
 SEP = af.SEPARATION_CHAR
 VC = af.VALUE_CHARS
@@ -497,7 +501,7 @@ def dispatch(T: SFT, applies) -> SFT:
     for _ in range(len(T)):
         D.new()
     D.add(outside, CLOSES, ("copy",), outside)
-    D.add(copyin, BMP, ("copy",), copyin)
+    D.add(copyin, CONTENT, ("copy",), copyin)
     D.add(copyin, CLOSES, ("copy",), outside)
     for k in TYPES:
         if k in applies:
@@ -509,7 +513,7 @@ def dispatch(T: SFT, applies) -> SFT:
             D.add(outside, _cs(OPEN[k]), ("copy",), copyin)
     for s, row in enumerate(T.trans):
         for guard, out, t in row:
-            g = cs_and(guard, BMP) if guard is not None else None
+            g = cs_and(guard, CONTENT) if guard is not None else None
             D.add(base + s, g, out, base + t)
         if s in T.final:
             D.add(base + s, CLOSES, ("copy",), outside)
@@ -520,7 +524,7 @@ def erase_sft() -> SFT:
     E = SFT()
     s = E.new()
     E.start = E.final = {s}
-    E.add(s, BMP, ("copy",), s)
+    E.add(s, CONTENT, ("copy",), s)
     E.add(s, OPENS, ("str", ""), s)
     E.add(s, _cs(CLOSE_SP), ("str", " "), s)
     E.add(s, _cs(CLOSE_NONE + CLOSE_LAST), ("str", ""), s)
@@ -545,10 +549,13 @@ class GlobalModel:
     def __init__(self, profile: "af.ToolProfile", tool: str = None):
         self.profile = profile
         self.tool = tool
-        dis_ok = any("disabled" in applies for _, applies, _ in profile.transducers())
+        trs = profile.transducers(over=True)
+        dis_ok = any("disabled" in applies for _, applies, _ in trs)
         self.tok = tok_sft(profile.args, dis_ok)
         self.typeok = type_ok(profile, tool)
-        self.stages = [(name, dispatch(T, applies)) for name, applies, T in profile.transducers()]
+        # Sed statements by their over-approximation (one state each): counterexamples are
+        # re-checked with the exact per-command closure before they are reported.
+        self.stages = [(name, dispatch(T, applies)) for name, applies, T in trs]
         self.erase = erase_sft()
 
     def marked(self, L: SNFA) -> SNFA:
