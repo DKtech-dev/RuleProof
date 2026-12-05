@@ -18,7 +18,7 @@ the character level, whether L_v equals L(A_cert) on the certificate's domain.
 | `binder.py` | Sigma loader, condition parser, CommandLine atom compiler (wildcards, modifiers, regex), Kleene evaluation, direct reference matcher, domains |
 | `certread.py` | Reads the class table and the NFA named as A in the claim (format from `pcc/driver.ml`) |
 | `run_binder.py` | `--certs DIR --rules DIR --out FILE.jsonl`: one record per certificate |
-| `tests/test_binder.py` | Unit tests with expected values from the specifications (22 tests) |
+| `tests/test_binder.py` | Unit tests with expected values from the specifications (23 tests) |
 
 ## Pipeline per certificate
 
