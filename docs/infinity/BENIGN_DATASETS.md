@@ -42,3 +42,8 @@ regenerated from the published archives with `experiments/infinity/scripts/optc_
 
 Days 2019-09-17 to 2019-09-22 are queued and are added here as they finish. A day that fails is
 listed with its failure.
+- 2019-09-17 (second attempt; the first was cut off when the container was reclaimed):
+  - 93,591,838,720 bytes; **MD5 ok**; 4 reconnects;
+  - 350 clients;
+  - 1,680,673,776 eCAR events, of which 1,381,718 PROCESS CREATE, 783 without a command line;
+  - 141,881 distinct events.
