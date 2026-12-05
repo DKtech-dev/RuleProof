@@ -4,6 +4,39 @@ Goal stated by the author: the strongest possible paper for a top-tier venue, wi
 sole author. This plan is an internal assessment. Acceptance cannot be guaranteed, and nothing
 here replaces the author's own judgement or a human expert's reading.
 
+## 0. Decision (2026-12-05): IEEE Transactions on Dependable and Secure Computing (TDSC)
+
+The author's criteria: top tier, the highest chance of acceptance, no publication fee, and no
+presentation. Conferences (USENIX, S&P, CCS) require a presentation, so the target is a journal.
+
+| Journal | Top tier | Free route | Fit | Notes |
+|---|---|---|---|---|
+| **IEEE TDSC** | Yes | Yes: traditional (non-open-access) submission. The hybrid OA fee is optional. Pages over the limit cost a mandatory charge (about $200 per page under the IEEE CS policy found; confirm the current figure) | Best: formal verification plus security of detection systems is TDSC's scope | 12 formatted pages including references (2018 IEEE CS policy; confirm). Supplementary material has no page limit, so the full proofs and model go there |
+| ACM TOPS | Yes | No longer free by default: ACM became fully open access on 1 Jan 2026. An APC applies unless the corresponding author's institution is in ACM Open, or a waiver is granted | Good | Rejected: the fee criterion fails |
+| Computers & Security | Q1, below TDSC | Yes (subscription route) | Good | COSE-D-26-07858 is under review there. Kept as the fallback after that decision |
+
+**Chosen: IEEE TDSC, traditional route, main body within the page limit so that no charge
+applies.** Fallback, if TDSC rejects: Computers & Security (once COSE-D-26-07858 is decided),
+revised using the TDSC reviews.
+
+Consequences for the work list:
+- Write the main paper to the TDSC length, in IEEE two-column format. The proofs, the full
+  trusted base, the complexity results and the per-modifier model go to the supplementary
+  material.
+- Check TDSC's current author guidelines: page limit, overlength charge, review model
+  (anonymised or not), AI policy, and the related-submission declaration (§2).
+- No acceptance is guaranteed. The decisive factors under the author's control: a complete
+  evaluation with every denominator, baselines (G23), a clean artifact, and claims scoped exactly
+  to the evidence.
+
+Sources (checked 2026-12-05):
+- computer.org/csdl/journals/tq/write-for-us/15068 (TDSC author page);
+- ieeecs-media.computer.org/assets/pdf/MOPC_policy.pdf (IEEE CS page limits and charges);
+- acm.org, "ACM's Transition to Full Open Access - January 1, 2026";
+- openalex.org/sources/s12529635 (Computers & Security: hybrid).
+
+Sections 3 and 5 below were written for a conference version and are kept for reference.
+
 ## 1. Authorship and disclosure
 
 - **Byline.** The author alone. AI tools cannot be authors under the policies checked (ACM:
