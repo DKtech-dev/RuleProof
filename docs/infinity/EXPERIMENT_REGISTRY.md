@@ -25,6 +25,35 @@ summaries are committed.
   a tool that ArgFuscator models. Each pair is run on every profile, in both domains.
 - **Status.** Running. 83 of 768 pairs were done at 07:20 UTC, at about 2 pairs per minute.
   The session may end before it completes. Incomplete runs are reported as incomplete.
+- **Note on R2-1 (soft end-of-line defect in the SNFA bridge, fixed 2026-12-05).** The
+  `universal-all` stage was started before the fix, and its forked workers keep the old module.
+  Only rules with a `$` in a `|re` value are affected: 3 rules, 3 of the 768 pairs
+  (`csc_susp_dynamic_compilation`, `csc_susp_parent`, `reg_dumping_sensitive_hives`). They were
+  re-run with the fixed bridge under the same settings (`--modifiers all --timeout 240`,
+  `--only <rule>`); those records supersede the pipeline's records for the three pairs. Later
+  stages (cross-check, ablations) start new processes and use the fixed bridge.
+
+## E4: backend dialects of hardened rules (G17)
+
+- **Command.** `experiments/infinity/backend_check.py --records <universal_records.jsonl>`, in a
+  venv with pySigma 2.4, its Splunk, Elasticsearch, Kusto and SQLite backends, google-re2 and
+  pcre2.
+- **Unit.** Every hardened rule in the records, and every `|re` value in it.
+- **Measures:**
+  - pySigma load and conversion, as emitted and after portable translation;
+  - translation outcome per regex: validated on all surrogate-free strings, validated only on
+    the trimmed domain (`\Z` → `$`), not portable, or invalid;
+  - compilation in Python (`re.ASCII`), RE2 and PCRE2;
+  - search agreement of each engine with Python `re.ASCII` on sample strings (random words of
+    the regex's search language, single-character mutations, and trailing-newline variants;
+    surrogate-free only);
+  - a sanity check that Python `re.ASCII` agrees with RuleProof's automaton on the same samples.
+- **Prediction.** Emitted rules fail in pySigma (R2-2). Validated translations load, and they
+  agree with the reference in RE2 and PCRE2 on every sample.
+- **Sampler defect found in the trial.** The first trial counted 2,337 of 72,055 samples as
+  RE2/PCRE2 disagreements. Each one was a sample containing a lone surrogate, which RE2 cannot
+  encode; the exception had been counted as a disagreement. Such strings are outside the
+  declared scope. The sampler now drops them, and engine exceptions are counted separately.
 
 ## E1: certification of ROBUST verdicts
 

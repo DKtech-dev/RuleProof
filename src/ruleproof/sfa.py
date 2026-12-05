@@ -828,12 +828,24 @@ def from_rp_nfa(nfa: NFA) -> SNFA:
                 out.trans[s].append((cs, u))
         if acc in nfa.closure({s}, False, True):
             out.final.add(s)
-    # soft end of line: accept at "\n" + end of string
+    # soft end of line (``$`` before a final newline). NFA.accepts reads the last character
+    # "\n" as: closure with the before-final-newline flag, step on "\n", then the end-of-string
+    # closure. Mirror exactly that, into a fresh final sink, so the assertion is honoured at
+    # position len-1 wherever it occurs in the pattern (also mid-pattern, e.g. before the
+    # trailing ``.*`` padding of search semantics).
     fin = out.new()
     out.final.add(fin)
     nl = CharSet.of("\n")
+
+    def _soft_nl(states, at_start):
+        for u in nfa.closure(states, at_start, False, True):
+            for cs, t in nfa.trans[u]:
+                if "\n" in cs and acc in nfa.closure({t}, False, True):
+                    return True
+        return False
+
     for s in range(n):
-        if acc in nfa.closure({s}, False, False, True) and acc not in nfa.closure({s}, False, True):
+        if _soft_nl({s}, False):
             out.trans[s].append((nl, fin))
     # position 0: assertions that hold at the start of the string
     s0 = out.new()
@@ -844,7 +856,7 @@ def from_rp_nfa(nfa: NFA) -> SNFA:
                 out.trans[s0].append((cs, v))
     if acc in nfa.closure({nfa.start}, True, True):
         out.final.add(s0)
-    if acc in nfa.closure({nfa.start}, True, False, True) and acc not in nfa.closure({nfa.start}, True, True):
+    if _soft_nl({nfa.start}, True):
         out.trans[s0].append((nl, fin))
     out.start = {s0}
     return out.trim()

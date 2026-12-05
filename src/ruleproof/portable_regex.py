@@ -1,0 +1,162 @@
+"""Translation of RuleProof-emitted regular expressions into a dialect shared by Python `re`
+(with ``re.ASCII``, RuleProof's documented reference dialect), Google RE2 (pySigma's validator
+and the engine of KQL ``matches regex``) and PCRE2 (Splunk), with translation validation
+(RULEPROOF INFINITY, gate G17).
+
+The hardening emitter (`obf_repair`) writes Python-only syntax: ``\\uXXXX``, ``\\UXXXXXXXX``,
+the anchors ``\\A`` and ``\\Z``, and shorthand classes whose meaning differs between engines
+(Python's ``\\s`` is Unicode unless ``re.ASCII``; RE2's ``\\s`` omits ``\\v``). RE2 rejects
+``\\u``, so pySigma 2.x refuses to load the hardened rules. `portable(p)` rewrites:
+
+- a character escape into the character itself, ``\\xHH`` for ASCII control characters and
+  space, or a backslash before ASCII punctuation;
+- ``\\d \\D \\w \\W \\s \\S`` into explicit ranges computed from RuleProof's own character sets
+  (so the translation means exactly what RuleProof means), with surrogate code points left
+  out (a UTF-8 pattern cannot contain them, and UTF-8 event text never does);
+- a leading ``\\A[\\s\\S]*`` and a trailing ``[\\s\\S]*\\Z`` are dropped, since Sigma ``|re``
+  already has search semantics; a remaining ``\\A`` becomes ``^``.
+
+A remaining ``\\Z`` has no portable equivalent: Python's and PCRE's ``$`` also match before a
+final newline and RE2's ``\\z`` is not Python. With ``dollar=True`` it becomes ``$``, which is
+exact only on command lines that do not end in a newline (the trimmed domain).
+
+`validate(p, q, domain)` decides L(p) = L(q) under RuleProof's regex semantics (search
+semantics, exact anchors) restricted to surrogate-free strings (and, for ``"trimmed"``, to
+trimmed command lines) with two automaton inclusions. A translation is used only if it
+validates.
+"""
+from __future__ import annotations
+
+from typing import Optional, Tuple
+
+from . import sfa
+from .charset import CharSet
+from .regex import DIGIT, SPACE, WORD, build_nfa, parse_regex
+
+ANY = ("rep", ("set", CharSet.any()), 0, None)
+SURR = (0xD800, 0xDFFF)
+SHORT = {"d": DIGIT, "D": DIGIT.complement(), "w": WORD, "W": WORD.complement(),
+         "s": SPACE, "S": SPACE.complement()}
+
+
+class NotPortable(ValueError):
+    pass
+
+
+def _char(cp: int) -> str:
+    if SURR[0] <= cp <= SURR[1]:
+        raise NotPortable(f"surrogate U+{cp:04X}")
+    c = chr(cp)
+    if cp < 0x80:
+        if c.isalnum() or c == "_":
+            return c
+        if cp <= 0x20 or cp == 0x7F:
+            return f"\\x{cp:02x}"
+        return "\\" + c
+    return c
+
+
+def _ranges(cs: CharSet) -> str:
+    """Class body for cs without surrogates."""
+    out = []
+    for lo, hi in cs.iv:
+        for a, b in ((lo, min(hi, SURR[0] - 1)), (max(lo, SURR[1] + 1), hi)):
+            if a > b:
+                continue
+            out.append(_char(a) if a == b else f"{_char(a)}-{_char(b)}")
+    return "".join(out)
+
+
+def portable(p: str, dollar: bool = False) -> str:
+    out = []
+    i = 0
+    n = len(p)
+    in_class = False
+    class_start = False
+    while i < n:
+        c = p[i]
+        if c == "\\":
+            if i + 1 >= n:
+                raise NotPortable("trailing backslash")
+            d = p[i + 1]
+            if d in "uUx":
+                w = {"u": 4, "U": 8, "x": 2}[d]
+                out.append(_char(int(p[i + 2:i + 2 + w], 16)))
+                i += 2 + w
+            elif d in SHORT:
+                body = _ranges(SHORT[d])
+                out.append(body if in_class else f"[{body}]")
+                i += 2
+            elif d == "A":
+                if in_class:
+                    raise NotPortable("\\A in a class")
+                out.append("^")
+                i += 2
+            elif d == "Z":
+                if not dollar or in_class:
+                    raise NotPortable("\\Z (no portable end-of-text anchor)")
+                out.append("$")
+                i += 2
+            elif d in "bBzGpPNk" or d.isdigit() and d != "0":
+                raise NotPortable(f"escape \\{d}")
+            else:
+                out.append(p[i:i + 2])
+                i += 2
+            class_start = False
+            continue
+        if in_class:
+            if c == "]" and not class_start:
+                in_class = False
+            elif c == "^" and class_start:
+                out.append(c)
+                i += 1
+                continue
+            class_start = False
+            out.append(c)
+            i += 1
+            continue
+        if c == "[":
+            in_class = True
+            class_start = True
+        out.append(c)
+        i += 1
+    return "".join(out)
+
+
+def strip_search_padding(p: str) -> str:
+    pre, suf = r"\A[\s\S]*", r"[\s\S]*\Z"
+    if p.startswith(pre):
+        p = p[len(pre):]
+    if p.endswith(suf) and not p.endswith("\\" + suf):
+        p = p[:-len(suf)]
+    return p
+
+
+def translate(p: str, dollar: bool = False) -> str:
+    return portable(strip_search_padding(p), dollar)
+
+
+def _lang(p: str):
+    return sfa.compact(sfa.from_rp_nfa(build_nfa(("cat", [ANY, parse_regex(p), ANY]))))
+
+
+def surrogate_free() -> sfa.SNFA:
+    return sfa.any_string(sfa.cs_minus(sfa.ANY, CharSet([SURR])))
+
+
+def validate(p: str, q: str, domain: Optional[str] = None) -> Tuple[Optional[bool], Optional[str]]:
+    """(True, None) if p and q have the same search language under RuleProof's semantics on
+    surrogate-free strings (``domain`` None) or surrogate-free trimmed command lines
+    (``"trimmed"``); (False, a word in the symmetric difference); or (None, reason)."""
+    D = surrogate_free()
+    if domain == "trimmed":
+        from .universal import trimmed_commands
+        D = sfa.intersect(D, trimmed_commands())
+    elif domain is not None:
+        raise ValueError(domain)
+    a, b = sfa.intersect(_lang(p), D), sfa.intersect(_lang(q), D)
+    for x, y in ((a, b), (b, a)):
+        ok, w = sfa.included(x, y)
+        if ok is not True:
+            return ok, w
+    return True, None
