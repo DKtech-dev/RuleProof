@@ -348,7 +348,19 @@ evaluated on OpTC data.
 - **Days (added 2026-12-05 12:20 UTC, before any detector was evaluated on OpTC data).** All
   seven benign days are extracted, one after another, starting with 2019-09-16. The analysis
   uses every day whose MD5 matches. Days that fail or are not reached are reported as such.
-- **Implementation gap (recorded 2026-12-05).** `exp_optc_fp.py` evaluates B0–B3, H and B4. It
+- **Gap closed (2026-12-05 13:30 UTC).**
+  - `exp_certify.py --mode least --save-least DIR` now stores each group's least repair: the
+    certificate's class table, the NFA H and the group's cubes.
+  - `least_match.py` decides ρ on events: B0, or the event's group has a saved H and its
+    CommandLine is in L(H).
+  - `exp_optc_fp.py --least DIR --least-records FILE` adds detector R for every unit whose
+    feasible groups all have a VERIFIED least repair. Other units are counted as incomplete,
+    never evaluated in part.
+  - Smoke test (not part of any denominator): 2 fltmc rules (v2 E2 smoke repairs, v3 records)
+    on OpTC 2019-09-16. The pipeline ran end to end and both units were evaluated; no event of
+    that day matched.
+  - E2 on v3 must therefore be run with `--save-least`.
+- **Implementation gap (recorded 2026-12-05, now closed, see above).** `exp_optc_fp.py` evaluates B0–B3, H and B4. It
   does not yet evaluate ρ. ρ is an automaton per selection group (E2 output), not a Sigma rule,
   so evaluating it needs a matcher that substitutes L(ρ) for the group's command-line condition.
   This waits for E2 on v3. If it is not built, ρ's false positives are reported as not measured;

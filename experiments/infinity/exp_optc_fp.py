@@ -97,6 +97,9 @@ def main(argv=None):
     ap.add_argument("--amides-model")
     ap.add_argument("--benign", help="SOCBED process_creation dir (for the B4 thresholds)")
     ap.add_argument("--limit", type=int, default=0, help="first N records only (smoke tests)")
+    ap.add_argument("--least", help="dir of saved least repairs (exp_certify --save-least): detector R (rho)")
+    ap.add_argument("--least-records", help="least_records.jsonl of the same E2 run: R is reported only "
+                    "for units whose every feasible group has a VERIFIED least repair")
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
     t0 = time.time()
@@ -141,9 +144,51 @@ def main(argv=None):
             res[fk] = {"matched": m, "undecided": und, "full_coverage": cover}
         print(f"{i + 1}/{len(recs)} records, {len(res)} detectors, {time.time() - t0:.0f}s", flush=True)
 
+    # detector R: the least repair rho, per complete (rule, title, tool, profile) unit
+    rho_info = None
+    if a.least:
+        import least_match as lm
+        saved = lm.load_dir(a.least)
+        complete = set()
+        incomplete = 0
+        if a.least_records:
+            for line in open(a.least_records, encoding="utf-8"):
+                r = json.loads(line)
+                gs = r.get("groups") or []
+                ok = ("error" not in r and gs and all(g.get("outcome") in ("VERIFIED least", "INFEASIBLE")
+                                                       for g in gs))
+                k = (r["key"][0], r["key"][1], r["key"][2], r["key"][3])
+                if ok:
+                    complete.add(k)
+                else:
+                    incomplete += 1
+        recs_by_rule = {(r["rule"], r["title"]) for r in recs}
+        units = 0
+        for k, reps in saved.items():
+            if (k[0], k[1]) not in recs_by_rule or (a.least_records and k not in complete):
+                continue
+            b0 = res.get(("B0", k[0] + "|" + k[1]))
+            if b0 is None:
+                continue
+            b0set = set(b0["matched"])
+            m, und = [], 0
+            for j, ev in enumerate(evs):
+                v = lm.rho_flags(reps, ev, j in b0set)
+                if v is None:
+                    und += 1
+                elif v:
+                    m.append(j)
+            res[("R", k[0] + "|" + k[1], k[2], k[3])] = {"matched": m, "undecided": und,
+                                                          "full_coverage": b0["full_coverage"]}
+            units += 1
+        rho_info = {"units_evaluated": units, "units_with_saved_repairs": len(saved),
+                    "units_incomplete_in_E2": incomplete if a.least_records else None,
+                    "note": "R units are (rule, tool, profile); only units whose every feasible "
+                            "group has a VERIFIED least repair"}
+
     def agg(keys):
         out = {}
-        for k in ("B0", "B1", "B2", "B3", "H"):
+        for k in ("B0", "B1", "B2", "B3", "H", "R"):
             vals = [v for fk, v in res.items() if fk[0] == k and fk in keys]
             ev_any = set().union(*[set(v["matched"]) for v in vals]) if vals else set()
             out[k] = {"units": len(vals),
@@ -166,6 +211,7 @@ def main(argv=None):
                "false_positives_rules_using_only_optc_fields": agg(covk),
                "units_needing_fields_optc_lacks": len(allk - covk),
                "units_total": len(allk),
+               "rho": rho_info,
                "elapsed_s": round(time.time() - t0, 1)}
     if a.amides_model and a.benign:
         am = Amides(a.amides_model)

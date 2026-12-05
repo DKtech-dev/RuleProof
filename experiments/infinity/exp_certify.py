@@ -20,6 +20,7 @@ Usage
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import multiprocessing as mp
 import os
@@ -157,6 +158,41 @@ CLOSURE_MAX_CONFIGS = 100_000   # E3 budget: product configurations per stage (4
 REFUTE_SAMPLES = 30             # E3 fallback: sampled words of tau+(L) tested exactly
 
 
+def save_least(dirname, key, tool, pidx, domain, gi, g, text, outcome):
+    """Store one group's least repair for later evaluation on events (E6-A1, detector rho):
+    the class table and the NFA H exactly as written in the certificate, and the group's cubes
+    over the non-command-line atoms. Returns the file name. Private output (names rules)."""
+    import gzip
+    import pickle
+    classes, H, cur = [], None, None
+    for line in text.splitlines():
+        w = line.split()
+        if not w:
+            continue
+        if w[0] == "class" and len(w) == 4:
+            classes.append((int(w[1]), int(w[2]), int(w[3])))
+        elif w[0] == "nfa" and w[1:] == ["H"]:
+            cur = H = {"init": [], "fin": [], "edges": []}
+        elif cur is not None:
+            if w[0] == "end":
+                cur = None
+            elif w[0] == "i":
+                cur["init"] = [int(x) for x in w[1:]]
+            elif w[0] == "f":
+                cur["fin"] = [int(x) for x in w[1:]]
+            elif w[0] == "e":
+                cur["edges"].append((int(w[1]), None if w[2] == "-" else w[2], int(w[3])))
+    obj = {"key": list(key), "tool": tool, "profile": pidx, "domain": domain, "group": gi,
+           "phi": repr(g.phi), "cubes": g.vals, "free": g.free, "classes": classes, "H": H,
+           "outcome": outcome, "sha256": hashlib.sha256(text.encode()).hexdigest()}
+    os.makedirs(dirname, exist_ok=True)
+    name = hashlib.sha1(json.dumps([key[0], key[1], tool, pidx, domain]).encode()).hexdigest()[:16]
+    fn = f"{name}_{gi}.pkl.gz"
+    with gzip.open(os.path.join(dirname, fn), "wb") as fh:
+        pickle.dump(obj, fh)
+    return fn
+
+
 def task_least(key, tool, pidx, domain, timeout, hyaml=None):
     rule = G["rules"][key]
     profile = _profile(tool, pidx)
@@ -198,6 +234,9 @@ def task_least(key, tool, pidx, domain, timeout, hyaml=None):
         rec["build_s"] = round(time.time() - t1, 2)
         rec["cert_bytes"] = len(text)
         rec["outcome"], rec["check_s"] = certify.check(text)
+        if G.get("save_least"):
+            rec["saved_least"] = save_least(G["save_least"], key, tool, pidx, domain,
+                                            len(out["groups"]) - 1, g, text, rec["outcome"])
         del text
         rec["step"] = "least checked"
         robust_already = pcert.inclusion(ch.last, A)[0] is not None
@@ -334,7 +373,11 @@ def main(argv=None):
                     help="least mode: also decide whether the least repair is tau+-closed (E3)")
     ap.add_argument("--chars", action="store_true",
                     help="robust mode: PCC 2 certificates with character-level stages (E1c)")
+    ap.add_argument("--save-least", metavar="DIR",
+                    help="least mode: store each group's least repair (class table, NFA H, cubes) "
+                         "for the rho detector of E6-A1 (exp_optc_fp.py --least DIR)")
     a = ap.parse_args(argv)
+    G["save_least"] = a.save_least
     G["closure"] = a.closure
     G["chars"] = a.chars
     load(a.rules, a.models)
