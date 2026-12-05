@@ -311,3 +311,23 @@ class CertComparison(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Minimisation(unittest.TestCase):
+    def test_hopcroft_vs_moore(self):
+        from fa import DFA, minimize, minimize_moore
+        rnd = random.Random(7)
+        for _ in range(300):
+            n, k = rnd.randint(1, 12), rnd.randint(1, 3)
+            d = DFA(k, [[rnd.randrange(n) for _ in range(k)] for _ in range(n)],
+                    [rnd.random() < 0.4 for _ in range(n)])
+            m = minimize(d)
+            self.assertEqual(m.n, minimize_moore(d))
+            # same language on all words up to length 5
+            for L in range(6):
+                for _t in range(10):
+                    w = [rnd.randrange(k) for _ in range(L)]
+                    q1, q2 = d.start, m.start
+                    for a in w:
+                        q1, q2 = d.trans[q1][a], m.trans[q2][a]
+                    self.assertEqual(d.accept[q1], m.accept[q2])

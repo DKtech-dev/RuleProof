@@ -253,8 +253,94 @@ def determinize(nfa: NFA, part: Partition, limit=200000) -> DFA:
 
 
 def minimize(d: DFA) -> DFA:
-    """Moore minimisation restricted to reachable states."""
-    # reachability
+    """Hopcroft minimisation restricted to reachable states."""
+    seen = {d.start}
+    order = [d.start]
+    for q in order:
+        for r in d.trans[q]:
+            if r not in seen:
+                seen.add(r)
+                order.append(r)
+    idx = {q: i for i, q in enumerate(order)}
+    trans = [[idx[r] for r in d.trans[q]] for q in order]
+    acc = [d.accept[q] for q in order]
+    block_of = hopcroft(len(order), d.k, trans, acc)
+    # quotient, renumbered in BFS order from the start state
+    rep = {}
+    for q in range(len(order)):
+        rep.setdefault(block_of[q], q)
+    ren = {block_of[0]: 0}
+    order2 = [block_of[0]]
+    out_t = []
+    i = 0
+    while i < len(order2):
+        b = order2[i]
+        i += 1
+        row = []
+        for r in trans[rep[b]]:
+            br = block_of[r]
+            j = ren.get(br)
+            if j is None:
+                j = ren[br] = len(order2)
+                order2.append(br)
+            row.append(j)
+        out_t.append(row)
+    out_a = [acc[rep[b]] for b in order2]
+    return DFA(d.k, out_t, out_a, 0)
+
+
+def hopcroft(n, k, trans, acc):
+    """Coarsest partition of the states of a complete DFA compatible with acceptance and the
+    transitions (Hopcroft 1971). Returns the block index of every state."""
+    fin = [q for q in range(n) if acc[q]]
+    non = [q for q in range(n) if not acc[q]]
+    blocks = [set(b) for b in (fin, non) if b]
+    block_of = [0] * n
+    for i, b in enumerate(blocks):
+        for q in b:
+            block_of[q] = i
+    if len(blocks) < 2:
+        return block_of
+    inv = [dict() for _ in range(k)]
+    for q in range(n):
+        row = trans[q]
+        for a in range(k):
+            inv[a].setdefault(row[a], []).append(q)
+    small = 0 if len(blocks[0]) <= len(blocks[1]) else 1
+    work = {(small, a) for a in range(k)}
+    while work:
+        b, a = work.pop()
+        ia = inv[a]
+        X = set()
+        for r in blocks[b]:
+            ps = ia.get(r)
+            if ps:
+                X.update(ps)
+        if not X:
+            continue
+        touched: dict = {}
+        for q in X:
+            touched.setdefault(block_of[q], []).append(q)
+        for y, qs in touched.items():
+            if len(qs) == len(blocks[y]):
+                continue
+            new = set(qs)
+            blocks[y] -= new
+            nid = len(blocks)
+            blocks.append(new)
+            for q in new:
+                block_of[q] = nid
+            smaller_new = len(new) <= len(blocks[y])
+            for c in range(k):
+                if (y, c) in work:
+                    work.add((nid, c))
+                else:
+                    work.add((nid, c) if smaller_new else (y, c))
+    return block_of
+
+
+def minimize_moore(d: DFA) -> DFA:
+    """Reference Moore minimisation (used by the tests to cross-check Hopcroft)."""
     seen = {d.start}
     order = [d.start]
     for q in order:
@@ -272,37 +358,13 @@ def minimize(d: DFA) -> DFA:
         sigs: dict = {}
         newb = [0] * n
         for q in range(n):
-            key = (block[q], tuple(block[r] for r in trans[q]))
-            b = sigs.get(key)
-            if b is None:
-                b = sigs[key] = len(sigs)
-            newb[q] = b
+            key = (block[q], tuple(map(block.__getitem__, trans[q])))
+            newb[q] = sigs.setdefault(key, len(sigs))
+        block = newb
         if len(sigs) == nb:
-            block = newb
             break
-        block, nb = newb, len(sigs)
-    # renumber so that the start state is 0, in BFS order
-    ren = {}
-    order2 = [block[0]]
-    ren[block[0]] = 0
-    rep = {}
-    for q in range(n):
-        rep.setdefault(block[q], q)
-    out_t = []
-    i = 0
-    while i < len(order2):
-        b = order2[i]
-        i += 1
-        row = []
-        for r in trans[rep[b]]:
-            br = block[r]
-            if br not in ren:
-                ren[br] = len(order2)
-                order2.append(br)
-            row.append(ren[br])
-        out_t.append(row)
-    out_a = [acc[rep[b]] for b in order2]
-    return DFA(d.k, out_t, out_a, 0)
+        nb = len(sigs)
+    return len(set(block))
 
 
 def const_dfa(k, value: bool) -> DFA:
@@ -324,10 +386,8 @@ def product(d1: DFA, d2: DFA, op) -> DFA:
     while i < len(order):
         p, q = order[i]
         i += 1
-        r1, r2 = d1.trans[p], d2.trans[q]
         row = []
-        for a in range(k):
-            t = (r1[a], r2[a])
+        for t in zip(d1.trans[p], d2.trans[q]):
             j = index.get(t)
             if j is None:
                 j = index[t] = len(order)

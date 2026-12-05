@@ -808,41 +808,53 @@ class Rule:
         top, bot = const_dfa(k, True), const_dfa(k, False)
         memo: dict = {}
 
+        # go(f) = (T, F, det): det means no unknown atom below f, so that F = complement(T)
+        # (computed lazily: only T is built for determinate subformulas).
+        def tf(r):
+            T, F, det = r
+            return T, (complement(T) if det else F)
+
         def go(f):
             key = id(f)
             if key in memo:
                 return memo[key]
             t = f[0]
             if t == "true":
-                r = (top, bot)
+                r = (top, None, True)
             elif t == "false":
-                r = (bot, top)
+                r = (bot, None, True)
             elif t == "cl":
-                d = dfas[f[1]]
-                r = (d, complement(d))
+                r = (dfas[f[1]], None, True)
             elif t == "ext":
                 v = cube.get(f[1])
                 if v is None and free_value is not None:
                     v = free_value.get(f[1])
-                r = (bot, bot) if v is None else ((top, bot) if v else (bot, top))
+                r = (bot, bot, False) if v is None else ((top if v else bot), None, True)
             elif t == "not":
-                a, b = go(f[1])
-                r = (b, a)
-            elif t == "and":
-                T, F = top, bot
-                for g in f[1]:
-                    a, b = go(g)
-                    T, F = d_and(T, a), d_or(F, b)
-                r = (T, F)
+                c = go(f[1])
+                if c[2]:
+                    r = (complement(c[0]), None, True)
+                else:
+                    a, b = tf(c)
+                    r = (b, a, False)
             else:
-                T, F = bot, top
-                for g in f[1]:
-                    a, b = go(g)
-                    T, F = d_or(T, a), d_and(F, b)
-                r = (T, F)
+                kids = [go(g) for g in f[1]]
+                is_and = t == "and"
+                comb_t = d_and if is_and else d_or
+                comb_f = d_or if is_and else d_and
+                T = top if is_and else bot
+                for c in kids:
+                    T = comb_t(T, c[0])
+                if all(c[2] for c in kids):
+                    r = (T, None, True)
+                else:
+                    F = bot if is_and else top
+                    for c in kids:
+                        F = comb_f(F, tf(c)[1])
+                    r = (T, F, False)
             memo[key] = r
             return r
-        return go(self.formula)
+        return tf(go(self.formula))
 
     def matches(self, cube: dict, s: str, free_value=None):
         """Direct three-valued evaluation of the rule on the command line s (no automata)."""
