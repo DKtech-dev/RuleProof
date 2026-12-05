@@ -352,7 +352,9 @@ the **binding**:
    - `certify.stage_sfts`: the stage composition Domain, BMP, Tokenise, TypeOK, the modifier
      stages, then Erase;
    - `certify.charsets` and `certify.convert`;
-   - `pcert.Partition`, `_flip_refine`, `_flip_word`, `cnfa_of`, `csft_of` and
+   - `pcert.check_wf` (it re-checks the partition conditions on every certificate the experiments
+     produce; with it, a defect in `pcert.Partition`, `_flip_refine` or `_flip_word` is detected
+     rather than trusted), `cnfa_of`, `csft_of` and
      `csft_restrict`.
 
    Their checks raise exceptions rather than using `assert`, so they still run under
