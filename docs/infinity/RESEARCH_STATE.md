@@ -1,6 +1,6 @@
 # Research state (RULEPROOF INFINITY): resumption checkpoint
 
-Last updated: 2026-12-05 (about 11:30 UTC), session `session_01BF5JDziyvt54SEPs4Jsmy5`.
+Last updated: 2026-12-05 (about 12:50 UTC), session `session_01BF5JDziyvt54SEPs4Jsmy5`.
 
 - **Branch:** `claude/upbeat-keller-8uhpow`.
 - **Base of the INFINITY work:** `d2d2036`, the OMEGA head.
@@ -21,7 +21,11 @@ Last updated: 2026-12-05 (about 11:30 UTC), session `session_01BF5JDziyvt54SEPs4
 | E6 (G23 baselines) registered; driver written and smoke-tested | `EXPERIMENT_REGISTRY.md` E6, `experiments/infinity/{baselines,exp_baselines}.py` |
 | E5 driver: one-to-one case model, with the tables patched in memory | `experiments/infinity/exp_case_sensitivity.py` |
 | Provenance, disclosure readiness, AI-assistance record, result provenance | `PROVENANCE.md`, `DISCLOSURE_READINESS.md`, `AI_ASSISTANCE_DISCLOSURE.md`, `RESULT_PROVENANCE.md` |
-| Internal reviews R1–R3 (sub-agents) and R4 (engine fuzz); all findings dispositioned | `ADVERSARIAL_REVIEW.md` |
+| Internal reviews R1–R3 (sub-agents) and R4 (engine fuzz, R4-1; oracle universe defect R4-2); all findings dispositioned. R5 (sub-agent, PCC 2) running | `ADVERSARIAL_REVIEW.md` |
+| PCC 2: character-level stages in certificates; the conditions of Proposition A are decided by the Coq-extracted checker (T19a, axiom-free); tests; one real chain verified | `formal/theories/CharStage.v`, `pcc/driver.ml`, `pcert.Certificate2`, `tests/test_pcc2.py` |
+| E1c (PCC 2 re-certification), E6-A1 (OpTC benign false positives): registered before any result; drivers written | `EXPERIMENT_REGISTRY.md`; `exp_certify.py --chars`; `exp_optc_fp.py` |
+| Benign-telemetry assessment: OpTC selected, BOTSv3 rejected (unlabelled) | `BENIGN_DATASETS.md` |
+| Private evidence backup: every 15 min to the private repository `DKtech-dev/ruleproof-infinity-evidence`; raw public archives excluded; files over 95 MB split | that repository's `README.md`, `RESUME.md` |
 
 ## Running (background, this container only; nothing survives the session)
 
@@ -29,11 +33,13 @@ The scratch directory is `/tmp/claude-0/s/366504135271/scratchpad`.
 
 | Job | Output (under the scratch directory) | Notes |
 |---|---|---|
-| **E0 / v3: the OMEGA pipeline with the R2-1 and R2-3 fixes** (`run_all_v3.sh`) | `out/v3` | 223 of 768 pairs at 11:30. This is the critical path: every v3-dependent experiment waits for it. Other jobs had their autogroup lowered to nice 19 so that v3 gets the CPU. |
+| **E0 / v3: the OMEGA pipeline with the R2-1 and R2-3 fixes** (`run_all_v3.sh`) | `out/v3` | 386 of 768 pairs at 12:05. If interrupted, resume with `run_all_v3_resume.sh` (uses `resume_universal.py`; completed pairs are kept). This is the critical path: every v3-dependent experiment waits for it. Other jobs had their autogroup lowered to nice 19 so that v3 gets the CPU. |
 | E1 on v3 | `out/cert_v3` | Loop over completed v3 pairs. Pass-1 records lack `csft_checked`; re-certify them. |
 | E2/E3 least repairs | `out/least_e2` | Runs on the v2 partial records; these have no `csft_checked`. To be re-run on v3. |
 | E4 re-run with R4-1 | `out/backend_r4` | |
-| Greenery equivalence, full | `out/indep_full` | |
+| Greenery equivalence, full | `out/indep_full` | First-version universe (R4-2): re-decide its DIFFERENT items with `--recheck` when it ends |
+| OpTC benign day 2019-09-16 (E6-A1 input) | `data_ext/optc/2019-09-16` | Resumable range download, MD5-checked. The first attempt was cut at 4.5 GB and produced no output (`2019-09-16.attempt1.log`) |
+| Private backup loop | `backup_loop.log` | Every 15 min |
 
 ## Next steps, in order
 
@@ -41,10 +47,12 @@ The scratch directory is `/tmp/claude-0/s/366504135271/scratchpad`.
    - the crosscheck, recall, exact, six and regular ablations, `crosscheck_sensitivity` and
      `report_tables`;
    - the R2-3 impact comparison (`scripts/compare_v2_v3.py` → `data/r23_impact.json`).
-2. E1 on all v3 ROBUST pairs with `csft_checked`; `summarize.py`.
+2. E1 on all v3 ROBUST pairs with `csft_checked`; `summarize.py`. Then E1c (`--chars`) on the
+   E1-v3 CERTIFIED pairs.
 3. E2/E3 on v3 EVADABLE pairs, smallest first.
 4. E5: `exp_case_sensitivity.py`.
-5. E6: decide mode, then empirical mode.
+5. E6: decide mode, then empirical mode, then E6-A1 (`exp_optc_fp.py` on the MD5-verified OpTC
+   days; more benign days if compute allows).
    - Normaliser rules (B2 and B3) are slow to decide: the frozen `sfa._flip_image` handles
      large Unicode classes slowly.
    - A smoke pair timed out at 120 s; a profiling run was stopped after about 10 minutes of
