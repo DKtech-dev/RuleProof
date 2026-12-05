@@ -81,6 +81,16 @@ external human peer review (L17). The reviewer's scripts are not in the reposito
 | R3-5 | NOT A DEFECT | `check_wf`, differential fuzzing: 1,100 random partitions built without refinement. It accepted 344, whose class-level images matched `sfa.image(..., multi_flip="exact")` on every word up to length 3 over a case-tricky alphabet (0 mismatches) | — | reviewer's `fuzz_wf.py` |
 | R3-6 | NOT A DEFECT | Emitter-shaped regexes: 1,900 fuzzed regexes built with `obf_repair`'s escaping all validated, with no Python-vs-RE2/PCRE2 disagreement | — | reviewer's `fuzz_pr.py` |
 
+## R4: engine fuzz of the R3-1 translator (2026-12-05)
+
+This is our own differential testing (`fuzz_translator_engines.py`), not a reviewer sub-agent.
+The oracle is independent of RuleProof: Python `re.ASCII` on the original against RE2 and PCRE2
+on the translation.
+
+| id | severity | finding | disposition | evidence |
+|---|---|---|---|---|
+| R4-1 | MINOR (portability) | In 4 seeds × 3,000 regexes (the version from after R3-1), 5 translations did not compile in PCRE2. The cause: class bodies such as `[..]` or `[.\D.]` were passed through, and PCRE2 reads `[.`…`.]` (also `:` and `=`) as POSIX collating or named-class syntax. This was a compile refusal, not a silent difference in matching. A sixth seed crashed the fuzzer on an uncaught PCRE2 match-limit error | **Fixed** in `c1e3a16`. Inside classes `[ . : = & ~ \|` are now written escaped. The fuzzer now counts PCRE2 runtime limits. Re-run on 8 seeds × 3,000: 21,656 validated translations, 1,299,357 strings, **0 disagreements, 0 compile failures**. 3 PCRE2 match-limit refusals on one regex (catastrophic backtracking in PCRE2; Python has no such limit; recorded as limitation L26). E4 re-run with the fix | `tests/test_portable_regex.py::test_r4_posix_bracket_syntax_is_escaped_in_classes`; `experiments/infinity/data/fuzz_translator_engines.json` |
+
 Remaining minor observations (no change): a flip with a `None` guard passes `check_wf` but
 crashes `csft_of`. `SFT.add` forbids ε-copy and ε-flip edges with an `assert`, so the check
 disappears under `python -O`; no current code builds such edges.
