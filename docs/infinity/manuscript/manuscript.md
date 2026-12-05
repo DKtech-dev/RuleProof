@@ -100,30 +100,43 @@ extracted from Coq (§6).
    - least repairs exist semantically and are regular (elementary; Proposition 2); they define
      what certificates check (P5) and measure the avoidable expansion of other repairs;
    - a per-rule decidable criterion for when they also defeat the iterated attacker
-     (Proposition 4; an elementary fixpoint fact, claimed modestly);
-   - Theorem W: no least, and not even a minimal, robust repair exists within Sigma's wildcard
-     fragment W⁺, already for one modifier and under case-insensitive matching, mechanised in
-     Coq. Part (b) is an instance of polynomial-closure theory [VERIFY Pin–Weil;
-     Place–Zeitoun]; the contribution is the consequence for rule repair.
+     (Proposition 4). It is the inductive-invariant check of regular model checking applied at
+     the first iteration, and is not claimed as new;
+   - Theorem W, an expressiveness observation: no least, and not even a minimal, robust repair
+     exists within Sigma's wildcard fragment W⁺, already for one modifier and under
+     case-insensitive matching, mechanised in Coq. Part (b) is an instance of polynomial-closure
+     theory (Pin–Weil; Place–Zeitoun). Part (c) is an instance of the classical condition for
+     best approximations, closure under arbitrary intersections (a Moore family; Cousot and
+     Cousot, 1992) [VERIFY]. Part (d) follows from (c). Since `|re` expresses every least repair,
+     the practical consequence is only that wildcard-only repairs cannot be optimal.
 3. **Proof-carrying results** (§6): certificates for chains of symbolic transducers over
    character classes, with exact image certificates (a functional bisimulation with a certified
    dead set) that make least repair (P5), not only robustness, checkable. The checker is
-   extracted from Coq, following Boyer, Genet and Jensen (IJCAR 2008) [VERIFY]. The transfer to
+   extracted from Coq, following Boyer, Genet and Jensen (IJCAR 2008) [VERIFY]. Kan and Lin
+   (CPP 2026) verify symbolic-transducer products in Isabelle for string analysis; our format
+   differs in certifying exact images, and hence optimality. The transfer to
    characters (Proposition A) is proved in Coq; that the producer meets its conditions is
    checked at run time by independent, unverified code.
-4. **Complexity** (§5.4, paper proofs): robustness is PSPACE-complete already for a regex rule
-   and one insertion transducer. Certificates must therefore be worst-case superpolynomial
-   unless NP = PSPACE.
-5. **Evaluation** on SigmaHQ (§8), with all denominators, ablations and independent
+4. **Evaluation** on SigmaHQ (§8), with all denominators, ablations and independent
    cross-checks.
 
 Borrowed, and not claimed: symbolic finite transducers (Veanes et al., POPL 2012) [VERIFY]
 and BEK's question whether an attack string can pass a transformation (Hooimeijer et al.,
 USENIX Security 2011) [VERIFY]; regularity of rational images (Elgot and Mezei, 1965) [VERIFY];
-antichain inclusion (De Wulf et al., CAV 2006) [VERIFY]; and the producer/extracted-checker
-architecture of Boyer, Genet and Jensen. The rule semantics and compiler are those of the
-open-source RuleProof tool [cite the software release, e.g. its archived version; §2.1 restates
-the semantics so that this paper is self-contained and does not depend on any other manuscript]. The certificate layer also
+antichain inclusion (De Wulf et al., CAV 2006) [VERIFY]; the producer/extracted-checker
+architecture of Boyer, Genet and Jensen; and the complexity of the problem. Against an
+attacker that inserts arbitrary characters, robustness is upward-closedness, which is
+PSPACE-complete (Karandikar, Niewerth and Schnoebelen, 2016, Prop. 7.1). §5.4 restates this
+for our setting, together with the folklore consequence for certificate size.
+
+**Relation to our earlier work.** The rule semantics, the compiler and the extracted-checker
+method for satisfiability certificates come from the open-source RuleProof tool and from our
+earlier manuscript, which is under review elsewhere [cited as under review, anonymised if the
+venue requires]. That manuscript addresses a different question, the semantic effect of edits
+to Sigma rules, and claims none of the results of this paper. This paper claims none of its
+contributions. §2.1 restates the semantics so that this paper can be read on its own. The two
+texts share no passage outside the reference lists (an internal shingle comparison). The
+certificate layer also
 exposed a soundness defect in the earlier decision procedure, upstream of anything the checker
 sees (§6.7).
 
@@ -601,7 +614,9 @@ expression and τ a composition of SFTs over a decidable label algebra, is in PS
 *Proof sketch.* On-the-fly product of the automaton for L ∩ D with the transducer chain, with
 a subset construction for the right-hand side; each configuration has polynomial size. ∎
 
-**Theorem 3 (hardness, T22).** Robustness is PSPACE-hard already for a rule given by one
+**Theorem 3 (hardness, T22; known, restated).** This is upward-closedness under another name,
+shown PSPACE-complete by Karandikar, Niewerth and Schnoebelen (2016, Prop. 7.1); we restate it
+with a short proof in our terms. Robustness is PSPACE-hard already for a rule given by one
 regular expression and an attacker given by one insertion transducer that inserts arbitrary
 characters.
 
@@ -1055,7 +1070,7 @@ Bibliographic details were checked against public records on 2026-12-05
 32. R. Pan, Q. Hu, G. Xu, L. D'Antoni. Automatic repair of regular expressions. Proc. ACM Program. Lang. 3(OOPSLA), 2019. doi:10.1145/3360565.
 33. F. Pierazzi, F. Pendlebury, J. Cortellazzi, L. Cavallaro. Intriguing properties of adversarial ML attacks in the problem space. IEEE S&P 2020, pp. 1332–1349. doi:10.1109/SP40000.2020.00073.
 34. J.-É. Pin, P. Weil. Polynomial closure and unambiguous product. Theory Comput. Syst., 1997. doi:10.1007/BF02679467 (conference version: ICALP 1995, doi:10.1007/3-540-60084-1_87). [CHECK: volume and pages; that it gives the equational characterisation used]
-35. T. Place, M. Zeitoun. Generic results for concatenation hierarchies. Theory Comput. Syst. 63(4):849–901, 2019 (Thm 6.1: separation and covering at level 1/2). [CHECK: pages and theorem number against the paper]
+35. T. Place, M. Zeitoun. Generic results for concatenation hierarchies. Theory Comput. Syst. 63(4):849–901, 2019 (arXiv:1710.04313) (Thm 6.1: separation and covering at level 1/2). [CHECK: pages and theorem number against the paper]
 36. D.-B. Prelipcean, C. Dima. Bridging threat models and detections: Formal verification via CADP. FROM 2025, EPTCS 427, pp. 59–78.
 37. PrincipleBreach. Ordeal: adversarial test harness for Sigma detection rules. https://github.com/PrincipleBreach/ordeal, 2026 (MIT). [commit to add]
 38. RuleProof (software). https://github.com/DKtech-dev/RuleProof [archived release to cite; anonymise for review].
@@ -1082,6 +1097,10 @@ Bibliographic details were checked against public records on 2026-12-05
 59. pySigma 2.4.0 and its Splunk, Elasticsearch, Kusto and SQLite back-ends; RE2; PCRE2 (software versions in the artifact). [CHECK]
 60. DARPA OpTC (corrected release), doi:10.57745/UXCWOC, CC-BY 4.0. [CHECK: dataset citation form]
 61. AMIDES public data (SOCBED benign and attack samples) accompanying Uetz et al. 2024. [CHECK: URL and version]
+62. P. Karandikar, M. Niewerth, Ph. Schnoebelen. On the state complexity of closures and interiors of regular languages with subwords and superwords. Theor. Comput. Sci., 2016 (arXiv:1406.0690), Prop. 7.1. [CHECK: volume and pages]
+63. S. Kan, A. W. Lin. Certified symbolic finite transducers: formalization and applications to string analysis. CPP 2026 (arXiv:2504.07203). [CHECK: pages]
+64. P. Cousot, R. Cousot. Abstract interpretation frameworks. J. Log. Comput. 2(4):511–547, 1992. [CHECK]
+65. [The author's earlier manuscript on Sigma rule edit semantics, under review; cite per the venue's anonymity rules.]
 
 [Also used, to add as references: the AMIDES data and code (github.com/fkie-cad/amides, commit f39c80885b0d5aadc9e834a6b443f18ee6922de2); DARPA OpTC corrected dataset, doi:10.57745/UXCWOC (CC-BY 4.0), when §8 uses it.]
 
