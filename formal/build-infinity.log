@@ -91,3 +91,28 @@ Closed under the global context
 no Admitted/admit/Axiom/Parameter/Abort in sources
 # --- re-extraction with Nat.max/Nat.min directives, 2026-12-05T08:05:55Z
 # exit 0
+
+===== 2026-12-05T09:11:23Z ClassAbs (Proposition A), compiled in a scratch copy with coqc 8.18.0
+ba66d952a602bb5b338c504c9041be18709b500108b9c142962f7a5f3027d4a8  Pcc.v
+707f3d9f25465bbe89183718112ae9625a5a4049a19448aef4c67430c1c0a9f8  ClassAbs.v
+$ coqc -R . RuleProof Pcc.v
+$ coqc -R . RuleProof ClassAbs.v
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+exit=0
+
+===== 2026-12-05T09:14:46Z ClassAbs (Proposition A, final: flip/copy case), recompiled in a scratch copy with 8.18.0
+ba66d952a602bb5b338c504c9041be18709b500108b9c142962f7a5f3027d4a8  Pcc.v
+55c34b25dcacc1d633e4c81e879bba9a7bfc7fe2975602e19ff06a0ad0c847b8  ClassAbs.v
+$ coqc -R . RuleProof Pcc.v
+$ coqc -R . RuleProof ClassAbs.v
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+exit=0
+# supersedes the 09:11:23Z entry (ClassAbs.v was changed after it: CFlip/OCopy case)
