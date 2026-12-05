@@ -91,6 +91,20 @@ def test_r3_whitelisted_syntax_still_translates():
         assert pr.validate(p, q) == (True, None)
 
 
+def test_r4_posix_bracket_syntax_is_escaped_in_classes():
+    """Engine fuzz (seeds 2-4): '[..]', '[.\\-.]' and similar class bodies were passed through
+    unchanged; PCRE2 reads '[.' ... '.]' as a POSIX collating element and refuses to compile.
+    Inside a class '[', '.', ':', '=', '&', '~', '|' are now escaped."""
+    from ruleproof import portable_regex as pr
+    BS = chr(92)
+    for p in ["[..][S-Z]?", "[.a.]", "[:a:]x", "[=a=]", "[a&&b]", "[x~~y]", "[a||b]"]:
+        q = pr.translate(p)
+        assert pr.validate(p, q) == (True, None)
+        body = q[q.index("[") + 1:q.index("]", q.index("[") + 2)]
+        for ch in "[.:=&~|":
+            assert ch not in body.replace(BS + ch, ""), (p, q)
+
+
 def test_translations_agree_with_independent_engines():
     """Independent oracle (no RuleProof parser): Python re.ASCII on the original versus RE2 and
     PCRE2 on the translation, on boundary-rich strings, for a seeded sample of fuzzed regexes.

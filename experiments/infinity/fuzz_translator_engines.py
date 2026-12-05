@@ -125,7 +125,16 @@ def main(argv=None):
             s = rand_string(r)
             ref = py.search(s) is not None
             g2 = e2.search(s) is not None
-            m = ep.search(s)
+            try:
+                m = ep.search(s)
+            except Exception as e:
+                # a PCRE2 backtracking/match limit is a resource refusal, not a different
+                # verdict; it is counted and reported, never silently dropped
+                C["pcre2 runtime limit: " + str(e)[:40]] += 1
+                if len(fails) < 50:
+                    fails.append({"kind": "pcre2-runtime", "p": p, "q": q, "s": s,
+                                  "error": str(e)[:80]})
+                continue
             gp = m is not None and m is not False
             C["strings compared"] += 1
             if g2 != ref or gp != ref:

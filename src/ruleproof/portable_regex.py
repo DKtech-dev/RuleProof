@@ -136,7 +136,11 @@ def portable(p: str, dollar: bool = False) -> str:
                 i += 1
                 continue
             class_start = False
-            out.append(c)
+            # '[' followed by '.', ':' or '=' is POSIX class/collating syntax in PCRE2 (an
+            # error or a named class there, a literal in Python and RE2); '&', '~', '|' doubled
+            # are reserved set operators in Python's re. Escaping these literals is read the
+            # same way by all three engines.
+            out.append("\\" + c if c in "[.:=&~|" else c)
             i += 1
             continue
         # outside classes only a whitelisted syntax passes through unchanged (validate compares
