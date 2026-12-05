@@ -93,6 +93,24 @@ summaries are committed.
 - **Budget.** 900 s and 5 GiB per pair, one job.
 - **Prediction (H1, H2).** All pairs CERTIFIED or resource-limited; zero UNSOUND?.
 
+**Result on the pre-R2-3 records** (`experiments/infinity/data/certify_summary.json`, key
+`robust`). Input: the 148 (rule, tool, profile) pairs with an OMEGA ROBUST verdict in the trimmed
+domain among the 315 v2 records computed before the R2-3 fix. All 148 completed, with no timeout
+or memory error.
+- **133 CERTIFIED.** 160 assignment groups, each VERIFIED by `pcc-check`. Certificates: median
+  3.1 MB, max 17.1 MB. Checking: median 11.3 s, p90 31.7 s, max 128.5 s. Invariants: median
+  10,049 entries.
+- **15 UNSOUND?** (10.1%). Each has one group with a τ⁺ counterexample that the exact generator
+  confirms (`EXACT`). All 15 involve one rule,
+  `proc_creation_win_java_manageengine_susp_child_process.yml`, across 13 tools (three curl
+  profiles). They are the R2-3 defect: a filter value whose multi-character case flip (ﬅ → ST)
+  the unsound gadget missed. OMEGA's ROBUST verdict was wrong on these 15 pairs.
+- 8 pairs first certified the wrong profile (R2-4). They were re-run after the fix and are
+  included above.
+- **H1 met** for the 133 pairs. **H2 refuted** for the pre-fix records: 15 of 148 ROBUST verdicts
+  were unsound. The cause was found and fixed (R2-3). Whether H2 holds after the fix requires
+  E1 on the v3 records, which had not run when this was written.
+
 **Note on the checker binary during E1.** While E1 was running, `pcc-check` was rebuilt after
 two changes: extraction directives mapping `Nat.max`/`Nat.min` to OCaml's native functions,
 and exit code 3 for resource errors. The checking functions and their Coq proofs are
@@ -141,6 +159,18 @@ verdict line is recorded per pair, not the certificate, so earlier pairs were no
   comparison runs before the closure; the closure has its own budget (100,000 product
   configurations per stage, lowered from 400,000 after the first pair still exhausted 5 GiB) and reports `least_closed: null` with the reason when it is
   exceeded.
+
+**Progress of attempt 2** (same summary file, key `least`; still running when written):
+- *fltmc (Sysmon rule).* One group. Least repair 12,432 states. `VERIFIED least` in 18.9 s.
+  Hardened ⊇ least: true; hardened = least: false. The closure then exhausted memory. This pair
+  ran before the closure budget was lowered.
+- *fltmc (filter-driver rule).* One group INFEASIBLE, three `VERIFIED least` (6.3 to 15.3 s,
+  certificates 1.6 to 3.0 MB). Hardened = least: false in all three. Hardened ⊇ least: false in
+  two groups. OMEGA itself had reported P3 false for this hardened rule (a filter-entry
+  counterexample), so these misses are expected and are not new defects. The closure exceeded
+  its 100,000-configuration budget in all three groups (E3 undecided).
+- H4 therefore has to be split by OMEGA's P3 claim (`hardened_contains_least_by_omega_p3`). So
+  far: P3 claimed, 1 of 1 group contains the least repair; P3 not claimed, 1 of 3.
 
 ## E3: one-shot versus iterated attacker
 

@@ -1,0 +1,236 @@
+{
+ "label": "E1 complete and E2 in progress, both on pre-R2-3 OMEGA records (v2 partial, 315 of 768 pairs)",
+ "least": {
+  "A_states": {
+   "max": 35,
+   "median": 23.5,
+   "min": 7,
+   "n": 4,
+   "p90": 35
+  },
+  "avoidable_expansion_witness_len": {
+   "max": 14,
+   "median": 8.0,
+   "min": 8,
+   "n": 4,
+   "p90": 14
+  },
+  "build_s": {
+   "max": 3.24,
+   "median": 2.955,
+   "min": 0.85,
+   "n": 4,
+   "p90": 3.24
+  },
+  "cert_bytes": {
+   "max": 4020529,
+   "median": 2710186.5,
+   "min": 1558238,
+   "n": 4,
+   "p90": 4020529
+  },
+  "check_s": {
+   "max": 18.919,
+   "median": 13.7485,
+   "min": 6.303,
+   "n": 4,
+   "p90": 18.919
+  },
+  "group_already_robust_for_tau_plus": {
+   "False": 4
+  },
+  "groups": {
+   "INFEASIBLE": 1,
+   "VERIFIED": 4,
+   "step: hardened compared": 4
+  },
+  "hardened_contains_least": {
+   "False": 2,
+   "True": 2
+  },
+  "hardened_contains_least_by_omega_p3": {
+   "omega_p3=False": {
+    "contains=False": 2,
+    "contains=True": 1
+   },
+   "omega_p3=True": {
+    "contains=True": 1
+   }
+  },
+  "hardened_equals_least": {
+   "False": 4
+  },
+  "image_states": {
+   "max": 6215,
+   "median": 3828.0,
+   "min": 2937,
+   "n": 4,
+   "p90": 6215
+  },
+  "least_closed_under_tau_plus": {
+   "budget exceeded": 3
+  },
+  "least_states": {
+   "max": 12432,
+   "median": 7658.0,
+   "min": 5876,
+   "n": 4,
+   "p90": 12432
+  },
+  "outcomes": {
+   "completed": 1,
+   "error, with completed steps": 1,
+   "error: MemoryError": 1
+  },
+  "pairs": 2
+ },
+ "robust": {
+  "cert_bytes": {
+   "max": 17083169,
+   "median": 3104652.5,
+   "min": 514935,
+   "n": 160,
+   "p90": 17073158
+  },
+  "chain_s": {
+   "max": 61.47,
+   "median": 3.645,
+   "min": 0.21,
+   "n": 160,
+   "p90": 38.92
+  },
+  "check_s": {
+   "max": 128.517,
+   "median": 11.3205,
+   "min": 1.905,
+   "n": 160,
+   "p90": 31.709
+  },
+  "counterexample_recheck": {
+   "EXACT": 15
+  },
+  "groups": {
+   "COUNTEREXAMPLE": 15,
+   "VERIFIED": 160
+  },
+  "inv_entries": {
+   "max": 38234,
+   "median": 10049.0,
+   "min": 1574,
+   "n": 160,
+   "p90": 38195
+  },
+  "pairs": 148,
+  "unsound_keys": [
+   [
+    "proc_creation_win_java_manageengine_susp_child_process.yml",
+    "Suspicious Child Process Of Manage Engine ServiceDesk",
+    "bitsadmin",
+    0,
+    "trimmed"
+   ],
+   [
+    "proc_creation_win_java_manageengine_susp_child_process.yml",
+    "Suspicious Child Process Of Manage Engine ServiceDesk",
+    "certutil",
+    0,
+    "trimmed"
+   ],
+   [
+    "proc_creation_win_java_manageengine_susp_child_process.yml",
+    "Suspicious Child Process Of Manage Engine ServiceDesk",
+    "cscript",
+    0,
+    "trimmed"
+   ],
+   [
+    "proc_creation_win_java_manageengine_susp_child_process.yml",
+    "Suspicious Child Process Of Manage Engine ServiceDesk",
+    "forfiles",
+    0,
+    "trimmed"
+   ],
+   [
+    "proc_creation_win_java_manageengine_susp_child_process.yml",
+    "Suspicious Child Process Of Manage Engine ServiceDesk",
+    "net",
+    0,
+    "trimmed"
+   ],
+   [
+    "proc_creation_win_java_manageengine_susp_child_process.yml",
+    "Suspicious Child Process Of Manage Engine ServiceDesk",
+    "powershell",
+    0,
+    "trimmed"
+   ],
+   [
+    "proc_creation_win_java_manageengine_susp_child_process.yml",
+    "Suspicious Child Process Of Manage Engine ServiceDesk",
+    "query",
+    0,
+    "trimmed"
+   ],
+   [
+    "proc_creation_win_java_manageengine_susp_child_process.yml",
+    "Suspicious Child Process Of Manage Engine ServiceDesk",
+    "reg",
+    0,
+    "trimmed"
+   ],
+   [
+    "proc_creation_win_java_manageengine_susp_child_process.yml",
+    "Suspicious Child Process Of Manage Engine ServiceDesk",
+    "whoami",
+    0,
+    "trimmed"
+   ],
+   [
+    "proc_creation_win_java_manageengine_susp_child_process.yml",
+    "Suspicious Child Process Of Manage Engine ServiceDesk",
+    "wmic",
+    0,
+    "trimmed"
+   ],
+   [
+    "proc_creation_win_java_manageengine_susp_child_process.yml",
+    "Suspicious Child Process Of Manage Engine ServiceDesk",
+    "schtasks",
+    0,
+    "trimmed"
+   ],
+   [
+    "proc_creation_win_java_manageengine_susp_child_process.yml",
+    "Suspicious Child Process Of Manage Engine ServiceDesk",
+    "wscript",
+    0,
+    "trimmed"
+   ],
+   [
+    "proc_creation_win_java_manageengine_susp_child_process.yml",
+    "Suspicious Child Process Of Manage Engine ServiceDesk",
+    "curl",
+    1,
+    "trimmed"
+   ],
+   [
+    "proc_creation_win_java_manageengine_susp_child_process.yml",
+    "Suspicious Child Process Of Manage Engine ServiceDesk",
+    "curl",
+    2,
+    "trimmed"
+   ],
+   [
+    "proc_creation_win_java_manageengine_susp_child_process.yml",
+    "Suspicious Child Process Of Manage Engine ServiceDesk",
+    "curl",
+    3,
+    "trimmed"
+   ]
+  ],
+  "verdicts": {
+   "CERTIFIED": 133,
+   "UNSOUND?": 15
+  }
+ }
+}

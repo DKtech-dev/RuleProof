@@ -53,7 +53,19 @@ def summarize_robust(recs):
             "inv_entries": _dist(inv)}
 
 
-def summarize_least(recs):
+def omega_p3(records_path):
+    """(rule, title, tool) -> OMEGA's P3 claim for its hardened rule (True, False or None)."""
+    m = {}
+    for r in _read(records_path) if records_path else []:
+        m[(r["rule"], r["title"], r["tool"])] = (r.get("hardening") or {}).get("p3")
+    return m
+
+
+def summarize_least(recs, p3=None):
+    """H4 (hardened contains least) is meaningful only where OMEGA claimed P3 for the hardened
+    rule; where OMEGA itself reported P3 false, a miss is expected. Both are tallied apart."""
+    p3 = p3 or {}
+    by_p3 = collections.defaultdict(collections.Counter)
     out = collections.Counter()
     groups = collections.Counter()
     contains = collections.Counter()
@@ -63,6 +75,8 @@ def summarize_least(recs):
     sizes = collections.defaultdict(list)
     exp_len = []
     for r in recs:
+        k = r.get("key") or [r.get("rule"), r.get("title"), r.get("tool")]
+        claim = str(p3.get(tuple(k[:3]), "unknown"))
         if r.get("error"):
             out["error: " + str(r["error"]).split(":")[0]] += 1
             # completed steps of a pair that died later (E2 attempt 2 onward)
@@ -86,6 +100,7 @@ def summarize_least(recs):
                     sizes[k].append(g[k])
             if "hardened_contains_least" in g:
                 contains[g["hardened_contains_least"]] += 1
+                by_p3["omega_p3=" + claim]["contains=" + str(g["hardened_contains_least"])] += 1
             if "hardened_equals_least" in g:
                 equals[g["hardened_equals_least"]] += 1
             if "avoidable_expansion_len" in g:
@@ -96,6 +111,7 @@ def summarize_least(recs):
                 closed[g["least_closed"]] += 1
     return {"pairs": len(recs), "outcomes": dict(out), "groups": dict(groups),
             "hardened_contains_least": {str(k): v for k, v in contains.items()},
+            "hardened_contains_least_by_omega_p3": {k: dict(v) for k, v in by_p3.items()},
             "hardened_equals_least": {str(k): v for k, v in equals.items()},
             "group_already_robust_for_tau_plus": {str(k): v for k, v in already.items()},
             "least_closed_under_tau_plus": {str(k): v for k, v in closed.items()},
@@ -109,11 +125,14 @@ def main(argv=None):
     ap.add_argument("--least", default=None, help="directory of least_records.jsonl (E2)")
     ap.add_argument("--out", required=True)
     ap.add_argument("--label", default="")
+    ap.add_argument("--records", default=None,
+                    help="OMEGA universal_records.jsonl, to split H4 by OMEGA's P3 claim")
     a = ap.parse_args(argv)
     os.makedirs(a.out, exist_ok=True)
     s = {"label": a.label,
          "robust": summarize_robust(_read(os.path.join(a.cert, "robust_records.jsonl"))),
-         "least": summarize_least(_read(os.path.join(a.least or a.cert, "least_records.jsonl")))}
+         "least": summarize_least(_read(os.path.join(a.least or a.cert, "least_records.jsonl")),
+                                  omega_p3(a.records))}
     with open(os.path.join(a.out, "certify_summary.json"), "w") as fh:
         json.dump(s, fh, indent=1, sort_keys=True)
     print(json.dumps(s, indent=1, sort_keys=True))
