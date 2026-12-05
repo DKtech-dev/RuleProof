@@ -1,13 +1,13 @@
 {
   "version": "1.0",
   "purpose": "Harmless, non-interactive instantiations of ArgFuscator-modelled Windows executables, as typed ArgFuscator token lists, used to test behavioural equivalence of obfuscated variants on real Windows. These are NOT the models' example commands (many of which are attack commands).",
-  "token_format": "Each command is a list of tokens {type, text, hasValue?}. 'type' is one of command/argument/value/path/url/disabled and mirrors ArgFuscator's tokeniser classification, which selects which modifiers apply. Placeholders like the temp workspace (child CWD) are substituted by run_validation.ps1 against a fresh temp workspace.",
+  "token_format": "Each command is a list of tokens {type, text, hasValue?}. 'type' is one of command/argument/value/path/url/disabled and mirrors ArgFuscator's tokeniser classification, which selects which modifiers apply. Fixtures are referenced by RELATIVE path (e.g. .\\fixture.txt); run_validation.ps1 runs each command with its working directory set to a fresh temp workspace, so no absolute-path substitution is needed.",
   "normalisation_rules": {
     "trim": "Strip leading/trailing whitespace; normalise CRLF to LF; compare SHA-256 of the result.",
     "trim_lower": "As 'trim', then lowercase (for hex hash output whose case is irrelevant).",
     "exitcode_only": "Compare the process exit code only; stdout/stderr are environment-volatile and are not hashed for equivalence.",
     "mask_numbers": "As 'trim', then replace every maximal run of ASCII digits with '#' before hashing.",
-    "mask_paths": "As 'trim', then replace the temp workspace path (case-insensitively) with 'the temp workspace (child CWD)' before hashing.",
+    "mask_paths": "As 'trim', then replace the temp workspace path (case-insensitively) with '<WORK>' before hashing.",
     "sort_trim": "As 'trim', then sort the lines (order of enumeration is not significant).",
     "sc_identity": "Keep only lines containing 'SERVICE_NAME' or 'TYPE'; trim; hash (service run-state is volatile).",
     "reg_export_body": "Drop the 'Windows Registry Editor ...' header line and blank lines; trim; hash the key/value body.",
@@ -454,7 +454,7 @@
         "/m",
         "*.txt",
         "/c",
-        "cmd /c echo @fname"
+        "\"cmd /c echo @fname\""
       ],
       "command": [
         {
@@ -486,7 +486,7 @@
         },
         {
           "type": "value",
-          "text": "cmd /c echo @fname"
+          "text": "\"cmd /c echo @fname\""
         }
       ],
       "setup": "runner creates the temp workspace (child CWD) with fixture.txt",

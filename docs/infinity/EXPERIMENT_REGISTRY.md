@@ -422,7 +422,25 @@ evaluated on OpTC data.
 - **Where.** This container cannot run Windows (no KVM). The package runs in an isolated
   Windows VM or Windows Sandbox, chosen by the author, or in a GitHub Actions Windows runner
   once the author approves.
-- **Status.** Registered. The package is being built. No Windows result exists yet.
+- **Package built (2026-12-05 ~17:00 UTC).**
+  - 41 of 44 tools covered. regsvr32, wscript and msiexec have no harmless console mode; cscript
+    covers the script host.
+  - 4,320 generator variants: ArgFuscator's real modifier code, run headless with a seeded PRNG
+    on the harmless commands only. Reruns give identical output.
+  - Case-mapping tests for L25, using the 102 BMP characters whose JS `toUpperCase` is
+    multi-character. 76 of them occur in RandomCase's flip relation, the L25 figure; RuleProof's
+    table `js_case_tables.json` gives the same counts.
+  - An argv-echo fixture and a reference splitter, which matches Microsoft's documented
+    CommandLineToArgvW examples.
+  - A PowerShell 5.1 runner and an analysis with Clopper–Pearson intervals.
+- **Tested here:** the Node harness, the analysis (on a synthetic CSV) and the reference
+  splitter. **Untested** (no Windows or pwsh here): the PowerShell scripts and the C fixture.
+- **Predicted non-equivalence, stated before any Windows run.** Several profiles apply
+  RandomCase to `value` and `path` tokens. For case-sensitive consumers, e.g. `findstr /L`
+  search strings, such variants should change behaviour.
+- **Status.** Waiting for the author to choose where it runs (Windows Evaluation VM, Windows
+  Sandbox, or the inactive GitHub Actions workflow, which needs approval). No Windows result
+  exists yet.
 
 ## Smoke tests already run (not part of the denominators)
 
