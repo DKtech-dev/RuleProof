@@ -154,3 +154,27 @@ The scratch directory is `/tmp/claude-0/s/366504135271/scratchpad`.
 - Published history was not rewritten (standing rule), so the file remains in f188907.
 - The generated `variants.jsonl` contains only outputs on harmless commands. It is not
   ArgFuscator code.
+
+## v3 E0 universal decision complete (2026-12-05 18:44 UTC)
+
+- **All 768 SigmaHQ process-creation rule–tool pairs decided** on the trimmed domain,
+  per pair over all of the tool's profiles.
+- **Per pair** (Clopper–Pearson 95% intervals to be added in report_tables):
+
+  | Verdict | Pairs | Share |
+  |---|---|---|
+  | EVADABLE (some profile) | 439 | 57.2% |
+  | ROBUST (every profile) | 245 | 31.9% |
+  | UNDETERMINED | 44 | |
+  | TIMEOUT | 27 | |
+  | TIMEOUT and UNDETERMINED | 1 | |
+  | ERROR | 12 | |
+
+  The last four rows total 84 pairs (10.9%).
+- **Per profile:** 457 EVADABLE, 257 ROBUST, 54 UNDETERMINED, 31 TIMEOUT, 14 ERROR.
+- **Reruns and machine.** About 4 pairs were in flight when the container was reclaimed and
+  were rerun. Same machine type throughout; timeouts are unchanged.
+- **Next.** The pipeline continues (crosscheck, recall, exact, ablations). `queue_after_v3.sh`
+  starts E2 on v3 with `--save-least`.
+- **Status of these numbers.** Aggregates only, preliminary until the crosscheck and
+  compare_v2_v3 (r23_impact) are done.
