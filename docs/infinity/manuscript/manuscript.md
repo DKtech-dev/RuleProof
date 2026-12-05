@@ -213,11 +213,13 @@ negative result: proof-carrying checking at class level does not protect against
 abstraction outside the checker.
 
 The certificate layer also found a soundness defect in the decision procedure it was built to
-certify. On a ManageEngine child-process rule, the producer could not certify a ROBUST verdict:
-its τ⁺ counterexample re-checked as an exact generator counterexample. A filter
-`CommandLine|contains: ' stop'` is evaded because JavaScript upper-cases the ligature `ﬅ`
-(U+FB05) to `ST`, creating ` STOP`. The decision procedure's over-approximation of
-multi-character case flips had omitted exactly these outputs. After the fix, the earlier
+certify. On one SigmaHQ rule, the producer could not certify a ROBUST verdict: its τ⁺
+counterexample re-checked as an exact generator counterexample. There, a negated filter fires
+after JavaScript upper-cases a Unicode character to two letters, so the event escapes. The
+decision procedure's over-approximation of multi-character case flips had omitted exactly
+these outputs. (The rule's identity is withheld pending a disclosure decision. As §7 argues,
+the evasion is most likely an artefact of the generator's case semantics rather than an
+operational one.) After the fix, the earlier
 pipeline was discarded and re-run. Among the 148 ROBUST verdicts computed before the fix,
 the certifier verified 133. The other 15 (10%) all came from this one rule, across 13 tools,
 and each had an exact counterexample (`experiments/infinity/data/certify_summary.json`).
@@ -231,6 +233,9 @@ caught the defect, because it lies upstream of the certified objects.
 The threats to validity are:
 
 - the generator model (transliterated, never executed);
+- case semantics: RandomCase uses JavaScript's multi-character upper-casing, whose execution
+  equivalence on Windows is doubtful; verdicts that depend on it are generator-relative (L25,
+  E5);
 - execution equivalence (ArgFuscator's own claim);
 - the BMP restriction;
 - IpToHex over-approximation;

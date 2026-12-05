@@ -27,7 +27,7 @@ Branch: `claude/upbeat-keller-8uhpow`. Base of the INFINITY work: `d2d2036` (OME
   verdict used the unsound multi-flip approximation (R2-3, L24). Partial v2 records are kept for
   the impact comparison.
 - **E1 on the pre-fix v2 records** (`out/cert`): the first 123 ROBUST pairs gave 105 CERTIFIED,
-  14 UNSOUND? (all one rule, the ManageEngine ` stop` filter; R2-3) and 4 errors (R2-4). Now
+  14 UNSOUND? (all one rule, finding F1, identity withheld; R2-3) and 4 errors (R2-4). Now
   re-running the R2-4-affected pairs and continuing over all 315 v2 records (impact of R2-3).
 - **E2** (`out/least_e2`, attempt 2): least repairs of EVADABLE pairs, smallest first, with E3.
 

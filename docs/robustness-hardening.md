@@ -222,12 +222,11 @@ The adversaries are complementary: ArgFuscator varies the *arguments* of one too
 * **Correction: two soundness defects found and fixed during RULEPROOF INFINITY (2026-12-05).**
   (1) The over-approximation of multi-character case flips (`sfa.image(..., multi_flip="over")`,
   used by the local relation `tau_loc` and by the whole-language images) did not contain the
-  exact image: `ß` -> `SS`, `ﬅ` -> `ST` and the other multi-character flips were missing. The
+  exact image: `ß` -> `SS` and the other multi-character flips were missing. The
   statement above that ROBUST and P3 are sound for the modelled adversary was therefore false for
-  rules where such a flip can make the rule stop matching. A concrete case: a
-  ManageEngine-child-process rule with the filter `CommandLine|contains: ' stop'`, tool
-  bitsadmin, was reported ROBUST; `ﬅ` upper-cased to `ST` creates ` STOP`, the filter fires and
-  the event escapes. The INFINITY certificate experiment found it (exact re-check of a τ⁺
+  rules where such a flip can make the rule stop matching. A concrete case: one
+  SigmaHQ rule with a negated filter was reported ROBUST, while a multi-character upper-casing
+  makes the filter fire and the event escape (finding F1 (rule identity and mechanism withheld from the current tree pending the author's disclosure decision; see `docs/infinity/DISCLOSURE_READINESS.md`)). The INFINITY certificate experiment found it (exact re-check of a τ⁺
   counterexample). (2) The SNFA bridge mishandled `$` before a final newline (3 of 768 pairs
   involve such rules; no verdict changed). Both are fixed with regression tests. No results in
   §4 had been filled in from the affected runs; the universal pipeline was restarted with the

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import collections
+import hashlib
 import json
 import os
 import statistics
@@ -46,7 +47,12 @@ def summarize_robust(recs):
                 chain_s.append(g.get("chain_s"))
                 inv.append(g.get("inv_entries"))
         if r.get("verdict") == "UNSOUND?":
-            unsound.append(r.get("key"))
+            # rule identities of unsound verdicts are withheld (author decision 3: no external
+            # disclosure yet); a short hash lets the private record be matched
+            k = r.get("key") or []
+            h = hashlib.sha256(str(k[0] if k else "").encode()).hexdigest()[:12]
+            unsound.append({"rule_sha256_12": h, "tool": k[2] if len(k) > 2 else None,
+                            "profile": k[3] if len(k) > 3 else None})
     return {"pairs": len(recs), "verdicts": dict(verdicts), "groups": dict(groups),
             "counterexample_recheck": dict(exact), "unsound_keys": unsound,
             "cert_bytes": _dist(bytes_), "check_s": _dist(check_s), "chain_s": _dist(chain_s),

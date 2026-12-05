@@ -101,10 +101,9 @@ or memory error.
   3.1 MB, max 17.1 MB. Checking: median 11.3 s, p90 31.7 s, max 128.5 s. Invariants: median
   10,049 entries.
 - **15 UNSOUND?** (10.1%). Each has one group with a τ⁺ counterexample that the exact generator
-  confirms (`EXACT`). All 15 involve one rule,
-  `proc_creation_win_java_manageengine_susp_child_process.yml`, across 13 tools (three curl
-  profiles). They are the R2-3 defect: a filter value whose multi-character case flip (ﬅ → ST)
-  the unsound gadget missed. OMEGA's ROBUST verdict was wrong on these 15 pairs.
+  confirms (`EXACT`). All 15 involve one rule, across 13 tools (three curl
+  profiles): finding F1 (rule identity and mechanism withheld from the current tree pending the author's disclosure decision; see `docs/infinity/DISCLOSURE_READINESS.md`). They are the R2-3 defect: a filter value whose multi-character case
+  flip the unsound gadget missed. OMEGA's ROBUST verdict was wrong on these 15 pairs.
 - 8 pairs first certified the wrong profile (R2-4). They were re-run after the fix and are
   included above.
 - **H1 met** for the 133 pairs. **H2 refuted** for the pre-fix records: 15 of 148 ROBUST verdicts
@@ -190,6 +189,17 @@ verdict line is recorded per pair, not the certificate, so earlier pairs were no
 - **Status.** The fltmc pairs ran before the fallback existed: exact closure exceeded the budget
   in all their groups. E2 was restarted with the fallback at the fifth pair (resume keeps
   finished pairs).
+
+## E5: case-semantics sensitivity (attacker-model fidelity, G15)
+
+- **Question.** How many verdicts depend on RandomCase's multi-character mappings, whose execution
+  equivalence on Windows is doubtful (L25)?
+- **Method.** Re-decide pairs with a one-to-one case model: `toUpperCase`/`toLowerCase`
+  restricted to the mappings that yield exactly one character, with every multi-character
+  mapping removed. Compare with the v3 verdicts under the faithful model on the same pairs.
+- **Prediction.** Few verdicts change. Those that do are EVADABLE → ROBUST or UNDETERMINED on
+  rules whose filters contain letters reachable by a multi-character upper-casing.
+- **Status.** Registered 2026-12-05; not yet run.
 
 ## Smoke tests already run (not part of the denominators)
 

@@ -5,16 +5,15 @@ used internally and is labelled as such everywhere; it is not peer review.
 
 ## Author decisions (blocking)
 
-1. **Provenance of the branch history.** Earlier in this campaign, the branch history was
-   rewritten under an earlier instruction to remove AI attribution. A later, non-destructive
-   merge that would have restored the original commit objects was **denied by the session's
-   permission system and was not retried**. The original objects survive only in that
-   session's local reflog. The SHA map is in `AI_ASSISTANCE_DISCLOSURE.md`. You must decide
-   whether to restore them (for example with a provenance-only merge commit). Nothing was
-   force-pushed to `main`.
-2. **AI-assistance disclosure.** Review `AI_ASSISTANCE_DISCLOSURE.md` and decide how to
-   disclose AI assistance under the target venue's policy. AI systems must not be listed as
-   authors.
+1. **Provenance of the branch history.** *Decided 2026-12-05 (preserve and document; no
+   rewrite).* The original commits were made reachable by merge `7bba916`, which changes no
+   file (`PROVENANCE.md`). Still for you to check: that the mapping and the tree-equality
+   check match your understanding. Nothing was force-pushed to `main`.
+2. **AI-assistance disclosure.** *Decided 2026-12-05 (truthful records; journal-compliant
+   disclosure; sole human authorship where justified).* Still for you to do: verify the draft
+   statements in `AI_ASSISTANCE_DISCLOSURE.md` against the venue's current policy, complete the
+   bracketed parts, and confirm the authorship conditions listed there. AI systems must not be
+   listed as authors.
 3. **Manuscript COSE-D-26-07858.** This work does not modify it. If you want to cite INFINITY
    results in a revision, that is your decision. Note the reference-title correction in
    `PRIOR_ART_MATRIX.md`: the lolcads post is listed under a different title.
@@ -60,9 +59,8 @@ used internally and is labelled as such everywhere; it is not peer review.
     OMEGA's universal results, decide whether earlier OMEGA documents or summaries that were
     shared anywhere need a correction notice. The submitted manuscript COSE-D-26-07858 makes no
     ArgFuscator robustness claims and is not affected; confirm this yourself.
-15. **The ManageEngine filter evasion.** The rule
-    `proc_creation_win_java_manageengine_susp_child_process.yml` (SigmaHQ, pinned commit) can be
-    evaded under ArgFuscator's RandomCase via `ﬅ` → `ST` against its ` stop` filter, *in the
-    model*. Whether this matters operationally (does the tool accept the ligature with the same
-    effect?) was not tested. Reporting it to SigmaHQ would be an external disclosure: not done,
-    and only with your decision.
+15. **Finding F1** (a SigmaHQ rule evasion found in the model; identity withheld from the
+    current tree). *Decided 2026-12-05: no external disclosure for now.* See
+    `DISCLOSURE_READINESS.md`; the private evidence is listed there. Its operational
+    relevance depends on a Windows test that was not run here. Note that its details were in
+    this public branch's history before your decision.

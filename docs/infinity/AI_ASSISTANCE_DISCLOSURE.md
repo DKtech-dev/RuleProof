@@ -38,9 +38,11 @@ concealed. From that point:
   history can be audited.
 
 The assistant tried to put the original commit objects back into the branch with a merge that
-changes no files. The environment's permission policy blocked it, and the author has to decide
-whether to do it. Until then, the original objects exist only in the local repository of the
-session that made the rewrite, and that repository is discarded when the session ends.
+changes no files, and the environment's permission policy blocked it. On 2026-12-05 the author
+decided to preserve and document the original provenance without rewriting published history
+(decision 1). The merge was then made: `7bba916` (strategy `ours`, no file changed) has the
+original commits as its second parent, so they are part of the published branch history. The
+full mapping, with a tree-equality check for every pair, is in `PROVENANCE.md`.
 
 | original commit | rewritten commit | subject |
 |---|---|---|
@@ -69,6 +71,55 @@ session that made the rewrite, and that repository is discarded when the session
 
 The rewritten commits keep the original trees and messages. Only the author and committer
 fields and the trailers differ.
+
+## Author decisions recorded (2026-12-05)
+
+1. Provenance: preserve and document; do not rewrite published history. Done as described
+   above.
+2. Reverse the earlier blanket no-AI-mention instruction. Keep truthful records of research
+   assistance and prepare journal-compliant disclosures. Keep sole human authorship where it is
+   justified, subject to the author's own verification and responsibility.
+3. Finding F1 (a SigmaHQ rule evasion in the model): no external disclosure for now (see `DISCLOSURE_READINESS.md`).
+
+## Draft disclosure statements (for the author to verify and adapt)
+
+These are drafts. Check them against the target venue's current policy before use; publishers
+revise these policies. Elsevier journals (including Computers & Security) ask for a
+"Declaration of generative AI and AI-assisted technologies" section [VERIFY the current
+wording and placement in the journal's Guide for Authors]. Use of AI tools as part of the
+research method should also be described in the methods section.
+
+**Methods paragraph (draft).**
+> The implementation, the Coq developments, the experiment drivers and the analyses were
+> produced with an AI coding assistant (Claude Code, Anthropic) working under the author's
+> direction. Every result reported here was produced by code in the public artifact and can be
+> re-run from it. The machine-checked theorems were checked by the Coq proof assistant, not by
+> the AI system. Internal reviews used further instances of the same assistant and are not
+> independent peer review. The author reviewed [to be completed by the author: which parts] and
+> takes responsibility for the content.
+
+**Declaration (draft).**
+> During the preparation of this work the author used Claude Code (Anthropic) to write source
+> code, proofs, experiment scripts and draft text, and to conduct internal reviews. After using
+> this tool, the author reviewed and edited the content as needed and takes full responsibility
+> for the content of the publication.
+
+The author must make the second sentence true before using it.
+
+## On sole human authorship
+
+An AI system cannot be an author: it cannot take responsibility for the work or consent to
+publication. Whether sole human authorship is *justified* depends on facts only the author can
+establish:
+
+- the author directed the research questions and accepted or rejected its results;
+- the author can explain and defend every claim, proof and number in the manuscript (see the
+  checks in `HUMAN_VALIDATION_REQUIRED.md`);
+- the AI contribution is disclosed at its real extent, which on this branch is very large:
+  essentially all code, proofs, experiments and draft text.
+
+Nothing here certifies that these conditions hold. A disclosure that understates the
+assistant's role would conflict with decision 2.
 
 ## What the author must still do
 
