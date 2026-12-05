@@ -51,6 +51,16 @@ def _alarm(*_):
     raise _Timeout()
 
 
+def _profile(tool, pidx):
+    """The profile with ArgFuscator index ``pidx`` (the index OMEGA records). Not the list
+    position: for six tools (arp, at, curl, expand, ping, tar) the loaded list skips indices,
+    and an earlier version that used the position certified the wrong profile."""
+    for p in G["models"][tool]:
+        if p.index == pidx:
+            return p
+    raise KeyError(f"{tool} has no profile with index {pidx}")
+
+
 def load(rules_dir, models_dir):
     from exp_universal import compiled_rules
     G["models"] = af.load_models(models_dir)
@@ -91,7 +101,7 @@ def rb_target():
 
 def task_robust(key, tool, pidx, domain, timeout):
     rule = G["rules"][key]
-    profile = G["models"][tool][pidx]
+    profile = _profile(tool, pidx)
     out = {"rule": key[0], "title": key[1], "tool": tool, "profile": pidx, "domain": domain,
            "groups": []}
     t0 = time.time()
@@ -132,7 +142,7 @@ CLOSURE_MAX_CONFIGS = 400_000   # E3 budget: product configurations per stage
 
 def task_least(key, tool, pidx, domain, timeout, hyaml=None):
     rule = G["rules"][key]
-    profile = G["models"][tool][pidx]
+    profile = _profile(tool, pidx)
     out = {"rule": key[0], "title": key[1], "tool": tool, "profile": pidx, "domain": domain,
            "groups": []}
     G["partial"] = out                   # reported, step by step, if the task dies later
