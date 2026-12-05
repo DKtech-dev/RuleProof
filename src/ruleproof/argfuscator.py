@@ -36,11 +36,12 @@ the token when a character before the match upper-cases to several (``ß`` -> ``
 replacement then overwrites an unrelated character -- a corruption, not an obfuscation the
 per-binary validation vouches for. After such a character the model over-approximates.
 
-Modifiers outside the fragment handled here (Shorthands, Regex, FilePathTransformer,
-UrlTransformer, ReorderArgs) are *not modelled*. Skipping a modifier is the same as that modifier
-choosing to change nothing, an outcome its generator always allows, so ``tau(c)`` is a subset of
-the generator's support: every evasion found is produced by the validated generator, and a
-robustness verdict is stated relative to the modelled modifiers only.
+All ten modifiers are modelled: FilePathTransformer here, Regex, ReorderArgs (SwapLongShortForm),
+Shorthands and UrlTransformer in :mod:`ruleproof.argfuscator_mods`. ``set_enabled`` switches
+modifiers off for ablations; skipping a modifier is the same as that modifier choosing to change
+nothing, an outcome its generator always allows (with probability below 1), so ``tau(c)`` is then
+a subset of the generator's support and a robustness verdict holds relative to the enabled
+modifiers only.
 
 Domain: commands of Basic-Multilingual-Plane characters with no surrogate code units (JavaScript
 iterates UTF-16 code units; on that domain code units and code points coincide).
@@ -858,6 +859,11 @@ class ToolProfile:
 
     def _build_transducers(self, over: bool):
         from . import argfuscator_mods as mods
+        for name, p in self.ordered():
+            # a skipped modifier must be able to change nothing; with Probability 1 only
+            # OptionCharSubstitution can (it may pick the same character)
+            if not self._uses(name, p) and _probability(p) >= 1 and name != "OptionCharSubstitution":
+                raise OutOfDomain(f"{name} with Probability 1 is not enabled in this analysis")
         out = []
         for name, p in self.ordered():
             if not self._uses(name, p):
