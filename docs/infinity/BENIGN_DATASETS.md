@@ -47,3 +47,8 @@ listed with its failure.
   - 350 clients;
   - 1,680,673,776 eCAR events, of which 1,381,718 PROCESS CREATE, 783 without a command line;
   - 141,881 distinct events.
+- 2019-09-18:
+  - 69,664,460,800 bytes; **MD5 ok**; 2 reconnects;
+  - 595 archive members;
+  - 1,253,791,520 eCAR events, of which 1,144,102 PROCESS CREATE, 1963 without a command line;
+  - 121,761 distinct events.
