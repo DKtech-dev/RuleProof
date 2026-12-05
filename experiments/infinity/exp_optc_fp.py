@@ -164,7 +164,8 @@ def main(argv=None):
                "units_note": "B0-B2 units are rules; B3 and H units are (rule, tool) pairs",
                "false_positives": agg(allk),
                "false_positives_rules_using_only_optc_fields": agg(covk),
-               "pairs_or_rules_needing_fields_optc_lacks": len(allk - covk),
+               "units_needing_fields_optc_lacks": len(allk - covk),
+               "units_total": len(allk),
                "elapsed_s": round(time.time() - t0, 1)}
     if a.amides_model and a.benign:
         am = Amides(a.amides_model)
