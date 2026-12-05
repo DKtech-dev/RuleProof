@@ -1,0 +1,35 @@
+# Benign telemetry for the false-positive evaluation (L27, E6-A1)
+
+Assessed 2026-12-05. The task was to find larger and more independent benign process-creation
+telemetry than the public SOCBED sample, under licences that allow research use. Only the
+datasets in the first table were downloaded or inspected. The second table records datasets
+that were considered from their public descriptions only.
+
+## Inspected
+
+| Dataset | Licence | Format and size | Benign labelling | Decision |
+|---|---|---|---|---|
+| SOCBED public sample (shipped with AMIDES) | GPL-3.0 (artifact) | JSON, 701 process creations, 102 distinct command lines | Testbed-generated user simulation | **Used** (E6 measure c). Too small for a rate claim (L27) |
+| Corrected DARPA OpTC, doi:10.57745/UXCWOC | CC-BY 4.0 (original: DARPA, Distribution Statement A) | eCAR JSON in one tar per day, 13–125 GB a day; Windows 10 enterprise clients | By period: 2019-09-16..22 benign collection, 23–25 red team | **Selected** (E6-A1). Streamed and MD5-checked; only benign days |
+| Splunk BOTS v3 | CC0 1.0 | Splunk index buckets (`journal.gz`, `.tsidx`), 335,251,397-byte archive, SHA-256 `734b7af1…5153df1` | None. It is a capture-the-flag scenario: attack activity is interleaved with normal activity, and no event is labelled | **Rejected** for false-positive denominators. A match cannot be called a false positive without manual triage, and reading the buckets needs Splunk itself |
+
+## Considered, not downloaded
+
+| Dataset | Why not used |
+|---|---|
+| WinLOLBIN-GT (CC-BY 4.0, about 9 GB) | Lab-generated, scripted LOLBin executions with ground truth. It may serve later as a set of hard negatives (benign uses of the same binaries the rules target), but scripted runs are not independent of the LOLBAS descriptions the tools come from. Kept as a candidate |
+| Attack-recording collections (for example OTRF Security-Datasets, EVTX-ATTACK-SAMPLES) | Recorded to contain attacks; not benign by construction |
+
+## What OpTC does and does not give
+
+- It is independent of AMIDES, SOCBED, SigmaHQ and ArgFuscator, and it is about two orders of
+  magnitude larger than SOCBED.
+- Its eCAR process events carry Image, ParentImage, CommandLine and User, but no
+  OriginalFileName, Product, Description, Hashes or IntegrityLevel. Rules that need those fields
+  are under-counted, and E6-A1 reports which pairs are affected.
+- "Benign" means "in the benign collection period". DARPA did not triage individual events.
+- It is one organisation in 2019. It does not make a deployment claim possible for other
+  networks.
+
+Raw OpTC data stays out of this repository. It is kept only in the private evidence store and
+regenerated from the published archives with `experiments/infinity/scripts/optc_benign_extract.py`.
