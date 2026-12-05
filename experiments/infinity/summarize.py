@@ -1,7 +1,8 @@
 """Summaries of the INFINITY certification runs (E1, E2). Only counts, sizes and timings are
 written; rule text and witness words (derived from third-party rules) stay out.
 
-  python summarize.py --cert OUT/cert --out experiments/infinity/data
+  python summarize.py --cert OUT/cert --least OUT/least_e2 --out experiments/infinity/data \
+      --label "E1/E2 on pre-R2-3 OMEGA records (v2 partial)"
 """
 from __future__ import annotations
 
@@ -64,11 +65,20 @@ def summarize_least(recs):
     for r in recs:
         if r.get("error"):
             out["error: " + str(r["error"]).split(":")[0]] += 1
-            continue
-        out["completed"] += 1
+            # completed steps of a pair that died later (E2 attempt 2 onward)
+            gs = r.get("partial_groups", [])
+            if gs:
+                out["error, with completed steps"] += 1
+        else:
+            out["completed"] += 1
+            gs = r.get("groups", [])
         if r.get("hardened_error"):
             out["hardened rule did not compile"] += 1
-        for g in r.get("groups", []):
+        for g in gs:
+            if "step" in g:
+                groups["step: " + g["step"]] += 1
+            if "closure_budget" in g:
+                closed["budget exceeded"] += 1
             groups[g.get("outcome", "?").split(" ")[0]] += 1
             for k in ("A_states", "image_states", "least_states", "cert_bytes", "build_s",
                       "check_s"):
@@ -82,7 +92,7 @@ def summarize_least(recs):
                 exp_len.append(g["avoidable_expansion_len"])
             if "already_robust_for_tau_plus" in g:
                 already[g["already_robust_for_tau_plus"]] += 1
-            if "least_closed" in g:
+            if "least_closed" in g and g["least_closed"] is not None:
                 closed[g["least_closed"]] += 1
     return {"pairs": len(recs), "outcomes": dict(out), "groups": dict(groups),
             "hardened_contains_least": {str(k): v for k, v in contains.items()},
@@ -96,11 +106,14 @@ def summarize_least(recs):
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--cert", required=True)
+    ap.add_argument("--least", default=None, help="directory of least_records.jsonl (E2)")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--label", default="")
     a = ap.parse_args(argv)
     os.makedirs(a.out, exist_ok=True)
-    s = {"robust": summarize_robust(_read(os.path.join(a.cert, "robust_records.jsonl"))),
-         "least": summarize_least(_read(os.path.join(a.cert, "least_records.jsonl")))}
+    s = {"label": a.label,
+         "robust": summarize_robust(_read(os.path.join(a.cert, "robust_records.jsonl"))),
+         "least": summarize_least(_read(os.path.join(a.least or a.cert, "least_records.jsonl")))}
     with open(os.path.join(a.out, "certify_summary.json"), "w") as fh:
         json.dump(s, fh, indent=1, sort_keys=True)
     print(json.dumps(s, indent=1, sort_keys=True))
