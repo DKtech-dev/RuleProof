@@ -96,3 +96,28 @@ on the translation.
 Remaining minor observations (no change): a flip with a `None` guard passes `check_wf` but
 crashes `csft_of`. `SFT.add` forbids ε-copy and ε-flip edges with an `assert`, so the check
 disappears under `python -O`; no current code builds such edges.
+
+## R5: adversarial review of PCC 2 (2026-12-05)
+
+Internal review by a separate AI agent (not external human review) of `CharStage.v`, the PCC 2
+path of `pcc/driver.ml` and the PCC 2 producer in `pcert.py`. The agent rebuilt the theories from
+scratch (all `Print Assumptions` closed, no `Admitted`/`Axiom`), confirmed that the extraction is
+byte-identical, and attacked the checker with hand-written certificates and a random PCC 1/PCC 2
+differential (260 instances).
+
+**No critical finding.** No certificate was VERIFIED whose claim is false relative to what
+`robust_c_ok`, `repair_c_ok` and `least_c_ok` state.
+
+| Id | Severity | Finding | Resolution |
+|---|---|---|---|
+| R5-1 | minor (completeness) | The checker also checks the default kind (None, 0). When output 0 is a flip, true claims are REJECTED. The producer numbered outputs in edge order, so this happened whenever the first edge of T0 was a flip: 6 of 60 random instances. E1c chains start with a restrict stage and were not affected. | Producer reserves `out 0 N`; the driver requires it (MALFORMED otherwise). Regression test added. |
+| R5-2 | minor (statement of trust) | The checker's flip is the table completed by the identity. A hand-written certificate with an FC kind on {ß} is VERIFIED for L = {ß}, although JavaScript flips ß to "SS". This is consistent with the theorem, but "the table is JavaScript's one-character flip" is not enough to trust. | FORMAL_CONTRACT restated: no F/FC guard may contain a character with a multi-character flip. The producer never emits one. Checking this inside the checker is open. |
+| R5-3 | minor (parser) | Dangling guard, output and kind indices silently took `nth` defaults, so the file did not say what was certified (two forged certificates VERIFIED). | Driver gives MALFORMED. Regression test added. |
+| R5-4 | minor (docs) | FORMAL_CONTRACT §5 item 2 said the class table does not matter; for PCC 2 it is the class function. | Item 2 updated. |
+| R5-5 | note | Repeated flip keys were accepted, with the first entry winning. | MALFORMED. |
+| R5-6 | note | An empty file crashed the driver (exit 2, no MALFORMED line). `_c` claims were accepted in PCC 1 files. A hostile certificate can make `char_ctx` slow (resource only). | First two fixed; the third is recorded. |
+
+All of R5's attack files give the stated new verdicts with the rebuilt checker; `tests/test_pcc2.py`
+(10 tests) and the 59 certificate tests pass. The checker binary was replaced at 12:25:45 UTC. That
+was during E2 on the v2 records, which writes PCC 1 certificates. PCC 1 verdicts are unchanged by
+the fix: only an empty file now gets a MALFORMED line.

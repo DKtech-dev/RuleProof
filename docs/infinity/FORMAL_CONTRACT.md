@@ -349,14 +349,34 @@ inside the Coq-extracted checker.
   - items 1 and 4: that the character stages in the certificate are ArgFuscator's generator.
     `pcert.ccsft_of` writes them; `pcert.char_projection_matches` checks that they project onto
     the class stages the chain was computed with;
-  - that the flip table is JavaScript's one-character case flip. It is written from
-    `sfa.js_tables`;
+  - that the flip table, completed by the identity, is JavaScript's case flip on every
+    character that an F or FC kind guards. In particular, no such guard may contain a character
+    whose JavaScript flip has several characters (such as U+00DF → "SS"): the table omits these
+    characters, so the checker models their flip as the identity (R5-2; a hand-written
+    certificate with an FC kind on {U+00DF} is VERIFIED for L = {ß} although JavaScript flips ß
+    out of L). The table is written from `sfa.js_tables`. `pcert.ccsft_of` never puts such a
+    character under an F or FC kind: it writes multi-character flips as chains of set edges.
+    Moving this check into the checker (with the multi-character keys listed in the certificate)
+    is open;
   - the driver's class function: the class table split at the flip points, plus one class
     for code points above 0x10FFFF;
   - the binding of the class automaton A to the rule (§5, item 3).
+- Format rules enforced by the driver (MALFORMED, exit 2), added after R5:
+  - output 0 is `N`. The checker also checks the default kind (None, 0), and an unguarded flip
+    there would reject a true claim (R5-1);
+  - every kind names an existing guard and output, and every csft edge names an existing kind;
+    otherwise `nth` defaults would silently certify a different transducer from the one the file
+    appears to state (R5-3);
+  - flip keys are not repeated (R5-5);
+  - `_c` claims need a `PCC 2` header (R5-6).
 - Tests (`tests/test_pcc2.py`): producer certificates are VERIFIED. A guard widened by one code
-  point, a changed or deleted flip entry, or a changed set output is REJECTED. On random
-  instances, the PCC 2 verdict agrees with the PCC 1 verdict.
+  point, a changed flip entry, a deleted entry whose partner is still listed, or a changed set
+  output is REJECTED. Dangling indices, repeated flip keys and a non-N output 0 are MALFORMED.
+  On the test's random instances, the PCC 2 verdict agrees with the PCC 1 verdict. R5 found 6 of
+  60 disagreements on a wider random distribution (all with a flip as output 0, now excluded by
+  the format) and none in 200 instances once output 0 was N. Deleting both entries of a pair is
+  not necessarily REJECTED: the identity is then used for both characters, which can leave the
+  claim true.
 - On a real chain (arcsoc / wmic, 317 classes, 1.25 MB) the check takes 6 s of CPU. The class
   check of the same chain takes about 5 s.
 - E1c re-certifies the E1 pairs in PCC 2 (EXPERIMENT_REGISTRY).
@@ -415,9 +435,12 @@ To *accept* a certified statement about classes and automata, one trusts:
 1. the Coq 8.18 kernel, the extraction (with `nat` mapped to OCaml `int`, and the directives
    `Nat.max`/`Nat.min` ↦ `Stdlib.max`/`Stdlib.min` in `PccExtract.v`), and the OCaml compiler
    and runtime;
-2. `pcc/driver.ml`, the parser. The class-table validation (partition of [0, 0x10FFFF],
-   labels within range) does not matter for the class-level statement, because the Coq
-   checker never reads the table. It matters only for item 5.
+2. `pcc/driver.ml`, the parser. For PCC 1, the class-table validation (partition of
+   [0, 0x10FFFF], labels within range) does not matter for the class-level statement, because
+   the Coq checker never reads the table. It matters only for item 5. For PCC 2 the table *is*
+   the class function (`char_ctx` builds the segments from it), so the character-level
+   statement is about the documented table only because `validate_classes` checks it. Soundness
+   relative to the segments does not depend on it (R5-4).
 
 To *interpret* the statement as being about a Sigma rule and ArgFuscator, one further trusts
 the **binding**:

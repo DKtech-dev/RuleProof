@@ -173,3 +173,23 @@ def test_differential_against_pcc1(tmp_path):
         t2, _ = pcert.repair_certificate(P, A, H, cs, least=True, ccs=ccs)
         assert check(t1, tmp_path)[1] == "VERIFIED least"
         assert check(t2, tmp_path)[1] == "VERIFIED least_c", lit
+
+
+def test_dangling_and_duplicate_entries_malformed(tmp_path):
+    """R5-3, R5-5, R5-1: dangling indices, repeated flip keys and a non-N output 0 are MALFORMED
+    (exit 2), not silently given a default."""
+    txt = _least(sfa.literal("k"), [("sft", _flip_sft())])
+    assert re.search(r"^out 0 N$", txt, re.M)
+    for pat, repl in [(r"^kind 0 (\S+) (\d+)$", r"kind 0 \1 7777"),
+                      (r"^flip 107 75$", "flip 107 75\nflip 107 107"),
+                      (r"^out 0 N$", "out 0 C")]:
+        assert check(_tamper(txt, pat, repl), tmp_path)[0] == 2, pat
+
+
+def test_char_claim_needs_pcc2(tmp_path):
+    L = sfa.any_string()
+    stages = [("sft", _insert_sft())]
+    P = _partition(L, stages)
+    cs, ccs = _stages(P, stages)
+    txt, _ = pcert.robust_certificate(P, pcert.cnfa_of(L, P), cs, ccs=ccs)
+    assert check(txt.replace("PCC 2", "PCC 1", 1), tmp_path)[0] == 2

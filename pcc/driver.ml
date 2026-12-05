@@ -100,7 +100,7 @@ let parse ic =
       if String.trim l = "" then go () else words l
     in go ()
   in
-  (match next () with
+  (match (try next () with End_of_file -> fail "empty file") with
    | ["PCC"; "1"] -> ()
    | ["PCC"; "2"] -> version := 2
    | _ -> fail "missing header 'PCC 1' or 'PCC 2'");
@@ -167,7 +167,9 @@ let parse ic =
              | [i; k; e] -> ((nat i, opt k), opt e)
              | ws -> fail "bad wstage line: %s" (String.concat " " ws)) in
          Hashtbl.add wstages name (((t, u), nat t0), steps)
-       | ["flip"; k; v] when !version = 2 -> flips := (nat k, nat v) :: !flips
+       | ["flip"; k; v] when !version = 2 ->
+        if List.mem_assoc (nat k) !flips then fail "flip %s: repeated key" k;
+        flips := (nat k, nat v) :: !flips
        | ["guard"; i; c; k] when !version = 2 ->
          if nat i <> List.length !guards then fail "guard %s out of order" i;
          let kl = ivs k in note_iv kl; guards := (nat i, (ivs c, kl)) :: !guards
@@ -223,9 +225,23 @@ let validate_classes () =
   Array.iteri (fun k b -> if not b then fail "class %d has no characters" k) seen;
   if !max_class >= !classes then fail "a label uses class %d >= %d" !max_class !classes
 
+(* PCC 2 tables: every index names an existing entry, and output 0 is N (the checker also
+   checks the default kind (None, 0), and an index past the end would silently take a default) *)
+let validate_tables () =
+  let ng = List.length !guards and no = List.length !outs and nk = List.length !kinds in
+  (match List.assoc_opt 0 !outs with
+   | Some DNone | None -> ()
+   | Some _ -> fail "out 0 must be N");
+  List.iter (fun (i, (g, o)) ->
+      (match g with Some g when g >= ng -> fail "kind %d: no guard %d" i g | _ -> ());
+      if o >= no then fail "kind %d: no out %d" i o) !kinds;
+  Hashtbl.iter (fun name (_, _, es) ->
+      List.iter (fun (_, (k, _)) -> if k >= nk then fail "csft %s: no kind %d" name k) es) csfts
+
 (* the class function for CharStage: class-table intervals split at the flip points, plus a
    class of its own for the code points above 0x10FFFF *)
 let char_ctx () =
+  validate_tables ();
   let pts = Hashtbl.create 4096 in
   List.iter (fun (k, v) -> List.iter (fun x -> if x <= 0x110000 then Hashtbl.replace pts x ())
                 [k; k + 1; v; v + 1]) !flips;
@@ -252,12 +268,15 @@ let run () =
   | Some ["evadable"; a; c; x; w; r] ->
     let ws = List.map (find wstages "wstage") (names w) in
     "evadable", check_evadable (nfa a) (find wordsT "word" c) (find wordsT "word" x) ws (find rejs "rej" r)
+  | Some ("robust_c" :: _) when !version <> 2 -> fail "claim robust_c needs PCC 2"
   | Some ["robust_c"; a; s; i] ->
     let (sg, n, tb, g, o, k) = char_ctx () in
     "robust_c", check_robust_c sg n tb g o k (nfa a) (cst s) (inv i)
+  | Some ("repair_c" :: _) when !version <> 2 -> fail "claim repair_c needs PCC 2"
   | Some ["repair_c"; a; h; s; i1; i3] ->
     let (sg, n, tb, g, o, k) = char_ctx () in
     "repair_c", check_repair_c sg n tb g o k (nfa a) (nfa h) (cst s) (inv i1) (inv i3)
+  | Some ("least_c" :: _) when !version <> 2 -> fail "claim least_c needs PCC 2"
   | Some ["least_c"; a; h; s; i1; i3; i5] ->
     let (sg, n, tb, g, o, k) = char_ctx () in
     "least_c", check_least_c sg n tb g o k (nfa a) (nfa h) (cst s) (inv i1) (inv i3) (inv i5)

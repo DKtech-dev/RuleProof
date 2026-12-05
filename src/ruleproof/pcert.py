@@ -1352,6 +1352,9 @@ class Certificate2(Certificate):
         self.tables = [f"flip {k} {ord(v)}" for k, v in sorted(sfa.js_tables()["flip"].items())
                        if len(v) == 1]
         self._g, self._o, self._k = {}, {}, {}
+        # Output 0 is reserved for N: the checker also checks the default kind (None, 0), which
+        # must not be an unguarded flip (R5-1). The driver enforces this (MALFORMED otherwise).
+        self._intern(self._o, "N", lambda i: f"out {i} N")
 
     def _intern(self, d, key, line):
         i = d.get(key)
