@@ -1,0 +1,54 @@
+# Items that require human validation (RULEPROOF INFINITY)
+
+Nothing in this list has been validated by an external human expert. AI-agent review was
+used internally and is labelled as such everywhere; it is not peer review.
+
+## Author decisions (blocking)
+
+1. **Provenance of the branch history.** Earlier in this campaign, the branch history was
+   rewritten under an earlier instruction to remove AI attribution. A later, non-destructive
+   merge that would have restored the original commit objects was **denied by the session's
+   permission system and was not retried**. The original objects survive only in that
+   session's local reflog. The SHA map is in `AI_ASSISTANCE_DISCLOSURE.md`. You must decide
+   whether to restore them (for example with a provenance-only merge commit). Nothing was
+   force-pushed to `main`.
+2. **AI-assistance disclosure.** Review `AI_ASSISTANCE_DISCLOSURE.md` and decide how to
+   disclose AI assistance under the target venue's policy. AI systems must not be listed as
+   authors.
+3. **Manuscript COSE-D-26-07858.** This work does not modify it. If you want to cite INFINITY
+   results in a revision, that is your decision. Note the reference-title correction in
+   `PRIOR_ART_MATRIX.md`: the lolcads post is listed under a different title.
+4. **Whether to pursue a second manuscript**, and the venue (see
+   `PUBLICATION_DIFFERENTIATION.md`). Do not submit anything without checking the
+   overlap with the submitted paper against the venues' duplicate-publication rules.
+
+## Scientific checks a human expert should do
+
+5. **Citations.** Re-verify every entry of `PRIOR_ART_MATRIX.md`, especially those marked
+   UNVERIFIED, and the novelty wording for C1–C4. Pay particular attention to:
+   - Boyer, Genet and Jensen (IJCAR 2008) for the checker architecture;
+   - Rubin, Jha and Miller, and Dalla Preda et al., for the robustness notion;
+   - the regular-model-checking literature for the iterated attacker.
+6. **Theorem W.** The proof is machine-checked (`formal/theories/NoLeast.v`). A human should
+   still confirm that the *definitions* match the intended Sigma fragment:
+   - W⁺ = positive Boolean combinations of whole-string wildcard patterns;
+   - caret insertion as the attacker;
+   - robust repair = superset closed under the attacker.
+
+   Sigma's `contains`/`startswith`/`endswith` are special cases of wildcard patterns.
+   Case-insensitive matching does not affect the argument, because carets and `z` can be
+   chosen caseless, but this is not mechanised.
+7. **Proposition A** (class abstraction; paper proof, part of the TCB).
+8. **The complexity claims** (FORMAL_CONTRACT §4).
+9. **The ArgFuscator model.** A practitioner familiar with ArgFuscator should review the
+   transliteration (`src/ruleproof/argfuscator*.py`) against its source at the pinned commit.
+10. **Execution equivalence.** Verify in an authorised sandbox that a sample of reported
+    evasions executes with identical effect. This was not done here, and was not authorised.
+11. **Operational relevance.** Check with SOC practitioners whether least repairs, when they
+    need `|re`, are acceptable for performance and maintainability.
+
+## Engineering checks
+
+12. Build `pcc-check` and run `pytest tests/test_pcert.py` on a clean machine. Rebuild the
+    Coq development with `make -C formal`, and compare with `formal/build-infinity.log`.
+13. Re-run a sample of the certification experiment from `REPRODUCTION_GUIDE.md`.

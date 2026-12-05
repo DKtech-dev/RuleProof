@@ -1,0 +1,51 @@
+# Theorem ledger (RULEPROOF INFINITY)
+
+**Status values.**
+
+- **Coq**: machine-checked with Coq 8.18. `Print Assumptions` reports "Closed under the global
+  context", and `make check` finds no `Admitted`, `admit`, `Axiom`, `Parameter` or `Abort`.
+- **Paper**: a written proof that has not been mechanised.
+- **Known**: a result from the literature, cited and not claimed.
+- **Empirical**: tested, not proved.
+
+Build evidence: `formal/build-infinity.log` covers Pcc, AuditPcc, PccExtract and NoLeast.
+`formal/build.log` covers the submitted artifact and `formal/build-research.log` covers OMEGA;
+both were left untouched.
+
+| ID | Statement | Status | Where | Notes |
+|---|---|---|---|---|
+| T1 | Universal reduction: a rule is robust iff τ(L_v ∩ D) ⊆ L_v for every realisable assignment v | Coq | `Robust.v` `universal_reduction` | OMEGA. Assignment realisability is decided by the solver (trusted) |
+| T2 | Image cover and conjunction splitting | Coq | `Robust.v` `image_cover`, `image_conj` | OMEGA |
+| T3 | Polarity-aware widening: P1 and P3 | Coq | `Robust.v` `hardening_p1`, `hardening_p3` | OMEGA |
+| T4 | ρ(L) = L ∪ τ(L) is the least language with P1 and P3 | Coq | `Pcc.v` `least_repair` | Elementary. For rational τ and regular L it is regular by Elgot–Mezei (Known) |
+| T5 | ρ idempotent on L ⇔ ρ(L) τ-closed | Coq | `Pcc.v` `rho_idempotent_iff` | |
+| T6 | τ*(L) is the least τ-closed superset of L | Coq | `Pcc.v` `cl_least_closed` | |
+| T7 | If ρ(L) is closed then τ*(L) = ρ(L) (a decidable per-rule criterion) | Coq | `Pcc.v` `one_shot_suffices` | Modest: an elementary fixpoint fact |
+| T8 | Robust against the iterated attacker ⇔ τ-closed | Coq | `Pcc.v` `iterated_robust_iff` | |
+| T9 | Stage certificate soundness: L(B) = T(L(A)) | Coq | `Pcc.v` `stage_ok` | Functional bisimulation plus dead set |
+| T10 | Inclusion certificate soundness | Coq | `Pcc.v` `incl_ok` | Antichain invariant; fuel-bounded ε-closure |
+| T11 | Chain composition | Coq | `Pcc.v` `chain_ok` | |
+| T12 | Robust, repair (P1, P3) and least (P5) claims | Coq | `Pcc.v` `robust_ok`, `repair_ok`, `least_ok` | |
+| T13 | Evadable claim (membership, transducer runs, rejection) | Coq | `Pcc.v` `evadable_ok` and helpers | |
+| T14 | Extraction of T9–T13 to OCaml (`pcc-check`) | Coq definitions, extraction trusted | `PccExtract.v`, `pcc/` | Extraction, compiler and driver parser are in the TCB |
+| T15 | Theorem W(a): for `contains 'xy'` under caret insertion, ρ(L) = Σ*x^*yΣ* is the least robust repair | Coq | `NoLeast.v` `rho_eq`, `R_least` | |
+| T16 | Theorem W, overshoot: every positive Boolean wildcard combination that contains ρ(L) contains a word outside it | Coq | `NoLeast.v` `W_overshoots` | Stronger than (b) |
+| T17 | Theorem W(b): ρ(L) ∉ W⁺ | Coq | `NoLeast.v` `R_not_W` | |
+| T18 | Theorem W(c, d): no least and no minimal robust repair in W⁺ | Coq | `NoLeast.v` `no_least_W`, `no_minimal_W` | New, as far as the internal review found (PRIOR_ART_MATRIX.md); claim with that qualification |
+| T19 | Proposition A: class-level image equals character-level image for class-saturated languages | Paper | FORMAL_CONTRACT §3.5 | In the TCB; conditions asserted by the producer |
+| T20 | Certificate completeness: every true robust or least claim over these chains has a certificate | Paper | FORMAL_CONTRACT §3.4 | |
+| T21 | Robustness ∈ PSPACE | Paper | FORMAL_CONTRACT §4 | Standard construction |
+| T22 | Robustness is PSPACE-hard (regex rule, one insertion transducer) | Paper | FORMAL_CONTRACT §4 | Reduction from regex universality (Known: Meyer–Stockmeyer) |
+| T23 | Polynomial certificates for all robust instances would imply PSPACE ⊆ NP | Paper | FORMAL_CONTRACT §4 | Corollary of T22 |
+| T24 | For general rational τ, τ*(L) can be non-regular; iterated robustness is undecidable in general | Known | Regular model checking literature | Not claimed |
+| T25 | τ_p ⊆ τ⁺_p (the model over-approximates ArgFuscator) | Empirical | differential tests; counterexample replay | Modelling claim, not provable without a formal semantics of ArgFuscator |
+
+## Not proved (explicitly)
+
+- The agreement between RuleProof's Python matcher or compiler and the Coq semantics
+  (OMEGA's README records exhaustive testing).
+- The agreement between Sigma backends (pySigma to KQL, SPL or Elastic) and RuleProof's
+  semantics. This is out of scope and appears as L-entries in LIMITATIONS_REGISTER.md.
+- Proposition A, which is a paper proof.
+- Whether the regular expressions for least repairs are exponentially large on real rules.
+  This is open; sizes are reported empirically.

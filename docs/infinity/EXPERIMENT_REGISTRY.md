@@ -1,0 +1,74 @@
+# Experiment registry (RULEPROOF INFINITY)
+
+Each experiment is registered before it runs, with its denominators. Results are filled in
+only from the output files named, never estimated. Outputs that contain third-party data
+(SigmaHQ rule text, AMIDES commands, ArgFuscator models) stay out of the repository; only
+summaries are committed.
+
+**Pinned inputs** (same as OMEGA):
+
+| Input | Commit |
+|---|---|
+| SigmaHQ | `9688134` |
+| ArgFuscator | `aeca415` |
+| AMIDES | `f39c808` |
+
+**Compute:** one container with 4 cores and 15 GB. Each worker is limited by `RLIMIT_AS` to
+5 GiB.
+
+## E0: OMEGA universal pipeline (finishing the earlier campaign)
+
+- **Command.** `run_all.sh` (scratchpad), which runs `exp_universal.py --modifiers all
+  --jobs 3 --timeout 240`, then the six-modifier and regular ablations, the exact summaries,
+  the cross-check, recall and sensitivity.
+- **Denominator.** 768 (rule, tool) pairs from SigmaHQ `process_creation` whose rules mention
+  a tool that ArgFuscator models. Each pair is run on every profile, in both domains.
+- **Status.** Running. 83 of 768 pairs were done at 07:20 UTC, at about 2 pairs per minute.
+  The session may end before it completes. Incomplete runs are reported as incomplete.
+
+## E1: certification of ROBUST verdicts
+
+- **Command.** `experiments/infinity/exp_certify.py --mode robust --domain trimmed`.
+- **Unit.** Each (rule, tool, profile) with an OMEGA ROBUST verdict in the trimmed domain,
+  certified one realisable assignment group at a time.
+- **Outcomes per pair:**
+  - CERTIFIED: every group VERIFIED by `pcc-check`, or INFEASIBLE by the solver.
+  - NOT_CERTIFIED: some group has a τ⁺ counterexample that is spurious, or has no original.
+  - UNSOUND?: some τ⁺ counterexample is an exact generator counterexample, which would
+    falsify OMEGA.
+  - Errors: timeout, memory.
+- **Budget.** 900 s and 5 GiB per pair, one job.
+- **Prediction (H1, H2).** All pairs CERTIFIED or resource-limited; zero UNSOUND?.
+
+## E2: least repairs of EVADABLE pairs
+
+- **Command.** `exp_certify.py --mode least --domain trimmed --timeout 1800`.
+- **Unit.** Each EVADABLE (rule, tool, profile), assignment group by group.
+- **Measures:**
+  - `least` certificate verdict;
+  - sizes (source, image and least automata) and certificate bytes;
+  - build and check times;
+  - `hardened_contains_least` (H4; must be true);
+  - `hardened_equals_least` (H5), with an avoidable-expansion witness (a class word rendered
+    with representative characters, truncated to 200 characters).
+- **Profiling note.** `proc_creation_win_addinutil_suspicious_cmdline.yml` / addinutil /
+  profile 0 was profiled before the run. Image sizes per stage were 164, 164, 1230, 2924,
+  7159, 6871, 8879, 46196, 62846 and 62798 states. The chain took about 110 s. The original
+  400 s budget was not enough for the full task, so the budget was raised to 1800 s.
+- **Scope.** The full EVADABLE set does not fit the session's compute (L19). The run takes
+  pairs in record order and reports how many it attempted.
+
+## E3: one-shot versus iterated attacker
+
+- **Question.** For each certified least repair H, is H closed under τ⁺ (T7)? If so, H is also
+  the least repair against an attacker who may re-apply the generator.
+- **Status.** Not yet run.
+
+## Smoke tests already run (not part of the denominators)
+
+| Rule / tool | Classes | Chain | Certificate | Check |
+|---|---|---|---|---|
+| `proc_creation_win_arcsoc_susp_child_process.yml` / wmic | 214 | 0.3 s | 813 KB | VERIFIED robust, 4.7 s |
+| same rule / powershell | — | 37 s | 13.5 MB, 34,735 invariant entries | VERIFIED robust, 34 s |
+
+The first two least-mode smoke tasks (addinutil and powershell rules) timed out at 400 s.
