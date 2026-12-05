@@ -33,3 +33,12 @@ that were considered from their public descriptions only.
 
 Raw OpTC data stays out of this repository. It is kept only in the private evidence store and
 regenerated from the published archives with `experiments/infinity/scripts/optc_benign_extract.py`.
+
+## Extraction log (aggregate counts only)
+
+| Day | Archive bytes | MD5 | Clients | eCAR events | PROCESS CREATE | without command line | Distinct (Image, ParentImage, CommandLine, User) | Reconnects |
+|---|---|---|---|---|---|---|---|---|
+| 2019-09-16 | 13,437,603,840 | matches published | 350 | 240,868,321 | 227,230 | 1,679 | 33,832 | 1 |
+
+Days 2019-09-17 to 2019-09-22 are queued and are added here as they finish. A day that fails is
+listed with its failure.
