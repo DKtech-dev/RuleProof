@@ -23,7 +23,7 @@ evidence named meets the gate as written, not a weaker version of it.
 | G09 Certified repair robustness (P3) | PARTIAL | `repair_ok` checks τ⁺(L) ⊆ H (T12) | As G08 |
 | G10 Controlled detection expansion | PARTIAL | Least repair characterises the minimum expansion (T4); `hardened_equals_least` measures OMEGA's avoidable expansion (H5) | E2 results incomplete |
 | G11 Optimal repair or bounded approximation | PARTIAL | Least repair exists, is regular, and is certified as least (`least_ok`). Theorem W proves no optimum exists inside W⁺ | Corpus-scale certified least repairs not obtained (compute, L14, L19) |
-| G12 Machine-checked central results | PARTIAL | Checker soundness (T9–T13), least repair and iteration (T4–T8), universal reduction (T1–T3), Theorem W (T15–T18b): Coq, axiom-free | Proposition A (class abstraction to characters) is a paper proof with a differential test (L11); extraction is trusted (L12); complexity results are paper proofs |
+| G12 Machine-checked central results | PARTIAL | Checker soundness (T9–T13), least repair and iteration (T4–T8), universal reduction (T1–T3), Theorem W (T15–T18b), Proposition A (T19, `ClassAbs.v`): Coq, axiom-free | That the producer meets Proposition A's conditions is not checked (L11); extraction is trusted (L12); complexity results (T21–T23) and certificate completeness (T20) are paper proofs |
 | G13 Independently verifiable certificates | PASS (class level) | `pcc-check`, extracted from Coq; tamper tests (`tests/test_pcert.py`) | Character-level reading relies on the TCB (G14) |
 | G14 Trusted computing base | PASS | FORMAL_CONTRACT §5 lists each item | — |
 | G15 Attacker-model fidelity | PARTIAL | Transliteration from source with differential tests and replay | The generator was never executed (L02, L05; blocked by the environment's safety policy) |
@@ -50,9 +50,9 @@ evidence named meets the gate as written, not a weaker version of it.
 
 ## Ceiling assessment (mission §25)
 
-- **Is a stronger result available?** Yes, in three directions. (1) Mechanise Proposition A and
-  check the partition conditions inside the checker, which would remove the main gap between
-  the class-level and character-level claims. (2) A binding checker that rebuilds the automata
+- **Is a stronger result available?** Yes, in three directions. (1) Check the partition conditions
+  inside the checker (Proposition A itself is now mechanised), which would remove the remaining
+  gap between the class-level and character-level claims. (2) A binding checker that rebuilds the automata
   from (rule, profile), removing L21. (3) Extend Theorem W from caseless characters to letters.
 - **Unresolved weaknesses or unnecessary assumptions?** τ ⊆ τ⁺ is assumed from transliteration
   (L02); the trimmed domain is a modelling choice (L09); the BMP restriction (L20).
@@ -76,4 +76,5 @@ evidence named meets the gate as written, not a weaker version of it.
 - **Can the system be more useful?** Emitting validated portable regexes directly and minimising
   least repairs into readable Sigma would make the output deployable.
 - **Is further work likely to advance the science?** Yes for the binding checker and the
-  mechanised class abstraction (they change what is certified). Incremental for more compute.
+  in-checker validation of the partition conditions (they change what is certified). Incremental
+  for more compute.

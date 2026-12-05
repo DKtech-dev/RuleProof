@@ -54,7 +54,7 @@ Branch: `claude/upbeat-keller-8uhpow`. Base of the INFINITY work: `d2d2036` (OME
   - minimise H before certifying (H ⊆ union and union ⊆ H through real antichain invariants);
   - make the extracted list functions tail-recursive (by changing the Coq definitions);
   - certify least repairs per conjunct.
-- No binding checker (L21). Proposition A is a paper proof (L11).
+- No binding checker (L21). Proposition A is mechanised (`ClassAbs.v`) but the producer's compliance with its conditions is trusted (L11).
 
 ## Provenance warning (author action required)
 

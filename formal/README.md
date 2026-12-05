@@ -295,7 +295,12 @@ finds no `Admitted`/`admit`/`Axiom`/`Parameter`/`Abort`.
 
   What `pcc-check` trusts beyond Coq: the OCaml extraction and compiler, the driver's parser,
   and the class-table validation. The class abstraction (Proposition A,
-  docs/infinity/FORMAL_CONTRACT.md §3.5) is a paper proof.
+  docs/infinity/FORMAL_CONTRACT.md §3.5) is proved in `ClassAbs.v`.
+- `ClassAbs.v`: Proposition A. If the character transducers satisfy the partition conditions
+  (`wf`: guards and set outputs are exact class sets, flips are class-uniform and onto), the
+  class-level image reflects the character-level image (`reflects_img`, `reflects_chain`), and
+  the checker's robust, repair and least verdicts hold for characters (`robust_chars`,
+  `repair_chars`, `least_chars`). Axiom-free. Whether the producer meets `wf` is not checked.
 - `NoLeast.v`: Theorem W, the negative result. Take the rule `contains 'xy'` and an attacker
   who inserts any number of carets.
   - The least robust repair is R = Σ*x^*yΣ* (`rho_eq`, `R_least`).

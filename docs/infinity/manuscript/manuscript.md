@@ -184,7 +184,8 @@ wrapped by a small parser.
 
 **Class abstraction.** It is exact when every label is a union of classes, characters written
 by strings or by multi-character case flips are singleton classes, and case flips are
-bijective between classes (Proposition A, paper proof plus differential testing).
+onto between classes (Proposition A, proved in Coq in `ClassAbs.v` without axioms; that the
+producer meets the conditions is trusted and differentially tested).
 
 **Trusted base.** Accepting a class-level claim requires trusting:
 

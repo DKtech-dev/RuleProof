@@ -38,7 +38,8 @@ used internally and is labelled as such everywhere; it is not peer review.
    Sigma's `contains`/`startswith`/`endswith` are special cases of wildcard patterns.
    Case-insensitive matching does not affect the argument, because carets and `z` can be
    chosen caseless, but this is not mechanised.
-7. **Proposition A** (class abstraction; paper proof, part of the TCB).
+7. **Proposition A** (class abstraction). Now proved in Coq (`ClassAbs.v`); the author should check
+   that the Coq statement (`wf`, `reflects`) matches the informal one, and that the producer meets `wf`.
 8. **The complexity claims** (FORMAL_CONTRACT §4).
 9. **The ArgFuscator model.** A practitioner familiar with ArgFuscator should review the
    transliteration (`src/ruleproof/argfuscator*.py`) against its source at the pinned commit.

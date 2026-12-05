@@ -43,8 +43,9 @@ differential scripts. Its scratch files are in the session scratchpad and are no
 - the PSPACE arguments check out.
 
 **Residual risk.** The reviewer found no false *class-level* claim the checker accepts. The
-character-level reading depends on the TCB items in FORMAL_CONTRACT §5. Proposition A is
-supported by a paper proof and a differential test, not by mechanisation.
+character-level reading depends on the TCB items in FORMAL_CONTRACT §5. Proposition A was
+then supported by a paper proof and a differential test; it has since been mechanised
+(`ClassAbs.v`), and the producer's compliance with its conditions remains trusted.
 
 ## R2: findings from backend-dialect validation (G17), 2026-12-05
 

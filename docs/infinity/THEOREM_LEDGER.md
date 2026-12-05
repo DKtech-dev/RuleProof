@@ -34,7 +34,7 @@ both were left untouched.
 | T18 | Theorem W(c, d): no least and no minimal robust repair in W⁺ | Coq | `NoLeast.v` `no_least_W`, `no_minimal_W` | Part (b) is an instance of known dot-depth-1/2 theory (Pin–Weil; Place–Zeitoun; UNVERIFIED citations). Present (c) and (d) as an application to rule repair, not as new language theory |
 | T18a | Theorem W for the one-shot P1/P3 reading (S ⊇ L, τ(L) ⊆ S) | Coq | `NoLeast.v` `R_least1`, `no_least_W1`, `no_minimal_W1` | Added after internal review |
 | T18b | Theorem W under Sigma's default case-insensitive matching (per-code-point fold), for caseless x, y, ^, z | Coq | `NoLeast.v` `Rci_not_W`, `no_least_W_ci`, `no_minimal_W_ci` | Added after internal review. Letters: argued, not proved |
-| T19 | Proposition A: class-level image equals character-level image for class-saturated languages | Paper; empirical differential test | FORMAL_CONTRACT §3.5; `tests/test_pcert.py::test_class_abstraction_differential` | In the TCB. **Corrected**: the first statement ("fixed class word") was false for multi-character flips |
+| T19 | Proposition A: class-level image equals character-level image for class-saturated languages | **Coq** (`ClassAbs.v`: `reflects_img`, `reflects_chain`, `robust_chars`, `repair_chars`, `least_chars`; axiom-free); differential test | FORMAL_CONTRACT §3.5; `tests/test_pcert.py::test_class_abstraction_differential`; `formal/build-infinity.log` | That the producer meets `wf` stays in the TCB. **Corrected**: the first statement ("fixed class word") was false for multi-character flips |
 | T20 | Certificate completeness: every true robust or least claim over these chains has a certificate | Paper | FORMAL_CONTRACT §3.4 | |
 | T21 | Robustness ∈ PSPACE | Paper | FORMAL_CONTRACT §4 | Standard construction |
 | T22 | Robustness is PSPACE-hard (regex rule, one insertion transducer) | Paper | FORMAL_CONTRACT §4 | Reduction from regex universality (Known: Meyer–Stockmeyer) |
@@ -48,6 +48,7 @@ both were left untouched.
   (OMEGA's README records exhaustive testing).
 - The agreement between Sigma backends (pySigma to KQL, SPL or Elastic) and RuleProof's
   semantics. This is out of scope and appears as L-entries in LIMITATIONS_REGISTER.md.
-- Proposition A, which is a paper proof.
+- That the producer's partition and transducers satisfy the conditions of Proposition A (`wf` in
+  `ClassAbs.v`). The proposition itself is mechanised.
 - Whether the regular expressions for least repairs are exponentially large on real rules.
   This is open; sizes are reported empirically.

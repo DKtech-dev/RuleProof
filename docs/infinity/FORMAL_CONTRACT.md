@@ -221,7 +221,7 @@ is PSPACE-hard (§4). If every robust instance had a certificate of polynomial s
 in polynomial time, the problem would be in NP, and PSPACE ⊆ NP would follow. Worst-case
 exponential certificates are therefore unavoidable unless NP = PSPACE.
 
-### 3.5 Class abstraction (paper; Proposition A)
+### 3.5 Class abstraction (Proposition A; Coq, `ClassAbs.v`)
 
 The producer partitions Σ into classes such that:
 
@@ -247,11 +247,32 @@ Given a class-level run, choose input characters as follows: for a copy, the out
 itself; for a flip, its flip preimage; otherwise any character of the class. The resulting
 input word is in L by saturation.
 
+**Mechanisation (2026-12-05).** `formal/theories/ClassAbs.v` proves Proposition A in Coq, without
+axioms. Characters are an arbitrary type C with a class map `cls : C → nat` onto `0..ncls-1`. A
+character transducer has the shape of `Pcc.sft` (each transition reads at most one character and
+writes at most one); each transition carries the class guard and class output that the producer
+writes into the certificate, and `alpha` keeps only those. `wf_tr` states the conditions above
+per transition: guards and set outputs are exactly class sets; a one-character flip maps every
+guarded character into the output classes and is onto each of them from every guarded class; a
+flip written as a class copy keeps each class and is onto within it. Strings and multi-character
+flips are chains of singleton-set outputs, so "every character they write is a singleton class"
+is the set-output condition. Theorems: `reflects_img` (if L is the class preimage of M, then T(L)
+is the class preimage of alpha(T)(M)), `reflects_chain` (the same for chains), and
+`robust_chars`, `repair_chars`, `least_chars` (a passing `robust_ok`, `repair_ok` or `least_ok`
+on the abstracted chain gives robustness, P1+P3, and P1+P3+P5 for the character languages).
+`Example wf_nonvacuous` shows the conditions are satisfiable with a non-trivial flip.
+
+What is *not* mechanised: that RuleProof's `sfa.SFT` stages, whose transitions may write strings,
+are faithfully expanded into one-output transitions, and that the producer's partition actually
+satisfies `wf` (`pcert.Partition`, `_flip_refine`, `_flip_word`, `csft_of`). The checker sees only
+the class-level objects and cannot check `wf`, which mentions characters.
+
 Consequently, class-level inclusions and equalities transfer to characters. The checker
 verifies the class-level statements. The conditions are enforced by the producer, which raises an error unless every mask is exact
 and every flip uniform, refines the partition for bijectivity, and makes every character
 written by a multi-character flip a singleton (`pcert._multi_flip_chars`). They are **not**
-re-verified by the checker: they are part of the trusted computing base (§5).
+re-verified by the checker: that the producer meets them is part of the trusted computing base
+(§5); that they suffice is now machine-checked.
 
 *Correction (internal review finding 1).* The first version allowed a fixed *class* word.
 Multi-character flip outputs could then share a class with other characters: 'S' shared one
@@ -310,7 +331,8 @@ the **binding**:
 4. the ArgFuscator model: the stage transducers of `argfuscator_global`, and the claim
    τ_p ⊆ τ⁺_p (differential tests in `tests/test_argfuscator_global.py`; independent replay of
    counterexamples, `independent/argfuscator-replay`);
-5. the class abstraction conditions of Proposition A, and the producer code that builds the
+5. that the producer meets the class abstraction conditions of Proposition A (their sufficiency
+   is proved in `ClassAbs.v`), and the producer code that builds the
    certified objects. A certificate is **not** bound to a rule or a profile by the checker:
    `pcc-check` verifies whatever automata and transducers the file contains, and `meta` lines
    are unchecked text. The binding code is trusted:
