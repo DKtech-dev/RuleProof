@@ -41,19 +41,43 @@ ANY = CharSet.any()
 
 
 # ------------------------------------------------------------------------------------ CharSet
+_ANY_IV = ((0, MAXCP),)
+_AND = {}
+
+
 def cs_and(a: CharSet, b: CharSet) -> CharSet:
-    out, i, j = [], 0, 0
+    """Intersection (the hot path of image/preimage: memoised, built without re-sorting)."""
     A, B = a.iv, b.iv
-    while i < len(A) and j < len(B):
-        lo = max(A[i][0], B[j][0])
-        hi = min(A[i][1], B[j][1])
+    if A is B or A == _ANY_IV:
+        return b
+    if B == _ANY_IV:
+        return a
+    key = (A, B)
+    hit = _AND.get(key)
+    if hit is not None:
+        return hit
+    out, i, j = [], 0, 0
+    na, nb = len(A), len(B)
+    while i < na and j < nb:
+        a0, a1 = A[i]
+        b0, b1 = B[j]
+        lo = a0 if a0 > b0 else b0
+        hi = a1 if a1 < b1 else b1
         if lo <= hi:
-            out.append((lo, hi))
-        if A[i][1] < B[j][1]:
+            if out and lo <= out[-1][1] + 1:
+                out[-1] = (out[-1][0], hi)
+            else:
+                out.append((lo, hi))
+        if a1 < b1:
             i += 1
         else:
             j += 1
-    return CharSet(out)
+    r = CharSet.__new__(CharSet)
+    r.iv = tuple(out)
+    if len(_AND) > 500_000:
+        _AND.clear()
+    _AND[key] = r
+    return r
 
 
 def cs_minus(a: CharSet, b: CharSet) -> CharSet:
@@ -416,14 +440,46 @@ def _bisim_quotient(m: SNFA) -> SNFA:
     first = {}
     cls = [first.setdefault(s in m.final, len(first)) for s in range(n)]
     k = len(first)
+    ivid = {}                                   # interned interval tuples
+    ors = {}                                    # memoised unions of interned sets
+
+    def lab(cs):
+        i = ivid.get(cs.iv)
+        if i is None:
+            i = ivid[cs.iv] = len(ivid)
+        return i
+
+    trans = [[(lab(cs), t) for cs, t in m.trans[s]] for s in range(n)]
+    sets = {}
+    for s in range(n):
+        for cs, _ in m.trans[s]:
+            sets.setdefault(ivid[cs.iv], cs)
+
+    def union_id(ids):
+        if len(ids) == 1:
+            return ids[0]
+        key = tuple(sorted(set(ids)))
+        r = ors.get(key)
+        if r is None:
+            u = cs_or(*[sets[i] for i in key])
+            r = ivid.get(u.iv)
+            if r is None:
+                r = ivid[u.iv] = len(ivid)
+                sets[r] = u
+            ors[key] = r
+        return r
     while True:
         sig = {}
         new = []
         for s in range(n):
             per = {}
-            for cs, t in m.trans[s]:
-                per.setdefault(cls[t], []).append(cs)
-            key = (cls[s], frozenset((tc, cs_or(*css)) for tc, css in per.items()))
+            for li, t in trans[s]:
+                c = cls[t]
+                if c in per:
+                    per[c].append(li)
+                else:
+                    per[c] = [li]
+            key = (cls[s], frozenset((tc, union_id(lis)) for tc, lis in per.items()))
             new.append(sig.setdefault(key, len(sig)))
         if len(sig) == k:
             break
@@ -942,8 +998,9 @@ def _out_snfa_edges(out, cs, emit):
         raise ValueError(kind)
 
 
-def image(m: SNFA, T: SFT, multi_flip: str = "exact") -> SNFA:
-    """SNFA for T(L(m)).
+def image(m: SNFA, T: SFT, multi_flip: str = "exact", max_states: Optional[int] = None) -> SNFA:
+    """SNFA for T(L(m)). With ``max_states``, raises DFABudget (a MemoryError) once the product
+    exceeds that many states (callers use it for optional, cheap attempts).
 
     ``multi_flip`` controls the case-flip outputs that are several characters long (``ß`` ->
     ``SS``; at most three). "exact" spells each one; "over" replaces all of them, into a target
@@ -973,6 +1030,8 @@ def image(m: SNFA, T: SFT, multi_flip: str = "exact") -> SNFA:
         if i is None:
             i = ids[p] = out.new()
             q.append(p)
+            if max_states is not None and len(ids) > max_states:
+                raise DFABudget(f"image larger than {max_states} states")
         return i
 
     def edge(u, label, v):
@@ -1186,7 +1245,14 @@ def word_chain(y0: str, transducers, x: str, prefer_identity=None) -> Optional[l
     P = [None] * (len(Ts) + 1)
     P[-1] = literal(x)
     for k in range(len(Ts) - 1, -1, -1):
-        P[k] = reduce(preimage(P[k + 1], Ts[k]))
+        T = Ts[k]
+        if hasattr(T, "word_preimage"):
+            # a stage with an exact inverse image of a word only (IpToHex): it must be last
+            if k != len(Ts) - 1:
+                raise ValueError("a word-level stage must be the last one")
+            P[k] = reduce(T.word_preimage(x))
+        else:
+            P[k] = reduce(preimage(P[k + 1], T))
         if not P[k].start or not P[k].final:
             return None
     if not P[0].accepts(y0):
@@ -1194,11 +1260,12 @@ def word_chain(y0: str, transducers, x: str, prefer_identity=None) -> Optional[l
     chain = [y0]
     for k, T in enumerate(Ts):
         y = chain[-1]
+        img = T.word_image(y) if hasattr(T, "word_image") else image(literal(y), T)
         if (prefer_identity is not None and prefer_identity(k) and P[k + 1].accepts(y)
-                and image(literal(y), T).accepts(y)):
+                and img.accepts(y)):
             chain.append(y)
             continue
-        nxt = shortest_word(intersect(image(literal(y), T), P[k + 1]))
+        nxt = shortest_word(intersect(img, P[k + 1]))
         if nxt is None:                     # cannot happen: y in P[k]
             return None
         chain.append(nxt)

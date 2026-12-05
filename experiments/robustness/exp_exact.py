@@ -2,10 +2,9 @@
 
 Supersedes ``exp_robustness_sound.py`` and ``exp_windash_gap.py``, whose obfuscation model
 over-approximated three of ArgFuscator's modifiers (see docs/robustness-correction.md). Here the
-adversary is exactly the support of ArgFuscator's generator, restricted to the six modifiers it
-models (CharacterInsertion, FilePathTransformer, OptionCharSubstitution, QuoteInsertion,
-RandomCase, Sed; ``--modifiers regular`` keeps the original four), under each Windows profile of
-the command's executable (:mod:`ruleproof.argfuscator`).
+adversary is exactly the support of ArgFuscator's generator -- all ten of its modifiers
+(``--modifiers six`` keeps the six of the previous model, ``regular`` the original four) -- under
+each Windows profile of the command's executable (:mod:`ruleproof.argfuscator`).
 
 For every EVADABLE verdict the witness is
 
@@ -177,16 +176,15 @@ def main():
     ap.add_argument("--rules", required=True)
     ap.add_argument("--attacks", required=True)
     ap.add_argument("--models", required=True)
-    ap.add_argument("--modifiers", choices=("all", "regular"), default="all",
-                    help="'regular': only CharacterInsertion, OptionCharSubstitution, "
-                         "QuoteInsertion and RandomCase (no Sed, no FilePathTransformer), as in the earlier evaluation")
+    ap.add_argument("--modifiers", choices=("all", "six", "regular"), default="all",
+                    help="all: the ten modifiers; six: without Regex, ReorderArgs, Shorthands and "
+                         "UrlTransformer (the previous model); regular: CharacterInsertion, "
+                         "OptionCharSubstitution, QuoteInsertion and RandomCase only")
     ap.add_argument("--out", default=os.path.join(HERE, "data"))
     ap.add_argument("--budget-ms", type=int, default=6000)
     ap.add_argument("--limit", type=int, default=0)
     args = ap.parse_args()
-    if args.modifiers == "regular":
-        af.ENABLED.clear()
-        af.ENABLED.update(("CharacterInsertion", "OptionCharSubstitution", "QuoteInsertion", "RandomCase"))
+    af.set_enabled(args.modifiers)
 
     models = af.load_models(args.models, platform="windows")
     divergent = declared_typing_divergent(args.models)

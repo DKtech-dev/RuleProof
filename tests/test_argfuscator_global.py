@@ -276,3 +276,57 @@ def test_local_relation_on_real_profiles():
                             assert img.accepts(w), (tool, p.index, c, w)
                 n += 1
     assert n > 100
+
+
+# The modifiers added last (Regex, ReorderArgs, Shorthands, UrlTransformer) on top of Sed.
+LATE_MODS = SED_MODS + [
+    ("Regex", {"AppliesTo": ["argument", "value"], "Probability": "0.5", "RegexMatch": "(\\w)\\w+",
+               "RegexReplace": "$1", "CaseSensitive": False}),
+    ("ReorderArgs", {"AppliesTo": ["argument"], "Probability": "0.5", "SwapLongShortForm": True}),
+    ("Shorthands", {"AppliesTo": ["argument", "value"], "Probability": "0.5", "CaseSensitive": False}),
+    ("UrlTransformer", {"AppliesTo": ["url", "value"], "Probability": "0.5", "PathTraversal": True,
+                        "LeaveOutDoubleSlashes": True, "SubstituteSlashes": True, "IpToHex": False}),
+]
+LATE_ARGS = [af.Arg(("-a", "-alpha"), 0), af.Arg(("-b",), 1), af.Arg(("-bravo",), 0), af.Arg(("-:",), 0)]
+
+
+@pytest.fixture(scope="module")
+def late_model():
+    p = af.ToolProfile("t", 0, LATE_MODS, LATE_ARGS)
+    return p, ag.GlobalModel(p)
+
+
+@pytest.mark.parametrize("seed", range(8))
+def test_image_contains_exact_closure_with_late_modifiers(late_model, seed):
+    p, G = late_model
+    cs = commands(500 + seed, 10) + ["t -alpha http://x/y", "t -bravo b", "t -a://1.2.3.4/z"]
+    for c in cs:
+        try:
+            clo = p.closure(c)
+        except af.OutOfDomain:
+            continue
+        if not af.tokenize(c, p.args):
+            continue
+        img = G.image(sfa.literal(c))
+        ok, w = sfa.subset(clo, sfa.union(img, sfa.literal(c)))
+        assert ok is True, (c, w)
+        loc = ag.LocalModel(p).image(sfa.literal(c))
+        ok, w = sfa.included(clo, loc)
+        assert ok is True, ("local", c, w)
+
+
+def test_late_modifiers_exact_on_the_true_marking(late_model):
+    p, G = late_model
+    for c in commands(600, 15) + ["t -alpha http://x/y", "t -bravo b"]:
+        try:
+            clo = p.closure(c)
+        except af.OutOfDomain:
+            continue
+        if not af.tokenize(c, p.args):
+            continue
+        L = sfa.literal(true_marking(c, p.args))
+        for _, D in G.stages:
+            L = sfa.image(L, D)
+        L = sfa.image(L, G.erase)
+        assert sfa.subset(sfa.union(L, sfa.literal(c)), clo)[0] is True, c
+        assert sfa.subset(clo, sfa.union(L, sfa.literal(c)))[0] is True, c

@@ -53,7 +53,6 @@ from .solver import atom_nfa, solve, Budget, SAT
 from .regex import Unsupported
 
 ROBUST, EVADABLE, UNDETERMINED = "ROBUST", "EVADABLE", "UNDETERMINED"
-MAX_FREE_ATOMS = 14
 MAX_REFINEMENTS = 4
 DOMAINS = ("all", "trimmed")
 
@@ -228,12 +227,13 @@ def literal_closed(G, lit, max_states=400_000) -> bool:
     key = (id(G), _ident(lit[0]), lit[1])
     hit = _CLOSED.get(key)
     if hit is None:
+        # Only the local over-approximation: the literal's whole-language image is the most
+        # expensive object of the analysis (every command containing the literal), and when
+        # the local check fails the term is decided anyway -- on concrete members first, then
+        # by the term's joint image, a smaller language.
         try:
             L = language(literal_formula(lit))
             hit = local_included(G.profile, L, L)
-            if not hit:
-                ok, _ = sfa.included(literal_image(G, lit), L)
-                hit = ok is True
         except MemoryError:
             hit = False
         _CLOSED[key] = hit
@@ -242,6 +242,7 @@ def literal_closed(G, lit, max_states=400_000) -> bool:
 
 _IMAGES = {}
 LOCAL_MAX_PAIRS = 200_000
+LOCAL_MAX_STATES = 60_000          # per stage: the local check is an optional shortcut
 
 
 def local_included(profile, L, M) -> bool:
@@ -249,7 +250,7 @@ def local_included(profile, L, M) -> bool:
     (argfuscator_global.LocalModel, which contains tau): a sufficient condition for
     tau+(L) <= M. False when it fails or is inconclusive (the exact check then decides)."""
     try:
-        img = ag.LocalModel.of(profile).image(L)
+        img = ag.LocalModel.of(profile).image(L, max_states=LOCAL_MAX_STATES)
         ok, _ = sfa.included(img, M, max_pairs=LOCAL_MAX_PAIRS)
         return ok is True
     except MemoryError:
@@ -284,22 +285,38 @@ _UNSET = object()
 
 class Group:
     """Assignments of the non-target atoms that induce the same formula ``phi`` over target
-    atoms. Whether any of them is satisfiable together with the rule (and an example event) is
-    decided lazily, only when a counterexample needs an event."""
+    atoms, as partial assignments (cubes: an atom a cube leaves out does not occur in the
+    formula once the others are fixed). Whether any of them is satisfiable together with the
+    rule (and an example event) is decided lazily, only when a counterexample needs an event."""
 
     def __init__(self, phi, free):
         self.phi, self.free, self.vals = phi, free, []
         self._ev = _UNSET
+
+    def _cube(self, val):
+        return [("atom", self.free[k]) if b else logic.Not(("atom", self.free[k]))
+                for k, b in val.items()]
 
     def event(self, rule, budget_ms=4000):
         """An event satisfying the rule under one of the assignments ({} if the solver gives
         no concrete event), None if no assignment is satisfiable, or "unknown"."""
         if self._ev is _UNSET:
             ev, unknown = None, False
+            if len(self.vals) > CUBES_PER_CALL:
+                # one call for the whole group: the rule and the disjunction of its cubes
+                res = solve(logic.And(rule.formula, logic.Or(*[logic.And(*self._cube(v))
+                                                              for v in self.vals])),
+                            Budget(deadline=time.monotonic() + budget_ms / 1000.0))
+                if res.status == SAT:
+                    ev = res.witness if isinstance(res.witness, dict) else {}
+                elif res.status != "UNSAT":
+                    unknown = True
+                self._ev = "unknown" if (ev is None and unknown) else ev
+                if self._ev != "unknown":
+                    return self._ev
+                ev, unknown = None, False
             for val in self.vals:
-                lits = [("atom", self.free[k]) if b else logic.Not(("atom", self.free[k]))
-                        for k, b in val.items()]
-                res = solve(logic.And(rule.formula, *lits),
+                res = solve(logic.And(rule.formula, *self._cube(val)),
                             Budget(deadline=time.monotonic() + budget_ms / 1000.0))
                 if res.status == SAT:
                     ev = res.witness if isinstance(res.witness, dict) else {}
@@ -310,26 +327,67 @@ class Group:
         return self._ev
 
 
+CUBES_PER_CALL = 8
+MAX_GROUPS = 4096
+
+
+def _subst_atom(f, ident, val):
+    """f with the atoms of identity ``ident`` replaced by the constant ``val``."""
+    k = f[0]
+    if k in ("true", "false"):
+        return f
+    if k == "atom":
+        return (logic.TRUE if val else logic.FALSE) if _ident(f[1]) == ident else f
+    if k == "not":
+        return logic.Not(_subst_atom(f[1], ident, val))
+    if k == "and":
+        return logic.And(*[_subst_atom(x, ident, val) for x in f[1]])
+    if k == "or":
+        return logic.Or(*[_subst_atom(x, ident, val) for x in f[1]])
+    raise ValueError(k)
+
+
+def _next_free(fs, target):
+    for f in fs:
+        for a in logic.atoms(f):
+            if a.field != target:
+                return _ident(a)
+    return None
+
+
 def phi_groups(rule, target=rb.DEFAULT_TARGET, extra=()) -> list:
     """Group the assignments of the non-target atoms by the formula they induce over target
-    atoms (and over the target atoms of each formula in ``extra``, e.g. a hardened rule)."""
+    atoms (and over the target atoms of each formula in ``extra``, e.g. a hardened rule).
+
+    Shannon expansion: branch on a non-target atom that still occurs, substitute, simplify, and
+    stop when none occurs; each leaf is a cube (a partial assignment) and its formula. This
+    yields the same groups as enumerating all 2^n assignments, without enumerating them: the
+    atoms a cube leaves out do not occur in its formula, so every completion induces it."""
     free = free_atoms(rule, target)
-    if len(free) > MAX_FREE_ATOMS:
-        raise rb._Abstain(f"{len(free)} non-command-line atoms (more than {MAX_FREE_ATOMS})")
-    keys = list(free)
+    for f in extra:
+        for a in logic.atoms(f):
+            if a.field != target:
+                free.setdefault(_ident(a), a)
     groups = {}
-    for bits in itertools.product((True, False), repeat=len(keys)):
-        val = dict(zip(keys, bits))
-        phi = _substitute(rule.formula, target, val)
-        if phi == logic.FALSE:
+    stack = [((rule.formula,) + tuple(extra), {})]
+    while stack:
+        fs, cube = stack.pop()
+        if fs[0] == logic.FALSE:
             continue
-        others = tuple(_substitute(f, target, val) for f in extra)
-        key = repr((phi, others))
-        g = groups.get(key)
-        if g is None:
-            g = groups[key] = Group(phi, free)
-            g.others = others
-        g.vals.append(val)
+        k = _next_free(fs, target)
+        if k is None:
+            key = repr(fs)
+            g = groups.get(key)
+            if g is None:
+                if len(groups) >= MAX_GROUPS:
+                    raise rb._Abstain(f"more than {MAX_GROUPS} distinct command-line formulas "
+                                      f"over {len(free)} non-command-line atoms")
+                g = groups[key] = Group(fs[0], free)
+                g.others = fs[1:]
+            g.vals.append(cube)
+            continue
+        for b in (False, True):                  # True explored first
+            stack.append((tuple(_subst_atom(f, k, b) for f in fs), {**cube, k: b}))
     return list(groups.values())
 
 

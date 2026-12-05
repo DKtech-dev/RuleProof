@@ -64,9 +64,9 @@ SEPARATION_CHAR = " "                # Modifier.SeparationChar
 LINE_TERMINATORS = "\n\r  "   # characters JavaScript '.' does not match
 
 MODELLED = ("CharacterInsertion", "QuoteInsertion", "OptionCharSubstitution", "RandomCase", "Sed",
-            "FilePathTransformer")
+            "FilePathTransformer", "Regex", "ReorderArgs", "Shorthands", "UrlTransformer")
 # The modifiers analyses use; experiments may restrict it (e.g. to the four regular modifiers of
-# the earlier evaluation) to measure what a modifier adds.
+# the earlier evaluation, or the six of the previous one) to measure what a modifier adds.
 ENABLED = set(MODELLED)
 # Application order. ApplyObfuscation runs the checked options in document order; the options are
 # generated from Modifier.Implementations, whose insertion order is the order the decorated classes
@@ -77,7 +77,29 @@ CANONICAL_ORDER = ("CharacterInsertion", "FilePathTransformer", "OptionCharSubst
 # String.prototype.trim: WhiteSpace (incl. Zs and U+FEFF) and LineTerminator.
 JS_TRIM = ("\t\n\v\f\r \u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007"
            "\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000\ufeff")
-NOT_MODELLED = ("Shorthands", "Regex", "UrlTransformer", "ReorderArgs")
+NOT_MODELLED = ()
+REGULAR4 = ("CharacterInsertion", "OptionCharSubstitution", "QuoteInsertion", "RandomCase")
+SIX = REGULAR4 + ("FilePathTransformer", "Sed")
+# every token type: ReorderArgs' swap loop does not test the type
+ALL_TYPES = frozenset(("command", "argument", "value", "path", "url", "disabled"))
+
+
+def set_enabled(which: str):
+    """Restrict the analysed modifiers: 'all', 'six' (the previous model) or 'regular'."""
+    ENABLED.clear()
+    ENABLED.update({"all": MODELLED, "six": SIX, "regular": REGULAR4}[which])
+
+
+def _supported(name: str, params) -> bool:
+    """Parameter combinations with an exact model (others: the modifier is skipped and reported)."""
+    from . import argfuscator_mods as mods
+    if name == "Regex":
+        return mods.regex_supported(params)
+    if name == "ReorderArgs":
+        return mods.reorder_supported(params)
+    if name == "UrlTransformer":
+        return mods.url_supported(params)
+    return True
 
 
 class OutOfDomain(ValueError):
@@ -92,6 +114,10 @@ class ClosureTooLarge(MemoryError):
     statement contributes one bit of state (whether its case-insensitive first search has
     matched), and the residual languages for different bits differ. Callers then decide with
     the over-approximation and confirm each counterexample with :meth:`ToolProfile.generates`."""
+
+
+class ClosureInexact(ClosureTooLarge):
+    """The exact closure is not built (IpToHex: an arithmetic rewrite); a superset is."""
 
 
 # Largest token language (states, after reduction) composed exactly through Sed statements.
@@ -776,11 +802,14 @@ class ToolProfile:
         return sorted(self.modifiers, key=lambda nm: CANONICAL_ORDER.index(nm[0])
                       if nm[0] in CANONICAL_ORDER else len(CANONICAL_ORDER))
 
+    def _uses(self, name, p) -> bool:
+        return name in MODELLED and name in ENABLED and _probability(p) > 0 and _supported(name, p)
+
     def modelled(self) -> list:
-        return [n for n, _ in self.ordered() if n in MODELLED and n in ENABLED and _probability(_) > 0]
+        return [n for n, p in self.ordered() if self._uses(n, p)]
 
     def skipped(self) -> list:
-        return [n for n, _ in self.ordered() if n not in MODELLED or n not in ENABLED]
+        return [n for n, p in self.ordered() if not self._uses(n, p) and _probability(p) > 0]
 
     def sed_statements(self) -> list:
         """The compiled statements behind the Sed entries of :meth:`transducers`, in order."""
@@ -821,9 +850,17 @@ class ToolProfile:
         over-approximation, consecutive one-character ones merged (for whole-language
         analyses, whose counterexamples are re-checked exactly); the entries then no longer
         correspond to statements."""
+        key = (over, frozenset(ENABLED))
+        cache = self.__dict__.setdefault("_transducers", {})
+        if key not in cache:
+            cache[key] = self._build_transducers(over)
+        return list(cache[key])
+
+    def _build_transducers(self, over: bool):
+        from . import argfuscator_mods as mods
         out = []
         for name, p in self.ordered():
-            if name not in MODELLED or name not in ENABLED or _probability(p) <= 0:
+            if not self._uses(name, p):
                 continue
             applies = set(p.get("AppliesTo", []))
             forced = _probability(p) >= 1
@@ -855,6 +892,21 @@ class ToolProfile:
                 sts = sed_statements(p.get("SedStatements"))
                 for T in (_sed_over_stages(sts) if over else [sft_sed(st, forced) for st in sts]):
                     out.append((name, applies, T))
+            elif name == "Regex":
+                out.append((name, applies, mods.sft_regex(p, forced)))
+            elif name == "ReorderArgs":
+                out.append((name, set(ALL_TYPES), mods.sft_swap_long_short(self.args, forced)))
+            elif name == "Shorthands":
+                if not self.args:
+                    raise OutOfDomain("Shorthands without known arguments (the GUI refuses it)")
+                out.append((name, applies, mods.sft_shorthands(self.args, p, forced)))
+            elif name == "UrlTransformer":
+                build = {"PathTraversal": mods.sft_url_traversal,
+                         "LeaveOutDoubleSlashes": mods.sft_leave_out_double_slashes,
+                         "SubstituteSlashes": mods.sft_url_substitute_slashes,
+                         "IpToHex": mods.sft_ip_to_hex}
+                for step in mods.url_steps(p):
+                    out.append((name, applies, build[step](forced)))
         return out
 
     def check_domain(self, command: str, tokens=None):
@@ -901,6 +953,8 @@ class ToolProfile:
                     continue
                 if not active:
                     continue
+                if getattr(T, "inexact", False) and not sfa.intersect(L, T.trigger).is_empty():
+                    exact = False              # IpToHex: a superset; members are confirmed
                 L = sfa.image(L, T)
                 if name == "Sed":
                     L = sfa.reduce(L)
@@ -917,8 +971,13 @@ class ToolProfile:
     def closure(self, command: str, over: bool = False, max_states: Optional[int] = None) -> SNFA:
         """tau(command): the command itself, or any output the generator can assemble from it
         using the modelled modifiers (``over``: with Sed's over-approximation, as in the
-        whole-language model)."""
-        return self._assemble(command, *self.token_closures(command, over, max_states)[:2])
+        whole-language model). Raises ClosureInexact when the exact closure is not regular in
+        the form built here (IpToHex on a token that can contain a dotted quad); use
+        :meth:`closure_sound` there."""
+        tokens, langs, exact = self.token_closures(command, over, max_states)
+        if not exact and not over:
+            raise ClosureInexact("IpToHex applies: only a superset is built (closure_sound)")
+        return self._assemble(command, tokens, langs)
 
     @staticmethod
     def _assemble(command, tokens, langs) -> SNFA:

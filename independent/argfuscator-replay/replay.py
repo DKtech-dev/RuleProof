@@ -424,7 +424,240 @@ def can_sed(steps, params):
     return True
 
 
-def step_ok(name, params, before, after):
+# ----------------------------------------------------------------------------- Regex
+# Regex.ts: content.replace(new RegExp(RegexMatch, CaseSensitive ? "" : "i"), RegexReplace), the
+# first match only, applied with CoinFlip(p) when the content matches. The JavaScript pattern is
+# translated to Python's engine (both backtracking, leftmost, priority-ordered): '^'/'$' are the
+# ends of the input, '.' excludes the four line terminators, \w is ASCII; /i without the u flag
+# folds ASCII letters only for ASCII patterns. Patterns outside ASCII, or with constructs whose
+# meaning differs between the engines, are refused.
+def js_regex(source, ci):
+    if not source.isascii():
+        return None
+    out, i, cls = [], 0, False
+    while i < len(source):
+        ch = source[i]
+        if ch == "\\" and i + 1 < len(source):
+            nxt = source[i + 1]
+            if nxt in "bBdDsSuxck0123456789":
+                return None
+            out.append(ch + nxt)
+            i += 2
+            continue
+        if cls:
+            cls = ch != "]"
+            out.append(ch)
+        elif ch == "[":
+            cls = True
+            out.append(ch)
+        elif ch == "^":
+            out.append(r"\A")
+        elif ch == "$":
+            out.append(r"\Z")
+        elif ch == ".":
+            out.append("[^\n\r\u2028\u2029]")
+        elif ch == "(" and source[i + 1:i + 2] == "?" and source[i + 2:i + 3] != ":":
+            return None
+        else:
+            out.append(ch)
+        i += 1
+    return re.compile("".join(out), re.ASCII | (re.IGNORECASE if ci else 0))
+
+
+def js_substitute(m, template):
+    """GetSubstitution for a RegExp match: $$, $&, $n (an undefined group is empty)."""
+    out, k = [], 0
+    while k < len(template):
+        ch = template[k]
+        if ch == "$" and k + 1 < len(template):
+            nxt = template[k + 1]
+            if nxt == "$":
+                out.append("$")
+                k += 2
+                continue
+            if nxt == "&":
+                out.append(m.group(0))
+                k += 2
+                continue
+            if nxt.isdigit():
+                two = template[k + 1:k + 3]
+                if len(two) == 2 and two.isdigit() and 1 <= int(two) <= (m.re.groups or 0):
+                    out.append(m.group(int(two)) or "")
+                    k += 3
+                    continue
+                if 1 <= int(nxt) <= (m.re.groups or 0):
+                    out.append(m.group(int(nxt)) or "")
+                    k += 2
+                    continue
+        out.append(ch)
+        k += 1
+    return "".join(out)
+
+
+def can_regex(before, after, params):
+    if "$RANDOM" in str(params.get("RegexReplace", "")):
+        return False
+    rx = js_regex(str(params.get("RegexMatch", "")), not flag(params.get("CaseSensitive")))
+    if rx is None:
+        return False
+    m = rx.search(before)
+    if m is None:
+        return after == before
+    replaced = before[:m.start()] + js_substitute(m, str(params.get("RegexReplace", ""))) + before[m.end():]
+    return after == replaced or (prob(params) < 1 and after == before)
+
+
+# ----------------------------------------------------------------------------- ReorderArgs
+def can_reorder(before, after, params, args):
+    """Only SwapLongShortForm: the first argument group listing the token, minus the token."""
+    if (flag(params.get("CombineShortForm")) or flag(params.get("RandomiseOrder"))
+            or flag(params.get("InsertRedundantShortforms"))):
+        return False
+    if after == before and prob(params) < 1:
+        return True
+    if not flag(params.get("SwapLongShortForm")):
+        return after == before
+    found = [a for a in args if before in a[0]]
+    alts = [z for z in found[0][0] if z != before] if found else []
+    if not alts:
+        return after == before
+    return after in alts
+
+
+# ----------------------------------------------------------------------------- Shorthands
+def _norm_arg(s, cs, strip=True):
+    r = s
+    if strip and r[:1] in OPTION:
+        r = r[1:]
+    if not cs:
+        r = "".join(js_lower(c) for c in r)
+    if r[-1:] in VALUE:
+        r = r[:-1]
+    return r
+
+
+def _js_replace_str(s, pat, rep):
+    i = s.find(pat)
+    if i < 0:
+        return s
+    out, k = "", 0
+    while k < len(rep):
+        if rep[k] == "$" and k + 1 < len(rep) and rep[k + 1] in "$&`'":
+            out += {"$": "$", "&": pat, "`": s[:i], "'": s[i + len(pat):]}[rep[k + 1]]
+            k += 2
+        else:
+            out += rep[k]
+            k += 1
+    return s[:i] + out + s[i + len(pat):]
+
+
+def can_shorthand(before, after, params, args):
+    if after == before and prob(params) < 1:
+        return True
+    cs = flag(params.get("CaseSensitive"))
+    commands = []
+    for aliases, _, _ in args:
+        for a in aliases:
+            n = _norm_arg(a, cs)
+            if n not in commands:
+                commands.append(n)
+    subs = {}
+    for c in commands:
+        suf = c[-1] if c[-1:] in VALUE else ""
+        if len(c) <= 1:
+            continue
+        for i in range(1, len(c)):
+            if all(o[:i] != c[:i] for o in commands if o != c):
+                opts = [c[:i + j] + suf for j in range(len(c) - i)]
+                subs[c] = opts
+                for o in opts:
+                    subs[o] = opts
+                break
+    key = _norm_arg(before, cs)
+    if key not in subs:
+        return after == before
+    tok = before
+    suf = tok[-1] if tok[-1:] in VALUE else ""
+    if suf:
+        tok = tok[:-1]
+    orig = _norm_arg(tok, cs, False)
+    return any(after == _js_replace_str(orig, key, o + suf) for o in subs[key])
+
+
+# ----------------------------------------------------------------------------- UrlTransformer
+# Read on UTF-16 code units (the strings below hold lone surrogates), as JavaScript does.
+def _units(s):
+    b = s.encode("utf-16-le", "surrogatepass")
+    return "".join(chr(int.from_bytes(b[i:i + 2], "little")) for i in range(0, len(b), 2))
+
+
+URL_KEYWORDS = ["debug", "system32", "compile", "winsxs", "temp", "update"]
+URL_WINDOW = re.compile(r"([^/])(/)([^/])", re.S)
+URL_RUN = re.compile(r"/+")
+IP = re.compile("(?:[0-9]{1,3}[^\n\r\u2028\u2029]){3}[0-9]{1,3}", re.S)
+
+
+def can_url_traverse(before, after, params):
+    p = prob(params)
+
+    def choices(m):
+        a, c = re.escape(m.group(1)), re.escape(m.group(3))
+        opts = "|".join(re.escape(k + "/../") for k in URL_KEYWORDS)
+        replaced = a + "/(?:" + opts + ")+" + c
+        return replaced if p >= 1 else replaced + "|" + re.escape(m.group(0))
+    return re.fullmatch(outcomes(_units(before), URL_WINDOW, choices), _units(after), re.S) is not None
+
+
+def can_url_double(before, after, params):
+    i = before.find("://")
+    if i < 0:
+        return after == before
+    r = before[:i] + ":/" + before[i + 3:]
+    return after == r or (prob(params) < 1 and after == before)
+
+
+def can_url_substitute(before, after, params):
+    p = prob(params)
+
+    def choices(m):
+        swapped = re.escape("\\" * len(m.group(0)))
+        return swapped if p >= 1 else re.escape(m.group(0)) + "|" + swapped
+    return re.fullmatch(outcomes(before, URL_RUN, choices), after, re.S) is not None
+
+
+def can_url_ip(before, after, params):
+    u = _units(before)
+    m = IP.search(u)
+    if m is None:
+        return after == before
+    if after == before and prob(params) < 1:
+        return True
+    parts = m.group(0).split(".")
+    if len(parts) < 4:
+        outs = ["NaN", "0xNaN"]
+    else:
+        d = [int(re.match("[0-9]+", x).group()) for x in parts[:4]]
+        v = d[3] + d[2] * 256 + d[1] * 65536 + d[0] * 16777216
+        outs = [str(v), "0x" + format(v, "x")]
+    return any(_units(after) == u[:m.start()] + o + u[m.end():] for o in outs)
+
+
+def url_steps(params):
+    if flag(params.get("LeaveOutProtocol")):
+        return None
+    return [f for k, f in (("PathTraversal", can_url_traverse),
+                           ("LeaveOutDoubleSlashes", can_url_double),
+                           ("SubstituteSlashes", can_url_substitute),
+                           ("IpToHex", can_url_ip)) if flag(params.get(k))]
+
+
+def step_ok(name, params, before, after, args=()):
+    if name == "Regex":
+        return can_regex(before, after, params)
+    if name == "ReorderArgs":
+        return can_reorder(before, after, params, args)
+    if name == "Shorthands":
+        return can_shorthand(before, after, params, args)
     if name == "CharacterInsertion":
         return can_insert(before, after, params)
     if name == "QuoteInsertion":
@@ -494,16 +727,22 @@ def check(doc):
     for t, typ in zip(tt, types):
         applicable = []
         for n in expected_steps:
-            if typ in mods[n].get("AppliesTo", []):
+            # ReorderArgs' swap loop visits every token, whatever its type
+            if typ in mods[n].get("AppliesTo", []) or n == "ReorderArgs":
+                if n == "UrlTransformer" and url_steps(mods[n]) is None:
+                    return False, "UrlTransformer with LeaveOutProtocol is not replayed"
                 k = (len(sed_compile(mods[n].get("SedStatements"))) if n == "Sed" else
-                     len(fpt_steps(mods[n])) if n == "FilePathTransformer" else 1)
+                     len(fpt_steps(mods[n])) if n == "FilePathTransformer" else
+                     len(url_steps(mods[n])) if n == "UrlTransformer" else 1)
                 applicable += [n] * k           # Sed: one step per compiled statement;
-                                                # FilePathTransformer: one per enabled rewrite
+                                                # FilePathTransformer, UrlTransformer: one per
+                                                # enabled rewrite
         if [s[0] for s in t["steps"]] != applicable:
             return False, f"token {t['content']!r}: steps {[s[0] for s in t['steps']]} != {applicable}"
         cur = t["content"]
         sed = []
         fpt = fpt_steps(mods["FilePathTransformer"]) if "FilePathTransformer" in mods else []
+        url = (url_steps(mods["UrlTransformer"]) or []) if "UrlTransformer" in mods else []
         for name, before, after in t["steps"]:
             if before != cur:
                 return False, f"token {t['content']!r}: broken chain at {name}"
@@ -512,7 +751,10 @@ def check(doc):
             elif name == "FilePathTransformer":
                 if not fpt.pop(0)(before, after, mods[name]):
                     return False, f"token {t['content']!r}: {name} cannot produce {after!r} from {before!r}"
-            elif not step_ok(name, mods[name], before, after):
+            elif name == "UrlTransformer":
+                if not url.pop(0)(before, after, mods[name]):
+                    return False, f"token {t['content']!r}: {name} cannot produce {after!r} from {before!r}"
+            elif not step_ok(name, mods[name], before, after, args):
                 return False, f"token {t['content']!r}: {name} cannot produce {after!r} from {before!r}"
             cur = after
         if sed and not can_sed(sed, mods["Sed"]):

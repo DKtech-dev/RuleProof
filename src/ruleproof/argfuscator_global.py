@@ -531,6 +531,9 @@ def erase_sft() -> SFT:
     return E
 
 
+REDUCE_ABOVE = 2_000     # states; larger stage images are reduced before the next stage
+
+
 class GlobalModel:
     """tau for one ArgFuscator tool profile, on whole languages of command lines."""
 
@@ -568,7 +571,10 @@ class GlobalModel:
         automata; a counterexample may then have no original); "exact" keeps them exact."""
         langs = [self.marked(L)]
         for _, D in self.stages:
-            langs.append(sfa.image(langs[-1], D, multi_flip=multi_flip))
+            img = sfa.image(langs[-1], D, multi_flip=multi_flip)
+            if len(img) > REDUCE_ABOVE:
+                img = sfa.reduce(img, rounds=1)     # same language, often much smaller
+            langs.append(img)
         langs.append(sfa.image(langs[-1], self.erase))
         return langs
 
@@ -662,6 +668,27 @@ def _local_paths(params) -> SFT:
     return T
 
 
+def _local_factors(T: SFT) -> SFT:
+    """A token-level rewrite applied to any set of disjoint factors of the command: each token
+    is a factor, and a token the rewrite leaves alone is copied, so this contains the
+    token-level relation whatever the tokenisation and typing."""
+    L = SFT()
+    q = L.new()
+    L.start, L.final = {q}, {q}
+    L.add(q, ANY, ("copy",), q)
+    base = len(L)
+    for _ in range(len(T)):
+        L.new()
+    for s, row in enumerate(T.trans):
+        for g, o, t in row:
+            L.add(base + s, g, o, base + t)
+    for s in T.start:
+        L.add(q, None, ("str", ""), base + s)
+    for s in T.final:
+        L.add(base + s, None, ("str", ""), q)
+    return L
+
+
 class LocalModel:
     """A token-agnostic over-approximation of tau for one profile: each modelled modifier's
     effect allowed anywhere in the command, in the generator's order, after the re-spelling.
@@ -682,10 +709,18 @@ class LocalModel:
 
     def __init__(self, profile: "af.ToolProfile"):
         self.stages = [normalise_sft()]
+        # the token-level rewrites without a dedicated local form (Regex, ReorderArgs, Shorthands,
+        # UrlTransformer): the exact per-token transducer on any factors, at its place in order
+        late = {}
+        for name, _, T in profile.transducers(over=True):
+            if name in ("Regex", "ReorderArgs", "Shorthands", "UrlTransformer"):
+                late.setdefault(name, []).append(T)
         for name, p in profile.ordered():
-            if name not in af.MODELLED or name not in af.ENABLED or af._probability(p) <= 0:
+            if not profile._uses(name, p):
                 continue
-            if name == "CharacterInsertion":
+            if name in late:
+                self.stages.extend(_local_factors(T) for T in late[name])
+            elif name == "CharacterInsertion":
                 T, q = _one_state()
                 T.add(q, None, ("set", CharSet.of("".join(p.get("Characters", [])))), q)
                 self.stages.append(T)
@@ -706,7 +741,10 @@ class LocalModel:
             elif name == "Sed":
                 self.stages.extend(af._sed_over_stages(af.sed_statements(p.get("SedStatements"))))
 
-    def image(self, L: SNFA, multi_flip: str = "over") -> SNFA:
+    def image(self, L: SNFA, multi_flip: str = "over", max_states=None) -> SNFA:
+        """tau_loc(L); with ``max_states``, DFABudget once a stage's image exceeds it."""
         for T in self.stages:
-            L = sfa.image(L, T, multi_flip=multi_flip)
+            L = sfa.image(L, T, multi_flip=multi_flip, max_states=max_states)
+            if max_states is not None:
+                L = sfa.reduce(L)
         return L
