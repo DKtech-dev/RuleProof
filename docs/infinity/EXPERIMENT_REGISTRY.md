@@ -201,6 +201,81 @@ verdict line is recorded per pair, not the certificate, so earlier pairs were no
   rules whose filters contain letters reachable by a multi-character upper-casing.
 - **Status.** Registered 2026-12-05; not yet run.
 
+## E6: research baselines (G23)
+
+Registered 2026-12-05, before any baseline result was computed.
+
+- **Question.** Does decided, certified hardening (OMEGA, and the least repair where E2 has one)
+  give something that the countermeasures a defender would otherwise use do not? If so, at what
+  cost in false positives?
+- **Detectors** (one per v3 rule × tool pair):
+  - **B0 original.** The SigmaHQ rule as written.
+  - **B1 windash everywhere.** SigmaHQ's own countermeasure. `windash` is added to every
+    `CommandLine` string item (not `re`, not `base64*`) that has a `-` or `/`.
+  - **B2 generic normalisation.** After Handley, Paxson and Kreibich's traffic normalisation:
+    a fixed normaliser N1 applied to the event and to the rule values. It does the following:
+    - folds every character to its single-character NFKC and case equivalents (simple
+      Unicode case mappings);
+    - maps Unicode dash punctuation (category Pd), U+2212 and the slash look-alikes U+2044,
+      U+2215 and U+FF0F to one class with `-` and `/`;
+    - deletes `"` and `^`;
+    - collapses runs of whitespace.
+
+    It is compiled exactly into a Sigma rule over the raw event: `contains v` becomes the regex
+    for N1^-1(Σ* N1(v) Σ*). So the detector is the same object that the decision procedure and
+    the matcher evaluate.
+  - **B3 model-informed normalisation.** N2_tool: the same construction, but every set is taken
+    from the tool's ArgFuscator profiles. That is: the union of the CharacterInsertion
+    characters, `"` if QuoteInsertion is used, the OptionCharSubstitution characters, and the
+    single-character JavaScript case mappings if RandomCase is used. N2_tool knows exactly what
+    OMEGA's hardening knows about the character-level modifiers. It knows nothing about the
+    token-level ones (Shorthands, FilePathTransformer, Sed, Regex, ReorderArgs, UrlTransformer).
+  - **B4 AMIDES misuse classifier** (Uetz et al.). The authors' code (commit f39c808) and their
+    configuration `train_misuse_svc_rules.json`: a linear SVC on TF-IDF over comma-separated
+    tokens, trained on the public SOCBED training split and the rule filters. Two operating
+    points:
+    - scaled score ≥ 0.5, which is the SVM boundary;
+    - the zero-false-positive threshold on the SOCBED validation split, which is the most
+      favourable point for the classifier.
+  - **H OMEGA hardened rule** (v3 records, P1 and P3 proved), and **ρ** the least repair where
+    E2 has one.
+- **Measures.**
+  - **(a) Decided verdicts** under τ⁺ (ROBUST / EVADABLE with a replayed witness / UNDETERMINED
+    / TIMEOUT / ERROR) for B0, B1, B2 and B3, decided by the same `universal_robustness`
+    procedure (frozen OMEGA code, called and not modified), per profile and domain. B4 is a
+    classifier, so it has no decision procedure and gets no verdict.
+  - **(b) Detection** of obfuscated real attack commands. The population is that of the recall
+    experiment: AMIDES Match events that the original rule matches and that invoke the pair's
+    tool; obfuscations are built forwards through the exact per-stage images and replayed by the
+    independent re-implementation. Every detector is evaluated on the same samples.
+  - **(c) False positives** on SOCBED benign events: the validation split for every detector,
+    and also the full public sample for the rule-based ones.
+  - **(d)** The 5 public AMIDES `Evasion_Cmdline` events.
+- **Denominators.**
+  - all v3 pairs, for (a);
+  - every sampled and replayed variant, for (b);
+  - 350 and 701 benign events, for (c);
+  - 5 events, for (d).
+- **Predictions.**
+  - B1 stays EVADABLE wherever QuoteInsertion, CharacterInsertion or any token-level modifier
+    applies.
+  - B2 removes some quote and caret evasions but stays EVADABLE for most pairs.
+  - B3 is ROBUST for some pairs whose profiles use only character-level modifiers, at a
+    false-positive cost that grows with the size of the insertion set.
+  - B4 detects many variants but has no guarantee; its misses are not predictable in advance.
+  - H is ROBUST by construction wherever P3 holds.
+- **Fairness and limits.**
+  - The normalisers are compiled exactly, not approximated, so a B2 or B3 EVADABLE verdict is
+    not an artefact of our encoding.
+  - Multi-character case and NFKC mappings (for example U+FB05) are not representable by a
+    character normaliser. They are left out of N1 and N2 and recorded.
+  - B4 is trained on the small public SOCBED sample, not on the authors' full private data. Its
+    numbers therefore do not reproduce the AMIDES paper and must not be read as the classifier's
+    best case.
+  - Only 5 public evasion events exist.
+- **Status.** Registered; driver `experiments/infinity/exp_baselines.py`. Runs after E0 (v3)
+  completes, so that it uses the corrected verdicts.
+
 ## Smoke tests already run (not part of the denominators)
 
 | Rule / tool | Classes | Chain | Certificate | Check |
