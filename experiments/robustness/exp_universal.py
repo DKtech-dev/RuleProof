@@ -151,7 +151,8 @@ def _timed(seconds, fn, *args):
 
 def run(task, timeout):
     """Each (profile, domain) decision has its own limit of ``timeout`` seconds, and the
-    hardening ``timeout`` per profile: a slow profile costs its own verdict only."""
+    hardening ``HARDEN_FACTOR * timeout`` per profile: a slow profile costs its own verdict
+    only."""
     path, title, tool = task[:3]
     rule = next(r for r in G["rules"][path] if (r.title or "") == title)
     profiles = G["models"][tool]
@@ -176,7 +177,7 @@ def run(task, timeout):
         rec["profiles"].append(pr)
     evadable = any(pr[d]["verdict"] == uv.EVADABLE for pr in rec["profiles"] for d in uv.DOMAINS)
     if evadable:
-        h, err = _timed(timeout * len(profiles), orp.harden, rule, profiles, tool)
+        h, err = _timed(HARDEN_FACTOR * timeout * len(profiles), orp.harden, rule, profiles, tool)
         if h is None:
             rec["hardening"] = {"error": err}
         else:
@@ -216,6 +217,7 @@ def _child(conn, task, timeout):
 
 
 HARD_GRACE = 60      # seconds past the limit after which the parent kills a pair's process
+HARDEN_FACTOR = 2    # hardening limit: HARDEN_FACTOR * timeout per profile
 
 
 def _schedule(ts, timeout, jobs):
@@ -253,7 +255,7 @@ def _schedule(ts, timeout, jobs):
             yield rec
         now = time.time()
         for rd, (pr, task, t) in list(running.items()):
-            if now - t > timeout * 3 * (task[3] if len(task) > 3 else 1) + HARD_GRACE:
+            if now - t > timeout * (2 + HARDEN_FACTOR) * (task[3] if len(task) > 3 else 1) + HARD_GRACE:
                 pr.kill()
                 pr.join()
                 rd.close()

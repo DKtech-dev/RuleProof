@@ -40,9 +40,10 @@ python amides_fidelity.py        --amides $EXT/amides --models $EXT/argfuscator/
 ### Exact-generator experiments (current)
 
 These supersede `exp_robustness_sound.py` and `exp_windash_gap.py` (see
-`docs/robustness-correction.md`). They model six of ArgFuscator's ten modifiers;
-`--modifiers regular` restricts to the original four (CharacterInsertion, OptionCharSubstitution,
-QuoteInsertion, RandomCase) for the ablation.
+`docs/robustness-correction.md`). They model all ten of ArgFuscator's modifiers (the default,
+`--modifiers all`); `--modifiers six` drops Regex, ReorderArgs, Shorthands and UrlTransformer
+(the previous model) and `--modifiers regular` keeps the original four (CharacterInsertion,
+OptionCharSubstitution, QuoteInsertion, RandomCase), for the ablations.
 
 ```bash
 # per-command decision on real AMIDES attacks (layer A) and solver-derived seeds (layer B)
@@ -56,13 +57,19 @@ python exp_universal.py --rules $EXT/sigma/rules/windows/process_creation \
 python exp_recall.py    --records $OUT/universal/universal_records.jsonl \
     --attacks data/amides_matches.json --models $EXT/argfuscator/models \
     --rules $EXT/sigma/rules/windows/process_creation --out $OUT/recall
-# ablation: append --modifiers regular (and a different --out) to each command
+# independent cross-check of every ROBUST verdict and every hardened rule's P1/P3, by sampled
+# matched commands, the exact per-command decision and forward simulation with the matcher
+python exp_crosscheck.py --records $OUT/universal/universal_records.jsonl \
+    --rules $EXT/sigma/rules/windows/process_creation --models $EXT/argfuscator/models \
+    --out $OUT/crosscheck --jobs 4 --timeout 300
+# ablations: append --modifiers six or --modifiers regular (and a different --out) to each command
 ```
 
 `exp_universal.py` runs each (rule, tool) pair in its own process with a wall-clock limit
-(`--timeout`, seconds; a pair still running 60 s later is killed and recorded as a timeout).
-Timeouts are reported, never counted as ROBUST. The committed summaries are
-`data/universal_summary*.json`, `data/exact_summary*.json` and `data/recall_summary*.json`.
+(`--timeout`, seconds, per profile and domain; hardening gets twice that per profile; a pair still
+running 60 s past its total is killed and recorded as a timeout). Timeouts are reported, never
+counted as ROBUST. The committed summaries are `data/universal_summary*.json`,
+`data/exact_summary*.json`, `data/recall_summary*.json` and `data/crosscheck_summary*.json`.
 
 ## What each script decides
 

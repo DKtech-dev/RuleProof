@@ -22,9 +22,9 @@ learned model. None of them answers the defender's questions with a guarantee:
 
 ## 2. Adversary
 
-The adversary is the support of ArgFuscator's generator restricted to the modifiers modelled here
-(CharacterInsertion, FilePathTransformer, OptionCharSubstitution, QuoteInsertion, RandomCase and
-Sed), under each
+The adversary is the support of ArgFuscator's generator with all ten of its modifiers
+(CharacterInsertion, FilePathTransformer, OptionCharSubstitution, QuoteInsertion, RandomCase,
+Regex, ReorderArgs, Sed, Shorthands and UrlTransformer), under each
 Windows profile of the executable (ArgFuscator `aeca415`, 68 Windows tools). The semantics is
 transliterated from the generator's source, including its tokeniser, its typing, the canonical
 modifier order, JavaScript case flips and trimming, with an explicit domain outside which the model
@@ -61,6 +61,40 @@ the state. An oracle that transliterates the generator with an explicit matcher,
 and every random choice validates each pass and their composition, and the replay re-checks each
 step without automata.
 
+**Regex** (12 profiles; 11 distinct statements) applies one JavaScript `String.prototype.replace`
+with a fixed pattern and replacement (`/?/` -> `//`, `^(.)c$` -> `$1command`, `(\w)\w+` -> `$1`,
+`([a-zA-Z])$` -> `$1$1`, ...). Each statement is a hand-built exact transducer for the
+leftmost-greedy JavaScript semantics (non-unicode `/i` folds ASCII letters only; `.` excludes the
+four line terminators), checked against V8 on random inputs for every statement, both case modes
+and forced/optional application (`scripts/js_regex_oracle.js` evaluates only JavaScript
+built-ins; no ArgFuscator code runs).
+
+**ReorderArgs** (1 profile) is used only with *SwapLongShortForm*: a token equal to one alias of
+an argument becomes another alias. The generator's loop does not test the token type, so the
+model applies it to every type.
+
+**Shorthands** (7 profiles) replaces a token whose normalised form (option character stripped,
+lower-cased by `toLowerCase`, value suffix kept apart) is a key of the constructor's substitution
+table by one of the key's unambiguous prefixes. The table is transliterated from the constructor
+(insertion order and Map overwriting included); the output depends only on the option
+character, the key and the suffix, so the transducer reads the keys through a deterministic
+trie (the guards of distinct key characters are disjoint) and emits the transliteration's
+outputs.
+
+**UrlTransformer** (12 profiles) applies, in order, *PathTraversal* (`/` -> `/x/../` segments,
+counted in UTF-16 code units as the generator counts them), *LeaveOutDoubleSlashes* (the first
+`://` -> `:/`), *SubstituteSlashes* (`/` runs -> backslashes) and *IpToHex* (a dotted quad ->
+its 32-bit value in decimal or hexadecimal, with the generator's `NaN` when the separators are
+not all `.`). IpToHex is arithmetic, not rational over strings of unbounded numbers, so it is
+modelled by an over-approximating transducer together with an exact word image and word
+preimage; closures with an active IpToHex are marked inexact, and every counterexample through
+them is confirmed by exact membership (the backward preimage chain of §3), never reported from
+the superset. *LeaveOutProtocol* is not used by any profile and is refused.
+
+Every new step is accepted by the independent replay only when its own transliteration (written
+without automata) reproduces it; tests generate whole commands forwards through the exact
+per-stage images and replay each output (`tests/test_argfuscator_mods.py`).
+
 ## 3. Method
 
 **Exact per-command decision.** `tau(c)`, the generator's outputs on a command `c`, is a regular
@@ -73,8 +107,11 @@ whole languages (`src/ruleproof/argfuscator_global.py`: tokenising transducer em
 token markers, one dispatching transducer per modifier, an eraser), exact except that token types
 are over-approximated by the admissible ones. All-events robustness reduces to one inclusion
 `tau+(L_v) <= L_v` per assignment `v` of the non-command-line atoms realised by a matched event
-(mechanised: `formal/theories/Robust.v`, `universal_reduction`). The implementation groups
-assignments by the command-line formula they induce, splits it into DNF terms (`image_cover`),
+(mechanised: `formal/theories/Robust.v`, `universal_reduction`). The implementation enumerates
+the assignments by Shannon expansion over the free atoms (a cube is split only while the
+command-line formula still depends on an unassigned atom; at most 4096 cubes, then UNDETERMINED;
+this replaced an earlier cap of 14 free atoms), groups them by the command-line formula they
+induce, splits it into DNF terms (`image_cover`),
 proves a term robust when each literal is closed under the generator (`closed_conj`), otherwise
 searches concrete members of the term with the exact per-command decision, and only then images
 the whole term. ROBUST is sound for the modelled adversary (§2, §6); every EVADABLE witness is
@@ -85,7 +122,13 @@ Two devices keep the whole-language checks tractable without weakening them. A *
 order, after the re-spelling (`argfuscator_global.LocalModel`); every token-level step is a local
 step on that token's substring, so `tau(c) <= tau_loc(c)` (differential tests on synthetic and
 real profiles), and `tau_loc(L) <= M` proves `tau+(L) <= M` with one-state transducers on
-unmarked strings. When it fails, the exact relation decides. An inclusion `A <= B` complements
+unmarked strings. The four whole-token modifiers (Regex, ReorderArgs, Shorthands,
+UrlTransformer) are applied by their exact token transducer to factors that can be whole tokens:
+a factor starts and ends at the command's ends, at a space, or where a token whose original
+content ends with a value character (after which the generator writes no space) can end. That
+last set is a small DFA computed per profile from the local image of `Sigma* V` (typically
+`Sigma* V "*`). Without the boundary condition the local relation lets, e.g., a Shorthands key
+rewrite the middle of a word, and most literal checks fall back to the exact relation. When it fails, the exact relation decides. An inclusion `A <= B` complements
 the minimal DFA of `B` when it has at most 50,000 states, and otherwise uses an antichain search
 (De Wulf et al., CAV 2006) that never determinises `B`.
 
@@ -117,6 +160,13 @@ widened. On the emitted Sigma rule, compiled back:
   (`hardening_p3`); a bypass through an exclusion filter is reported as *filter-entry*;
 * **P2** (overshoot) is measured by a certified witness and by benign hits.
 
+The widening covers every modifier: rewrite windows for Sed statements, Shorthands prefixes and
+ReorderArgs aliases (whole-token windows, applied once), the Regex statements' rewrites,
+doubling and deletion marks, URL slash rewrites and `://` -> `:/`, FilePathTransformer slash
+runs (also inside windash character sets), and Sigma `|re` atoms, which are widened through
+their syntax tree. The widening is a heuristic; correctness never rests on it, because P1 and P3
+are decided on the emitted rule.
+
 ## 4. Evaluation
 
 _Numbers below are filled from `experiments/robustness/data/*summary*.json`._
@@ -147,20 +197,30 @@ The adversaries are complementary: ArgFuscator varies the *arguments* of one too
 
 ## 6. Limitations
 
-* **Adversary scope (the most important limitation).** Six of ArgFuscator's ten modifiers are
-  modelled. 27 of the 71 Windows profiles also enable modifiers that are not (Regex 12,
-  UrlTransformer 12, Shorthands 7, ReorderArgs 1); they are analysed with those modifiers switched
-  off. This can only *miss* evasions, never invent one: every EVADABLE witness is a genuine
-  generator output, but **ROBUST and P3 hold against the modelled modifiers only**, and a rule
-  proved robust here may still be bypassed by, e.g., a URL rewrite or an option shorthand. The
-  ablation in §4 reports the results with the four modifiers of the original model alone. Sed's index-shift defect (§2) is excluded by definition. Also out of scope: tool
-  substitution (SPECTRA), environment-variable and shell-level obfuscation, Linux/macOS
-  profiles.
+* **Adversary scope.** All ten of ArgFuscator's modifiers are modelled on all 71 Windows
+  profiles (no profile has a skipped modifier). What remains outside: (i) Sed's index-shift
+  defect (§2), excluded by definition (the model covers the generator's well-formed runs);
+  (ii) UrlTransformer's *LeaveOutProtocol*, which no profile uses and the model refuses;
+  (iii) JavaScript `toLowerCase`/`toUpperCase` are taken from the Unicode tables of the
+  pinned runtime (V8) and `toLocaleLowerCase` is assumed to behave like `toLowerCase` (the
+  default locale); (iv) tool substitution (SPECTRA), environment-variable and shell-level
+  obfuscation, and Linux/macOS profiles. ROBUST and P3 hold against this adversary; the
+  ablations in §4 report the results with the four new modifiers switched off (`six`) and with
+  the four modifiers of the original model alone (`regular`).
+* **IpToHex** is arithmetic and is modelled by an over-approximating transducer; closures that
+  use it are marked inexact. Inclusions in the superset prove robustness, and every
+  counterexample through it is confirmed by exact membership; a counterexample that keeps being
+  refuted ends in UNDETERMINED (after 25 refuted words per command, or 4 refinements of a
+  whole-language check), never in EVADABLE.
 * **Execution-equivalence** is ArgFuscator's validation, not re-verified here.
 * **Independent checking.** EVADABLE witnesses are replayed by an independent re-implementation of
-  the generator. ROBUST and P3 certificates for ArgFuscator profiles have no independent checker:
-  the robustness checker (`independent/robustness-checker`) covers only the legacy class-based
-  profiles and answers INCONCLUSIVE for ArgFuscator ones.
+  the generator. ROBUST and P3 have no independent *proof* checker for ArgFuscator profiles (the
+  robustness checker in `independent/robustness-checker` covers only the legacy class-based
+  profiles). They are cross-checked by sampling instead (`exp_crosscheck.py`, §4): matched
+  commands drawn from each ROBUST pair (and from each hardened rule's original) are decided by
+  the exact per-command procedure and by forward simulation with the Sigma matcher, which share
+  none of the whole-language machinery. A clean cross-check is evidence, not proof; a mutation
+  test shows that it does detect a known evasion.
 * **Typing over-approximation** in the whole-language relation can produce spurious
   counterexamples; they are refined away or reported UNDETERMINED, never as EVADABLE.
 * **Filter entry.** Hardening does not widen exclusions; when an obfuscation can push a matched

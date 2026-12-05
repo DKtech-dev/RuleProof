@@ -428,44 +428,84 @@ def _lower_preimage(ch: str) -> CharSet:
 def sft_shorthands(args, params, forced: bool) -> SFT:
     """Identity, or (coin) the rewrite of a token whose normalised form is a key. The output
     depends only on the option character, the key and the value-character suffix, so it is
-    computed by the transliteration (:func:`shorthand_outputs`) on a representative content."""
+    computed by the transliteration (:func:`shorthand_outputs`) on a representative content.
+
+    The keys are read through a trie, one per leading option character (or none): the guards of
+    distinct key characters are disjoint (exact characters, or the disjoint preimages of the
+    JavaScript lower-casing), so the reader is deterministic and its image of a language stays
+    small even for tables with hundreds of keys."""
     af = _af()
     cs = af._flag(params.get("CaseSensitive"))
     subs = shorthand_table(args, cs)
+    opts = af.COMMON_OPTION_CHARS
     R = SFT()
     s0, f = R.new(), R.new()
     R.start, R.final = {s0}, {f}
-    match_parts = []
-    opts = af.COMMON_OPTION_CHARS
+    M = sfa.SNFA()
+    m0, mf = M.new(), M.new()
+    M.start, M.final = {m0}, {mf}
+    node = {}                                   # (o, prefix) -> (R state, M state)
+    emit = {}                                   # outputs -> emitting state
+
+    def guard(ch, first, o):
+        g = CharSet.of(ch) if cs else _lower_preimage(ch)
+        if first and o == "":
+            g = cs_minus(g, CharSet.of(opts))  # the first character would be stripped
+        return g
+
+    def get(o, prefix):
+        k = (o, prefix)
+        if k in node:
+            return node[k]
+        if prefix == "":
+            if o == "":
+                st = (s0, m0)
+            else:
+                st = (R.new(), M.new())
+                R.add(s0, CharSet.of(o), ("str", ""), st[0])
+                M.add(m0, CharSet.of(o), st[1])
+        else:
+            pr, pm = get(o, prefix[:-1])
+            g = guard(prefix[-1], len(prefix) == 1, o)
+            if g.is_empty():
+                st = None
+            else:
+                st = (R.new(), M.new())
+                R.add(pr, g, ("str", ""), st[0])
+                M.add(pm, g, st[1])
+        node[k] = st
+        return st
+
     for key in subs:
         for o in [""] + list(opts):
             if o == "" and key[0] in opts:
                 continue                       # the first character would be stripped
-            for s in [""] + list(af.VALUE_CHARS):
-                if s == "" and key[-1] in af.VALUE_CHARS:
+            # every prefix must be reachable (no empty guard on the way)
+            if any(guard(key[j], j == 0, o).is_empty() for j in range(len(key))):
+                continue
+            end = get(o, key)
+            for sfx in [""] + list(af.VALUE_CHARS):
+                if sfx == "" and key[-1] in af.VALUE_CHARS:
                     continue                   # the last character would be stripped
-                guards = []
-                for j, ch in enumerate(key):
-                    g = CharSet.of(ch) if cs else _lower_preimage(ch)
-                    if j == 0 and o == "":
-                        g = cs_minus(g, CharSet.of(opts))
-                    guards.append(g)
-                if any(g.is_empty() for g in guards):
-                    continue
-                rep = o + key + s
+                rep = o + key + sfx
                 assert shorthand_norm(rep, cs) == key
                 outs = shorthand_outputs(rep, subs, cs)
-                prev = s0
-                for g in ([CharSet.of(o)] if o else []) + guards + ([CharSet.of(s)] if s else []):
-                    nxt = R.new()
-                    R.add(prev, g, ("str", ""), nxt)
-                    prev = nxt
-                for out in outs:
-                    R.add(prev, None, ("str", out), f)
-                match_parts.append(sfa.seq(([CharSet.of(o)] if o else []) + guards +
-                                           ([CharSet.of(s)] if s else [])))
-    match = sfa.union(*match_parts) if match_parts else sfa.empty_lang()
-    return _with_coin(R, match, forced)
+                if sfx:
+                    r1, m1 = R.new(), M.new()
+                    R.add(end[0], CharSet.of(sfx), ("str", ""), r1)
+                    M.add(end[1], CharSet.of(sfx), m1)
+                else:
+                    r1, m1 = end
+                # keys with the same outputs (all spellings of one command, typically) share
+                # one emitting state
+                outs = tuple(outs)
+                if outs not in emit:
+                    emit[outs] = R.new()
+                    for out in outs:
+                        R.add(emit[outs], None, ("str", out), f)
+                R.add(r1, None, ("str", ""), emit[outs])
+                M.add_eps(m1, mf)
+    return _with_coin(R, M, forced)
 
 
 # ============================================================================ UrlTransformer
