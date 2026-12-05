@@ -294,8 +294,36 @@ Proposition A is checked on every certificate. It passes on the 48 corpus stage 
 output, a dropped chain step, and the stale-cache transducer of R3-2, which `check_wf` alone
 accepted.
 
-The two checks are unverified Python. They replace trust in the producer by trust in about 200
-lines written separately from it.
+**Second implementation of `check_wf`.** `experiments/infinity/scripts/wf_bruteforce.py`
+checks the same conditions pointwise over all 1,114,112 code points: a class array, guard masks
+and the case flip as an array of targets. It shares no code with `check_wf`. On one pair per
+tool profile of the v3 records, 45 of 45 pass both checks and the two agree everywhere. In the
+mutation check, 45 corrupted partitions (one code point moved to another class) are each
+rejected by both (`experiments/infinity/data/wf_bruteforce.json`).
+
+The checks are unverified Python. They replace trust in the producer by trust in about 200
+lines written separately from it. For `check_wf` there is also a second, independent
+implementation that agrees with it on the corpus.
+
+**What remains trusted on the class-transducer path.** Everything below is outside Coq.
+1. The character-level transducers model ArgFuscator faithfully (item 4 of §5; tested by
+   differential tests and by independent replay of witnesses).
+2. The `wf` conditions hold on the actual partition. This is checked at run time by two
+   independent Python implementations.
+3. The emitted class transducers are `alpha` of the one-output expansion. This is checked at
+   run time by `check_csft`.
+4. The one-output expansion preserves the relation of an `sfa.SFT` whose transitions write
+   strings. It replaces a transition that writes w = a1…an by a chain of n transitions through
+   fresh states, the first reading the input symbol (or ε) and writing a1, the others reading
+   ε and writing ai. The argument is a short paper proof (a run of the original corresponds
+   one-to-one to a run of the chain that enters it at the source and leaves at the target,
+   because the fresh states have no other transitions). `check_csft` verifies that the fresh
+   states are chain interiors, which is the structural premise of that argument.
+
+Moving items 2 and 3 into the Coq checker would need character-level stages in the
+certificate (interval guards, a finite flip table) and a verified interval-sweep decision of
+`wf_tr` and of `alpha`. This is designed but not implemented; see
+`HUMAN_VALIDATION_REQUIRED.md` and the ceiling assessment.
 
 Consequently, class-level inclusions and equalities transfer to characters. The checker
 verifies the class-level statements. The conditions are enforced by the producer, which raises an error unless every mask is exact
