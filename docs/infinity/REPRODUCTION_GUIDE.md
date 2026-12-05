@@ -19,7 +19,8 @@ make -C formal
 
 Compare with `formal/build-infinity.log`:
 
-- every `Print Assumptions` in `AuditPcc.v` and `NoLeast.v` must say "Closed under the global
+- every `Print Assumptions` in `AuditPcc.v`, `NoLeast.v`, `ClassAbs.v` (Proposition A) and
+  `NoLeastLetters.v` (Theorem W for `contains 'ab'`) must say "Closed under the global
   context";
 - `make check` must report no Admitted/admit/Axiom/Parameter/Abort.
 
@@ -81,18 +82,33 @@ python experiments/infinity/exp_certify.py --mode robust \
 python experiments/infinity/exp_certify.py --mode least \
   --records $OUT/universal/universal_records.jsonl \
   --rules $EXT/sigma/rules/windows/process_creation --models $EXT/argfuscator/models \
-  --out $OUT/cert --timeout 1800
+  --out $OUT/least_e2 --timeout 900 --order small --closure
 ```
 
+`--closure` adds E3: an exact closure decision, and when that exceeds its budget, the certified
+one-sided refutation (EXPERIMENT_REGISTRY E3).
+
 ```bash
-python experiments/infinity/summarize.py --cert $OUT/cert \
-  --out experiments/infinity/data
+python experiments/infinity/summarize.py --cert $OUT/cert --least $OUT/least_e2 \
+  --records $OUT/universal/universal_records.jsonl \
+  --out experiments/infinity/data --label "..."
+```
+
+`--records` splits H4 by OMEGA's own P3 claim.
+
+R2-3 impact (verdicts before and after the multi-flip fix, on common cells):
+
+```bash
+python experiments/infinity/scripts/compare_v2_v3.py V2.jsonl V3.jsonl experiments/infinity/data/r23_impact.json
 ```
 
 - Runs are resumable: finished keys are skipped.
 - Each pair runs in a forked worker capped at 5 GiB (`RLIMIT_AS`) with a hard timeout.
 - To keep a certificate file for independent checking, use `certify.certify_group(...,
   keep=PATH)`.
+- Before each certificate the producers run `pcert.check_wf`, an independent re-check of
+  Proposition A's conditions. A violation raises `WFError`, which the record reports as an
+  error, never as a verdict.
 
 ## 6. Checking a certificate by hand
 
