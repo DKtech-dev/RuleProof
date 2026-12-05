@@ -36,8 +36,9 @@ used internally and is labelled as such everywhere; it is not peer review.
    - robust repair = superset closed under the attacker.
 
    Sigma's `contains`/`startswith`/`endswith` are special cases of wildcard patterns.
-   Case-insensitive matching does not affect the argument, because carets and `z` can be
-   chosen caseless, but this is not mechanised.
+   Case-insensitive matching is mechanised (`no_least_W_ci`), including a rule over letters
+   (`NoLeastLetters.v`, `contains 'ab'`); the author should check that the fold hypotheses match
+   Sigma's matching.
 7. **Proposition A** (class abstraction). Now proved in Coq (`ClassAbs.v`); the author should check
    that the Coq statement (`wf`, `reflects`) matches the informal one, and that the producer meets `wf`.
 8. **The complexity claims** (FORMAL_CONTRACT §4).

@@ -10,7 +10,7 @@ Branch: `claude/upbeat-keller-8uhpow`. Base of the INFINITY work: `d2d2036` (OME
 | Coq certificate checker: image, inclusion, chain, robust, repair, least, evadable, repair lattice; axiom-free | `formal/theories/Pcc.v`, `AuditPcc.v` |
 | Extraction and `pcc-check` driver | `formal/theories/PccExtract.v`, `pcc/` |
 | Certificate producer (class partition, exact images, antichain invariants) | `src/ruleproof/pcert.py` |
-| Theorem W, axiom-free: case-sensitive, one-shot and case-insensitive (caseless characters) | `formal/theories/NoLeast.v` |
+| Theorem W, axiom-free: case-sensitive, one-shot and case-insensitive, including a letter rule | `formal/theories/NoLeast.v`, `NoLeastLetters.v` |
 | Build log | `formal/build-infinity.log` |
 | Tests: toy claims, tampering, multi-flip regression, class/character differential, ε-closed invariants | `tests/test_pcert.py` (10 tests) |
 | Experiment drivers | `experiments/infinity/{certify,exp_certify,summarize}.py` |

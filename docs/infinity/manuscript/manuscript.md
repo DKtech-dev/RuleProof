@@ -150,7 +150,9 @@ inserting carets.
 - (d) No robust repair in W⁺ is even minimal.
 
 The theorem holds for the closure reading and for the one-shot reading (P1, P3) of "repair".
-Under Sigma's case-insensitive matching it holds when x, y, ^ and z are caseless.
+It also holds under Sigma's case-insensitive matching, for any per-code-point fold that fixes
+x, y, ^ and z and maps only ^ to ^. Letters qualify: the theorem is instantiated in Coq for
+`contains 'ab'` with lowercase folding.
 
 *Proof idea.* A W⁺ formula φ fixes at most size(φ) positions of any word it accepts: every
 other position lies under a `*` in every pattern match (`pb_free`). In x^ⁿy with

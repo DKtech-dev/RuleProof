@@ -53,7 +53,8 @@ evidence named meets the gate as written, not a weaker version of it.
 - **Is a stronger result available?** Yes, in three directions. (1) Check the partition conditions
   inside the checker (Proposition A itself is now mechanised), which would remove the remaining
   gap between the class-level and character-level claims. (2) A binding checker that rebuilds the automata
-  from (rule, profile), removing L21. (3) Extend Theorem W from caseless characters to letters.
+  from (rule, profile), removing L21. (3) Extend Theorem W to further rule shapes and modifiers; the letter case turned out to be
+  covered by the existing hypotheses, and `NoLeastLetters.v` now instantiates it.
 - **Unresolved weaknesses or unnecessary assumptions?** τ ⊆ τ⁺ is assumed from transliteration
   (L02); the trimmed domain is a modelling choice (L09); the BMP restriction (L20).
 - **A stronger guarantee or more optimal repair?** The least repair is already optimal

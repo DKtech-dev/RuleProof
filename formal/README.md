@@ -309,5 +309,7 @@ finds no `Admitted`/`admit`/`Axiom`/`Parameter`/`Abort`.
   - No robust repair in the fragment is least (`no_least_W`), or even minimal
     (`no_minimal_W`).
   - The same holds for the one-shot reading of P1/P3 (`no_least_W1`, `no_minimal_W1`), and
-    under Sigma's default case-insensitive matching when x, y, ^ and z are caseless
-    (`Rci_not_W`, `no_least_W_ci`, `no_minimal_W_ci`, through `CaseFold.ci_iff`).
+    under Sigma's default case-insensitive matching for any per-code-point fold that fixes x,
+    y, ^ and z and maps only ^ to ^ (`Rci_not_W`, `no_least_W_ci`, `no_minimal_W_ci`, through
+    `CaseFold.ci_iff`). `NoLeastLetters.v` instantiates them for the letter rule
+    `contains 'ab'` with ASCII lowercase folding.

@@ -110,11 +110,14 @@ results were added after the internal review:
   `no_minimal_W1`;
 - Sigma's default **case-insensitive** matching through RuleProof's per-code-point fold
   (`CaseFold.ci_iff`): `Rci_not_W`, `no_least_W_ci`, `no_minimal_W_ci`. These assume that x,
-  y, ^ and z are caseless (fixed by the fold, and only ^ folds to ^), for example digits and
-  punctuation. The theorem is mechanised for such rules only; for letters it is argued, not
-  proved.
+  y, ^ and z are fixed by the fold and that only ^ folds to ^. That does **not** require x and
+  y to be caseless. A lowercase letter is fixed by lowercase folding even though its uppercase
+  partner folds onto it. `NoLeastLetters.v` instantiates the theorems with code points, ASCII
+  lowercase folding and the rule `contains 'ab'` (`no_least_letters`, `no_minimal_letters`,
+  `not_W_letters`, axiom-free). An earlier version of this contract said letters were only
+  argued; that under-stated what had been proved.
 
-The core proof It follows
+The core proof follows
 the paper proof with one simplification: it uses no disjunctive normal form. It proves a
 "free positions" lemma by induction on the formula, `pb_free`: a word satisfying a positive
 combination φ has at most size(φ) positions that cannot be changed freely. The key lemma
