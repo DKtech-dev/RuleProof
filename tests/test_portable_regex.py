@@ -89,3 +89,24 @@ def test_r3_whitelisted_syntax_still_translates():
                  ("x{3}|y{2,}", "x{3}|y{2,}")]:
         assert pr.translate(p) == q
         assert pr.validate(p, q) == (True, None)
+
+
+def test_translations_agree_with_independent_engines():
+    """Independent oracle (no RuleProof parser): Python re.ASCII on the original versus RE2 and
+    PCRE2 on the translation, on boundary-rich strings, for a seeded sample of fuzzed regexes.
+    Runs only where google-re2 and pcre2 are installed (the E4 venv)."""
+    import importlib.util
+    import os
+    import sys
+    pytest = __import__("pytest")
+    if importlib.util.find_spec("re2") is None or importlib.util.find_spec("pcre2") is None:
+        pytest.skip("google-re2 / pcre2 not installed")
+    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "experiments", "infinity"))
+    import fuzz_translator_engines as F
+    import json
+    import tempfile
+    with tempfile.TemporaryDirectory() as d:
+        F.main(["--trials", "150", "--strings", "30", "--seed", "7", "--out", d])
+        res = json.load(open(os.path.join(d, "fuzz_translator_engines_seed7.json")))
+    assert res["counts"].get("DISAGREEMENT", 0) == 0, res["failures"][:3]
+    assert res["counts"].get("validate=True", 0) > 50
