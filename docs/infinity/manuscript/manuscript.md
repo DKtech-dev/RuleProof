@@ -33,7 +33,10 @@ default case-insensitive matching.
 
 A ROBUST verdict or a least repair is accepted only with a proof-carrying certificate. The
 certificate is checked by a checker extracted from Coq, so its trusted base is small and stated
-explicitly. On SigmaHQ's process-creation rules,
+explicitly. Verdicts are stated for an attacker who may also rename the invoked binary (an
+arbitrary first token). An earlier restriction to the binary's own name was caught by our
+independent cross-check and changed 7.4% (19 of 257) of the ROBUST verdicts. On SigmaHQ's
+process-creation rules,
 we tried to certify the 148 ROBUST verdicts that the earlier decision procedure produced before
 a defect was found. 133 were certified. The other 15 had exact counterexamples, and these
 exposed a soundness defect in that procedure, since fixed. [PENDING: E1 on the re-run (v3)
@@ -224,7 +227,10 @@ following stages, applied in order:
 3. *Tokenise*: an SFT reproducing ArgFuscator's tokeniser, which wraps each token in markers
    (code points of the Supplementary Private Use Area-A) carrying a guessed type and the
    separator to print after it;
-4. *TypeOK*: a regular filter admitting the type guesses consistent with ArgFuscator's typing;
+4. *TypeOK*: a regular filter admitting the type guesses consistent with ArgFuscator's typing.
+   Under attacker scope (i) it also requires the first token to invoke p's executable by its
+   own basename. Under scope (ii), the paper's primary scope, the first token is arbitrary,
+   which covers renamed binaries (§7, §8 E10);
 5. one stage D_m per enabled modifier m, in canonical order, applying m's per-token transducer
    inside tokens of applicable type;
 6. *Erase*: removal of the markers and printing of the separators.
@@ -884,6 +890,12 @@ of the certified objects.
 The threats to validity are:
 
 - the generator model (transliterated, never executed);
+- attacker scope: an earlier version of τ⁺ admitted only command lines whose first token is
+  the executable's own basename, which ArgFuscator does not require. The independent v3
+  cross-check found 1,987 replay-confirmed contradictions, all on other first tokens. With the
+  first token unrestricted (E10), 19 of 257 trimmed-domain ROBUST verdicts (7.4%, 95% CP
+  [4.5, 11.3]) became EVADABLE and 1 UNDETERMINED (memory limit), all from 4 rules. All
+  headline verdicts and certificates are reported under the unrestricted scope (L28);
 - case semantics: RandomCase uses JavaScript's multi-character upper-casing, whose execution
   equivalence on Windows is doubtful; verdicts that depend on it are generator-relative (L25,
   E5);
@@ -914,6 +926,13 @@ The registered experiments are E0–E3 (artifact: `EXPERIMENT_REGISTRY.md`).
   - 15 had exact counterexamples (one rule; the defect of §6).
 
   [PENDING: E1 on the v3 records, `out/cert_v3`.]
+- **E10 (attacker scope).** Every v3 ROBUST unit re-decided with the first token
+  unrestricted:
+  - trimmed: 237 still ROBUST, 19 EVADABLE, 1 UNDETERMINED;
+  - all: 233 still ROBUST, 20 EVADABLE, 1 UNDETERMINED.
+
+  Each of the four units the cross-check contradicted is now non-ROBUST.
+  [PENDING: E1-ii certificates under scope (ii), `out/e1ii`.]
 - **E2.** Least repairs and the comparison with OMEGA's hardening: containment (must hold),
   avoidable expansion, and sizes. The run is restricted to small instances (§8 scope), and the
   results so far are on the two fltmc rules:
