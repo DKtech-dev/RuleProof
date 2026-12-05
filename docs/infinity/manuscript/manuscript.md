@@ -920,11 +920,11 @@ significance rather than novelty: robustness against ArgFuscator, which varies t
 one tool, does not imply robustness against re-realisation, which varies the tool (L01).
 ArgFuscator (Beukema; blog and tool, 2025; Nullcon 2025) [VERIFY], our threat model, checks
 execution equivalence empirically but has no formal semantics and does not evaluate rules.
-Invoke-DOSfuscation and Revoke-Obfuscation (Bohannon, Black Hat 2017/2018) [VERIFY] provide
+Invoke-DOSfuscation (Bohannon, Black Hat Asia 2018) and Revoke-Obfuscation (Bohannon and Holmes, Black Hat USA 2017) [VERIFY] provide
 generators and machine-learned detection. Ordeal (PrincipleBreach, GitHub 2026) [VERIFY]
 mutation-tests Sigma rules and suggests unchecked fixes, the closest practical framing of
 certified hardening; `windash` and similar modifiers are hand-built, uncertified widenings.
-Prelipcean and Dima (EPTCS 427, FROM 2025) [VERIFY] verify detections against attack trees with
+Prelipcean and Dima (FROM 2025, EPTCS 427) [VERIFY] verify detections against attack trees with
 CADP, without string obfuscation or repair.
 
 **Robustness with respect to transformations.** Rubin, Jha and Miller (ACSAC 2004; IEEE S&P
@@ -952,7 +952,7 @@ al. (IEEE S&P 2020) [VERIFY] are machine-learning analogues.
 
 **Iteration and regular model checking.** The iterated attacker of §5.2 is the setting of
 regular model checking (Bouajjani, Jonsson, Nilsson and Touili, CAV 2000; Kesten et al.,
-TCS 2001; the survey by Abdulla et al.; abstract regular model checking, Bouajjani, Habermehl and
+TCS 2001; the survey by Abdulla, Jonsson, Nilsson and Saksena, CONCUR 2004; abstract regular model checking, Bouajjani, Habermehl and
 Vojnar, CAV 2004) [VERIFY], which studies iterated transducers, acceleration and abstraction.
 That τ*(L) can be non-regular and that iterated robustness is undecidable in general are
 folklore there (T24). Regular inductive invariants have been used as certificates in that
@@ -991,6 +991,61 @@ case-insensitive matching; and certificates for chains of symbolic transducers o
 with exact image certificates that make least repair checkable by a Coq-extracted checker. The
 robustness notion, the transducer technique, the regularity of least repairs, the iteration
 theory and the checker architecture are borrowed.
+
+## References
+
+Bibliographic details were checked against public records on 2026-12-05
+(CITATION_CHECK.md). Items marked [CHECK] are still open; the author verifies all entries.
+
+1. P. A. Abdulla, Y.-F. Chen, L. Holík, R. Mayr, T. Vojnar. When simulation meets antichains. TACAS 2010, LNCS 6015, pp. 158–174. doi:10.1007/978-3-642-12002-2_14.
+2. P. A. Abdulla, B. Jonsson, M. Nilsson, M. Saksena. A survey of regular model checking. CONCUR 2004, LNCS 3170, pp. 35–48. doi:10.1007/978-3-540-28644-8_3.
+3. M. Alkhalaf, A. Aydin, T. Bultan. Semantic differential repair for input validation and sanitization. ISSTA 2014, pp. 225–236.
+4. G. Argyros, I. Stais, S. Jana, A. D. Keromytis, A. Kiayias. SFADiff: Automated evasion attacks and fingerprinting using black-box differential automata learning. CCS 2016, pp. 1690–1701. doi:10.1145/2976749.2978383.
+5. G. Argyros, I. Stais, A. Kiayias, A. D. Keromytis. Back in Black: Towards formal, black box analysis of sanitizers and filters. IEEE S&P 2016, pp. 91–109. doi:10.1109/SP.2016.14.
+6. W. Beukema. ArgFuscator (tool and models), https://argfuscator.net; model commit aeca415b04f40246232bb3c37798f54664c5c940. Talk "Will It Run?", Nullcon Goa 2025. [CHECK: launch blog date]
+7. D. Bohannon. Invoke-DOSfuscation: Techniques FOR %F IN (-style) DO (S-level CMD obfuscation). Black Hat Asia 2018.
+8. D. Bohannon, L. Holmes. Revoke-Obfuscation: PowerShell obfuscation detection (and evasion) using science. Black Hat USA 2017.
+9. Y. Boichut, B. Boyer, T. Genet, A. Legay. Equational abstraction refinement for certified tree regular model checking. ICFEM 2012. doi:10.1007/978-3-642-34281-3_22.
+10. F. Bonchi, D. Pous. Checking NFA equivalence with bisimulations up to congruence. POPL 2013, pp. 457–468.
+11. A. Bouajjani, P. Habermehl, T. Vojnar. Abstract regular model checking. CAV 2004, LNCS 3114, pp. 372–386. doi:10.1007/978-3-540-27813-9_29.
+12. A. Bouajjani, B. Jonsson, M. Nilsson, T. Touili. Regular model checking. CAV 2000, LNCS 1855, pp. 403–418. doi:10.1007/10722167_31.
+13. B. Boyer, T. Genet, T. Jensen. Certifying a tree automata completion checker. IJCAR 2008, LNCS 5195.
+14. T. Braibant, D. Pous. Deciding Kleene algebras in Coq. Logical Methods in Computer Science 8(1:16), 2012. doi:10.2168/LMCS-8(1:16)2012.
+15. T. Chen, M. Hague, A. W. Lin, P. Rümmer, Z. Wu. Decision procedures for path feasibility of string-manipulating programs with complex operations. Proc. ACM Program. Lang. 3(POPL), 2019. doi:10.1145/3290362.
+16. Y.-F. Chen, C.-D. Hong, A. W. Lin, P. Rümmer. Learning to prove safety over parameterised concurrent systems. FMCAD 2017, pp. 76–83. doi:10.23919/FMCAD.2017.8102244.
+17. M. Dalla Preda, M. Christodorescu, S. Jha, S. Debray. A semantics-based approach to malware detection. POPL 2007. doi:10.1145/1190216.1190270. [CHECK: start page 376 or 377]
+18. M. De Wulf, L. Doyen, T. A. Henzinger, J.-F. Raskin. Antichains: A new algorithm for checking universality of finite automata. CAV 2006, LNCS 4144, pp. 17–30. doi:10.1007/11817963_5.
+19. A. Ehrenfeucht, P. Zeiger. Complexity measures for regular expressions. J. Comput. Syst. Sci. 12:134–146, 1976.
+20. C. C. Elgot, J. E. Mezei. On relations defined by generalized finite automata. IBM J. Res. Dev. 9(1):47–68, 1965. doi:10.1147/rd.91.0047.
+21. T. V. Griffiths. The unsolvability of the equivalence problem for Λ-free nondeterministic generalized machines. J. ACM 15(3):409–413, 1968. doi:10.1145/321466.321473.
+22. H. Gruber, M. Holzer. Finite automata, digraph connectivity, and regular expression size. ICALP 2008, LNCS 5126, pp. 39–50. doi:10.1007/978-3-540-70583-3_4.
+23. L. H. Haines. On free monoids partially ordered by embedding. J. Combin. Theory 6:94–98, 1969. doi:10.1016/S0021-9800(69)80111-0.
+24. P. Hooimeijer, B. Livshits, D. Molnar, P. Saxena, M. Veanes. Fast and precise sanitizer analysis with BEK. USENIX Security 2011.
+25. Y. Kesten, O. Maler, M. Marcus, A. Pnueli, E. Shahar. Symbolic model checking with rich assertional languages. Theor. Comput. Sci. 256(1–2):93–112, 2001. doi:10.1016/S0304-3975(00)00103-1.
+26. R. M. McConnell, K. Mehlhorn, S. Näher, P. Schweitzer. Certifying algorithms. Computer Science Review 5(2):119–161, 2011. doi:10.1016/j.cosrev.2010.09.009.
+27. A. R. Meyer, L. J. Stockmeyer. The equivalence problem for regular expressions with squaring requires exponential space. 13th SWAT, 1972, pp. 125–129. doi:10.1109/SWAT.1972.29. [CHECK: that it contains the PSPACE result for plain expressions]
+28. MITRE. ATT&CK T1027.010, Obfuscated Files or Information: Command Obfuscation. https://attack.mitre.org/techniques/T1027/010 [version and access date to add].
+29. G. C. Necula. Proof-carrying code. POPL 1997, pp. 106–119. doi:10.1145/263699.263712.
+30. D. Neider, N. Jansen. Regular model checking using solver technologies and automata learning. NFM 2013, LNCS 7871, pp. 16–31. doi:10.1007/978-3-642-38088-4_2.
+31. T. Nipkow, D. Traytel. Unified decision procedures for regular expression equivalence. ITP 2014, LNCS 8558, pp. 450–466. doi:10.1007/978-3-319-08970-6_29.
+32. R. Pan, Q. Hu, G. Xu, L. D'Antoni. Automatic repair of regular expressions. Proc. ACM Program. Lang. 3(OOPSLA), 2019. doi:10.1145/3360565.
+33. F. Pierazzi, F. Pendlebury, J. Cortellazzi, L. Cavallaro. Intriguing properties of adversarial ML attacks in the problem space. IEEE S&P 2020, pp. 1332–1349. doi:10.1109/SP40000.2020.00073.
+34. J.-É. Pin, P. Weil. Polynomial closure and unambiguous product. Theory Comput. Syst., 1997. doi:10.1007/BF02679467 (conference version: ICALP 1995, doi:10.1007/3-540-60084-1_87). [CHECK: volume and pages; that it gives the equational characterisation used]
+35. T. Place, M. Zeitoun. [CHECK: the paper proving separation and covering for level 1/2; candidate: Going higher in first-order quantifier alternation hierarchies on words, J. ACM 66(2), Article 12, 2019, doi:10.1145/3303991]
+36. D.-B. Prelipcean, C. Dima. Bridging threat models and detections: Formal verification via CADP. FROM 2025, EPTCS 427, pp. 59–78.
+37. PrincipleBreach. Ordeal: adversarial test harness for Sigma detection rules. https://github.com/PrincipleBreach/ordeal, 2026 (MIT). [commit to add]
+38. RuleProof (software). https://github.com/DKtech-dev/RuleProof [archived release to cite; anonymise for review].
+39. S. Rubin, S. Jha, B. P. Miller. Automatic generation and analysis of NIDS attacks. ACSAC 2004, pp. 28–38. doi:10.1109/CSAC.2004.9.
+40. S. Rubin, S. Jha, B. P. Miller. Language-based generation and evaluation of NIDS signatures. IEEE S&P 2005, pp. 3–17. doi:10.1109/SP.2005.10.
+41. M. Shoaib, H. S. Muthusamy, T. Alkhatib, W. U. Hassan. Catch me if you can: Detector-resistant evasion via semantics-preserving command re-realization. IEEE S&P 2026.
+42. SigmaHQ. Sigma specification, https://github.com/SigmaHQ/sigma-specification; Sigma rule repository, https://github.com/SigmaHQ/sigma, commit 9688134317a26242bf6e3a1a047e2a4451fcd648 (rules under DRL 1.1).
+43. R. Uetz, M. Herzog, L. Hackländer-Jansen, S. Schwarz, M. Henze. You cannot escape me: Detecting evasions of SIEM rules in enterprise networks. USENIX Security 2024, pp. 5179–5196.
+44. M. Veanes, P. Hooimeijer, B. Livshits, D. Molnar, N. Bjørner. Symbolic finite state transducers: Algorithms and applications. POPL 2012. doi:10.1145/2103656.2103674. [CHECK: author order]
+45. A. Weber. Decomposing finite-valued transducers and deciding their equivalence. SIAM J. Comput. 22(1):175–202, 1993. doi:10.1137/0222014.
+46. F. Yu, M. Alkhalaf, T. Bultan. Patching vulnerabilities with sanitization synthesis. ICSE 2011. [CHECK: pages]
+47. Y. Zhang, A. Albarghouthi, L. D'Antoni. Robustness to programmable string transformations via augmented abstract training. ICML 2020, PMLR 119:11023–11032.
+
+[Also used, to add as references: the AMIDES data and code (github.com/fkie-cad/amides, commit f39c80885b0d5aadc9e834a6b443f18ee6922de2); DARPA OpTC corrected dataset, doi:10.57745/UXCWOC (CC-BY 4.0), when §8 uses it.]
 
 ## 10. AI-assistance statement (for the author to adapt)
 
