@@ -304,3 +304,74 @@ def test_check_wf_rejects_wide_string_class():
     P = pcert.Partition([CharSet.of("^x")], "", flip=False)
     with pytest.raises(pcert.WFError, match="string output"):
         pcert.check_wf(P, [("sft", T)])
+
+
+def _one_insert_sft(ch):
+    """Inserts the string ch at most once, anywhere."""
+    T = sfa.SFT()
+    q0, q1 = T.new(), T.new()
+    T.start = {q0}
+    T.final = {q0, q1}
+    T.add(q0, sfa.ANY, ("copy",), q0)
+    T.add(q1, sfa.ANY, ("copy",), q1)
+    T.add(q0, None, ("str", ch), q1)
+    return T
+
+
+def test_closure_refutation_certified(tmp_path):
+    """E3 refutation: the least repair H of {a} against 'insert ^ at most once' is
+    {a, ^a, a^}; re-applying the attacker gives ^^a, so H is not closed. The refutation is an
+    'evadable' certificate of H against itself, VERIFIED by the extracted checker."""
+    import random
+    L = sfa.literal("a")
+    T = _one_insert_sft("^")
+    sets, singles = _stage_sets(L, [T])
+    P = pcert.Partition(sets, singles, flip=False)
+    pcert.check_wf(P, [("restrict", L), ("sft", T)])
+    A = pcert.cnfa_of(L, P)
+    sfts = [pcert.csft_of(T, P)]
+    _, H, ch = pcert.least_certificate(P, A, sfts)
+    words = pcert.sample_words(ch.last, 10, random.Random(1))
+    assert words
+    text, info = pcert.closure_refutation(P, H, sfts, words)
+    assert text is not None, info
+    assert check(text, tmp_path) == (0, "VERIFIED evadable")
+
+
+def test_closure_refutation_multi_stage(tmp_path):
+    """Two stages (insert '^' once, then insert '"' once): tracing the witness back through
+    the inverse of the second stage gives a checkable certificate."""
+    import random
+    L = sfa.literal("ab")
+    Ts = [_one_insert_sft("^"), _one_insert_sft('"')]
+    sets, singles = _stage_sets(L, Ts)
+    P = pcert.Partition(sets, singles, flip=False)
+    A = pcert.cnfa_of(L, P)
+    sfts = [pcert.csft_of(T, P) for T in Ts]
+    _, H, ch = pcert.least_certificate(P, A, sfts)
+    words = pcert.sample_words(ch.last, 20, random.Random(2))
+    text, info = pcert.closure_refutation(P, H, sfts, words)
+    assert text is not None, info
+    assert check(text, tmp_path) == (0, "VERIFIED evadable")
+
+
+def test_closure_refutation_none_when_closed():
+    """Case flipping of ASCII letters is an involution: the least repair of {ab} is
+    {ab, aB, Ab, AB}, which is closed. No sampled word refutes closure."""
+    import random
+    L = sfa.literal("ab")
+    T = sfa.SFT()
+    q = T.new()
+    T.start = {q}
+    T.final = {q}
+    T.add(q, sfa.ANY, ("copy",), q)
+    T.add(q, CharSet.of("abAB"), ("flip",), q)
+    sets, singles = _stage_sets(L, [T])
+    P = pcert.Partition(sets, singles, flip=True)
+    A = pcert.cnfa_of(L, P)
+    sfts = [pcert.csft_of(T, P)]
+    _, H, ch = pcert.least_certificate(P, A, sfts)
+    words = pcert.sample_words(ch.last, 20, random.Random(3))
+    assert words
+    text, info = pcert.closure_refutation(P, H, sfts, words)
+    assert text is None and info["tested"] == len(words)

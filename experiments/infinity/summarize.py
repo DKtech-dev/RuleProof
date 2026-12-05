@@ -109,6 +109,14 @@ def summarize_least(recs, p3=None):
                 already[g["already_robust_for_tau_plus"]] += 1
             if "least_closed" in g and g["least_closed"] is not None:
                 closed[g["least_closed"]] += 1
+            ref = g.get("closure_refutation")
+            if ref is not None:
+                if g.get("closure_refutation_outcome"):
+                    closed["refuted (certificate: " + g["closure_refutation_outcome"] + ")"] += 1
+                elif "budget" in ref:
+                    closed["refutation sampling: budget"] += 1
+                else:
+                    closed["undecided: %d sampled words all inside" % ref.get("tested", 0)] += 1
     return {"pairs": len(recs), "outcomes": dict(out), "groups": dict(groups),
             "hardened_contains_least": {str(k): v for k, v in contains.items()},
             "hardened_contains_least_by_omega_p3": {k: dict(v) for k, v in by_p3.items()},

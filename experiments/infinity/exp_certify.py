@@ -138,6 +138,7 @@ def task_robust(key, tool, pidx, domain, timeout):
 
 
 CLOSURE_MAX_CONFIGS = 100_000   # E3 budget: product configurations per stage (400k exhausted 5 GiB)
+REFUTE_SAMPLES = 30             # E3 fallback: sampled words of tau+(L) tested exactly
 
 
 def task_least(key, tool, pidx, domain, timeout, hyaml=None):
@@ -209,6 +210,23 @@ def task_least(key, tool, pidx, domain, timeout, hyaml=None):
             except pcert.Budget as e:
                 rec["least_closed"] = None
                 rec["closure_budget"] = str(e)
+                # one-sided fallback: sample words w of tau+(L), decide chain({w}) <= H exactly;
+                # a failure is certified ('evadable' of H against itself = H not closed)
+                import random
+                t3 = time.time()
+                try:
+                    words = pcert.sample_words(ch.last, REFUTE_SAMPLES, random.Random(len(out["groups"])))
+                    text, info = pcert.closure_refutation(P, Hstar, sfts, words,
+                                                          max_configs=CLOSURE_MAX_CONFIGS)
+                    rec["closure_refutation"] = info
+                    if text is not None:
+                        rec["closure_refutation_outcome"], rec["closure_refutation_check_s"] = \
+                            certify.check(text)
+                        if rec["closure_refutation_outcome"] == "VERIFIED evadable":
+                            rec["least_closed"] = False
+                except pcert.Budget as e2:
+                    rec["closure_refutation"] = {"budget": str(e2)}
+                rec["closure_refutation_s"] = round(time.time() - t3, 2)
             rec["closure_s"] = round(time.time() - t2, 2)
     out["seconds"] = round(time.time() - t0, 2)
     return out

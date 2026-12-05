@@ -809,11 +809,11 @@ def least_repair(P, A, sfts, max_configs=None):
     return union(A, ch.last), ch
 
 
-def evadable_certificate(P, A, sfts, c: str, xs, meta=None):
+def evadable_certificate(P, A, sfts, c, xs, meta=None):
     """xs: the intermediate words written by each stage (last = the evading output)."""
     cert = Certificate(P, meta)
     cert.nfa("A", A)
-    w = P.word(c)
+    w = c if isinstance(c, list) else P.word(c)
     cert.word("C", w)
     names = []
     prev = w
@@ -946,3 +946,176 @@ def check_wf(P: Partition, stages) -> dict:
                         flip_class(k)
                         n["flip_classes"] += 1
     return n
+
+
+# ============================================================================= closure refutation (E3)
+def word_cnfa(w: list) -> CNFA:
+    A = CNFA(len(w) + 1)
+    for i, k in enumerate(w):
+        A.edges[i].append((1 << k, i + 1))
+    A.init, A.fin = {0}, {len(w)}
+    return A
+
+
+def accepts(A: CNFA, w: list) -> bool:
+    S = _eclose(A, A.init)
+    for k in w:
+        S = _post(A, S, k)
+        if not S:
+            return False
+    return bool(S & A.fin)
+
+
+def invert_csft(T: CSFT) -> CSFT:
+    """The inverse relation: reads what T writes and writes what T reads."""
+    out = CSFT(len(T))
+    out.init, out.fin = set(T.init), set(T.fin)
+    for t in range(len(T)):
+        for g, o, t2 in T.edges[t]:
+            if o[0] == "C":
+                out.edges[t].append((g, ("C",), t2))
+            elif o[0] == "S":
+                out.edges[t].append((o[1], ("N",) if g is None else ("S", g), t2))
+            else:  # ("N",)
+                out.edges[t].append((None, ("N",) if g is None else ("S", g), t2))
+    return out
+
+
+def intersect_cnfa(A: CNFA, B: CNFA, max_states: Optional[int] = None) -> CNFA:
+    ids = {}
+    out = CNFA(0)
+    q = deque()
+
+    def sid(p):
+        i = ids.get(p)
+        if i is None:
+            i = ids[p] = out.new()
+            q.append(p)
+            if max_states is not None and len(ids) > max_states:
+                raise Budget(f"more than {max_states} product states")
+        return i
+
+    for a in A.init:
+        for b in B.init:
+            out.init.add(sid((a, b)))
+    while q:
+        a, b = p = q.popleft()
+        i = ids[p]
+        if a in A.fin and b in B.fin:
+            out.fin.add(i)
+        for la, a2 in A.edges[a]:
+            if la is None:
+                out.edges[i].append((None, sid((a2, b))))
+        for lb, b2 in B.edges[b]:
+            if lb is None:
+                out.edges[i].append((None, sid((a, b2))))
+        for la, a2 in A.edges[a]:
+            if la is None:
+                continue
+            for lb, b2 in B.edges[b]:
+                if lb is not None and la & lb:
+                    out.edges[i].append((la & lb, sid((a2, b2))))
+    return out
+
+
+def some_word(A: CNFA) -> Optional[list]:
+    """A shortest word of L(A) (breadth-first on epsilon-closed state sets is not needed: a
+    plain BFS over states with epsilon edges of cost 0 gives a shortest word), or None."""
+    INF = None
+    dist = {}
+    par = {}
+    dq = deque()
+    for s in A.init:
+        dist[s] = 0
+        par[s] = None
+        dq.append(s)
+    while dq:
+        u = dq.popleft()
+        if u in A.fin:
+            w = []
+            while par[u] is not None:
+                u, k = par[u]
+                if k is not None:
+                    w.append(k)
+            return w[::-1]
+        for lab, v in A.edges[u]:
+            d = dist[u] + (0 if lab is None else 1)
+            if v not in dist or d < dist[v]:
+                dist[v] = d
+                par[v] = (u, None if lab is None else (lab & -lab).bit_length() - 1)
+                if lab is None:
+                    dq.appendleft(v)
+                else:
+                    dq.append(v)
+    return INF
+
+
+def sample_words(A: CNFA, n: int, rnd, max_len: int = 80) -> list:
+    """Up to n random words of L(A) (random walks steered to a final state)."""
+    rev = [[] for _ in range(len(A))]
+    for u in range(len(A)):
+        for lab, v in A.edges[u]:
+            rev[v].append((lab, u))
+    dist = {f: 0 for f in A.fin}
+    dq = deque(A.fin)
+    while dq:                                    # 0-1 BFS backwards: letters to a final state
+        v = dq.popleft()
+        for lab, u in rev[v]:
+            d = dist[v] + (0 if lab is None else 1)
+            if u not in dist or d < dist[u]:
+                dist[u] = d
+                dq.appendleft(u) if lab is None else dq.append(u)
+    starts = [s for s in A.init if s in dist]
+    out = []
+    if not starts:
+        return out
+    for _ in range(n):
+        u = rnd.choice(starts)
+        w = []
+        target = rnd.randint(0, max_len // 2)
+        for _step in range(10 * max_len):
+            if u in A.fin and (len(w) >= target or not A.edges[u]) and rnd.random() < 0.7:
+                break
+            opts = [(lab, v) for lab, v in A.edges[u] if v in dist]
+            if len(w) >= target:                 # steer home
+                opts = [o for o in opts if dist[o[1]] < dist[u] or
+                        (o[0] is None and dist[o[1]] <= dist[u])] or opts
+            if not opts:
+                break
+            lab, u = rnd.choice(opts)
+            if lab is not None:
+                w.append(rnd.choice(bits(lab)))
+            if len(w) > max_len:
+                break
+        if u in A.fin and accepts(A, w):
+            out.append(w)
+    return out
+
+
+def closure_refutation(P, H: CNFA, sfts, words, max_configs=None, meta=None):
+    """For each class word w (of H), decide exactly whether chain({w}) is inside H. On the first
+    w where it is not, return (certificate text, info): an 'evadable' certificate for the
+    automaton H against itself, i.e. a checked proof that H is not closed under the chain.
+    (None, info) if every w passes."""
+    info = {"tested": 0}
+    for w in words:
+        info["tested"] += 1
+        ch = Chain(P, word_cnfa(w), sfts, max_configs)
+        inv, cex = inclusion(ch.last, H)
+        if inv is not None:
+            continue
+        xs = [cex]
+        for i in range(len(sfts) - 1, 0, -1):    # trace back: u_{i-1} in T_i^{-1}(u_i) & B_{i-1}
+            X = image(word_cnfa(xs[0]), invert_csft(sfts[i]), max_configs)[0]
+            prev = some_word(intersect_cnfa(X, ch.langs[i], max_configs))
+            if prev is None:
+                info["trace_failed_at"] = i
+                return None, info
+            xs.insert(0, prev)
+        text, err = evadable_certificate(P, H, sfts, w, xs, meta)
+        if text is None:
+            info["certificate_error"] = err
+            return None, info
+        info.update(witness_in_len=len(w), witness_out_len=len(cex))
+        return text, info
+    return None, info
