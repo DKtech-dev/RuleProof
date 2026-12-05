@@ -110,7 +110,17 @@ def main(argv=None):
     os.makedirs(a.out, exist_ok=True)
     ver = code_version()
     print(f"{len(todo)} pairs to re-decide; removed multi-character mappings: {removed}", flush=True)
-    with open(os.path.join(a.out, "case_sensitivity_records.jsonl"), "w", encoding="utf-8") as fh:
+    out = os.path.join(a.out, "case_sensitivity_records.jsonl")
+    from resume_universal import read_records
+    old, bad = read_records(out)
+    done = {(r["rule"], r["title"], r["tool"]) for r in old}
+    if bad:
+        with open(out, "w", encoding="utf-8") as fh:
+            for r in old:
+                fh.write(json.dumps(r, ensure_ascii=True) + "\n")
+    todo = [t for t in todo if (os.path.basename(t[0]), t[1], t[2]) not in done]
+    print(f"resume: {len(done)} done before, {len(todo)} to run", flush=True)
+    with open(out, "a", encoding="utf-8") as fh:
         for i, rec in enumerate(eu._schedule(todo, a.timeout, a.jobs), 1):
             b = base.get((rec["rule"], rec["title"], rec["tool"]))
             rec["faithful_verdicts"] = verdicts(b) if b else None

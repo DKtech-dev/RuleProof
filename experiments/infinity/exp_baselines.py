@@ -191,11 +191,22 @@ def decide_main(a):
     os.makedirs(a.out, exist_ok=True)
     out = os.path.join(a.out, "baseline_decide_records.jsonl")
     ver = code_version()
-    print(f"{len(tasks)} baseline rules to decide; skipped {dict(skipped)}", flush=True)
+    # resume: records already written (complete lines) are kept and their pairs skipped
+    from resume_universal import read_records
+    old, bad = read_records(out)
+    ident = lambda m: (m.get("detector"), m.get("rule"), m.get("title"), m.get("tool"))
+    done = {ident(r) for r in old if "profiles" in r or r.get("status") != "decided"}
+    if bad:
+        with open(out, "w", encoding="utf-8") as fh:
+            for r in old:
+                fh.write(json.dumps(r, ensure_ascii=True) + "\n")
+    tasks = [t for t in tasks if ident(meta[t[0]]) not in done]
+    print(f"{len(tasks)} baseline rules to decide ({len(done)} done before); skipped "
+          f"{dict(skipped)}", flush=True)
     t0 = time.time()
-    with open(out, "w", encoding="utf-8") as fh:
+    with open(out, "a", encoding="utf-8") as fh:
         for key, m in meta.items():
-            if m["status"] != "decided":
+            if m["status"] != "decided" and ident(m) not in done:
                 fh.write(json.dumps(dict(m, code_version=ver), ensure_ascii=True) + "\n")
         for i, rec in enumerate(eu._schedule(tasks, a.timeout, a.jobs), 1):
             if "detector" not in rec:      # killed or died: the scheduler's blank record
