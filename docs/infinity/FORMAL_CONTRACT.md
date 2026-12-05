@@ -2,8 +2,9 @@
 
 This document defines what RuleProof INFINITY decides, certifies and repairs, and states the
 theorems behind those claims and their status. "Coq" means machine-checked in
-`formal/theories/Pcc.v`, `NoLeast.v` or `Robust.v`, with no axioms (`AuditPcc.v`, `Audit.v`,
-the `Print Assumptions` in `NoLeast.v`). "Paper" means
+`formal/theories/Pcc.v`, `ClassAbs.v`, `NoLeast.v`, `NoLeastLetters.v` or `Robust.v`, with no
+axioms (`AuditPcc.v`, `Audit.v`, and the `Print Assumptions` in `ClassAbs.v`, `NoLeast.v` and
+`NoLeastLetters.v`). "Paper" means
 a proof written here and not mechanised. "Empirical" means tested, not proved.
 
 ## 1. Objects
@@ -332,7 +333,8 @@ certificate (interval guards, a finite flip table) and a verified interval-sweep
 
 Consequently, class-level inclusions and equalities transfer to characters. The checker
 verifies the class-level statements. The conditions are enforced by the producer, which raises an error unless every mask is exact
-and every flip uniform, refines the partition for bijectivity, and makes every character
+and every flip uniform, refines the partition until each flip maps its class *onto* its target
+class, and makes every character
 written by a multi-character flip a singleton (`pcert._multi_flip_chars`). They are **not**
 re-verified by the checker: that the producer meets them is part of the trusted computing base
 (§5); that they suffice is now machine-checked.

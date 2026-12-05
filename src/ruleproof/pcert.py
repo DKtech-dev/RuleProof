@@ -19,8 +19,9 @@ the class-level automata written here denote the rule's language and ArgFuscator
 
 Class abstraction. All automata are written over a partition of the code points into classes
 such that every label is a union of classes. Case-flip outputs need the partition to be closed
-under the flip: each class is mapped into one class word (single characters into a single class,
-multi-character flips from singleton classes). Strings written by a transducer use singleton
+under the flip: a class whose characters flip to single characters is mapped into a single class,
+and every character written by a multi-character flip (U+00DF -> "SS" writes 'S') is a singleton
+class, so that the class-level image of a multi-character flip is exact. Strings written by a transducer use singleton
 classes. Under these conditions the class-level image is the character-level image of the
 class-saturated languages involved, in both directions (Proposition A in FORMAL_CONTRACT.md),
 and the partition is additionally refined so that the flip maps each class *onto* its target
