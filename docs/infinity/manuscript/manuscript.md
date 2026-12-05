@@ -19,7 +19,7 @@ miss. We study three questions:
 2. If not, what is the *least* repair?
 3. Can both answers be checked by a small, machine-verified checker?
 
-We model the generator, ArgFuscator with its ten modifiers on 71 Windows profiles, as a chain
+We model the generator, ArgFuscator with its ten modifiers on 71 profiles of 68 Windows executables, as a chain
 of symbolic finite transducers. Robustness of a rule reduces, per assignment of the
 non-command-line atoms, to a regular inclusion; this reduction is proved in Coq. The least
 repair of a language L under an attacker τ is L ∪ τ(L). We prove in Coq that it is least, and
@@ -48,7 +48,8 @@ event whose `CommandLine` contains certain substrings, possibly restricted by ot
 weakened by filters for benign variants. But the attacker chooses the command line, and many
 Windows programs accept one instruction in many surface forms: with ignored inserted
 characters, quotes, another option character, different case, or a shortened option. MITRE
-ATT&CK documents this as command obfuscation (T1027.010) [VERIFY]. A rule matching one form can
+ATT&CK documents command obfuscation as technique T1027.010 [VERIFY]; the specific surface
+forms listed here are those modelled by ArgFuscator (§2). A rule matching one form can
 miss an equivalent one.
 
 Such variants are now produced by generators. ArgFuscator (Beukema, 2025; Nullcon 2025)
@@ -79,7 +80,7 @@ too little still admits a bypass; one that widens too much only adds false posit
 a decision procedure combining transducer images, case splits, budgets and refinement is large
 enough that its own soundness is a real question; here it had a non-trivial answer (§6.7).
 
-**Approach.** We model ArgFuscator's generator (71 Windows profiles, ten modifiers) as a chain
+**Approach.** We model ArgFuscator's generator (71 profiles of 68 Windows executables, ten modifiers) as a chain
 τ⁺ of symbolic finite transducers over-approximating its support (§2), reduce robustness to one
 regular inclusion per realisable assignment of the non-command-line atoms (§3), and decide it
 with exact refinement of counterexamples (§4). We study the least repair ρ(L) = L ∪ τ(L), the
@@ -93,7 +94,8 @@ extracted from Coq (§6).
    model of a published generator, over all matched command lines (§3–4). The reduction to
    regular inclusions is proved in Coq in the direction soundness needs (Theorem 1);
    counterexamples are replayed independently. The robustness notion is not new (Rubin, Jha
-   and Miller; Dalla Preda et al.; §9); to our knowledge, this exact decision is.
+   and Miller; Dalla Preda et al.; §9). To our knowledge, deciding it exactly over command lines,
+   for a published generator's model and with checkable certificates, is.
 2. **Optimal repair theory** (§5):
    - least repairs exist semantically and are regular (elementary; Proposition 2); they define
      what certificates check (P5) and measure the avoidable expansion of other repairs;
@@ -145,7 +147,8 @@ A Sigma rule defines named *searches* (a map of field items is a conjunction, a 
 disjunction) and a *condition* combining them, typically `selection and not filter`. Value
 modifiers refine a comparison: `contains`, `startswith` and `endswith` add wildcards, `all`
 makes a value list conjunctive, `re` compares with a regular expression, and `cased` makes
-matching case-sensitive; otherwise it is case-insensitive. Values may contain `*` (any string)
+matching case-sensitive; otherwise it is case-insensitive, except that the specification makes
+`re` case-sensitive unless the sub-modifier `i` is given. Values may contain `*` (any string)
 and `?` (one character).
 
 We use RuleProof's reference semantics. An event is a finite flat map from field names to
@@ -185,8 +188,9 @@ as numbers, IpToHex).
 The generator trims its input, tokenises it, types each token (command, argument, value,
 path, url or disabled), applies the enabled modifiers in a fixed canonical order to the tokens
 of applicable type, and re-assembles the line. Its *support* on c is the set of outputs it
-produces with non-zero probability; ArgFuscator's per-binary validation of execution
-equivalence covers the support, and we rely on it without re-establishing it (L05).
+produces with non-zero probability. ArgFuscator's authors validated execution equivalence per
+binary by sampled executions of generated variants, not over the whole support; we rely on that
+validation without re-establishing it (L05), and E9 prepares an independent Windows check.
 
 ### 2.3 The attacker and the generator model
 
@@ -479,8 +483,10 @@ unbounded attacker to one checkable inclusion.
 length-increasing rewriting ab → aabb gives cl({ab}) ∩ a*b* = {aⁿbⁿ | n ≥ 1}. Robustness
 against τ* is then undecidable in general. This is the setting of regular model checking
 (Bouajjani, Jonsson, Nilsson and Touili, CAV 2000) [VERIFY] and the surrounding literature,
-and we claim nothing new about it. Insertion-only relations give upward closures, which are
-regular (Haines, 1969) [VERIFY], so non-regularity needs rewriting. Whether ArgFuscator's stages
+and we claim nothing new about it. Insertion of single characters gives upward closures in the
+subword order, which are regular (Haines, 1969) [VERIFY]. Inserting longer strings already
+escapes regularity: repeatedly inserting `ab` anywhere, starting from the empty word, yields the
+Dyck language. Whether ArgFuscator's stages
 compose idempotently is open; §8 (E3) reports what could be decided within budget.
 
 ### 5.3 Theorem W: no optimal repair inside the wildcard fragment
@@ -571,9 +577,10 @@ characters; the Unicode tables are not modelled in Coq.
 #### 5.3.3 Positioning and consequences
 
 Since Σ is finite, a wildcard pattern denotes a finite union of languages u₀Σ*u₁⋯Σ*u_k, and W⁺
-is the polynomial-closure level 1/2 of the concatenation hierarchy (dot-depth or
-Straubing–Thérien level 1/2), whose membership has an equational characterisation [VERIFY
-Pin–Weil] and whose separation and covering problems are decidable [VERIFY Place–Zeitoun].
+is level 1/2 of the dot-depth hierarchy (the polynomial closure of the finite and co-finite
+languages; it contains singletons and anchored prefixes, so it is not Straubing–Thérien level
+1/2). Its membership problem is decidable (Pin and Weil) [VERIFY], and its separation and
+covering problems are decidable (Place and Zeitoun) [VERIFY].
 Part (b) is an instance of this theory, proved here directly. The contribution is the
 consequence for repair: (c) and (d) follow from (b), from M_w ∈ W⁺, and from W⁺ not being
 closed under *infinite* intersections. A rule restricted to W⁺ cannot be repaired optimally even
@@ -598,8 +605,9 @@ a subset construction for the right-hand side; each configuration has polynomial
 regular expression and an attacker given by one insertion transducer that inserts arbitrary
 characters.
 
-*Proof.* By reduction from universality of regular expressions, which is PSPACE-complete
-(Meyer and Stockmeyer, 1972) [VERIFY]. Given r: if ε ∉ L(r), then L(r) ≠ Σ*, and the reduction
+*Proof.* By reduction from universality of regular expressions, which is PSPACE-hard (Meyer and
+Stockmeyer, 1972, who reduce every context-sensitive language to non-universality) and in PSPACE
+(Stockmeyer and Meyer, 1973) [VERIFY]. Given r: if ε ∉ L(r), then L(r) ≠ Σ*, and the reduction
 outputs a fixed non-robust instance. Otherwise it outputs the rule L = L(r), with D = Σ*.
 Insertion maps {ε} onto Σ*, so τ(L) ⊆ L implies Σ* ⊆ L; and if L = Σ*, the rule is trivially
 robust. Hence τ(L) ⊆ L iff L(r) = Σ*. ∎
@@ -915,7 +923,8 @@ the author (L18).
 Security 2024) [VERIFY] studies evasions of SIEM rules and trains a classifier that flags likely
 evasions; it gives statistical evidence, with no decision procedure, repair or certificate.
 SPECTRA ("Catch Me If You Can", Shoaib et al., IEEE S&P 2026) [VERIFY] generates evasions by
-procedure-level re-realisation, without a formal model, decision or repair. It matters for
+procedure-level re-realisation. It formalises semantic preservation over effect graphs, but not
+the semantics of detection rules, and offers no decision procedure or repair. It matters for
 significance rather than novelty: robustness against ArgFuscator, which varies the arguments of
 one tool, does not imply robustness against re-realisation, which varies the tool (L01).
 ArgFuscator (Beukema; blog and tool, 2025; Nullcon 2025) [VERIFY], our threat model, checks
@@ -930,8 +939,8 @@ CADP, without string obfuscation or repair.
 **Recent work on detection rules (2026).** Several 2026 works are close in topic but differ in
 kind from ours.
 - Ghaffarzadegan et al. (ARMS, arXiv 2026) [VERIFY] generate variant rules for related
-  techniques. Their variants cover alternative procedures, not provably every obfuscation, and are
-  not checked for robustness.
+  techniques. Their variants cover alternative procedures and are tested empirically against
+  technique variations; they are not shown to cover every obfuscation of a modelled attacker.
 - Long and Evans (arXiv 2026) [VERIFY] study how Sigma and Splunk rules evolve. Dhananjeyan and
   Kumaran (arXiv 2026) [VERIFY] show that exclusions accumulate in SigmaHQ. Both relate to our
   observation that a filter can be the target of an evasion (§3). Neither decides robustness.
@@ -942,8 +951,9 @@ kind from ours.
 
 **Robustness with respect to transformations.** Rubin, Jha and Miller (ACSAC 2004; IEEE S&P
 2005) [VERIFY] express attack transformations as inference rules and check signatures against a
-transformation-closed attack language, at session level and by testing and refinement rather
-than exact inclusion or certificates; this is the closest conceptual prior work for our
+transformation-closed attack language at network-session level. The S&P 2005 paper decides
+signature completeness exactly with automata, including inclusion up to a bounded edit distance,
+but has no certificates, no transducer model of a command-line generator and no repair theory; this is the closest conceptual prior work for our
 decision and hardening. Dalla Preda, Christodorescu, Jha and Debray (POPL 2007) [VERIFY] define
 soundness and completeness of a malware detector with respect to obfuscation classes, for
 binaries and without decision or repair. Definition 5 is an instance of this prior notion.
@@ -982,16 +992,17 @@ proof-carrying code (Necula, POPL 1997) and certifying algorithms (McConnell et 
 Science Review 2011) [VERIFY]. HKC (Bonchi and Pous, POPL 2013) [VERIFY] gives Coq-formalised
 coinductive certificates for NFA equivalence, and Braibant and Pous (LMCS 2012) and Nipkow and
 Traytel (ITP 2014) [VERIFY] verify regular-expression equivalence; none handles transducers. The
-internal prior-art search found no certified antichain-inclusion checker (unverified).
+internal prior-art search and an independent citation audit found no certified
+antichain-inclusion checker; absence is not proof.
 
 **Language theory.** Rational images of regular languages are regular (Elgot and Mezei, 1965)
 [VERIFY]. Equivalence of rational transducers is undecidable in general (Griffiths, 1968) and
-decidable in the finite-valued case (Weber, 1993) [VERIFY]. Upward closures are regular (Haines,
-1969) [VERIFY]. Universality of regular expressions is PSPACE-complete (Meyer and Stockmeyer,
-1972) [VERIFY], and regular expressions for NFA languages can be exponentially larger than the
+decidable in the finite-valued case (Weber, 1993) [VERIFY]. Upward closures in the subword order are
+regular (Haines, 1969) [VERIFY]. Universality of regular expressions is PSPACE-complete (Meyer
+and Stockmeyer, 1972; Stockmeyer and Meyer, 1973) [VERIFY], and regular expressions for NFA languages can be exponentially larger than the
 automata (Ehrenfeucht and Zeiger, 1976; Gruber and Holzer, 2008) [VERIFY]. The class W⁺ of §5.3
-is level 1/2 of the concatenation hierarchy (polynomial closure), whose membership has an
-equational characterisation (Pin and Weil) and whose separation and covering problems are
+is level 1/2 of the dot-depth hierarchy (polynomial closure), whose membership is decidable
+(Pin and Weil) and whose separation and covering problems are
 decidable (Place and Zeitoun) [VERIFY Pin–Weil; Place–Zeitoun; bibliographic details not in the
 artifact]. Theorem W(b) is an instance of this theory; parts (c) and (d) are its application to
 rule repair.
@@ -1044,7 +1055,7 @@ Bibliographic details were checked against public records on 2026-12-05
 32. R. Pan, Q. Hu, G. Xu, L. D'Antoni. Automatic repair of regular expressions. Proc. ACM Program. Lang. 3(OOPSLA), 2019. doi:10.1145/3360565.
 33. F. Pierazzi, F. Pendlebury, J. Cortellazzi, L. Cavallaro. Intriguing properties of adversarial ML attacks in the problem space. IEEE S&P 2020, pp. 1332–1349. doi:10.1109/SP40000.2020.00073.
 34. J.-É. Pin, P. Weil. Polynomial closure and unambiguous product. Theory Comput. Syst., 1997. doi:10.1007/BF02679467 (conference version: ICALP 1995, doi:10.1007/3-540-60084-1_87). [CHECK: volume and pages; that it gives the equational characterisation used]
-35. T. Place, M. Zeitoun. [CHECK: the paper proving separation and covering for level 1/2; candidate: Going higher in first-order quantifier alternation hierarchies on words, J. ACM 66(2), Article 12, 2019, doi:10.1145/3303991]
+35. T. Place, M. Zeitoun. Generic results for concatenation hierarchies. Theory Comput. Syst. 63(4):849–901, 2019 (Thm 6.1: separation and covering at level 1/2). [CHECK: pages and theorem number against the paper]
 36. D.-B. Prelipcean, C. Dima. Bridging threat models and detections: Formal verification via CADP. FROM 2025, EPTCS 427, pp. 59–78.
 37. PrincipleBreach. Ordeal: adversarial test harness for Sigma detection rules. https://github.com/PrincipleBreach/ordeal, 2026 (MIT). [commit to add]
 38. RuleProof (software). https://github.com/DKtech-dev/RuleProof [archived release to cite; anonymise for review].
@@ -1059,9 +1070,18 @@ Bibliographic details were checked against public records on 2026-12-05
 47. Y. Zhang, A. Albarghouthi, L. D'Antoni. Robustness to programmable string transformations via augmented abstract training. ICML 2020, PMLR 119:11023–11032.
 48. S. Ghaffarzadegan, B. Nour, M. Pourzandi, M. Debbabi, C. Assi. Automated rule mutation for emerging attack variants using infrastructure-aware technique proximity. arXiv:2610.24162, 2026.
 49. M. Long, D. Evans. Evolution of log-based detection rules in public repositories. arXiv:2605.05383, 2026.
-50. S. Dhananjeyan, K. U. The exclusion ratchet: False-positive suppression accumulates and persists in detection rule repositories. arXiv:2608.31062, 2026. [CHECK: author name form]
+50. Sudaroli Dhananjeyan, Kumaran U. The exclusion ratchet: False-positive suppression accumulates and persists in detection rule repositories. arXiv:2608.31062, 2026.
 51. A. C. Maiorano. From attack simulation to SIEM rule: Deterministic detection-as-code synthesis with probe-level traceability. arXiv:2606.05252, 2026.
-52. Outrata, Štěpánková, Polák, Kopp. Command-line obfuscation detection in real-world telemetry under extreme class imbalance. NLPAICS 2026, pp. 74–87 (preprint arXiv:2408.02637). [CHECK: first names]
+52. Outrata, Štěpánková, Polák, Kopp. Command-line obfuscation detection in real-world telemetry under extreme class imbalance. NLPAICS 2026, pp. 74–87. [CHECK: first names; arXiv:2408.02637 is an earlier, different paper and is not cited]
+53. L. J. Stockmeyer, A. R. Meyer. Word problems requiring exponential time. STOC 1973, pp. 1–9. [CHECK: pages]
+54. D. Wagner, P. Soto. Mimicry attacks on host-based intrusion detection systems. ACM CCS 2002, pp. 255–264. [CHECK: pages]
+55. P. Letouzey. A new extraction for Coq. TYPES 2002, LNCS 2646, pp. 200–219. [CHECK: pages]
+56. Ecma International. ECMA-262, ECMAScript Language Specification (String.prototype.toUpperCase). [CHECK: edition matching the Node/ICU version used]
+57. The Unicode Consortium. The Unicode Standard, Version 17.0 (SpecialCasing.txt, CaseFolding.txt). [CHECK]
+58. ArgFuscator source code and models at the pinned commit (GPL-3.0). [CHECK: URL and commit hash from the artifact]
+59. pySigma 2.4.0 and its Splunk, Elasticsearch, Kusto and SQLite back-ends; RE2; PCRE2 (software versions in the artifact). [CHECK]
+60. DARPA OpTC (corrected release), doi:10.57745/UXCWOC, CC-BY 4.0. [CHECK: dataset citation form]
+61. AMIDES public data (SOCBED benign and attack samples) accompanying Uetz et al. 2024. [CHECK: URL and version]
 
 [Also used, to add as references: the AMIDES data and code (github.com/fkie-cad/amides, commit f39c80885b0d5aadc9e834a6b443f18ee6922de2); DARPA OpTC corrected dataset, doi:10.57745/UXCWOC (CC-BY 4.0), when §8 uses it.]
 
