@@ -832,3 +832,117 @@ def evadable_certificate(P, A, sfts, c: str, xs, meta=None):
     cert.rej("REJ", reject_sets(A, prev))
     cert.claim("evadable", "A", "C", "X", ",".join(names) or "-", "REJ")
     return cert.text(), None
+
+
+# ============================================================================= Proposition A check
+class WFError(ValueError):
+    """The partition or a stage transducer violates the conditions of Proposition A."""
+
+
+def check_wf(P: Partition, stages) -> dict:
+    """Independent re-check of the conditions of Proposition A (`wf` in formal/theories/
+    ClassAbs.v) for the character-level stages of a chain, recomputed from the raw JS case-flip
+    table and the partition. It shares no code with `_flip_refine` or `_flip_word`.
+
+    stages: [(kind, obj)] with kind "restrict" (an SNFA) or "sft" (an sfa.SFT), as in
+    certify.stage_sfts. Checks:
+    - the classes are nonempty, pairwise disjoint and cover [0, MAXCP] (cls_lt, cls_onto);
+    - every guard, automaton label and set output is exactly a union of classes;
+    - every character written by a string output is a singleton class;
+    - for a flip under guard g, for every class k of g: either every character of k flips to the
+      same multi-character word, each of whose characters is a singleton class; or every
+      character flips to one character, the image of k is exactly one class j, and when j = k
+      the flip is a bijection of k (the producer then writes a copy), otherwise onto j (it writes
+      the set {j}).
+    Raises WFError on the first violation; returns counts otherwise."""
+    flip = sfa.js_tables()["flip"]
+    keys = sorted(flip)
+    cls_list = P.classes
+    # partition: nonempty, disjoint, covering
+    ivs = sorted((lo, hi) for c in cls_list for lo, hi in c.iv)
+    if any(c.is_empty() for c in cls_list):
+        raise WFError("empty class")
+    nxt = 0
+    for lo, hi in ivs:
+        if lo != nxt:
+            raise WFError(f"classes overlap or leave a gap at U+{nxt:04X}")
+        nxt = hi + 1
+    if nxt != MAXCP + 1:
+        raise WFError("classes do not cover the code space")
+
+    def union_of_classes(cs: CharSet, what: str):
+        # every class meeting cs must lie inside it: compare sizes of the covering classes
+        meet = set()
+        for lo, hi in cs.iv:
+            i = bisect.bisect_right(P._lo, lo) - 1
+            while i < len(P._iv) and P._iv[i][0] <= hi:
+                if P._iv[i][1] >= lo:
+                    meet.add(P._iv[i][2])
+                i += 1
+        total = sum(_size(cls_list[k]) for k in meet)
+        if total != _size(cs):
+            raise WFError(f"{what} is not a union of classes")
+        return meet
+
+    flip_cache = {}
+
+    def flip_class(k: int):
+        hit = flip_cache.get(k)
+        if hit is not None:
+            return hit
+        c = cls_list[k]
+        moved = {}
+        for lo, hi in c.iv:
+            for cp in keys[bisect.bisect_left(keys, lo):bisect.bisect_right(keys, hi)]:
+                moved[cp] = flip[cp]
+        n_fixed = _size(c) - len(moved)
+        words = set(moved.values())
+        if any(len(v) > 1 for v in words):
+            if len(words) != 1 or n_fixed:
+                raise WFError(f"class {k}: multi-character flip is not uniform")
+            w = next(iter(words))
+            for ch in w:
+                if _size(cls_list[P.cls(ord(ch))]) != 1:
+                    raise WFError(f"class {k}: multi-character flip writes a non-singleton class")
+            hit = ("word", w)
+        else:
+            img_pts = {ord(v) for v in words}
+            img_cls = {P.cls(cp) for cp in img_pts}
+            if n_fixed:
+                img_cls.add(k)
+            if len(img_cls) != 1:
+                raise WFError(f"class {k}: flip image meets {len(img_cls)} classes")
+            j = img_cls.pop()
+            # image of k (fixed characters map to themselves) must be all of class j
+            fixed = sfa.cs_minus(c, CharSet([(cp, cp) for cp in moved]))
+            img = sfa.cs_or(fixed, CharSet([(cp, cp) for cp in img_pts])) if img_pts else fixed
+            if img.iv != cls_list[j].iv:
+                raise WFError(f"class {k}: flip is not onto class {j}")
+            # j = k: onto a finite set of the same size, hence a bijection (a copy is exact)
+            hit = ("class", j)
+        flip_cache[k] = hit
+        return hit
+
+    n = {"transitions": 0, "flip_classes": 0, "string_chars": 0}
+    for kind, obj in stages:
+        if kind == "restrict":
+            for s in range(len(obj)):
+                for cs, _ in obj.trans[s]:
+                    union_of_classes(cs, "automaton label")
+            continue
+        for row in obj.trans:
+            for guard, o, _ in row:
+                n["transitions"] += 1
+                meet = union_of_classes(guard, "guard") if guard is not None else set()
+                if o[0] == "set":
+                    union_of_classes(o[1], "set output")
+                elif o[0] == "str":
+                    for ch in o[1]:
+                        n["string_chars"] += 1
+                        if _size(cls_list[P.cls(ord(ch))]) != 1:
+                            raise WFError("a string output writes a non-singleton class")
+                elif o[0] == "flip":
+                    for k in meet:
+                        flip_class(k)
+                        n["flip_classes"] += 1
+    return n

@@ -226,3 +226,81 @@ def test_least_certificate_with_epsilon_edges(tmp_path):
     naive.claim("least", "A", "H", st, "INV1", "INV3", "INV5")
     code, out = check(naive.text(), tmp_path)
     assert code == 1 and out == "REJECTED least"
+
+
+def _stage_sets(L, Ts):
+    sets = list(L.charsets())
+    singles = ""
+    for T in Ts:
+        for row in T.trans:
+            for g, o, _ in row:
+                if g is not None:
+                    sets.append(g)
+                if o[0] == "set":
+                    sets.append(o[1])
+                if o[0] == "str":
+                    singles += o[1]
+    return sets, singles
+
+
+def test_check_wf_accepts_producer_partitions():
+    """The independent Proposition A check (pcert.check_wf) passes on every partition the
+    producer builds for the random chains of the differential test."""
+    import random
+    rnd = random.Random(20261205)
+    for trial in range(60):
+        L = _rand_lang(rnd)
+        Ts = [_rand_sft(rnd) for _ in range(rnd.randint(1, 2))]
+        sets, singles = _stage_sets(L, Ts)
+        P = pcert.Partition(sets, singles, flip=True)
+        n = pcert.check_wf(P, [("restrict", L)] + [("sft", T) for T in Ts])
+        assert n["transitions"] >= 1, trial
+
+
+def _flip_stage():
+    T = sfa.SFT()
+    q = T.new()
+    T.start = {q}
+    T.final = {q}
+    T.add(q, sfa.ANY, ("flip",), q)
+    return T
+
+
+def test_check_wf_rejects_the_r1_1_partition():
+    """Internal-review finding R1-1: the 'S' written by the flip of 'ß' shared a class with 'I'.
+    check_wf must reject such a partition (a multi-character flip writes a non-singleton class,
+    or a flip image is not one class)."""
+    T = _flip_stage()
+    P = pcert.Partition([CharSet.of("ßSI"), CharSet.of("si")], "", flip=True)
+    pcert.check_wf(P, [("sft", T)])                       # the producer's refinement is fine
+    bad = pcert.Partition([CharSet.of("ßSI"), CharSet.of("si")], "", flip=False)
+    merged = [c for c in bad.classes]
+    bad._set(merged)                                      # unrefined: {ß, S, I} is one class
+    with pytest.raises(pcert.WFError):
+        pcert.check_wf(bad, [("sft", T)])
+
+
+def test_check_wf_rejects_non_onto_flip():
+    """A class {a} whose flip 'A' lies in the class {A, B}: the image is not the whole target
+    class, so the class-level image would over-approximate ('B' is not a flip of 'a')."""
+    T = sfa.SFT()
+    q = T.new()
+    T.start = {q}
+    T.final = {q}
+    T.add(q, CharSet.of("a"), ("flip",), q)
+    P = pcert.Partition([CharSet.of("a"), CharSet.of("AB")], "", flip=False)
+    with pytest.raises(pcert.WFError, match="not onto"):
+        pcert.check_wf(P, [("sft", T)])
+    good = pcert.Partition([CharSet.of("a"), CharSet.of("AB")], "", flip=True)
+    pcert.check_wf(good, [("sft", T)])
+
+
+def test_check_wf_rejects_wide_string_class():
+    T = sfa.SFT()
+    q = T.new()
+    T.start = {q}
+    T.final = {q}
+    T.add(q, None, ("str", "^"), q)
+    P = pcert.Partition([CharSet.of("^x")], "", flip=False)
+    with pytest.raises(pcert.WFError, match="string output"):
+        pcert.check_wf(P, [("sft", T)])

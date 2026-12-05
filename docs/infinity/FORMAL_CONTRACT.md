@@ -267,6 +267,19 @@ are faithfully expanded into one-output transitions, and that the producer's par
 satisfies `wf` (`pcert.Partition`, `_flip_refine`, `_flip_word`, `csft_of`). The checker sees only
 the class-level objects and cannot check `wf`, which mentions characters.
 
+**Runtime check of the conditions.** `pcert.check_wf(P, stages)` re-derives the conditions for
+the actual character-level stages from the raw JavaScript case-flip table and the partition,
+without using `_flip_refine` or `_flip_word`: a partition of the code space into nonempty
+classes; exact class unions for guards, labels and set outputs; singleton classes for string
+characters; and, for every flip class, a uniform multi-character word over singleton classes or
+an image equal to exactly one class. The producers (`certify.certify_group`,
+`exp_certify.task_least`) call it before building a certificate, and records carry
+`wf_checked`. It passes on the 48 (tool, profile) stage sets of the v2 sample
+(`experiments/infinity/data/wf_corpus.json`). Its tests include the R1-1 partition and a
+non-onto flip, both rejected. It replaces trust in the refinement code by trust in a shorter,
+independent check. It is not verified, and it does not compare the class outputs `csft_of`
+writes with the ones it computes.
+
 Consequently, class-level inclusions and equalities transfer to characters. The checker
 verifies the class-level statements. The conditions are enforced by the producer, which raises an error unless every mask is exact
 and every flip uniform, refines the partition for bijectivity, and makes every character

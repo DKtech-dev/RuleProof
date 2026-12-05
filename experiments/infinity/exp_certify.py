@@ -168,13 +168,15 @@ def task_least(key, tool, pidx, domain, timeout, hyaml=None):
             langs.append(Hh)
         sets, singles, flip = certify.charsets(stages, langs)
         P = pcert.Partition(sets, singles, flip)
+        pcert.check_wf(P, [("restrict", m) for m in langs] + [obj for _, obj in stages])
         A = pcert.cnfa_of(Lv, P)
         sfts = certify.convert(P, stages)
         t1 = time.time()
         text, Hstar, ch = pcert.least_certificate(P, A, sfts, meta={
             "rule": key[0], "tool": tool, "profile": pidx, "domain": domain})
         rec = {"A_states": len(A), "image_states": len(ch.last), "least_states": len(Hstar),
-               "classes": P.n if hasattr(P, "n") else None, "step": "least built"}
+               "classes": P.n if hasattr(P, "n") else None, "step": "least built",
+               "wf_checked": True}
         out["groups"].append(rec)
         rec["build_s"] = round(time.time() - t1, 2)
         rec["cert_bytes"] = len(text)

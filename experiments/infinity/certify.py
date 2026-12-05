@@ -102,6 +102,8 @@ def certify_group(rule, profile, tool, domain, phi, meta=None, keep=None, max_co
     stages = stage_sfts(profile, tool, domain)
     sets, singles, flip = charsets(stages, [Lv])
     P = pcert.Partition(sets, singles, flip)
+    # independent check of Proposition A's conditions (raises pcert.WFError)
+    pcert.check_wf(P, [("restrict", Lv)] + [obj for _, obj in stages])
     sfts = convert(P, stages)
     A = pcert.cnfa_of(Lv, P)
     t1 = time.time()
@@ -109,7 +111,7 @@ def certify_group(rule, profile, tool, domain, phi, meta=None, keep=None, max_co
     t2 = time.time()
     inv, cex = pcert.inclusion(ch.last, A)
     t3 = time.time()
-    rec = {"classes": P.n, "A_states": len(A),
+    rec = {"classes": P.n, "A_states": len(A), "wf_checked": True,
            "stage_states": [len(b) for b in ch.langs[1:]],
            "dead": [len(d) for d in ch.deads], "convert_s": round(t1 - t0, 2),
            "chain_s": round(t2 - t1, 2), "inclusion_s": round(t3 - t2, 2)}
