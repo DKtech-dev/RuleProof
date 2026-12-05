@@ -388,7 +388,12 @@ evaluated on OpTC data.
 - **Expected limits (stated before the run).** SQLite `LIKE` is case-insensitive only for
   ASCII, while Sigma requires full case-insensitivity. Disagreements on non-ASCII letters are
   therefore expected and are reported as a back-end limitation, not hidden.
-- **Status.** Registered.
+- **Smoke test (2026-12-05 ~14:20 UTC; not part of any denominator).** First 40 v3 records:
+  26 B0 and 18 H detectors, all converted. Events: 451 AMIDES attack events, 5 AMIDES
+  evasion events and the 33,832 distinct OpTC events of 2019-09-16. Every detector agreed
+  with RuleProof's matcher on every event. Matches: 10 attack events for B0 and 10 for H;
+  none on the OpTC or evasion events. 210 s.
+- **Status.** Registered. The full run waits for all OpTC days.
 
 ## E8: independent binding check (L21; registered 2026-12-05 14:10 UTC, before any run)
 
