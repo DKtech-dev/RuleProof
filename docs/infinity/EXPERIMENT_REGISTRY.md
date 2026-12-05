@@ -138,8 +138,8 @@ verdict line is recorded per pair, not the certificate, so earlier pairs were no
   states, certificate 4.0 MB, `VERIFIED least` in 17.6 s, hardened ⊇ least true, hardened = least
   false; then the closure chain on the least repair exhausted 5 GiB. Changes before attempt 2:
   each completed step is kept and reported on timeout or memory errors; the hardened
-  comparison runs before the closure; the closure has its own budget (400,000 product
-  configurations per stage) and reports `least_closed: null` with the reason when it is
+  comparison runs before the closure; the closure has its own budget (100,000 product
+  configurations per stage, lowered from 400,000 after the first pair still exhausted 5 GiB) and reports `least_closed: null` with the reason when it is
   exceeded.
 
 ## E3: one-shot versus iterated attacker

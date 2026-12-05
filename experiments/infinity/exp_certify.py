@@ -137,7 +137,7 @@ def task_robust(key, tool, pidx, domain, timeout):
     return out
 
 
-CLOSURE_MAX_CONFIGS = 400_000   # E3 budget: product configurations per stage
+CLOSURE_MAX_CONFIGS = 100_000   # E3 budget: product configurations per stage (400k exhausted 5 GiB)
 
 
 def task_least(key, tool, pidx, domain, timeout, hyaml=None):
