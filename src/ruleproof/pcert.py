@@ -767,20 +767,23 @@ class Chain:
         return ",".join(names) or "-"
 
 
-def robust_certificate(P, A, sfts, meta=None, max_configs=None, max_entries=None):
-    """(certificate text or None, counterexample class word or None)."""
+def robust_certificate(P, A, sfts, meta=None, max_configs=None, max_entries=None, ccs=None):
+    """(certificate text or None, counterexample class word or None). With ``ccs`` (the
+    character-level stages, ccsft_of / ccsft_restrict of the same stages), a PCC 2 certificate
+    whose class stages the checker derives from them."""
     ch = Chain(P, A, sfts, max_configs)
     inv, cex = inclusion(ch.last, A, max_entries)
     if inv is None:
         return None, cex
-    cert = Certificate(P, meta)
-    st = ch.write(cert)
+    cert = Certificate(P, meta) if ccs is None else Certificate2(P, meta)
+    st = ch.write(cert) if ccs is None else write_chars(ch, cert, ccs)
     cert.inv("INV", inv)
-    cert.claim("robust", "A", st, "INV")
+    cert.claim("robust" if ccs is None else "robust_c", "A", st, "INV")
     return cert.text(), None
 
 
-def repair_certificate(P, A, H, sfts, least=False, meta=None, max_configs=None, max_entries=None):
+def repair_certificate(P, A, H, sfts, least=False, meta=None, max_configs=None, max_entries=None,
+                       ccs=None):
     """Certificate that H is a repair of A (P1, P3) and, with ``least``, the least one (P5).
     Returns (text, None) or (None, reason)."""
     ch = Chain(P, A, sfts, max_configs)
@@ -790,8 +793,9 @@ def repair_certificate(P, A, H, sfts, least=False, meta=None, max_configs=None, 
     inv3, c3 = inclusion(ch.last, H, max_entries)
     if inv3 is None:
         return None, ("P3", c3)
-    cert = Certificate(P, meta)
-    st = ch.write(cert)
+    cert = Certificate(P, meta) if ccs is None else Certificate2(P, meta)
+    st = ch.write(cert) if ccs is None else write_chars(ch, cert, ccs)
+    sfx = "" if ccs is None else "_c"
     cert.nfa("H", H)
     cert.inv("INV1", inv1)
     cert.inv("INV3", inv3)
@@ -800,9 +804,9 @@ def repair_certificate(P, A, H, sfts, least=False, meta=None, max_configs=None, 
         if inv5 is None:
             return None, ("P5", c5)
         cert.inv("INV5", inv5)
-        cert.claim("least", "A", "H", st, "INV1", "INV3", "INV5")
+        cert.claim("least" + sfx, "A", "H", st, "INV1", "INV3", "INV5")
     else:
-        cert.claim("repair", "A", "H", st, "INV1", "INV3")
+        cert.claim("repair" + sfx, "A", "H", st, "INV1", "INV3")
     return cert.text(), None
 
 
@@ -1236,3 +1240,172 @@ def check_csft(P: Partition, kind: str, obj, C: CSFT) -> dict:
         raise WFError(f"emitted transducer differs: {sum(extra.values())} unexpected and "
                       f"{sum(missing.values())} missing paths")
     return {"paths": sum(exp.values()), "fresh_states": len(C) - n}
+
+
+# ============================================================================= character-level stages (PCC 2)
+# The certificate carries the character transducers themselves; the checker computes the class
+# transducers as alpha of them and decides the conditions of Proposition A
+# (formal/theories/CharStage.v). These functions produce the character-level one-output
+# expansion in exactly the edge order of csft_of / csft_restrict, so that the checker's alpha
+# is the class transducer the chain was computed with (checked by char_projection_matches).
+
+class CCSFT:
+    """edges[t] = [(guard CharSet or None, guard mask or None, out, t')]; out is ('N',), ('C',),
+    ('S', CharSet, mask), ('F', mask) (one-character flip into the class set) or ('FC',)
+    (one-character flip, written as a class copy)."""
+    __slots__ = ("init", "fin", "edges")
+
+    def __init__(self, n=0):
+        self.init, self.fin = set(), set()
+        self.edges = [[] for _ in range(n)]
+
+    def new(self) -> int:
+        self.edges.append([])
+        return len(self.edges) - 1
+
+    def flat(self):
+        return [(t, gc, g, o, t2) for t in range(len(self.edges)) for gc, g, o, t2 in self.edges[t]]
+
+
+def _classes_cs(P: Partition, m: int) -> CharSet:
+    return sfa.cs_or(*[P.classes[k] for k in bits(m)]) if m else CharSet([])
+
+
+def ccsft_of(T: sfa.SFT, P: Partition) -> CCSFT:
+    """Character-level one-output expansion of T (the counterpart of csft_of)."""
+    out = CCSFT(len(T))
+    out.init, out.fin = set(T.start), set(T.final)
+
+    def chain(s, gc, g, chars, t):
+        if not chars:
+            out.edges[s].append((gc, g, ("N",), t))
+            return
+        cur = s
+        for i, ch in enumerate(chars):
+            nxt = t if i == len(chars) - 1 else out.new()
+            first = i == 0
+            out.edges[cur].append((gc if first else None, g if first else None,
+                                   ("S", CharSet.of(ch), 1 << P.cls(ch)), nxt))
+            cur = nxt
+
+    for s in range(len(T)):
+        for guard, o, t in T.trans[s]:
+            g = None if guard is None else P.mask(guard)
+            kind = o[0]
+            if kind == "copy":
+                out.edges[s].append((guard, g, ("C",), t))
+            elif kind == "set":
+                out.edges[s].append((guard, g, ("S", o[1], P.mask(o[1])), t))
+            elif kind == "str":
+                chain(s, guard, g, o[1], t)
+            elif kind == "flip":
+                groups = {}
+                for k in bits(g):
+                    w = _flip_word(P, k)
+                    groups[w] = groups.get(w, 0) | (1 << k)
+                for word, gm in groups.items():
+                    gc = sfa.cs_and(guard, _classes_cs(P, gm))
+                    if word == ("self",):
+                        out.edges[s].append((gc, gm, ("FC",), t))
+                    elif len(word) == 1:
+                        out.edges[s].append((gc, gm, ("F", 1 << word[0]), t))
+                    else:
+                        strs = {v for k in bits(gm) for v in _flip_targets(P.classes[k]).values()}
+                        if len(strs) != 1:
+                            raise WFError("multi-character flip group writes several strings")
+                        chain(s, gc, gm, strs.pop(), t)
+            else:
+                raise ValueError(kind)
+    return out
+
+
+def ccsft_restrict(K: sfa.SNFA, P: Partition) -> CCSFT:
+    """Character-level identity on L(K) (the counterpart of csft_restrict)."""
+    out = CCSFT(len(K))
+    for s in range(len(K)):
+        for cs, t in K.trans[s]:
+            out.edges[s].append((cs, P.mask(cs), ("C",), t))
+        for t in K.eps[s]:
+            out.edges[s].append((None, None, ("N",), t))
+    out.init, out.fin = set(K.start), set(K.final)
+    return out
+
+
+def char_projection_matches(CC: CCSFT, C: CSFT) -> bool:
+    """alpha(CC) == C, edge for edge and in order (what the checker's alpha will compute)."""
+    proj = {"N": lambda o: ("N",), "C": lambda o: ("C",), "S": lambda o: ("S", o[2]),
+            "F": lambda o: ("S", o[1]), "FC": lambda o: ("C",)}
+    a = [(t, g, proj[o[0]](o), t2) for t, _, g, o, t2 in CC.flat()]
+    return a == C.flat() and CC.init == C.init and CC.fin == C.fin
+
+
+def _cs_str(cs: CharSet) -> str:
+    return ",".join(f"{lo}-{hi}" for lo, hi in cs.iv)
+
+
+class Certificate2(Certificate):
+    """A PCC 2 certificate: class-level automata plus character-level stages."""
+
+    def __init__(self, P: Partition, meta: Optional[dict] = None):
+        super().__init__(P, meta)
+        self.lines[0] = "PCC 2"
+        self.tables = [f"flip {k} {ord(v)}" for k, v in sorted(sfa.js_tables()["flip"].items())
+                       if len(v) == 1]
+        self._g, self._o, self._k = {}, {}, {}
+
+    def _intern(self, d, key, line):
+        i = d.get(key)
+        if i is None:
+            i = d[key] = len(d)
+            self.tables.append(line(i))
+        return i
+
+    def _kind(self, gc, g, o):
+        gi = "-"
+        if gc is not None:
+            gi = self._intern(self._g, (tuple(gc.iv), g),
+                              lambda i: f"guard {i} {_cs_str(gc)} {_iv_str(g)}")
+        if o[0] == "S":
+            os_ = f"S:{_cs_str(o[1])}:{_iv_str(o[2])}"
+        elif o[0] == "F":
+            os_ = f"F:{_iv_str(o[1])}"
+        else:
+            os_ = o[0]
+        oi = self._intern(self._o, os_, lambda i: f"out {i} {os_}")
+        return self._intern(self._k, (gi, oi), lambda i: f"kind {i} {gi} {oi}")
+
+    def csft(self, name: str, CC: CCSFT):
+        L = self.lines
+        L.append(f"csft {name}")
+        L.append("i " + " ".join(map(str, sorted(CC.init))))
+        L.append("f " + " ".join(map(str, sorted(CC.fin))))
+        for t, gc, g, o, t2 in CC.flat():
+            L.append(f"t {t} {self._kind(gc, g, o)} {t2}")
+        L.append("end")
+
+    def cstage(self, name: str, tname: str, bname: str, mu, dead):
+        L = self.lines
+        L.append(f"cstage {name} {tname} {bname}")
+        L.extend(f"m {a} {t} {r}" for a, t, r in mu)
+        L.extend(f"d {a} {t}" for a, t in dead)
+        L.append("end")
+
+    def text(self) -> str:
+        # tables after the class table, before the automata
+        n_head = 1 + sum(1 for l in self.lines if l.startswith("meta ")) + 1 + sum(
+            1 for l in self.lines if l.startswith("class "))
+        return "\n".join(self.lines[:n_head] + self.tables + self.lines[n_head:]) + "\n"
+
+
+def write_chars(chain: "Chain", cert: Certificate2, ccs, prefix="s") -> str:
+    """Write a chain with character-level stages; ccs[i] must project onto chain.sfts[i]."""
+    cert.nfa("A", chain.A)
+    names = []
+    for i, (CC, C) in enumerate(zip(ccs, chain.sfts)):
+        if not char_projection_matches(CC, C):
+            raise WFError(f"stage {i}: character expansion does not project onto the class stage")
+        cert.csft(f"T{i}", CC)
+        cert.nfa(f"B{i}", chain.langs[i + 1])
+        cert.cstage(f"{prefix}{i}", f"T{i}", f"B{i}", chain.mus[i], chain.deads[i])
+        names.append(f"{prefix}{i}")
+    return ",".join(names) or "-"

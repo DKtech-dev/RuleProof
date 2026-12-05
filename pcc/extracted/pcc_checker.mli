@@ -3,6 +3,8 @@ type __ = Obj.t
 
 val negb : bool -> bool
 
+val option_map : ('a1 -> 'a2) -> 'a1 option -> 'a2 option
+
 val fst : ('a1 * 'a2) -> 'a1
 
 val snd : ('a1 * 'a2) -> 'a2
@@ -45,6 +47,8 @@ module Nat :
 
 val in_dec : ('a1 -> 'a1 -> bool) -> 'a1 -> 'a1 list -> bool
 
+val nth : int -> 'a1 list -> 'a1 -> 'a1
+
 val nth_error : 'a1 list -> int -> 'a1 option
 
 val list_eq_dec : ('a1 -> 'a1 -> bool) -> 'a1 list -> 'a1 list -> bool
@@ -62,6 +66,8 @@ val existsb : ('a1 -> bool) -> 'a1 list -> bool
 val forallb : ('a1 -> bool) -> 'a1 list -> bool
 
 val filter : ('a1 -> bool) -> 'a1 list -> 'a1 list
+
+val find : ('a1 -> bool) -> 'a1 list -> 'a1 option
 
 val nodup : ('a1 -> 'a1 -> bool) -> 'a1 list -> 'a1 list
 
@@ -3027,3 +3033,118 @@ val wchain_ok : word -> wstage list -> word -> bool
 
 val check_evadable :
   nfa -> word -> word -> wstage list -> int list list -> bool
+
+type 'c coutspec =
+| CNone
+| CSet of ('c -> bool)
+| CCopy
+| CFlip of ('c -> 'c)
+
+type 'c ctr = { c_src : int; c_guard : ('c -> bool) option;
+                k_guard : iv option; c_out : 'c coutspec; k_out : outspec;
+                c_dst : int }
+
+type 'c csft = { cinit : int list; cfin : int list; ctes : 'c ctr list }
+
+val alpha : 'a1 csft -> sft
+
+val scls : int -> (int * int) list -> int -> int
+
+val seg_cls : (int * int) list -> int -> int
+
+val inB : int list -> int -> bool
+
+val bnd : int list -> iv -> bool
+
+val look : (int * int) list -> int -> (int * int) option
+
+val flip : (int * int) list -> int -> int
+
+val tbl_ok : int list -> (int * int) list -> bool
+
+val b : (int * int) list -> int list
+
+val cls : (int * int) list -> int -> int
+
+val keyinfo : (int * int) list -> (int * int) list -> (int * int) list
+
+val pre :
+  (int * int) list -> (int * int) list -> (int * int) list -> int -> int list
+
+val atoms :
+  (int * int) list -> (int * int) list -> (int * (int * (int * int list)))
+  list
+
+val mem1 : int -> int list -> bool
+
+type odat =
+| DNone
+| DSet of iv * iv
+| DCopy
+| DFlipSet of iv
+| DFlipCopy
+
+val gget : (iv * iv) list -> int -> iv * iv
+
+val oget : odat list -> int -> odat
+
+val kget : (int option * int) list -> int -> int option * int
+
+val c_outd : (int * int) list -> odat -> int coutspec
+
+val k_outd : odat -> outspec
+
+val ctr_of_kind :
+  (int * int) list -> (iv * iv) list -> odat list -> int -> (int
+  option * int) -> int -> int ctr
+
+val to_ctr :
+  (int * int) list -> (iv * iv) list -> odat list -> (int option * int) list
+  -> (int * (int * int)) -> int ctr
+
+type cstage = { cs_init : int list; cs_fin : int list;
+                cs_tes : (int * (int * int)) list; cs_b : nfa;
+                cs_mu : (int * (int * int)) list; cs_dead : (int * int) list }
+
+val to_csft :
+  (int * int) list -> (iv * iv) list -> odat list -> (int option * int) list
+  -> cstage -> int csft
+
+val stage_of :
+  (int * int) list -> (iv * iv) list -> odat list -> (int option * int) list
+  -> cstage -> stage
+
+val set_ok :
+  (int * int) list -> (int * (int * (int * int list))) list -> iv -> iv ->
+  bool
+
+val guard_ok :
+  (int * int) list -> int -> (int * (int * (int * int list))) list -> iv ->
+  iv -> bool
+
+val kind_ok :
+  (int * int) list -> int -> (iv * iv) list -> odat list ->
+  (int * (int * (int * int list))) list -> (int option * int) -> bool
+
+val check_cctx_with :
+  (int * int) list -> int -> (int * int) list -> (iv * iv) list -> odat list
+  -> (int option * int) list -> (int * (int * (int * int list))) list -> bool
+
+val check_cctx :
+  (int * int) list -> int -> (int * int) list -> (iv * iv) list -> odat list
+  -> (int option * int) list -> bool
+
+val check_robust_c :
+  (int * int) list -> int -> (int * int) list -> (iv * iv) list -> odat list
+  -> (int option * int) list -> nfa -> cstage list -> (int * int list) list
+  -> bool
+
+val check_repair_c :
+  (int * int) list -> int -> (int * int) list -> (iv * iv) list -> odat list
+  -> (int option * int) list -> nfa -> nfa -> cstage list -> (int * int list)
+  list -> (int * int list) list -> bool
+
+val check_least_c :
+  (int * int) list -> int -> (int * int) list -> (iv * iv) list -> odat list
+  -> (int option * int) list -> nfa -> nfa -> cstage list -> (int * int list)
+  list -> (int * int list) list -> (int * int list) list -> bool

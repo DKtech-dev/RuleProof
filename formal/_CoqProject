@@ -16,4 +16,5 @@ theories/AuditPcc.v
 theories/PccExtract.v
 theories/NoLeast.v
 theories/ClassAbs.v
+theories/CharStage.v
 theories/NoLeastLetters.v

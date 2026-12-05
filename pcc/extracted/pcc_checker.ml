@@ -8,6 +8,12 @@ let negb = function
 | true -> false
 | false -> true
 
+(** val option_map : ('a1 -> 'a2) -> 'a1 option -> 'a2 option **)
+
+let option_map f = function
+| Some a -> Some (f a)
+| None -> None
+
 (** val fst : ('a1 * 'a2) -> 'a1 **)
 
 let fst = function
@@ -83,6 +89,18 @@ let rec in_dec h a = function
 | [] -> false
 | y :: l0 -> let s = h y a in if s then true else in_dec h a l0
 
+(** val nth : int -> 'a1 list -> 'a1 -> 'a1 **)
+
+let rec nth n l default =
+  (fun fO fS n -> if n=0 then fO () else fS (n-1))
+    (fun _ -> match l with
+              | [] -> default
+              | x :: _ -> x)
+    (fun m -> match l with
+              | [] -> default
+              | _ :: t0 -> nth m t0 default)
+    n
+
 (** val nth_error : 'a1 list -> int -> 'a1 option **)
 
 let rec nth_error l n =
@@ -124,13 +142,13 @@ let rec flat_map f = function
 let rec fold_left f l a0 =
   match l with
   | [] -> a0
-  | b :: t0 -> fold_left f t0 (f a0 b)
+  | b0 :: t0 -> fold_left f t0 (f a0 b0)
 
 (** val fold_right : ('a2 -> 'a1 -> 'a1) -> 'a1 -> 'a2 list -> 'a1 **)
 
 let rec fold_right f a0 = function
 | [] -> a0
-| b :: t0 -> f b (fold_right f a0 t0)
+| b0 :: t0 -> f b0 (fold_right f a0 t0)
 
 (** val existsb : ('a1 -> bool) -> 'a1 list -> bool **)
 
@@ -149,6 +167,12 @@ let rec forallb f = function
 let rec filter f = function
 | [] -> []
 | x :: l0 -> if f x then x :: (filter f l0) else filter f l0
+
+(** val find : ('a1 -> bool) -> 'a1 list -> 'a1 option **)
+
+let rec find f = function
+| [] -> None
+| x :: tl -> if f x then Some x else find f tl
 
 (** val nodup : ('a1 -> 'a1 -> bool) -> 'a1 list -> 'a1 list **)
 
@@ -786,12 +810,12 @@ module Z_as_Int =
   (** val gt_le_dec : int -> int -> bool **)
 
   let gt_le_dec i j =
-    let b = Z.ltb j i in if b then true else false
+    let b0 = Z.ltb j i in if b0 then true else false
 
   (** val ge_lt_dec : int -> int -> bool **)
 
   let ge_lt_dec i j =
-    let b = Z.ltb i j in if b then false else true
+    let b0 = Z.ltb i j in if b0 then false else true
 
   (** val i2z : t -> int **)
 
@@ -1724,8 +1748,8 @@ module IntMake =
 
   (** val this : 'a1 bst -> 'a1 Raw.tree **)
 
-  let this b =
-    b
+  let this b0 =
+    b0
 
   type 'elt t = 'elt bst
 
@@ -1856,8 +1880,8 @@ let mem0 x l =
 
 (** val subset : int list -> int list -> bool **)
 
-let subset a b =
-  forallb (fun x -> mem0 x b) a
+let subset a b0 =
+  forallb (fun x -> mem0 x b0) a
 
 type iv = (int * int) list
 
@@ -2048,16 +2072,16 @@ let check_conf am tm bm mm dm afin tfn bfin c r =
 (** val check_stage :
     nfa -> sft -> nfa -> (int * (int * int)) list -> (int * int) list -> bool **)
 
-let check_stage a t0 b mul0 dead =
+let check_stage a t0 b0 mul0 dead =
   let am = group a.nes in
   let tm = group t0.tes in
-  let bm = group b.nes in
+  let bm = group b0.nes in
   let mm = group mul0 in
   let dm = group dead in
   let afin = mkset a.nfin in
   let tfn = mkset t0.tfin in
-  let bfin = mkset b.nfin in
-  let binit = mkset b.ninit in
+  let bfin = mkset b0.nfin in
+  let binit = mkset b0.ninit in
   (&&)
     ((&&)
       ((&&)
@@ -2071,7 +2095,7 @@ let check_stage a t0 b mul0 dead =
             | None -> isdead dm (a0, t1)) t0.tinit) a.ninit))
       (forallb (fun r0 ->
         existsb (fun a0 -> existsb (fun t1 -> mueq mm (a0, t1) r0) t0.tinit)
-          a.ninit) b.ninit))
+          a.ninit) b0.ninit))
     (forallb (fun e ->
       match mu mm ((fst e), (fst (snd e))) with
       | Some r ->
@@ -2140,16 +2164,16 @@ let check_incl sa tb inv =
 
 (** val union_nfa : nfa -> nfa -> nfa **)
 
-let union_nfa a b =
+let union_nfa a b0 =
   { ninit =
     (app (map (fun q -> mul (Stdlib.Int.succ (Stdlib.Int.succ 0)) q) a.ninit)
       (map (fun q ->
         add (mul (Stdlib.Int.succ (Stdlib.Int.succ 0)) q) (Stdlib.Int.succ 0))
-        b.ninit)); nfin =
+        b0.ninit)); nfin =
     (app (map (fun q -> mul (Stdlib.Int.succ (Stdlib.Int.succ 0)) q) a.nfin)
       (map (fun q ->
         add (mul (Stdlib.Int.succ (Stdlib.Int.succ 0)) q) (Stdlib.Int.succ 0))
-        b.nfin)); nes =
+        b0.nfin)); nes =
     (app
       (map (fun e -> ((mul (Stdlib.Int.succ (Stdlib.Int.succ 0)) (fst e)),
         ((fst (snd e)),
@@ -2158,7 +2182,7 @@ let union_nfa a b =
         ((add (mul (Stdlib.Int.succ (Stdlib.Int.succ 0)) (fst e))
            (Stdlib.Int.succ 0)), ((fst (snd e)),
         (add (mul (Stdlib.Int.succ (Stdlib.Int.succ 0)) (snd (snd e)))
-          (Stdlib.Int.succ 0))))) b.nes)) }
+          (Stdlib.Int.succ 0))))) b0.nes)) }
 
 type stage = { st_t : sft; st_b : nfa; st_mu : (int * (int * int)) list;
                st_dead : (int * int) list }
@@ -2320,8 +2344,8 @@ let rec tr_ok es fin t0 w u = function
 
 (** val word_eqb : word -> word -> bool **)
 
-let word_eqb a b =
-  if list_eq_dec (=) a b then true else false
+let word_eqb a b0 =
+  if list_eq_dec (=) a b0 then true else false
 
 type wstage = ((sft * word) * int) * ((int * int option) * int option) list
 
@@ -2343,3 +2367,287 @@ let rec wchain_ok w l x =
 
 let check_evadable a c x l qs =
   (&&) ((&&) (accepts a c) (wchain_ok c l x)) (check_reject a x qs)
+
+type 'c coutspec =
+| CNone
+| CSet of ('c -> bool)
+| CCopy
+| CFlip of ('c -> 'c)
+
+type 'c ctr = { c_src : int; c_guard : ('c -> bool) option;
+                k_guard : iv option; c_out : 'c coutspec; k_out : outspec;
+                c_dst : int }
+
+type 'c csft = { cinit : int list; cfin : int list; ctes : 'c ctr list }
+
+(** val alpha : 'a1 csft -> sft **)
+
+let alpha t0 =
+  { tinit = t0.cinit; tfin = t0.cfin; tes =
+    (map (fun tr -> (tr.c_src, ((tr.k_guard, tr.k_out), tr.c_dst))) t0.ctes) }
+
+(** val scls : int -> (int * int) list -> int -> int **)
+
+let rec scls d s c =
+  match s with
+  | [] -> d
+  | p :: r -> let (b0, k) = p in scls (if (<=) b0 c then k else d) r c
+
+(** val seg_cls : (int * int) list -> int -> int **)
+
+let seg_cls segs c =
+  scls 0 segs c
+
+(** val inB : int list -> int -> bool **)
+
+let inB b0 x =
+  existsb ((=) x) b0
+
+(** val bnd : int list -> iv -> bool **)
+
+let bnd b0 i =
+  forallb (fun p -> (&&) (inB b0 (fst p)) (inB b0 (Stdlib.Int.succ (snd p))))
+    i
+
+(** val look : (int * int) list -> int -> (int * int) option **)
+
+let look tbl c =
+  find (fun p -> (=) (fst p) c) tbl
+
+(** val flip : (int * int) list -> int -> int **)
+
+let flip tbl c =
+  match look tbl c with
+  | Some p -> snd p
+  | None -> c
+
+(** val tbl_ok : int list -> (int * int) list -> bool **)
+
+let tbl_ok b0 tbl =
+  forallb (fun p ->
+    (&&)
+      ((&&) ((&&) (inB b0 (fst p)) (inB b0 (Stdlib.Int.succ (fst p))))
+        (inB b0 (snd p))) (inB b0 (Stdlib.Int.succ (snd p)))) tbl
+
+(** val b : (int * int) list -> int list **)
+
+let b segs =
+  map fst segs
+
+(** val cls : (int * int) list -> int -> int **)
+
+let cls =
+  seg_cls
+
+(** val keyinfo : (int * int) list -> (int * int) list -> (int * int) list **)
+
+let keyinfo segs tbl =
+  map (fun p -> ((flip tbl (fst p)), (cls segs (fst p)))) tbl
+
+(** val pre :
+    (int * int) list -> (int * int) list -> (int * int) list -> int -> int
+    list **)
+
+let pre segs tbl ki d =
+  app (map snd (filter (fun q -> (=) (fst q) d) ki))
+    (match look tbl d with
+     | Some _ -> []
+     | None -> (cls segs d) :: [])
+
+(** val atoms :
+    (int * int) list -> (int * int) list -> (int * (int * (int * int list)))
+    list **)
+
+let atoms segs tbl =
+  let ki = keyinfo segs tbl in
+  map (fun b0 -> (b0, ((cls segs b0), ((cls segs (flip tbl b0)),
+    (pre segs tbl ki b0))))) (b segs)
+
+(** val mem1 : int -> int list -> bool **)
+
+let mem1 k l =
+  existsb ((=) k) l
+
+type odat =
+| DNone
+| DSet of iv * iv
+| DCopy
+| DFlipSet of iv
+| DFlipCopy
+
+(** val gget : (iv * iv) list -> int -> iv * iv **)
+
+let gget gt i =
+  nth i gt ([], [])
+
+(** val oget : odat list -> int -> odat **)
+
+let oget ot i =
+  nth i ot DNone
+
+(** val kget : (int option * int) list -> int -> int option * int **)
+
+let kget kt i =
+  nth i kt (None, 0)
+
+(** val c_outd : (int * int) list -> odat -> int coutspec **)
+
+let c_outd tbl = function
+| DNone -> CNone
+| DSet (sc, _) -> CSet (fun d -> memi d sc)
+| DCopy -> CCopy
+| _ -> CFlip (flip tbl)
+
+(** val k_outd : odat -> outspec **)
+
+let k_outd = function
+| DNone -> ONone
+| DSet (_, y) -> OSet y
+| DFlipSet y -> OSet y
+| _ -> OCopy
+
+(** val ctr_of_kind :
+    (int * int) list -> (iv * iv) list -> odat list -> int -> (int
+    option * int) -> int -> int ctr **)
+
+let ctr_of_kind tbl gt ot s k d =
+  { c_src = s; c_guard =
+    (option_map (fun i c -> memi c (fst (gget gt i))) (fst k)); k_guard =
+    (option_map (fun i -> snd (gget gt i)) (fst k)); c_out =
+    (c_outd tbl (oget ot (snd k))); k_out = (k_outd (oget ot (snd k)));
+    c_dst = d }
+
+(** val to_ctr :
+    (int * int) list -> (iv * iv) list -> odat list -> (int option * int)
+    list -> (int * (int * int)) -> int ctr **)
+
+let to_ctr tbl gt ot kt e =
+  ctr_of_kind tbl gt ot (fst e) (kget kt (fst (snd e))) (snd (snd e))
+
+type cstage = { cs_init : int list; cs_fin : int list;
+                cs_tes : (int * (int * int)) list; cs_b : nfa;
+                cs_mu : (int * (int * int)) list; cs_dead : (int * int) list }
+
+(** val to_csft :
+    (int * int) list -> (iv * iv) list -> odat list -> (int option * int)
+    list -> cstage -> int csft **)
+
+let to_csft tbl gt ot kt cs =
+  { cinit = cs.cs_init; cfin = cs.cs_fin; ctes =
+    (map (to_ctr tbl gt ot kt) cs.cs_tes) }
+
+(** val stage_of :
+    (int * int) list -> (iv * iv) list -> odat list -> (int option * int)
+    list -> cstage -> stage **)
+
+let stage_of tbl gt ot kt cs =
+  { st_t = (alpha (to_csft tbl gt ot kt cs)); st_b = cs.cs_b; st_mu =
+    cs.cs_mu; st_dead = cs.cs_dead }
+
+(** val set_ok :
+    (int * int) list -> (int * (int * (int * int list))) list -> iv -> iv ->
+    bool **)
+
+let set_ok segs ats sc y =
+  (&&) (bnd (b segs) sc)
+    (forallb (fun a -> eqb (memi (fst a) sc) (memi (fst (snd a)) y)) ats)
+
+(** val guard_ok :
+    (int * int) list -> int -> (int * (int * (int * int list))) list -> iv ->
+    iv -> bool **)
+
+let guard_ok segs ncls ats gc g =
+  (&&)
+    ((&&) (bnd (b segs) gc)
+      (forallb (fun a -> eqb (memi (fst a) gc) (memi (fst (snd a)) g)) ats))
+    (forallb (fun p -> (||) (Nat.ltb (snd p) ncls) (Nat.ltb (snd p) (fst p)))
+      g)
+
+(** val kind_ok :
+    (int * int) list -> int -> (iv * iv) list -> odat list ->
+    (int * (int * (int * int list))) list -> (int option * int) -> bool **)
+
+let kind_ok segs ncls gt ot ats k =
+  match fst k with
+  | Some i ->
+    let gc = fst (gget gt i) in
+    let g = snd (gget gt i) in
+    (&&) (guard_ok segs ncls ats gc g)
+      (match oget ot (snd k) with
+       | DSet (sc, y) -> set_ok segs ats sc y
+       | DFlipSet y ->
+         (&&)
+           (forallb (fun a ->
+             (||) (negb (memi (fst a) gc)) (memi (fst (snd (snd a))) y)) ats)
+           (forallb (fun k0 ->
+             (||) (negb (memi k0 g))
+               (forallb (fun a ->
+                 (||) (negb (memi (fst (snd a)) y))
+                   (mem1 k0 (snd (snd (snd a))))) ats)) (seq 0 ncls))
+       | DFlipCopy ->
+         (&&)
+           (forallb (fun a ->
+             (||) (negb (memi (fst a) gc))
+               ((=) (fst (snd (snd a))) (fst (snd a)))) ats)
+           (forallb (fun a ->
+             (||) (negb (memi (fst (snd a)) g))
+               (mem1 (fst (snd a)) (snd (snd (snd a))))) ats)
+       | _ -> true)
+  | None ->
+    (match oget ot (snd k) with
+     | DNone -> true
+     | DSet (sc, y) -> set_ok segs ats sc y
+     | DCopy -> true
+     | _ -> false)
+
+(** val check_cctx_with :
+    (int * int) list -> int -> (int * int) list -> (iv * iv) list -> odat
+    list -> (int option * int) list -> (int * (int * (int * int list))) list
+    -> bool **)
+
+let check_cctx_with segs ncls tbl gt ot kt ats =
+  (&&)
+    ((&&)
+      ((&&)
+        ((&&)
+          ((&&) ((&&) (inB (b segs) 0) (Nat.ltb 0 ncls))
+            (forallb (fun p -> Nat.ltb (snd p) ncls) segs))
+          (forallb (fun k -> existsb (fun a -> (=) (fst (snd a)) k) ats)
+            (seq 0 ncls))) (tbl_ok (b segs) tbl))
+      (forallb (kind_ok segs ncls gt ot ats) kt))
+    (kind_ok segs ncls gt ot ats (None, 0))
+
+(** val check_cctx :
+    (int * int) list -> int -> (int * int) list -> (iv * iv) list -> odat
+    list -> (int option * int) list -> bool **)
+
+let check_cctx segs ncls tbl gt ot kt =
+  check_cctx_with segs ncls tbl gt ot kt (atoms segs tbl)
+
+(** val check_robust_c :
+    (int * int) list -> int -> (int * int) list -> (iv * iv) list -> odat
+    list -> (int option * int) list -> nfa -> cstage list -> (int * int list)
+    list -> bool **)
+
+let check_robust_c segs ncls tbl gt ot kt a css inv =
+  (&&) (check_cctx segs ncls tbl gt ot kt)
+    (check_robust a (map (stage_of tbl gt ot kt) css) inv)
+
+(** val check_repair_c :
+    (int * int) list -> int -> (int * int) list -> (iv * iv) list -> odat
+    list -> (int option * int) list -> nfa -> nfa -> cstage list ->
+    (int * int list) list -> (int * int list) list -> bool **)
+
+let check_repair_c segs ncls tbl gt ot kt a h css inv1 inv3 =
+  (&&) (check_cctx segs ncls tbl gt ot kt)
+    (check_repair a h (map (stage_of tbl gt ot kt) css) inv1 inv3)
+
+(** val check_least_c :
+    (int * int) list -> int -> (int * int) list -> (iv * iv) list -> odat
+    list -> (int option * int) list -> nfa -> nfa -> cstage list ->
+    (int * int list) list -> (int * int list) list -> (int * int list) list
+    -> bool **)
+
+let check_least_c segs ncls tbl gt ot kt a h css inv1 inv3 inv5 =
+  (&&) (check_cctx segs ncls tbl gt ot kt)
+    (check_least a h (map (stage_of tbl gt ot kt) css) inv1 inv3 inv5)

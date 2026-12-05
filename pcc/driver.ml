@@ -19,6 +19,24 @@
      claim least A H STAGES INV1 INV3 INV5
      claim evadable A WORD_C WORD_X WSTAGES REJ
    STAGES / WSTAGES: comma-separated names, '-' for none.
+
+   Character-level stages (header 'PCC 2'; formal/theories/CharStage.v). The checker computes
+   each class transducer as alpha of the character transducer and decides the conditions of
+   Proposition A itself:
+     flip CP CP'                   one-character case-flip table entry
+     guard IDX CHARIVS CLASSIVS    guard table (IDX = 0, 1, ... in order)
+     out IDX N | C | S:CHARIVS:CLASSIVS | F:CLASSIVS | FC
+                                   output table: none, copy, set, flip into a class set,
+                                   flip with a class copy
+     kind IDX GIDX|- OIDX          kinds (guard index or '-' for epsilon, output index)
+     csft NAME ... end             i q.. / f q.. / t Q KIND Q'
+     cstage NAME CSFT B ... end    as stage
+     claim robust_c A CSTAGES INV
+     claim repair_c A H CSTAGES INV1 INV3
+     claim least_c A H CSTAGES INV1 INV3 INV5
+   The class function given to the checker is the class table, with its intervals split at
+   every flip key and value (and their successors), plus one extra class for the code points
+   above 0x10FFFF.
    Exit status: 0 verified, 1 rejected, 2 malformed, 3 resource error (no verdict). *)
 
 open Pcc_checker
@@ -53,6 +71,13 @@ let wstages = Hashtbl.create 16
 let classes = ref (-1)
 let class_iv : (int * int * int) list ref = ref []
 let claim = ref None
+let version = ref 1
+let flips : (int * int) list ref = ref []
+let guards : (int * (iv * iv)) list ref = ref []
+let outs : (int * odat) list ref = ref []
+let kinds : (int * (int option * int)) list ref = ref []
+let csfts = Hashtbl.create 16
+let cstages = Hashtbl.create 16
 let max_class = ref (-1)
 
 let note_iv (i : iv) = List.iter (fun (_, hi) -> if hi > !max_class then max_class := hi) i
@@ -75,7 +100,10 @@ let parse ic =
       if String.trim l = "" then go () else words l
     in go ()
   in
-  (match next () with ["PCC"; "1"] -> () | _ -> fail "missing header 'PCC 1'");
+  (match next () with
+   | ["PCC"; "1"] -> ()
+   | ["PCC"; "2"] -> version := 2
+   | _ -> fail "missing header 'PCC 1' or 'PCC 2'");
   let block f =
     let rec go acc = match next () with ["end"] -> List.rev acc | ws -> go (f ws :: acc) in
     go []
@@ -139,6 +167,40 @@ let parse ic =
              | [i; k; e] -> ((nat i, opt k), opt e)
              | ws -> fail "bad wstage line: %s" (String.concat " " ws)) in
          Hashtbl.add wstages name (((t, u), nat t0), steps)
+       | ["flip"; k; v] when !version = 2 -> flips := (nat k, nat v) :: !flips
+       | ["guard"; i; c; k] when !version = 2 ->
+         if nat i <> List.length !guards then fail "guard %s out of order" i;
+         let kl = ivs k in note_iv kl; guards := (nat i, (ivs c, kl)) :: !guards
+       | ["out"; i; o] when !version = 2 ->
+         if nat i <> List.length !outs then fail "out %s out of order" i;
+         let d = match String.split_on_char ':' o with
+           | ["N"] -> DNone | ["C"] -> DCopy | ["FC"] -> DFlipCopy
+           | ["S"; c; k] -> let kl = ivs k in note_iv kl; DSet (ivs c, kl)
+           | ["F"; k] -> let kl = ivs k in note_iv kl; DFlipSet kl
+           | _ -> fail "bad out %S" o in
+         outs := (nat i, d) :: !outs
+       | ["kind"; i; g; o] when !version = 2 ->
+         if nat i <> List.length !kinds then fail "kind %s out of order" i;
+         kinds := (nat i, ((if g = "-" then None else Some (nat g)), nat o)) :: !kinds
+       | ["csft"; name] when !version = 2 ->
+         fresh csfts "csft" name;
+         let ini = ref [] and fin = ref [] in
+         let es = List.concat (block (function
+             | "i" :: qs -> ini := !ini @ List.map nat qs; []
+             | "f" :: qs -> fin := !fin @ List.map nat qs; []
+             | ["t"; q; k; q'] -> [(nat q, (nat k, nat q'))]
+             | ws -> fail "bad csft line: %s" (String.concat " " ws))) in
+         Hashtbl.add csfts name (!ini, !fin, es)
+       | ["cstage"; name; t; b] when !version = 2 ->
+         fresh cstages "cstage" name;
+         let (ini, fin, es) = find csfts "csft" t and b = find nfas "nfa" b in
+         let mu = ref [] and dead = ref [] in
+         ignore (block (function
+             | ["m"; a; t; r] -> mu := (nat a, (nat t, nat r)) :: !mu
+             | ["d"; a; t] -> dead := (nat a, nat t) :: !dead
+             | ws -> fail "bad cstage line: %s" (String.concat " " ws)));
+         Hashtbl.add cstages name { cs_init = ini; cs_fin = fin; cs_tes = es; cs_b = b;
+                                    cs_mu = List.rev !mu; cs_dead = List.rev !dead }
        | "claim" :: rest ->
          if !claim <> None then fail "more than one claim";
          claim := Some rest
@@ -161,12 +223,27 @@ let validate_classes () =
   Array.iteri (fun k b -> if not b then fail "class %d has no characters" k) seen;
   if !max_class >= !classes then fail "a label uses class %d >= %d" !max_class !classes
 
+(* the class function for CharStage: class-table intervals split at the flip points, plus a
+   class of its own for the code points above 0x10FFFF *)
+let char_ctx () =
+  let pts = Hashtbl.create 4096 in
+  List.iter (fun (k, v) -> List.iter (fun x -> if x <= 0x110000 then Hashtbl.replace pts x ())
+                [k; k + 1; v; v + 1]) !flips;
+  let ivs = List.sort compare (List.map (fun (k, lo, hi) -> (lo, hi, k)) !class_iv) in
+  let segs = List.concat_map (fun (lo, hi, k) ->
+      let cuts = Hashtbl.fold (fun x () acc -> if x > lo && x <= hi then x :: acc else acc) pts [] in
+      List.map (fun s -> (s, k)) (lo :: List.sort compare cuts)) ivs in
+  let segs = segs @ [(0x110000, !classes)] in
+  let arr l = List.map snd (List.sort compare l) in
+  (segs, !classes + 1, List.rev !flips, arr !guards, arr !outs, arr !kinds)
+
 let run () =
   let ic = if Array.length Sys.argv > 1 then open_in Sys.argv.(1) else stdin in
   parse ic;
   validate_classes ();
   let st s = List.map (find stages "stage") (names s) in
   let nfa = find nfas "nfa" and inv = find invs "inv" in
+  let cst s = List.map (find cstages "cstage") (names s) in
   match !claim with
   | Some ["robust"; a; s; i] -> "robust", check_robust (nfa a) (st s) (inv i)
   | Some ["repair"; a; h; s; i1; i3] -> "repair", check_repair (nfa a) (nfa h) (st s) (inv i1) (inv i3)
@@ -175,6 +252,15 @@ let run () =
   | Some ["evadable"; a; c; x; w; r] ->
     let ws = List.map (find wstages "wstage") (names w) in
     "evadable", check_evadable (nfa a) (find wordsT "word" c) (find wordsT "word" x) ws (find rejs "rej" r)
+  | Some ["robust_c"; a; s; i] ->
+    let (sg, n, tb, g, o, k) = char_ctx () in
+    "robust_c", check_robust_c sg n tb g o k (nfa a) (cst s) (inv i)
+  | Some ["repair_c"; a; h; s; i1; i3] ->
+    let (sg, n, tb, g, o, k) = char_ctx () in
+    "repair_c", check_repair_c sg n tb g o k (nfa a) (nfa h) (cst s) (inv i1) (inv i3)
+  | Some ["least_c"; a; h; s; i1; i3; i5] ->
+    let (sg, n, tb, g, o, k) = char_ctx () in
+    "least_c", check_least_c sg n tb g o k (nfa a) (nfa h) (cst s) (inv i1) (inv i3) (inv i5)
   | Some ws -> fail "bad claim: %s" (String.concat " " ws)
   | None -> fail "no claim"
 
