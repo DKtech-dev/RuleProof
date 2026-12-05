@@ -95,3 +95,30 @@ The scratch directory is `/tmp/claude-0/s/366504135271/scratchpad`.
 - **OpTC:** 2019-09-16 is streaming (5.7 GB at 12:16). Days 17–22 are queued (`data_ext/optc/queue.sh`).
 - **v3 (E0):** 396/768 pairs.
 - **Next:** v3 → E1, E1c, E2, E3, E5, E6, E6-A1 → write the 13-page version (TOP_TIER_PLAN.md §7).
+
+## Checkpoint 2026-12-05 ~13:45 UTC (session paused by the author; non-AI jobs keep running)
+
+- **Author's decisions recorded** (TOP_TIER_PLAN §0c):
+  - C&S is the primary venue, with the work built to TDSC standard;
+  - COSE-D-26-07858 is protected and not withdrawn;
+  - A is a conditional yes; B and C are yes.
+  Register v2 adds R26–R41.
+- **Registered before any run:** E7 (deployability, SQLite back-end), E8 (independent binding)
+  and E9 (Windows validation).
+- **E8:** `export_certs.py` regenerates certificates. The determinism check passed for the
+  first groups: the SHA-256 equals the recorded one.
+- **E7:** `exp_deploy.py` is written. Smoke test on 15 records: 10 B0 and 7 H detectors all
+  agree with the matcher on the 451 AMIDES attack events. A larger smoke test (40 records,
+  evasions, OpTC day 16) is running.
+- **Internal sub-agents** (citation claims, originality, Windows package, clean-room binder)
+  were stopped at the author's request to save usage, before writing any file. They must be
+  restarted.
+- **Running without interaction:**
+  - v3 E0 (540/768);
+  - the E1 loop;
+  - the old v2 E2 processes;
+  - greenery indep_full;
+  - the OpTC queue (day 17, then 18–22);
+  - the backup loop;
+  - the new `queue_after_v3.sh`, which starts E2 on v3 with `--save-least` when v3 ends, then
+    E1c (`--chars`) when the E1 loop ends, then the full PCC 2 export for E8.
