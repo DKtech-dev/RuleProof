@@ -750,6 +750,8 @@ def included_antichain(a: SNFA, b: SNFA, max_pairs: int = 400_000):
         S0 |= 1 << s
     seen = {}                                   # a-state -> antichain of explored b-sets
     parent = {}
+    labels = {}                                 # b-set -> merged outgoing labels
+    split = {}                                  # (a-label, b-set) -> [(successor b-set, part)]
     q = deque()
 
     def push(p, S, par):
@@ -776,24 +778,38 @@ def included_antichain(a: SNFA, b: SNFA, max_pairs: int = 400_000):
                 k, ch = parent[k]
                 out.append(ch)
             return False, "".join(reversed(out))
-        blabels = []
-        x, s = S, 0
-        while x:
-            if x & 1:
-                blabels.extend(b.trans[s])
-            x >>= 1
-            s += 1
+        blabels = labels.get(S)
+        if blabels is None:
+            # the b-transitions out of S, identical labels merged (their targets or-ed)
+            by = {}
+            x, s = S, 0
+            while x:
+                if x & 1:
+                    for lb, t in b.trans[s]:
+                        k = lb.iv
+                        hit = by.get(k)
+                        by[k] = (lb, (hit[1] if hit else 0) | (1 << t))
+                x >>= 1
+                s += 1
+            blabels = labels[S] = list(by.values())
         for cs, p2 in a.trans[p]:
-            rel = [(lb, t) for lb, t in blabels if not cs_and(lb, cs).is_empty()]
-            for part in minterms([cs] + [lb for lb, _ in rel]):
-                r = chr(part.iv[0][0])
-                if r not in cs:
-                    continue
-                T = 0
-                for lb, t in rel:
-                    if r in lb:
-                        T |= 1 << t
-                push(p2, T, ((p, S), cs_rep(part)))
+            key = (cs.iv, S)
+            succ = split.get(key)
+            if succ is None:
+                rel = [(lb, m) for lb, m in blabels if not cs_and(lb, cs).is_empty()]
+                succ = []
+                for part in minterms([cs] + [lb for lb, _ in rel]):
+                    r = chr(part.iv[0][0])
+                    if r not in cs:
+                        continue
+                    T = 0
+                    for lb, m in rel:
+                        if r in lb:
+                            T |= m
+                    succ.append((T, cs_rep(part)))
+                split[key] = succ
+            for T, ch in succ:
+                push(p2, T, ((p, S), ch))
     return True, None
 
 

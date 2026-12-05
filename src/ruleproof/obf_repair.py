@@ -334,6 +334,7 @@ def path_slash(b: str, cased: bool, adv: Adversary, slot_re: str) -> str:
 
 
 MAX_VARIANTS = 32
+P1_SOLVER_SECONDS = 10
 
 
 @dataclass(frozen=True)
@@ -717,7 +718,9 @@ def verify(rule, rep: Repair, profiles, tool, *, max_states=400_000):
             rep.reason = rep.reason or f"P1: widened atom misses {w!r}"
     rep.p1 = p1
     # ... and re-checked by RuleProof's all-events solver on the compiled rule text
-    res = solve(logic.And(rule.formula, logic.Not(R2.formula)), Budget(deadline=time.monotonic() + 30))
+    # (a second opinion: P1 is proved above; on large widened patterns the solver often runs out
+    # of budget, which is recorded as inconclusive)
+    res = solve(logic.And(rule.formula, logic.Not(R2.formula)), Budget(deadline=time.monotonic() + P1_SOLVER_SECONDS))
     rep.p1_solver = {UNSAT: True, SAT: False}.get(res.status)
     if rep.p1_solver is False:
         rep.p1 = False

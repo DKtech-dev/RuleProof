@@ -241,7 +241,7 @@ def literal_closed(G, lit, max_states=400_000) -> bool:
 
 
 _IMAGES = {}
-LOCAL_MAX_PAIRS = 200_000
+LOCAL_MAX_PAIRS = 20_000          # the local check is a shortcut: give up early
 LOCAL_MAX_STATES = 60_000          # per stage: the local check is an optional shortcut
 
 
