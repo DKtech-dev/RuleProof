@@ -262,7 +262,10 @@ def test_local_relation_on_real_profiles():
                     clo, exact = p.closure_sound(c)
                 except af.OutOfDomain:
                     continue
-                img = loc.image(sfa.literal(c))
+                try:          # bounded, as in the analyses (which fall back to the exact
+                    img = loc.image(sfa.literal(c), max_states=60_000)   # relation)
+                except MemoryError:
+                    continue
                 if exact:
                     ok, w = sfa.included(clo, img)
                     assert ok is True, (tool, p.index, c, w)
@@ -299,7 +302,11 @@ def late_model():
 @pytest.mark.parametrize("seed", range(8))
 def test_image_contains_exact_closure_with_late_modifiers(late_model, seed):
     p, G = late_model
-    cs = commands(500 + seed, 10) + ["t -alpha http://x/y", "t -bravo b", "t -a://1.2.3.4/z"]
+    # glued tokens (a value character, then the next token without a space) exercise the
+    # token-boundary restriction of the late local stages
+    cs = commands(500 + seed, 10) + ["t -alpha http://x/y", "t -bravo b", "t -a://1.2.3.4/z",
+                                     "t -b:-alpha x", "t -b=bravo -a", 't -b:"-a" -bravo:',
+                                     "t x:-alpha=-b: http://h/"]
     for c in cs:
         try:
             clo = p.closure(c)

@@ -299,7 +299,7 @@ def main(argv=None):
     t0 = time.time()
     recs = []
     with open(os.path.join(a.out, "crosscheck_records.jsonl"), "w", encoding="utf-8") as fh:
-        # the scheduler's hard kill allows timeout * 3 * task[3]: checks per pair here
+        # the scheduler's hard kill allows timeout * (2 + HARDEN_FACTOR) * task[3]: checks per pair here
         for i, rec in enumerate(eu._schedule(ts, a.timeout, a.jobs), 1):
             recs.append(rec)
             fh.write(json.dumps(rec, ensure_ascii=False) + "\n")

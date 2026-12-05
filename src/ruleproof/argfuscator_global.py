@@ -689,6 +689,73 @@ def _local_factors(T: SFT) -> SFT:
     return L
 
 
+def _local_token_factors(T: SFT, D: SNFA) -> SFT:
+    """Like :func:`_local_factors`, but a factor must be able to be a whole token of the
+    re-spelled command. ``D`` is a complete DFA for the texts after which a token can start
+    (empty, ending with a space, or ending like a token after which the generator writes no
+    space: one whose original content ends with a value character). The input is read through
+    ``D`` both outside and inside factors; a factor starts at the beginning or in an accepting
+    state of ``D``, and ends at the end, before a space, or in an accepting state of ``D`` (it
+    can then be glued to the next token). These are necessary conditions for a factor to be a
+    token, so the relation still contains the token-level one."""
+    d0 = next(iter(D.start))
+    nd = len(D)
+    L = SFT()
+    q_init = L.new()
+    copy = [L.new() for _ in range(nd)]
+    qe = [L.new() for _ in range(nd)]
+    L.start = {q_init}
+    L.final = {q_init, *copy, *qe}
+    L.add(q_init, None, ("str", ""), copy[d0])
+    SP = CharSet.of(" ")
+    for d in range(nd):
+        for g, e in D.trans[d]:
+            L.add(copy[d], g, ("copy",), copy[e])
+            if not cs_and(g, SP).is_empty():
+                L.add(qe[d], SP, ("copy",), copy[e])
+    fac = {}
+
+    def F(s, d):
+        k = (s, d)
+        if k not in fac:
+            fac[k] = L.new()
+            todo.append(k)
+        return fac[k]
+    todo = []
+    for d in range(nd):
+        if d in D.final:
+            for s0 in T.start:
+                L.add(copy[d], None, ("str", ""), F(s0, d))
+    for s0 in T.start:
+        L.add(q_init, None, ("str", ""), F(s0, d0))
+    while todo:
+        s, d = todo.pop()
+        src = fac[(s, d)]
+        for g, o, t in T.trans[s]:
+            if g is None:
+                L.add(src, None, o, F(t, d))
+                continue
+            for h, e in D.trans[d]:
+                gh = cs_and(g, h)
+                if not gh.is_empty():
+                    L.add(src, gh, o, F(t, e))
+        if s in T.final:
+            L.add(src, None, ("str", ""), copy[d] if d in D.final else qe[d])
+    return L
+
+
+def token_start_dfa(stages) -> SNFA:
+    """Complete minimal DFA for the texts after which a token can start: empty, ending with a
+    space, or ending like the content of a token whose original content ends with a value
+    character, as the local stages ``stages`` (unrestricted factors: a superset of every
+    token-level pipeline) can leave it. Typically ``Sigma* V "*``-shaped, two or three states."""
+    glued = sfa.concat(sfa.any_string(), sfa.seq([CharSet.of(af.VALUE_CHARS)]))
+    for T in stages:
+        glued = sfa.reduce(sfa.image(glued, T, multi_flip="over"), rounds=1)
+    P = sfa.union(sfa.literal(""), sfa.concat(sfa.any_string(), sfa.literal(" ")), glued)
+    return sfa.minimize(P)
+
+
 class LocalModel:
     """A token-agnostic over-approximation of tau for one profile: each modelled modifier's
     effect allowed anywhere in the command, in the generator's order, after the re-spelling.
@@ -708,18 +775,29 @@ class LocalModel:
         return hit[1]
 
     def __init__(self, profile: "af.ToolProfile"):
-        self.stages = [normalise_sft()]
         # the token-level rewrites without a dedicated local form (Regex, ReorderArgs, Shorthands,
-        # UrlTransformer): the exact per-token transducer on any factors, at its place in order
+        # UrlTransformer): the exact per-token transducer on factors that can be whole tokens,
+        # at its place in order. The token boundaries need the characters that can end a token
+        # glued to the next one (original content ending with a value character): taken from
+        # the image of such contents under the model with unrestricted factors.
         late = {}
         for name, _, T in profile.transducers(over=True):
             if name in ("Regex", "ReorderArgs", "Shorthands", "UrlTransformer"):
                 late.setdefault(name, []).append(T)
+        self.stages = self._build(profile, late, None)
+        self.token_start = None
+        if late:
+            self.token_start = token_start_dfa(self.stages[1:])
+            self.stages = self._build(profile, late, self.token_start)
+
+    def _build(self, profile, late, C):
+        stages = self.stages = [normalise_sft()]
         for name, p in profile.ordered():
             if not profile._uses(name, p):
                 continue
             if name in late:
-                self.stages.extend(_local_factors(T) for T in late[name])
+                self.stages.extend(_local_factors(T) if C is None else _local_token_factors(T, C)
+                                   for T in late[name])
             elif name == "CharacterInsertion":
                 T, q = _one_state()
                 T.add(q, None, ("set", CharSet.of("".join(p.get("Characters", [])))), q)
@@ -740,6 +818,7 @@ class LocalModel:
                 self.stages.append(af.sft_random_case())
             elif name == "Sed":
                 self.stages.extend(af._sed_over_stages(af.sed_statements(p.get("SedStatements"))))
+        return stages
 
     def image(self, L: SNFA, multi_flip: str = "over", max_states=None) -> SNFA:
         """tau_loc(L); with ``max_states``, DFABudget once a stage's image exceeds it."""
