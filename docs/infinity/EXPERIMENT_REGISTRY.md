@@ -409,8 +409,23 @@ evaluated on OpTC data.
   - Model binding is a second stage, registered separately before it is run.
 - **Outcomes.** BOUND, MISMATCH (with a witness, investigated against the Sigma specification),
   UNSUPPORTED (the construct is named) and ERROR. All counts are reported.
-- **Status.** Registered. Rule binding is in development; the first export is deterministic for
-  3 of 3 groups checked.
+- **Rule binder built (2026-12-05 ~17:20 UTC)** in `independent/binder/`.
+  - **Independence.** Its own interval automata and a Sigma compiler written from the
+    specification documents. No RuleProof producer code was read or imported. 23 unit tests.
+  - **Each certificate is checked for:**
+    - L_v = L(A_cert), at character level;
+    - cube consistency within the group;
+    - irrelevance of the atoms the cube leaves out.
+  - **Shown to detect errors.** Deliberate mutations of rules, cubes and certificates were each
+    caught with a shortest witness.
+  - **Rule coverage.** 1,187 of 1,193 process_creation rules compile. The rest: `\b` in 2 rules,
+    a bound above 200 in 1, resource limits in 3.
+- **Trial results (not the denominator).** 5 of 5 PCC 2 and 5 of 5 PCC 1 certificates are BOUND
+  (lead re-run: 5 of 5). These five languages are simple (mostly Σ*), so the full export is the
+  real test.
+- **Status.** The full run is queued (`binder_after_export.sh`): it starts once
+  `queue_after_v3.sh` has exported every E1 certificate in PCC 2 form. Model binding (stage 2)
+  is not yet built.
 
 ## E9: Windows semantic validation (approval B, registered 2026-12-05 14:10 UTC)
 
