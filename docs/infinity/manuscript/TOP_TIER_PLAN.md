@@ -4,6 +4,26 @@ Goal stated by the author: the strongest possible paper for a top-tier venue, wi
 sole author. This plan is an internal assessment. Acceptance cannot be guaranteed, and nothing
 here replaces the author's own judgement or a human expert's reading.
 
+## 0a. Final decision (2026-12-05, supersedes §0): Computers & Security
+
+The author asked for the single venue with the highest chance of acceptance *and* the best
+prestige, free to publish in and with no presentation.
+
+**Choice: Computers & Security (Elsevier), subscription route (free).**
+- **Chance of acceptance:** the highest of the free, no-presentation, well-regarded options. The
+  work's formal depth is above the journal's usual level.
+- **Prestige:** a Q1 security journal, and the natural home of applied detection-engineering
+  research. Below TDSC, but well regarded.
+- **Format:** there is no strict page limit to fight, so the full proofs and the full evaluation
+  stay in the paper. That removes a common cause of reviewer complaints.
+- **Condition:** submit only after COSE-D-26-07858 has been decided. The new paper must cite it
+  and be clearly distinct from it (§2). The evaluation will take weeks in any case, so waiting
+  costs little.
+- **Not chosen:** TDSC (more prestige, lower chance of acceptance); TOPS (fee); conferences
+  (presentation required).
+- **Elsevier requirements:** a generative-AI declaration, CRediT statement, data availability,
+  competing interests and highlights.
+
 ## 0. Decision (2026-12-05): IEEE Transactions on Dependable and Secure Computing (TDSC)
 
 The author's criteria: top tier, the highest chance of acceptance, no publication fee, and no
