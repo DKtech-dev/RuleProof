@@ -11,3 +11,6 @@ theories/CaseFold.v
 theories/NumRep.v
 theories/Example.v
 theories/Audit.v
+theories/Pcc.v
+theories/AuditPcc.v
+theories/PccExtract.v
