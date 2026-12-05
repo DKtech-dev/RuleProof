@@ -202,3 +202,4 @@ The scratch directory is `/tmp/claude-0/s/366504135271/scratchpad`.
   Scope (ii) becomes primary. Next: re-certify under scope (ii) with a tool-free model,
   written in experiments/infinity (OMEGA code stays frozen).
 
+- **E1-ii launched (22:41 UTC).** Scope (ii) certification of the 257 trimmed units in out/e1ii. Queued after it (queue_e1ii.sh): export, then the binder, then PCC 2 (e1ii_chars). Cross-check under scope (ii) to follow once the cores free up.
