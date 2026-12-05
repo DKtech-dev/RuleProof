@@ -122,3 +122,24 @@ The scratch directory is `/tmp/claude-0/s/366504135271/scratchpad`.
   - the backup loop;
   - the new `queue_after_v3.sh`, which starts E2 on v3 with `--save-least` when v3 ends, then
     E1c (`--chars`) when the E1 loop ends, then the full PCC 2 export for E8.
+
+## Interruption 2026-12-05 (container reclaimed while the session was idle)
+
+- **What happened.** The cloud container was reclaimed between about 14:07 and 14:22 UTC,
+  while no turn was active. Every background process stopped. The files survived.
+- **Last state before it.** v3 E0 at 560/768 pairs; E1 at 206 records, all CERTIFIED; OpTC
+  day 2019-09-17 at 125 clients (35.9 GB of the stream); the old v2 E2 processes; greenery
+  indep_full at 523 records.
+- **Resumed at 16:2x UTC.**
+  - v3 resumes pair by pair (`resume_universal.py`). Pairs that were in flight are recomputed.
+    Wall-clock timeouts are unchanged.
+  - The E1 loop, the backup loop and `queue_after_v3.sh` were restarted.
+  - OpTC day 17 restarts from byte 0, because the stream keeps no partial state. The first log
+    was kept as `2019-09-17.attempt1_container_reclaimed.log`.
+- **Not restarted, to keep the CPU for the critical path.**
+  - The v2 E2 processes, which ran on v2 partial records superseded by v3. Their partial
+    records are kept.
+  - greenery indep_full, which has no resume and would restart from 0. It reruns after v3.
+- **Lesson.** Background jobs survive only while the session stays active. A 10-minute
+  heartbeat monitor now keeps it active while jobs run. The independent binder (E8) and the
+  Windows package (E9) sub-agents were restarted.
