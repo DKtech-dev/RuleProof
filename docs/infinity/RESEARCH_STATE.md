@@ -22,17 +22,19 @@ Branch: `claude/upbeat-keller-8uhpow`. Base of the INFINITY work: `d2d2036` (OME
 
 ## Running (background, this container only; it does not survive the session)
 
-- **OMEGA pipeline.** `run_all.sh` in the scratchpad. Stage `universal-all` had about 100 of
-  768 pairs done at 07:45 UTC, at about 2 pairs per minute with 3 jobs.
-- **E1.** `exp_certify.py --mode robust` on the records available when it started. It is
-  resumable; re-run it as more records arrive.
-
-- **R2-1 re-run** of the three `$` pairs: `out/eolfix/<rule>/` in the scratchpad.
-- **E4** full backend check over the 258 hardened rules of the complete OMEGA record set
-  (`out/univ_all`): `out/backend_full/` in the scratchpad.
+- **OMEGA pipeline v3** (`run_all_v3.sh`, output `out/v3`), restarted at about 08:36 UTC with the
+  R2-1 and R2-3 fixes. The v2 run was stopped at 315 of 768 pairs because every v2 ROBUST/P3
+  verdict used the unsound multi-flip approximation (R2-3, L24). Partial v2 records are kept for
+  the impact comparison.
+- **E1 on the pre-fix v2 records** (`out/cert`): the first 123 ROBUST pairs gave 105 CERTIFIED,
+  14 UNSOUND? (all one rule, the ManageEngine ` stop` filter; R2-3) and 4 errors (R2-4). Now
+  re-running the R2-4-affected pairs and continuing over all 315 v2 records (impact of R2-3).
+- **E2** (`out/least_e2`, attempt 2): least repairs of EVADABLE pairs, smallest first, with E3.
 
 ## Next steps, in order
 
+0. Run E1 on the v3 (fixed) records: `exp_certify.py --mode robust --records out/v3/universal/
+   universal_records.jsonl --out out/cert_v3`. This is the real test of H1/H2 after the fix.
 1. When E1 finishes: `summarize.py`. Commit `experiments/infinity/data/certify_summary.json`.
    Investigate any NOT_CERTIFIED or UNSOUND? result.
 2. E2 (`--mode least --timeout 1800 --closure`) on a bounded sample of EVADABLE pairs.
