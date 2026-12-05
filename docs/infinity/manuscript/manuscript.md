@@ -207,6 +207,18 @@ before the experiments, and regression and differential tests were added. We rep
 negative result: proof-carrying checking at class level does not protect against an incorrect
 abstraction outside the checker.
 
+The certificate layer also found a soundness defect in the decision procedure it was built to
+certify. On a ManageEngine child-process rule, the producer could not certify a ROBUST verdict:
+its τ⁺ counterexample re-checked as an exact generator counterexample. A filter
+`CommandLine|contains: ' stop'` is evaded because JavaScript upper-cases the ligature `ﬅ`
+(U+FB05) to `ST`, creating ` STOP`. The decision procedure's over-approximation of
+multi-character case flips had omitted exactly these outputs. After the fix, the earlier
+pipeline was discarded and re-run [PENDING: experiments/infinity/data/certify_summary.json and
+the v2/v3 comparison]. The lesson is the one proof-carrying code promises: a certifier that is
+implemented independently of the decision procedure, with an exact re-check of its failures,
+catches errors that testing of the decision procedure missed. The checker itself would not have
+caught the defect, because it lies upstream of the certified objects.
+
 ## 7. Threats to validity
 
 The threats to validity are:
@@ -215,7 +227,9 @@ The threats to validity are:
 - execution equivalence (ArgFuscator's own claim);
 - the BMP restriction;
 - IpToHex over-approximation;
-- regex dialect translation to backends (not verified);
+- regex dialect: the emitted regexes use Python-only syntax and do not load in pySigma 2.4; a
+  validated translation loads and agrees with RE2 and PCRE2 on sampled strings [PENDING:
+  experiments/infinity/data/backend_check.json], while Lucene and real SIEMs were not run;
 - benign precision (empirical only);
 - procedure-level attacks (out of scope);
 - all reviews were internal.
