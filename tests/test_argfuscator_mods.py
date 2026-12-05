@@ -438,3 +438,20 @@ def test_ip_superset_words_outside_the_generator_are_refuted():
     # the superset is refined to the exact answer
     ok, x = profile.escapes(c, sfa.any_string())
     assert ok is True
+
+
+def test_disabling_a_forced_modifier_abstains():
+    """With Probability 1 a Regex must apply, so an ablation that switches it off would analyse
+    outputs the generator cannot produce: the profile is out of domain instead."""
+    mods = [("RandomCase", {"AppliesTo": ["argument"], "Probability": "0.5"}),
+            ("Regex", {"AppliesTo": ["argument"], "Probability": "1", "RegexMatch": "^(.)c$",
+                       "RegexReplace": "$1command", "CaseSensitive": False})]
+    p = af.ToolProfile("t", 0, mods, [], "windows")
+    p.transducers()
+    try:
+        af.set_enabled("six")
+        q = af.ToolProfile("t", 0, mods, [], "windows")
+        with pytest.raises(af.OutOfDomain):
+            q.transducers()
+    finally:
+        af.set_enabled("all")
