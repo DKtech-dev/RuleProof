@@ -176,7 +176,20 @@ verdict line is recorded per pair, not the certificate, so earlier pairs were no
 
 - **Question.** For each certified least repair H, is H closed under τ⁺ (T7)? If so, H is also
   the least repair against an attacker who may re-apply the generator.
-- **Status.** Not yet run.
+- **Method.** E3 runs inside E2 (`--closure`). There are two steps.
+  1. *Exact.* Build the chain on H with a budget of 100,000 product configurations per stage,
+     then decide τ⁺(H) ⊆ H. This decides closure either way.
+  2. *One-sided fallback* (added 2026-12-05 after every exact attempt exceeded the budget).
+     Sample 30 words w of τ⁺(L) with a seeded generator, and decide exactly whether
+     τ⁺({w}) ⊆ H. On the first failure, trace the witness back through the inverted class
+     transducers and write an `evadable` certificate of H against itself. The extracted checker
+     verifies it, and `evadable_ok` then proves that H is not τ⁺-closed (by Proposition A, at
+     character level too). If every sample passes, E3 is **undecided** for that group; this is
+     not evidence of closure beyond the samples.
+- **Prediction.** None registered: whether ArgFuscator's stages compose idempotently is open.
+- **Status.** The fltmc pairs ran before the fallback existed: exact closure exceeded the budget
+  in all their groups. E2 was restarted with the fallback at the fifth pair (resume keeps
+  finished pairs).
 
 ## Smoke tests already run (not part of the denominators)
 
