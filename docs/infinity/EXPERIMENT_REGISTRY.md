@@ -465,7 +465,7 @@ evaluated on OpTC data.
   Sandbox, or the inactive GitHub Actions workflow, which needs approval). No Windows result
   exists yet.
 
-## E10: first-token sensitivity of ROBUST verdicts (finding R6-1; registered 2026-12-05 22:45 UTC, before the full run)
+## E10: first-token sensitivity of ROBUST verdicts (finding R6-1; registered 2026-12-05 22:24 UTC (commit 512cec6), before the full run)
 
 - **Trigger.** The v3 cross-check (independent, sampled) found 1,987 contradictions of ROBUST
   verdicts. All were confirmed by the independent generator replay, and all fall in 4

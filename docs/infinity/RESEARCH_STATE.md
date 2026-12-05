@@ -179,7 +179,7 @@ The scratch directory is `/tmp/claude-0/s/366504135271/scratchpad`.
 - **Status of these numbers.** Aggregates only, preliminary until the crosscheck and
   compare_v2_v3 (r23_impact) are done.
 
-## MAJOR FINDING R6-1 (2026-12-05 22:40 UTC): first-token restriction in τ⁺
+## MAJOR FINDING R6-1 (2026-12-05 22:24 UTC, commit 512cec6): first-token restriction in τ⁺
 
 - **What the v3 cross-check found.** 1,987 contradictions of ROBUST verdicts, all confirmed by
   the independent replay, in 4 (rule, tool) units, 3 of them on the trimmed domain (certified
