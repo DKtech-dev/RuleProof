@@ -241,9 +241,11 @@ def plan(records_path, mode):
             for dom in uv.DOMAINS:
                 d = pr.get(dom) or {}
                 if mode == "robust" and d.get("verdict") == uv.ROBUST:
-                    out.append(((r["rule"], r["title"]), r["tool"], pr["profile"], dom, None))
+                    out.append(((r["rule"], r["title"]), r["tool"], pr["profile"], dom, None,
+                                (len(pr.get("modelled", [])), d.get("seconds") or 0)))
                 if mode == "least" and d.get("verdict") == uv.EVADABLE:
-                    out.append(((r["rule"], r["title"]), r["tool"], pr["profile"], dom, hy))
+                    out.append(((r["rule"], r["title"]), r["tool"], pr["profile"], dom, hy,
+                                (len(pr.get("modelled", [])), d.get("seconds") or 0)))
     return out
 
 
@@ -257,6 +259,9 @@ def main(argv=None):
     ap.add_argument("--timeout", type=int, default=900)
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--domain", default="trimmed")
+    ap.add_argument("--order", choices=("record", "small"), default="record",
+                    help="small: fewest modelled modifiers first, then OMEGA's decision time "
+                         "(a proxy for image size; used for E2 under the session's compute)")
     ap.add_argument("--closure", action="store_true",
                     help="least mode: also decide whether the least repair is tau+-closed (E3)")
     a = ap.parse_args(argv)
@@ -270,11 +275,13 @@ def main(argv=None):
             r = json.loads(line)
             done.add(tuple(r.get("key", [])))
     todo = [t for t in plan(a.records, a.mode) if t[3] == a.domain or a.domain == "both"]
+    if a.order == "small":
+        todo.sort(key=lambda t: t[5])
     if a.limit:
         todo = todo[:a.limit]
     fn = task_robust if a.mode == "robust" else task_least
     with open(path, "a", encoding="utf-8") as fh:
-        for i, (key, tool, pidx, dom, hy) in enumerate(todo):
+        for i, (key, tool, pidx, dom, hy, _) in enumerate(todo):
             k = (key[0], key[1], tool, pidx, dom)
             if k in done:
                 continue

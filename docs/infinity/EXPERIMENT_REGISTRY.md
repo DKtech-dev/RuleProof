@@ -109,8 +109,16 @@ verdict line is recorded per pair, not the certificate, so earlier pairs were no
   invariant is REJECTED and the closed one VERIFIED.
 - **Checking cost.** That certificate, about 126k automaton states, took more than 10 minutes
   to check with unary `max`/`min`. With the native functions it takes 216 s.
-- **Scope.** The full EVADABLE set does not fit the session's compute (L19). The run takes
-  pairs in record order and reports how many it attempted.
+- **Scope.** The full EVADABLE set does not fit the session's compute (L19). The first attempt
+  in record order timed out at 1800 s on its first pair (addinutil, under a load of about 8 on 4
+  cores). The registered run therefore uses `--order small` (fewest modelled modifiers first,
+  then OMEGA's decision time) with 900 s per pair and `--closure` (E3), and reports how many
+  pairs it attempted. **The sample is biased towards small instances; results do not
+  generalise to the large pairs.**
+- **Input.** The 185 EVADABLE (trimmed) pairs in the 315 pre-R2-3 records (v2 partial).
+  EVADABLE verdicts are re-derived exactly and do not depend on R2-3. The hardened rules in those
+  records were checked for P3 with the R2-3 defect, so H4 (hardened ⊇ least) is a direct test of
+  whether that defect left hardened rules that are not robust.
 
 ## E3: one-shot versus iterated attacker
 
