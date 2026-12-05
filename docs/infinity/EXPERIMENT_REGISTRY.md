@@ -117,6 +117,36 @@ unchanged. Unary `max`/`min` had made checking slow, and deep recursion overflow
 on large certificates. Pairs checked before and after the rebuild are comparable. Only the
 verdict line is recorded per pair, not the certificate, so earlier pairs were not re-checked.
 
+**Note on the checker binary during E1 on v3.** On 2026-12-05, while E1 on the v3 records
+was running, `pcc-check` was rebuilt again to add PCC 2 (`CharStage.v`). The PCC 1 checking
+functions are extracted from the same unchanged Coq definitions. The new binary gives the same
+verdict as the old one on every review certificate and on the PCC 1 test suite. E1 on v3 keeps
+producing PCC 1 certificates.
+
+## E1c: character-level re-certification (PCC 2)
+
+Registered 2026-12-05, before any E1c result was computed. A two-pair smoke run of the
+pipeline (3 groups, all VERIFIED robust_c) is not part of the denominators.
+
+- **Question.** Do the E1 certificates also pass when the checker itself decides the conditions
+  of Proposition A and derives the class transducers from the character stages? E1 relies on
+  two Python re-checks (`check_wf`, `check_csft`) for these.
+- **Command.** `experiments/infinity/exp_certify.py --mode robust --domain trimmed --chars`
+  on the v3 records, after E0 (v3) and E1 on v3 complete.
+- **Unit.** Every (rule, tool, profile) pair that E1 on v3 reports CERTIFIED, certified again
+  with PCC 2 certificates. Same 900 s and 5 GiB budget.
+- **Measures.**
+  - per pair, the PCC 2 verdict: CERTIFIED / NOT_CERTIFIED / UNSOUND? / error;
+  - every disagreement with E1, each examined;
+  - PCC 2 versus PCC 1 certificate size and checking time per group.
+- **Denominator.** All E1-v3 CERTIFIED pairs. If compute runs out, the pairs actually run are
+  reported as a prefix in E1's record order, together with the number not run.
+- **Prediction.** Every pair CERTIFIED (the Python re-checks already pass on all of them).
+  Checking time within a small factor of PCC 1.
+- **What a PASS shows.** For those pairs, items 2 and 3 of FORMAL_CONTRACT §3.5 are discharged
+  by the verified checker. The character stages and the flip table remain the model's claim.
+- **Status.** Registered; runs after E1 on v3.
+
 ## E2: least repairs of EVADABLE pairs
 
 - **Command.** `exp_certify.py --mode least --domain trimmed --timeout 1800`.

@@ -23,8 +23,8 @@ evidence named meets the gate as written, not a weaker version of it.
 | G09 Certified repair robustness (P3) | PARTIAL | `repair_ok` checks τ⁺(L) ⊆ H (T12) | As G08 |
 | G10 Controlled detection expansion | PARTIAL | Least repair characterises the minimum expansion (T4); `hardened_equals_least` measures OMEGA's avoidable expansion (H5) | E2 results incomplete |
 | G11 Optimal repair or bounded approximation | PARTIAL | Least repair exists, is regular, and is certified as least (`least_ok`). Theorem W proves no optimum exists inside W⁺ | Corpus-scale certified least repairs not obtained (compute, L14, L19). Optimality against the iterated attacker (E3) is decided only one-sidedly: a non-closure is certified (`evadable` of H against itself), closure itself has not been decided on any corpus instance |
-| G12 Machine-checked central results | PARTIAL | Checker soundness (T9–T13), least repair and iteration (T4–T8), universal reduction (T1–T3), Theorem W (T15–T18b), Proposition A (T19, `ClassAbs.v`): Coq, axiom-free | That the producer meets Proposition A's conditions is not checked (L11); extraction is trusted (L12); complexity results (T21–T23) and certificate completeness (T20) are paper proofs |
-| G13 Independently verifiable certificates | PASS (class level) | `pcc-check`, extracted from Coq; tamper tests (`tests/test_pcert.py`). The class-to-character transfer is proved (`ClassAbs.v`); its conditions are re-checked at runtime by `pcert.check_wf` | Whether the producer meets the conditions is checked by unverified Python, not by the checker (L11, G14) |
+| G12 Machine-checked central results | PARTIAL | Checker soundness (T9–T13), least repair and iteration (T4–T8), universal reduction (T1–T3), Theorem W (T15–T18b), Proposition A (T19, `ClassAbs.v`), and the verified decision of its conditions for PCC 2 certificates (T19a, `CharStage.v`): Coq, axiom-free | For PCC 1 certificates (all corpus results so far) the producer's Proposition A conditions are checked only by Python (L11); E1c, which re-certifies them in PCC 2, has not run; extraction is trusted (L12); complexity results (T21–T23) and certificate completeness (T20) are paper proofs |
+| G13 Independently verifiable certificates | PASS (class level) | `pcc-check`, extracted from Coq; tamper tests (`tests/test_pcert.py`, `tests/test_pcc2.py`). The class-to-character transfer is proved (`ClassAbs.v`). In PCC 1 its conditions are re-checked at run time by `pcert.check_wf`. In PCC 2 the checker decides them (`CharStage.v`) | Character level: implemented and tested, one real chain verified, corpus evidence pending (E1c). The character stages in a certificate are still the model's claim (L11, G14) |
 | G14 Trusted computing base | PASS | FORMAL_CONTRACT §5 lists each item; Proposition A moved from paper proof to Coq, and its producer-side conditions are now checked by a short independent function (`check_wf`) instead of being trusted from the refinement code | — |
 | G15 Attacker-model fidelity | PARTIAL | Transliteration from source with differential tests and replay | The generator was never executed (L02, L05; blocked by the environment's safety policy) |
 | G16 Supported / unsupported boundaries | PASS | LIMITATIONS_REGISTER (BMP, surrogates, regex dialect, trimmed domain, IpToHex, procedure-level attacks) | — |
@@ -51,8 +51,9 @@ evidence named meets the gate as written, not a weaker version of it.
 ## Ceiling assessment (mission §25)
 
 - **Is a stronger result available?** Yes, in three directions. (1) Check the partition conditions
-  inside the checker (Proposition A itself is now mechanised), which would remove the remaining
-  gap between the class-level and character-level claims. (2) A binding checker that rebuilds the automata
+  inside the checker. This has been done since this assessment was first written: PCC 2
+  certificates and `CharStage.v`, decided by the extracted checker. What remains is to apply it
+  to the corpus (E1c) and the binding of the character stages to the generator. (2) A binding checker that rebuilds the automata
   from (rule, profile), removing L21. (3) Extend Theorem W to further rule shapes and modifiers; the letter case turned out to be
   covered by the existing hypotheses, and `NoLeastLetters.v` now instantiates it.
 - **Unresolved weaknesses or unnecessary assumptions?** τ ⊆ τ⁺ is assumed from transliteration

@@ -758,6 +758,27 @@ are about 200 lines of unverified Python: they replace trust in the producer by 
 independent code, and with `reflects_chain` they cover the producer-side obligation of
 Proposition A except the one-output expansion (§6.4).
 
+**Character-level certificates (PCC 2).** A second certificate format moves both checks into
+the verified checker (`CharStage.v`, T19a; Coq, no axioms).
+- The certificate carries the character-level one-output expansion of every stage: guard,
+  output and kind tables, and a one-character case-flip table. The checker computes each class
+  transducer as alpha of the character transducer, so the second check holds by construction.
+- The checker decides `wf` itself. Call two characters equivalent when every segment start of
+  the class function is at most both or at most neither. Everything `wf` refers to agrees on
+  equivalent characters, provided the interval bounds and flip-table entries (and their
+  successors) are segment starts. Every character is equivalent to a start, so `wf` holds for
+  all characters iff it holds on the starts.
+- The theorems `robust_c_ok`, `repair_c_ok` and `least_c_ok` give the character-level verdicts
+  with every premise of Proposition A discharged.
+- The producer's certificates are verified. Certificates with a guard widened by one code
+  point, a changed or deleted flip entry, or a changed set output are rejected.
+- A real 317-class chain is checked in 6 s of CPU, against about 5 s for its class-level
+  certificate.
+- All corpus results reported in §8 use PCC 1. Re-certifying them in PCC 2 is registered as
+  E1c [PENDING].
+- What PCC 2 does not remove: the claim that the certificate's character stages and flip table
+  are those of the generator model, which includes the one-output expansion of §6.4.
+
 ### 6.6 Extraction, outcomes and the trusted computing base
 
 **Extraction.** `PccExtract.v` extracts the checking functions to OCaml, with `nat` mapped to
@@ -786,8 +807,10 @@ the binding:
 3. RuleProof's Sigma compiler and the translation of atoms to automata, including case folding
    (L08);
 4. the generator model: the stage transducers, and the claim τ_p ⊆ τ⁺_p (T25; L02);
-5. that the producer meets the conditions of Proposition A (sufficiency proved in Coq,
-   instances re-checked at run time, §6.5), and the producer code that builds the certified
+5. for PCC 1 certificates, that the producer meets the conditions of Proposition A
+   (sufficiency proved in Coq, instances re-checked at run time, §6.5); for PCC 2 certificates
+   the checker decides them, and what remains is that the character stages and the flip table
+   in the certificate are the model's. In both formats: the producer code that builds the certified
    objects (stage composition, character-set extraction, conversion to classes). The checker
    does *not* bind a certificate to a rule or profile: it verifies whatever objects the file
    contains, and the `meta` lines naming rule, tool and profile are unchecked text (L21);
@@ -812,8 +835,9 @@ claims were unaffected, since over-approximation keeps them sound. The defect wa
 any least-repair experiment, with regression and differential tests; the differential test also
 exposed a stale flip-word cache in the producer. We report this as a negative result:
 proof-carrying checking at class level does not protect against an incorrect abstraction outside
-the checker. Proposition A is now machine-checked and its conditions checked at run time, but
-the lesson applies to every component of the binding.
+the checker. Proposition A is now machine-checked, and its conditions are checked at run time
+(PCC 1) or by the verified checker (PCC 2), but the lesson applies to every component of the
+binding.
 
 **A defect found in the decision procedure.** The certificate layer also found a soundness
 defect in the decision procedure it was built to certify. For one SigmaHQ rule (finding F1; its

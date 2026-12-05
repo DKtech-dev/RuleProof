@@ -2,9 +2,10 @@
 
 This document defines what RuleProof INFINITY decides, certifies and repairs, and states the
 theorems behind those claims and their status. "Coq" means machine-checked in
-`formal/theories/Pcc.v`, `ClassAbs.v`, `NoLeast.v`, `NoLeastLetters.v` or `Robust.v`, with no
-axioms (`AuditPcc.v`, `Audit.v`, and the `Print Assumptions` in `ClassAbs.v`, `NoLeast.v` and
-`NoLeastLetters.v`). "Paper" means
+`formal/theories/Pcc.v`, `ClassAbs.v`, `CharStage.v`, `NoLeast.v`, `NoLeastLetters.v` or
+`Robust.v`, with no
+axioms (`AuditPcc.v`, `Audit.v`, and the `Print Assumptions` in `ClassAbs.v`, `CharStage.v`,
+`NoLeast.v` and `NoLeastLetters.v`). "Paper" means
 a proof written here and not mechanised. "Empirical" means tested, not proved.
 
 ## 1. Objects
@@ -311,7 +312,9 @@ The checks are unverified Python. They replace trust in the producer by trust in
 lines written separately from it. For `check_wf` there is also a second, independent
 implementation that agrees with it on the corpus.
 
-**What remains trusted on the class-transducer path.** Everything below is outside Coq.
+**What remains trusted on the class-transducer path.** This depends on the certificate format.
+
+*PCC 1 certificates* (every E1, E2 and E3 result so far). Everything below is outside Coq.
 1. The character-level transducers model ArgFuscator faithfully (item 4 of §5; tested by
    differential tests and by independent replay of witnesses).
 2. The `wf` conditions hold on the actual partition. This is checked at run time by two
@@ -326,18 +329,46 @@ implementation that agrees with it on the corpus.
    because the fresh states have no other transitions). `check_csft` verifies that the fresh
    states are chain interiors, which is the structural premise of that argument.
 
-Moving items 2 and 3 into the Coq checker would need character-level stages in the
-certificate (interval guards, a finite flip table) and a verified interval-sweep decision of
-`wf_tr` and of `alpha`. This is designed but not implemented; see
-`HUMAN_VALIDATION_REQUIRED.md` and the ceiling assessment.
+*PCC 2 certificates* (`formal/theories/CharStage.v`, added 2026-12-05). Items 2 and 3 are
+inside the Coq-extracted checker.
+- The certificate carries the character-level one-output expansion of every stage: tables of
+  guards (character intervals with their class intervals), outputs (none, copy, character set
+  with its class set, one-character flip into a class set, one-character flip written as a
+  class copy) and kinds, plus a one-character case-flip table.
+- The checker computes each class transducer itself, as `alpha` of the character transducer
+  (`stage_of`). Item 3 therefore holds by construction.
+- It decides `wf` for every kind (`check_cctx`). The class function is given by segments
+  (start, class). Two characters are equivalent when every segment start is ≤ both or ≤ neither.
+  Every quantity in `wf` agrees on equivalent characters: class, membership in intervals whose
+  bounds are starts, flip-table lookups whose keys and values are starts, and the classes of a
+  character's flip preimages. Every character is equivalent to a start. So `wf` holds for all
+  characters iff it holds on the starts, a finite check. Item 2 is therefore machine-checked.
+- `robust_c_ok`, `repair_c_ok` and `least_c_ok` state the checker's verdicts for characters,
+  with every premise of `ClassAbs` discharged. All three are axiom-free.
+- What stays trusted for PCC 2:
+  - items 1 and 4: that the character stages in the certificate are ArgFuscator's generator.
+    `pcert.ccsft_of` writes them; `pcert.char_projection_matches` checks that they project onto
+    the class stages the chain was computed with;
+  - that the flip table is JavaScript's one-character case flip. It is written from
+    `sfa.js_tables`;
+  - the driver's class function: the class table split at the flip points, plus one class
+    for code points above 0x10FFFF;
+  - the binding of the class automaton A to the rule (§5, item 3).
+- Tests (`tests/test_pcc2.py`): producer certificates are VERIFIED. A guard widened by one code
+  point, a changed or deleted flip entry, or a changed set output is REJECTED. On random
+  instances, the PCC 2 verdict agrees with the PCC 1 verdict.
+- On a real chain (arcsoc / wmic, 317 classes, 1.25 MB) the check takes 6 s of CPU. The class
+  check of the same chain takes about 5 s.
+- E1c re-certifies the E1 pairs in PCC 2 (EXPERIMENT_REGISTRY).
 
 Consequently, class-level inclusions and equalities transfer to characters. The checker
 verifies the class-level statements. The conditions are enforced by the producer, which raises an error unless every mask is exact
 and every flip uniform, refines the partition until each flip maps its class *onto* its target
 class, and makes every character
-written by a multi-character flip a singleton (`pcert._multi_flip_chars`). They are **not**
-re-verified by the checker: that the producer meets them is part of the trusted computing base
-(§5); that they suffice is now machine-checked.
+written by a multi-character flip a singleton (`pcert._multi_flip_chars`). For PCC 1
+certificates they are **not** re-verified by the checker: that the producer meets them is part
+of the trusted computing base (§5). For PCC 2 certificates the checker decides them. In both
+cases, that they suffice is machine-checked.
 
 *Correction (internal review finding 1).* The first version allowed a fixed *class* word.
 Multi-character flip outputs could then share a class with other characters: 'S' shared one
@@ -396,9 +427,11 @@ the **binding**:
 4. the ArgFuscator model: the stage transducers of `argfuscator_global`, and the claim
    τ_p ⊆ τ⁺_p (differential tests in `tests/test_argfuscator_global.py`; independent replay of
    counterexamples, `independent/argfuscator-replay`);
-5. that the producer meets the class abstraction conditions of Proposition A (their sufficiency
-   is proved in `ClassAbs.v`), and the producer code that builds the
-   certified objects. A certificate is **not** bound to a rule or a profile by the checker:
+5. for PCC 1 certificates: that the producer meets the class abstraction conditions of
+   Proposition A (their sufficiency is proved in `ClassAbs.v`). For PCC 2 certificates the
+   checker decides them (`CharStage.v`); what remains is that the character stages in the
+   certificate and its flip table are the model's (§3.5). In both formats: the producer code
+   that builds the certified objects. A certificate is **not** bound to a rule or a profile by the checker:
    `pcc-check` verifies whatever automata and transducers the file contains, and `meta` lines
    are unchecked text. The binding code is trusted:
    - `certify.stage_sfts`: the stage composition Domain, BMP, Tokenise, TypeOK, the modifier

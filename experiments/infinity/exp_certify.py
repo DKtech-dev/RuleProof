@@ -129,7 +129,7 @@ def task_robust(key, tool, pidx, domain, timeout):
         if ev == "unknown":
             out["groups"].append({"outcome": "SOLVER_UNKNOWN"})
             continue
-        rec, objs = certify.certify_group(rule, profile, tool, domain, g.phi,
+        rec, objs = certify.certify_group(rule, profile, tool, domain, g.phi, chars=G.get("chars", False),
                                           meta={"rule": key[0], "tool": tool, "profile": pidx,
                                                 "domain": domain})
         if rec["outcome"] == "COUNTEREXAMPLE":
@@ -332,8 +332,11 @@ def main(argv=None):
                          "(a proxy for image size; used for E2 under the session's compute)")
     ap.add_argument("--closure", action="store_true",
                     help="least mode: also decide whether the least repair is tau+-closed (E3)")
+    ap.add_argument("--chars", action="store_true",
+                    help="robust mode: PCC 2 certificates with character-level stages (E1c)")
     a = ap.parse_args(argv)
     G["closure"] = a.closure
+    G["chars"] = a.chars
     load(a.rules, a.models)
     os.makedirs(a.out, exist_ok=True)
     path = os.path.join(a.out, f"{a.mode}_records.jsonl")

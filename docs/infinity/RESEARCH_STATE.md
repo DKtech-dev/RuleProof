@@ -60,8 +60,10 @@ The scratch directory is `/tmp/claude-0/s/366504135271/scratchpad`.
 - Least-repair certificates can be very large. For the addinutil profile the certificate is
   53 MB with about 126k states; the extracted checker needs an unlimited stack.
 - No binding checker (L21).
-- The wf and alpha checks are Python, not Coq. Two independent implementations agree; a
-  Coq-verified interval check is designed but not implemented (FORMAL_CONTRACT §3.5).
+- The wf and alpha checks are Python for PCC 1 certificates, which covers every corpus result
+  so far. For PCC 2 certificates the Coq-extracted checker decides them (`CharStage.v`,
+  2026-12-05; tests in `tests/test_pcc2.py`; one real chain verified). E1c (registered) will
+  re-certify the E1 pairs in PCC 2.
 - The public benign sample has little statistical power (L27).
 - Finding F1 is under the author's decision 3: no external disclosure. Its specifics were in
   the public branch history before they were redacted (`DISCLOSURE_READINESS.md`).

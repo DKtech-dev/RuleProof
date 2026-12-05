@@ -99,8 +99,17 @@ def _big_stack():
         pass
 
 
-def certify_group(rule, profile, tool, domain, phi, meta=None, keep=None, max_configs=2_000_000):
-    """One assignment group: dict with the outcome, sizes and timings."""
+def convert_chars(P, stages):
+    """Character-level one-output expansions of the stages (PCC 2; pcert.ccsft_of)."""
+    return [pcert.ccsft_restrict(obj, P) if kind == "restrict" else pcert.ccsft_of(obj, P)
+            for _, (kind, obj) in stages]
+
+
+def certify_group(rule, profile, tool, domain, phi, meta=None, keep=None, max_configs=2_000_000,
+                  chars=False):
+    """One assignment group: dict with the outcome, sizes and timings. With ``chars``, the
+    certificate is PCC 2: it carries the character-level stages, and the checker derives the
+    class stages and decides the conditions of Proposition A itself (CharStage.v)."""
     t0 = time.time()
     Lv = uv.language(phi)
     stages = stage_sfts(profile, tool, domain)
@@ -116,6 +125,7 @@ def certify_group(rule, profile, tool, domain, phi, meta=None, keep=None, max_co
     inv, cex = pcert.inclusion(ch.last, A)
     t3 = time.time()
     rec = {"classes": P.n, "A_states": len(A), "wf_checked": True, "csft_checked": True,
+           "format": "PCC 2" if chars else "PCC 1",
            "stage_states": [len(b) for b in ch.langs[1:]],
            "dead": [len(d) for d in ch.deads], "convert_s": round(t1 - t0, 2),
            "chain_s": round(t2 - t1, 2), "inclusion_s": round(t3 - t2, 2)}
@@ -123,10 +133,16 @@ def certify_group(rule, profile, tool, domain, phi, meta=None, keep=None, max_co
         rec["outcome"] = "COUNTEREXAMPLE"
         rec["cex_len"] = len(cex)
         return rec, None
-    cert = pcert.Certificate(P, meta)
-    st = ch.write(cert)
-    cert.inv("INV", inv)
-    cert.claim("robust", "A", st, "INV")
+    if chars:
+        cert = pcert.Certificate2(P, meta)
+        st = pcert.write_chars(ch, cert, convert_chars(P, stages))
+        cert.inv("INV", inv)
+        cert.claim("robust_c", "A", st, "INV")
+    else:
+        cert = pcert.Certificate(P, meta)
+        st = ch.write(cert)
+        cert.inv("INV", inv)
+        cert.claim("robust", "A", st, "INV")
     text = cert.text()
     t4 = time.time()
     verdict, check_s = check(text)
