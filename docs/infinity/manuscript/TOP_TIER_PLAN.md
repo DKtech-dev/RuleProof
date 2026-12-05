@@ -15,6 +15,12 @@ presentation. Conferences (USENIX, S&P, CCS) require a presentation, so the targ
 | ACM TOPS | Yes | No longer free by default: ACM became fully open access on 1 Jan 2026. An APC applies unless the corresponding author's institution is in ACM Open, or a waiver is granted | Good | Rejected: the fee criterion fails |
 | Computers & Security | Q1, below TDSC | Yes (subscription route) | Good | COSE-D-26-07858 is under review there. Kept as the fallback after that decision |
 
+**Correction (same day).** TDSC is more selective than Computers & Security. The same paper
+has a *higher* chance of acceptance at C&S. Neither journal publishes an official acceptance rate
+(none was found). TDSC is chosen because it is the strongest venue that meets all the author's
+criteria, not because it maximises the chance of acceptance. If the chance of acceptance is
+decisive, C&S is the better choice, once COSE-D-26-07858 has been decided.
+
 **Chosen: IEEE TDSC, traditional route, main body within the page limit so that no charge
 applies.** Fallback, if TDSC rejects: Computers & Security (once COSE-D-26-07858 is decided),
 revised using the TDSC reviews.
