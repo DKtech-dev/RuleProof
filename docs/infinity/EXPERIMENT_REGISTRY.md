@@ -276,6 +276,46 @@ Registered 2026-12-05, before any baseline result was computed.
 - **Status.** Registered; driver `experiments/infinity/exp_baselines.py`. Runs after E0 (v3)
   completes, so that it uses the corrected verdicts.
 
+### E6 amendment A1: false positives on DARPA OpTC benign telemetry (L27)
+
+Registered 2026-12-05, while the first OpTC day was still streaming and before any detector was
+evaluated on OpTC data.
+
+- **Why.** The SOCBED benign sample is small (102 distinct command lines, 54 of them also in the
+  training split), so 0 false positives on it is consistent with a true rate of up to 3.6 %
+  (L27). OpTC is larger, independent of AMIDES, SOCBED and SigmaHQ, and comes from an
+  enterprise network rather than a testbed script.
+- **Source.** "Corrected version of the DARPA OpTC dataset", doi:10.57745/UXCWOC (CC-BY 4.0;
+  the original was released by DARPA under Distribution Statement A). Only the benign collection
+  period, 2019-09-16 to 2019-09-22, is used; the red-team days 23–25 September are refused by
+  the extractor. Each day's archive is streamed and checked against its published MD5; the
+  archive itself is never stored.
+- **Events.** eCAR `PROCESS`/`CREATE` events with a non-empty `command_line`, deduplicated on
+  (Image, ParentImage, CommandLine, User). `\Device\HarddiskVolume1\` is mapped to `C:\`.
+  Extractor: `experiments/infinity/scripts/optc_benign_extract.py`.
+- **Field coverage.** eCAR has no `OriginalFileName`, `Product`, `Description`, `Hashes` or
+  `IntegrityLevel`. A selection on such a field cannot match, so false positives of rules (and
+  hardened rules) that need one are under-counted. The number of pairs affected is reported,
+  and those pairs are also reported separately.
+- **Detectors.** B0, B1, B2, B3, H and ρ (where E2 has one), evaluated by the repository matcher
+  on every distinct event; B4 at both operating points on the AMIDES-normalised command line.
+- **Measures and denominators.**
+  - per detector, the number of pairs with at least one false positive, over all v3 pairs;
+  - per detector, distinct matched events over all distinct events, and matched occurrences over
+    all occurrences (the `count` field);
+  - the number of hosts on which a matched event occurs;
+  - the days used, with their MD5 checks. Every day that is started is reported, including
+    days that fail.
+- **Predictions.** B0 has few false positives (the SigmaHQ rules are tuned for this). B1 adds
+  few. B2 and B3 add more, growing with the insertion set. H adds false positives where its
+  `windash`-like classes or deleted characters widen common values. B4 at the 0.5 boundary has
+  the most.
+- **Limits.** One enterprise, Windows 10, 2019. The benign period was not guaranteed free of
+  administrative activity that a SOC would itself flag; a match is a false positive by the
+  dataset's labelling, not by manual triage. No event is inspected individually in the public
+  record; only aggregate counts are published (CC-BY attribution in the report).
+- **Status.** Registered. Runs with E6 after E0 (v3) completes.
+
 ## Smoke tests already run (not part of the denominators)
 
 | Rule / tool | Classes | Chain | Certificate | Check |
