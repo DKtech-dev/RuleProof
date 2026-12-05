@@ -5,7 +5,7 @@ T     := theories
 
 VO := $(T)/Kleene.vo $(T)/Events.vo $(T)/CertV2.vo $(T)/Glob.vo $(T)/PosSet.vo \
       $(T)/ScalarOracle.vo $(T)/CertV1.vo $(T)/CaseFold.vo $(T)/NumRep.vo $(T)/Robust.vo $(T)/Example.vo $(T)/Audit.vo \
-      $(T)/Pcc.vo $(T)/AuditPcc.vo $(T)/PccExtract.vo
+      $(T)/Pcc.vo $(T)/AuditPcc.vo $(T)/PccExtract.vo $(T)/NoLeast.vo
 
 all: $(VO)
 
@@ -34,3 +34,4 @@ clean:
 
 $(T)/AuditPcc.vo: $(T)/Pcc.vo
 $(T)/PccExtract.vo: $(T)/Pcc.vo
+$(T)/NoLeast.vo: $(T)/Glob.vo

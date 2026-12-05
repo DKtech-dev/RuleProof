@@ -90,7 +90,15 @@ length-increasing rewriting ab → aabb gives cl({ab}) ∩ a*b* = {aⁿbⁿ}. Ro
 and the surrounding literature). Insertion-only relations give upward closures, which are
 regular (Haines 1969). So non-regularity needs rewriting.
 
-### 3.3 Non-existence of least repairs in Sigma's wildcard fragment (paper; new)
+### 3.3 Non-existence of least repairs in Sigma's wildcard fragment (Coq, `NoLeast.v`; new)
+
+*Mechanization note.* `formal/theories/NoLeast.v` proves (a)–(d) with no axioms. It follows
+the paper proof with one simplification: it uses no disjunctive normal form. It proves a
+"free positions" lemma by induction on the formula, `pb_free`: a word satisfying a positive
+combination φ has at most size(φ) positions that cannot be changed freely. The key lemma
+`W_overshoots` is stronger than (b): every W⁺ language that contains ρ(L) also contains a word
+outside ρ(L). In the Coq statement, a robust repair is a superset of L that is closed under
+caret insertion.
 
 **Fragment.** W⁺ is the class of languages given by positive Boolean combinations (finite ∪
 and ∩) of wildcard-pattern languages. A pattern is a word over Σ ∪ {*, ?}. This is what a

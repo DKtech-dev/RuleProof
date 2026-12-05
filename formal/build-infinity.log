@@ -1,0 +1,73 @@
+# RULEPROOF INFINITY build log (2026-12-05T07:09:31Z), The Coq Proof Assistant, version 8.18.0
+# make check
+no Admitted/admit/Axiom/Parameter/Abort in sources
+# coqc Pcc.v
+# exit 0 (2.044097434 s)
+# coqc AuditPcc.v
+[group_spec]
+Closed under the global context
+[inset_spec]
+Closed under the global context
+[incl_iv_spec]
+Closed under the global context
+[expand_spec]
+Closed under the global context
+[img_ipath]
+Closed under the global context
+[moves_sound]
+Closed under the global context
+[moves_complete]
+Closed under the global context
+[stage_ok]
+Closed under the global context
+[eclose_sound]
+Closed under the global context
+[post_sound]
+Closed under the global context
+[incl_ok]
+Closed under the global context
+[union_lang]
+Closed under the global context
+[chain_ok]
+Closed under the global context
+[robust_ok]
+Closed under the global context
+[repair_ok]
+Closed under the global context
+[least_ok]
+Closed under the global context
+[accepts_ok]
+Closed under the global context
+[reject_ok]
+Closed under the global context
+[tr_ok_sound]
+Closed under the global context
+[wchain_sound]
+Closed under the global context
+[evadable_ok]
+Closed under the global context
+[least_repair]
+Closed under the global context
+[rho_idempotent_iff]
+Closed under the global context
+[cl_least_closed]
+Closed under the global context
+[one_shot_suffices]
+Closed under the global context
+[iterated_robust_iff]
+Closed under the global context
+# exit 0 (8.031533866 s)
+# coqc PccExtract.v
+# exit 0 (.614975764 s)
+# coqc Glob.v (dependency)
+# exit 0
+# coqc NoLeast.v
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+# exit 0 (2.811862721 s)
+# make check
+no Admitted/admit/Axiom/Parameter/Abort in sources

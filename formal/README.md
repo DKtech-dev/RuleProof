@@ -270,3 +270,36 @@ Fragilities worth knowing (not current bugs):
   extension is pruned". The code prunes as soon as **one** literal's settled truth differs from
   its required truth. This is the intended meaning (a literal is an atom with a required
   truth) and is sound (`judge_sound`).
+
+## RULEPROOF INFINITY additions (research branch; not part of the submitted artifact)
+
+Build log: `build-infinity.log` (`build.log` and `build-research.log` are left as they were).
+All files below are closed under the global context (`Print Assumptions`), and `make check`
+finds no `Admitted`/`admit`/`Axiom`/`Parameter`/`Abort`.
+
+- `Pcc.v`: a certificate checker for proof-carrying robustness results over character
+  classes. It covers:
+  - symbolic NFAs and finite-state transducers, with image and chain-of-image semantics;
+  - exact image certificates: a functional bisimulation from live product configurations,
+    plus a dead set (`stage_ok`, `chain_ok`);
+  - antichain inclusion invariants (`incl_ok`);
+  - claims, each with its soundness theorem: robust (`robust_ok`), repair with P1 and P3
+    (`repair_ok`), least repair, P5 (`least_ok`), and evadable with a replayed transducer
+    run (`evadable_ok`);
+  - the repair lattice: `least_repair` (L ∪ τ(L) is least), `rho_idempotent_iff`,
+    `cl_least_closed` (τ* is the least closed superset), `one_shot_suffices`,
+    `iterated_robust_iff`.
+
+  `AuditPcc.v` prints the assumptions. `PccExtract.v` extracts the checkers to
+  `../pcc/extracted/`, which `../pcc/driver.ml` wraps as `pcc-check`.
+
+  What `pcc-check` trusts beyond Coq: the OCaml extraction and compiler, the driver's parser,
+  and the class-table validation. The class abstraction (Proposition A,
+  docs/infinity/FORMAL_CONTRACT.md §3.5) is a paper proof.
+- `NoLeast.v`: Theorem W, the negative result. Take the rule `contains 'xy'` and an attacker
+  who inserts any number of carets.
+  - The least robust repair is R = Σ*x^*yΣ* (`rho_eq`, `R_least`).
+  - Every positive Boolean combination of wildcard patterns that contains R also contains a
+    word outside R (`W_overshoots`). So R is not expressible in that fragment (`R_not_W`).
+  - No robust repair in the fragment is least (`no_least_W`), or even minimal
+    (`no_minimal_W`).
