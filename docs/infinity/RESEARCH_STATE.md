@@ -75,3 +75,23 @@ The scratch directory is `/tmp/claude-0/s/366504135271/scratchpad`.
 - The public benign sample has little statistical power (L27).
 - Finding F1 is under the author's decision 3: no external disclosure. Its specifics were in
   the public branch history before they were redacted (`DISCLOSURE_READINESS.md`).
+
+## Checkpoint 2026-12-05 12:35 UTC
+
+- The author asked for sole authorship and the strongest paper for a top-tier venue.
+  - Byline: the author only.
+  - The AI-assistance statement (§10) is kept for the author to adapt to the venue's policy (see
+    TOP_TIER_PLAN.md §1).
+  - Commits carry the author's identity only.
+- **Citations:** CITATION_CHECK.md covers 44 works: 32 OK, 10 with a detail to fix, 2 to make
+  more specific (Pin–Weil, Place–Zeitoun), none not found. This is a bibliographic check only.
+- **R5 internal review of PCC 2:** no critical finding. Fixed:
+  - R5-1: output 0 is reserved for N;
+  - R5-3 and R5-5: MALFORMED on dangling indices and on repeated flip keys;
+  - R5-6: `_c` claims need PCC 2, and an empty file gets a MALFORMED line;
+  - R5-2 and R5-4: trust statements restated.
+
+  The checker binary was replaced at 12:25:45 UTC. PCC 1 verdicts are unchanged.
+- **OpTC:** 2019-09-16 is streaming (5.7 GB at 12:16). Days 17–22 are queued (`data_ext/optc/queue.sh`).
+- **v3 (E0):** 396/768 pairs.
+- **Next:** v3 → E1, E1c, E2, E3, E5, E6, E6-A1 → write the 13-page version (TOP_TIER_PLAN.md §7).
