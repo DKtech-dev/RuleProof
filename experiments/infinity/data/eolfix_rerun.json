@@ -1,0 +1,69 @@
+{
+ "purpose": "R2-1 re-run: the three SigmaHQ process_creation pairs whose rules have a $ in a |re value, with the fixed SNFA bridge (exp_universal.py --modifiers all --timeout 240 --only <rule>)",
+ "pairs": [
+  {
+   "rule": "proc_creation_win_csc_susp_dynamic_compilation.yml",
+   "tool": "csc",
+   "fixed_bridge": [
+    {
+     "profile": 0,
+     "all": "EVADABLE",
+     "trimmed": "EVADABLE"
+    }
+   ],
+   "earlier_campaign_univ_all (older model, old bridge)": [],
+   "v2_pipeline (current model, old bridge)": [
+    {
+     "profile": 0,
+     "all": "EVADABLE",
+     "trimmed": "EVADABLE"
+    }
+   ]
+  },
+  {
+   "rule": "proc_creation_win_csc_susp_parent.yml",
+   "tool": "csc",
+   "fixed_bridge": [
+    {
+     "profile": 0,
+     "all": "ROBUST",
+     "trimmed": "ROBUST"
+    }
+   ],
+   "earlier_campaign_univ_all (older model, old bridge)": [
+    {
+     "profile": 0,
+     "all": "UNDETERMINED",
+     "trimmed": "UNDETERMINED"
+    }
+   ],
+   "v2_pipeline (current model, old bridge)": [
+    {
+     "profile": 0,
+     "all": "ROBUST",
+     "trimmed": "ROBUST"
+    }
+   ]
+  },
+  {
+   "rule": "proc_creation_win_reg_dumping_sensitive_hives.yml",
+   "tool": "reg",
+   "fixed_bridge": [
+    {
+     "profile": 0,
+     "all": "EVADABLE",
+     "trimmed": "EVADABLE"
+    }
+   ],
+   "earlier_campaign_univ_all (older model, old bridge)": [
+    {
+     "profile": 0,
+     "all": "EVADABLE",
+     "trimmed": "EVADABLE"
+    }
+   ],
+   "v2_pipeline (current model, old bridge)": "not yet reached by the running pipeline"
+  }
+ ],
+ "outcome": "No verdict differs between the old and the fixed bridge where both exist under the current model (2 pairs); the third pair has no current-model old-bridge record yet."
+}

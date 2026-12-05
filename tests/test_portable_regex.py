@@ -5,9 +5,16 @@ import pytest
 
 from ruleproof import portable_regex as PR
 
+BS = chr(92)                      # backslash; escapes are built from parts on purpose
+U = BS + "u"
+
+
+def esc(cp):
+    return f"{U}{cp:04x}"
+
 
 def test_escapes_and_padding():
-    p = r"\A[\s\S]*[Ssſ]-\x41[\s\S]*\Z"
+    p = r"\A[\s\S]*[Ss" + esc(0x17F) + "]" + esc(0x2D) + r"\x41[\s\S]*\Z"
     q = PR.translate(p)
     assert "\\u" not in q and "\\A" not in q and "\\Z" not in q
     assert PR.validate(p, q) == (True, None)
@@ -41,9 +48,22 @@ def test_validation_rejects_a_wrong_translation():
 @pytest.mark.parametrize("engine", ["re2", "pcre2"])
 def test_translations_compile_in_backend_engines(engine):
     mod = pytest.importorskip(engine)
-    for p in [r"\A[\s\S]*[Ssſ]-[\s\S]*\Z", r"a\sb", r"[^\s]z", r"xßİ"]:
+    for p in [r"\A[\s\S]*[Ss" + esc(0x17F) + r"]" + esc(0x2D) + r"[\s\S]*\Z", r"a\sb", r"[^\s]z",
+              "x" + esc(0xDF) + esc(0x130)]:
         q = PR.translate(p)
         c = mod.compile(q)
         for s in ["a b", "a\vb", " z", "xßİ", "s-", "S-"]:
             got = c.search(s)
             assert (got is not None and got is not False) == (re.search(p, s, re.ASCII) is not None), (p, s)
+
+
+def test_translate_rule_document():
+    doc = {"detection": {"sel": {"CommandLine|re": r"\A[\s\S]*a" + esc(0x2D) + r"b[\s\S]*\Z",
+                                 "Image|endswith": "\\x.exe"},
+                         "condition": "sel"}}
+    nd, outcomes, doms = PR.translate_rule(doc)
+    assert outcomes == ["validated_all_domain"] and doms == ["all"]
+    assert nd["detection"]["sel"]["CommandLine|re"] == r"a\-b"
+    assert nd["detection"]["sel"]["Image|endswith"] == "\\x.exe"
+    bad = {"detection": {"sel": {"CommandLine|re": r"a\bb"}, "condition": "sel"}}
+    assert PR.translate_rule(bad)[0] is None

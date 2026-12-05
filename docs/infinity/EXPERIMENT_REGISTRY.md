@@ -32,6 +32,10 @@ summaries are committed.
   re-run with the fixed bridge under the same settings (`--modifiers all --timeout 240`,
   `--only <rule>`); those records supersede the pipeline's records for the three pairs. Later
   stages (cross-check, ablations) start new processes and use the fixed bridge.
+  **Outcome** (`experiments/infinity/data/eolfix_rerun.json`): fixed bridge: csc dynamic
+  compilation EVADABLE/EVADABLE, csc parent ROBUST/ROBUST, reg hives EVADABLE/EVADABLE (all /
+  trimmed). Where an old-bridge record under the current model exists (the two csc pairs), the
+  verdicts are identical. The defect changed no verdict that could be compared.
 
 ## E4: backend dialects of hardened rules (G17)
 

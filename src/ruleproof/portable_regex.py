@@ -160,3 +160,62 @@ def validate(p: str, q: str, domain: Optional[str] = None) -> Tuple[Optional[boo
         if ok is not True:
             return ok, w
     return True, None
+
+
+def translate_rule(doc: dict):
+    """Translate every ``|re`` value of a Sigma rule document (a dict from YAML). Returns
+    (translated document or None, per-regex outcomes, per-regex domain). The document is None
+    unless every regex has a validated translation; regexes validated only on the trimmed
+    domain (``\\Z`` written as ``$``) are reported as such and are exact only there."""
+    outcomes = []
+    det = doc.get("detection") or {}
+
+    def tr(v):
+        v = str(v)
+        try:
+            q = translate(v)
+            ok, _ = validate(v, q)
+            outcomes.append("validated_all_domain" if ok is True else f"invalid:{ok}")
+            return q if ok is True else None, "all"
+        except NotPortable:
+            pass
+        try:
+            q = translate(v, dollar=True)
+            ok, _ = validate(v, q, domain="trimmed")
+            outcomes.append("validated_trimmed_domain" if ok is True else f"invalid_trimmed:{ok}")
+            return q if ok is True else None, "trimmed"
+        except NotPortable as e:
+            outcomes.append("not_portable:" + str(e).split(" U+")[0][:40])
+            return None, None
+
+    new = {}
+    good = True
+    doms = []
+    for name, sel in det.items():
+        items = sel if isinstance(sel, list) else [sel]
+        out_items = []
+        for it in items:
+            if not isinstance(it, dict):
+                out_items.append(it)
+                continue
+            d = {}
+            for k, v in it.items():
+                if "|re" in k:
+                    vs = v if isinstance(v, list) else [v]
+                    tv = []
+                    for x in vs:
+                        q, dom = tr(x)
+                        if q is None:
+                            good = False
+                        tv.append(q)
+                        doms.append(dom)
+                    d[k] = tv if isinstance(v, list) else tv[0]
+                else:
+                    d[k] = v
+            out_items.append(d)
+        new[name] = out_items if isinstance(sel, list) else out_items[0]
+    if not good:
+        return None, outcomes, doms
+    nd = dict(doc)
+    nd["detection"] = new
+    return nd, outcomes, doms

@@ -12,10 +12,13 @@ Branch: `claude/upbeat-keller-8uhpow`. Base of the INFINITY work: `d2d2036` (OME
 | Certificate producer (class partition, exact images, antichain invariants) | `src/ruleproof/pcert.py` |
 | Theorem W, axiom-free: case-sensitive, one-shot and case-insensitive (caseless characters) | `formal/theories/NoLeast.v` |
 | Build log | `formal/build-infinity.log` |
-| Tests: toy claims, tampering, multi-flip regression, class/character differential | `tests/test_pcert.py` (9 tests) |
+| Tests: toy claims, tampering, multi-flip regression, class/character differential, ε-closed invariants | `tests/test_pcert.py` (10 tests) |
 | Experiment drivers | `experiments/infinity/{certify,exp_certify,summarize}.py` |
 | State documents | `docs/infinity/*.md` |
 | Internal adversarial review R1, all findings dispositioned | `ADVERSARIAL_REVIEW.md` |
+| R2-1: soft end-of-line defect in the OMEGA SNFA bridge, fixed, regression test; submitted engine unaffected | `src/ruleproof/sfa.py`, `tests/test_sfa_soft_eol.py` |
+| Validated portable regex translation; backend check (E4, G17) | `src/ruleproof/portable_regex.py`, `experiments/infinity/backend_check.py`, `tests/test_portable_regex.py` |
+| Provisional gate assessment | `FINAL_SCIENTIFIC_ASSESSMENT.md` |
 
 ## Running (background, this container only; it does not survive the session)
 
@@ -23,6 +26,10 @@ Branch: `claude/upbeat-keller-8uhpow`. Base of the INFINITY work: `d2d2036` (OME
   768 pairs done at 07:45 UTC, at about 2 pairs per minute with 3 jobs.
 - **E1.** `exp_certify.py --mode robust` on the records available when it started. It is
   resumable; re-run it as more records arrive.
+
+- **R2-1 re-run** of the three `$` pairs: `out/eolfix/<rule>/` in the scratchpad.
+- **E4** full backend check over the 258 hardened rules of the complete OMEGA record set
+  (`out/univ_all`): `out/backend_full/` in the scratchpad.
 
 ## Next steps, in order
 

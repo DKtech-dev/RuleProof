@@ -143,59 +143,7 @@ def _search(c, s):
 
 
 def translate_doc(doc):
-    """Return (translated doc or None, per-regex outcomes)."""
-    outcomes = []
-    det = doc.get("detection") or {}
-
-    def tr(v):
-        v = str(v)
-        try:
-            q = PR.translate(v)
-            ok, _ = PR.validate(v, q)
-            outcomes.append("validated_all_domain" if ok is True else f"invalid:{ok}")
-            return q if ok is True else None, "all"
-        except PR.NotPortable:
-            pass
-        try:
-            q = PR.translate(v, dollar=True)
-            ok, _ = PR.validate(v, q, domain="trimmed")
-            outcomes.append("validated_trimmed_domain" if ok is True else f"invalid_trimmed:{ok}")
-            return q if ok is True else None, "trimmed"
-        except PR.NotPortable as e:
-            outcomes.append("not_portable:" + str(e).split(" U+")[0][:40])
-            return None, None
-
-    new = {}
-    good = True
-    doms = []
-    for name, sel in det.items():
-        items = sel if isinstance(sel, list) else [sel]
-        out_items = []
-        for it in items:
-            if not isinstance(it, dict):
-                out_items.append(it)
-                continue
-            d = {}
-            for k, v in it.items():
-                if "|re" in k:
-                    vs = v if isinstance(v, list) else [v]
-                    tv = []
-                    for x in vs:
-                        q, dom = tr(x)
-                        if q is None:
-                            good = False
-                        tv.append(q)
-                        doms.append(dom)
-                    d[k] = tv if isinstance(v, list) else tv[0]
-                else:
-                    d[k] = v
-            out_items.append(d)
-        new[name] = out_items if isinstance(sel, list) else out_items[0]
-    if not good:
-        return None, outcomes, doms
-    nd = dict(doc)
-    nd["detection"] = new
-    return nd, outcomes, doms
+    return PR.translate_rule(doc)
 
 
 def check_regex(p, ref_p, E, rnd, tag, C, trimmed_only=False):
