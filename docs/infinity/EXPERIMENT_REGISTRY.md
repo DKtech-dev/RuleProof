@@ -345,6 +345,14 @@ evaluated on OpTC data.
   dataset's labelling, not by manual triage. No event is inspected individually in the public
   record; only aggregate counts are published (CC-BY attribution in the report).
 - **Status.** Registered. Runs with E6 after E0 (v3) completes.
+- **Days (added 2026-12-05 12:20 UTC, before any detector was evaluated on OpTC data).** All
+  seven benign days are extracted, one after another, starting with 2019-09-16. The analysis
+  uses every day whose MD5 matches. Days that fail or are not reached are reported as such.
+- **Implementation gap (recorded 2026-12-05).** `exp_optc_fp.py` evaluates B0–B3, H and B4. It
+  does not yet evaluate ρ. ρ is an automaton per selection group (E2 output), not a Sigma rule,
+  so evaluating it needs a matcher that substitutes L(ρ) for the group's command-line condition.
+  This waits for E2 on v3. If it is not built, ρ's false positives are reported as not measured;
+  they are not inferred from H.
 
 ## Smoke tests already run (not part of the denominators)
 
