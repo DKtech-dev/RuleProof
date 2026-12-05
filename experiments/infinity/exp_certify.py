@@ -47,6 +47,22 @@ class _Timeout(BaseException):
     pass
 
 
+def code_version():
+    """git commit of the code this process runs, with a flag for uncommitted changes in src/ or
+    experiments/ (every record carries it, so stale and corrected results cannot be mixed)."""
+    import subprocess
+    root = os.path.join(HERE, "..", "..")
+    try:
+        head = subprocess.run(["git", "-C", root, "rev-parse", "--short=12", "HEAD"],
+                              capture_output=True, text=True, timeout=10).stdout.strip()
+        dirty = subprocess.run(["git", "-C", root, "status", "--porcelain", "--", "src",
+                                "experiments", "pcc"], capture_output=True, text=True,
+                               timeout=10).stdout.strip()
+        return head + ("+dirty" if dirty else "")
+    except Exception:
+        return "unknown"
+
+
 def _alarm(*_):
     raise _Timeout()
 
@@ -332,6 +348,7 @@ def main(argv=None):
     if a.limit:
         todo = todo[:a.limit]
     fn = task_robust if a.mode == "robust" else task_least
+    version = code_version()
     with open(path, "a", encoding="utf-8") as fh:
         for i, (key, tool, pidx, dom, hy, _) in enumerate(todo):
             k = (key[0], key[1], tool, pidx, dom)
@@ -340,6 +357,7 @@ def main(argv=None):
             args = (key, tool, pidx, dom, a.timeout) + ((hy,) if a.mode == "least" else ())
             res = run_one(fn, args, a.timeout)
             res["key"] = list(k)
+            res["code_version"] = version
             fh.write(json.dumps(res) + "\n")
             fh.flush()
             print(f"{i + 1}/{len(todo)} {k} {res.get('verdict') or res.get('error') or ''}",
