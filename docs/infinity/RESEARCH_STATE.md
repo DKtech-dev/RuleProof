@@ -1,61 +1,67 @@
 # Research state (RULEPROOF INFINITY): resumption checkpoint
 
-Last updated: 2026-12-05, session `session_01BF5JDziyvt54SEPs4Jsmy5`.
-Branch: `claude/upbeat-keller-8uhpow`. Base of the INFINITY work: `d2d2036` (OMEGA head).
+Last updated: 2026-12-05 (about 11:30 UTC), session `session_01BF5JDziyvt54SEPs4Jsmy5`.
+
+- **Branch:** `claude/upbeat-keller-8uhpow`.
+- **Base of the INFINITY work:** `d2d2036`, the OMEGA head.
+- **Original commits:** reachable through the provenance merge `7bba916`; see `PROVENANCE.md`.
 
 ## Done (committed and pushed)
 
 | Item | Where |
 |---|---|
-| Coq certificate checker: image, inclusion, chain, robust, repair, least, evadable, repair lattice; axiom-free | `formal/theories/Pcc.v`, `AuditPcc.v` |
-| Extraction and `pcc-check` driver | `formal/theories/PccExtract.v`, `pcc/` |
-| Certificate producer (class partition, exact images, antichain invariants) | `src/ruleproof/pcert.py` |
-| Theorem W, axiom-free: case-sensitive, one-shot and case-insensitive, including a letter rule | `formal/theories/NoLeast.v`, `NoLeastLetters.v` |
-| Build log | `formal/build-infinity.log` |
-| Tests: toy claims, tampering, multi-flip regression, class/character differential, ε-closed invariants | `tests/test_pcert.py` (10 tests) |
-| Experiment drivers | `experiments/infinity/{certify,exp_certify,summarize}.py` |
-| State documents | `docs/infinity/*.md` |
-| Internal adversarial review R1, all findings dispositioned | `ADVERSARIAL_REVIEW.md` |
-| R2-1: soft end-of-line defect in the OMEGA SNFA bridge, fixed, regression test; submitted engine unaffected | `src/ruleproof/sfa.py`, `tests/test_sfa_soft_eol.py` |
-| Validated portable regex translation; backend check (E4, G17) | `src/ruleproof/portable_regex.py`, `experiments/infinity/backend_check.py`, `tests/test_portable_regex.py` |
-| Provisional gate assessment | `FINAL_SCIENTIFIC_ASSESSMENT.md` |
+| Coq certificate checker (image, inclusion, chain, robust, repair, least, evadable, repair lattice), axiom-free; extraction and `pcc-check` | `formal/theories/Pcc.v`, `AuditPcc.v`, `PccExtract.v`, `pcc/` |
+| Proposition A (class abstraction), axiom-free | `formal/theories/ClassAbs.v` |
+| Theorem W: case-sensitive, one-shot and case-insensitive with letters | `NoLeast.v`, `NoLeastLetters.v` |
+| Certificate producer with runtime checks `check_wf` and `check_csft` | `src/ruleproof/pcert.py` |
+| A second, brute-force implementation of the wf conditions: 45/45 agree, and 45/45 mutants are rejected by both | `experiments/infinity/scripts/wf_bruteforce.py`, `data/wf_bruteforce.json` |
+| Portable regex translator with whitelist (R3-1) and POSIX-bracket escaping (R4-1) | `src/ruleproof/portable_regex.py` |
+| Independent oracles: greenery equivalence; engine fuzz with 0 disagreements in 1.3M strings | `experiments/infinity/independent_equiv.py`, `fuzz_translator_engines.py`, `data/fuzz_translator_engines.json` |
+| E1 on the pre-fix v2 records | `data/certify_summary.json` |
+| E6 (G23 baselines) registered; driver written and smoke-tested | `EXPERIMENT_REGISTRY.md` E6, `experiments/infinity/{baselines,exp_baselines}.py` |
+| E5 driver: one-to-one case model, with the tables patched in memory | `experiments/infinity/exp_case_sensitivity.py` |
+| Provenance, disclosure readiness, AI-assistance record, result provenance | `PROVENANCE.md`, `DISCLOSURE_READINESS.md`, `AI_ASSISTANCE_DISCLOSURE.md`, `RESULT_PROVENANCE.md` |
+| Internal reviews R1–R3 (sub-agents) and R4 (engine fuzz); all findings dispositioned | `ADVERSARIAL_REVIEW.md` |
 
-## Running (background, this container only; it does not survive the session)
+## Running (background, this container only; nothing survives the session)
 
-- **OMEGA pipeline v3** (`run_all_v3.sh`, output `out/v3`), restarted at about 08:36 UTC with the
-  R2-1 and R2-3 fixes. The v2 run was stopped at 315 of 768 pairs because every v2 ROBUST/P3
-  verdict used the unsound multi-flip approximation (R2-3, L24). Partial v2 records are kept for
-  the impact comparison.
-- **E1 on the pre-fix v2 records** (`out/cert`): the first 123 ROBUST pairs gave 105 CERTIFIED,
-  14 UNSOUND? (all one rule, finding F1, identity withheld; R2-3) and 4 errors (R2-4). Now
-  re-running the R2-4-affected pairs and continuing over all 315 v2 records (impact of R2-3).
-- **E2** (`out/least_e2`, attempt 2): least repairs of EVADABLE pairs, smallest first, with E3.
+The scratch directory is `/tmp/claude-0/s/366504135271/scratchpad`.
+
+| Job | Output (under the scratch directory) | Notes |
+|---|---|---|
+| **E0 / v3: the OMEGA pipeline with the R2-1 and R2-3 fixes** (`run_all_v3.sh`) | `out/v3` | 223 of 768 pairs at 11:30. This is the critical path: every v3-dependent experiment waits for it. Other jobs had their autogroup lowered to nice 19 so that v3 gets the CPU. |
+| E1 on v3 | `out/cert_v3` | Loop over completed v3 pairs. Pass-1 records lack `csft_checked`; re-certify them. |
+| E2/E3 least repairs | `out/least_e2` | Runs on the v2 partial records; these have no `csft_checked`. To be re-run on v3. |
+| E4 re-run with R4-1 | `out/backend_r4` | |
+| Greenery equivalence, full | `out/indep_full` | |
 
 ## Next steps, in order
 
-0. Run E1 on the v3 (fixed) records: `exp_certify.py --mode robust --records out/v3/universal/
-   universal_records.jsonl --out out/cert_v3`. This is the real test of H1/H2 after the fix.
-1. When E1 finishes: `summarize.py`. Commit `experiments/infinity/data/certify_summary.json`.
-   Investigate any NOT_CERTIFIED or UNSOUND? result.
-2. E2 (`--mode least --timeout 1800 --closure`) on a bounded sample of EVADABLE pairs.
-   Report the denominators.
-3. When the OMEGA pipeline finishes: copy the summaries into `experiments/robustness/data`,
-   run `report_tables.py` and `crosscheck_sensitivity.py`, fill §4 of
-   `docs/robustness-hardening.md`, and write the OMEGA assessment v2.
-4. Manuscript draft (`docs/infinity/manuscript/`).
-5. `FINAL_SCIENTIFIC_ASSESSMENT.md` with gates G01–G35.
+1. When v3 finishes, run, from the v3 records:
+   - the crosscheck, recall, exact, six and regular ablations, `crosscheck_sensitivity` and
+     `report_tables`;
+   - the R2-3 impact comparison (`scripts/compare_v2_v3.py` → `data/r23_impact.json`).
+2. E1 on all v3 ROBUST pairs with `csft_checked`; `summarize.py`.
+3. E2/E3 on v3 EVADABLE pairs, smallest first.
+4. E5: `exp_case_sensitivity.py`.
+5. E6: decide mode, then empirical mode.
+   - Normaliser rules (B2 and B3) are slow to decide: the frozen `sfa._flip_image` handles
+     large Unicode classes slowly.
+   - A smoke pair timed out at 120 s; a profiling run was stopped after about 10 minutes of
+     CPU without a verdict.
+   - Use `--timeout 600` and report TIMEOUTs, or decide B2/B3 only on the pairs where B1/H are
+     decided.
+6. Fill §4 of `docs/robustness-hardening.md` and §8 of the manuscript; update the gates
+   (`FINAL_SCIENTIFIC_ASSESSMENT.md`).
+7. Internal review round R5 on the completed results and the manuscript.
 
 ## Known open problems
 
 - Least-repair certificates can be very large. For the addinutil profile the certificate is
-  53 MB with about 126k automaton states. With the default 8 MB stack the extracted checker
-  overflows (now reported as exit 3, with no verdict). With an unlimited stack it ran for more
-  than 10 minutes without finishing; that run was stopped. Options:
-  - minimise H before certifying (H ⊆ union and union ⊆ H through real antichain invariants);
-  - make the extracted list functions tail-recursive (by changing the Coq definitions);
-  - certify least repairs per conjunct.
-- No binding checker (L21). Proposition A is mechanised (`ClassAbs.v`) but the producer's compliance with its conditions is trusted (L11).
-
-## Provenance warning (author action required)
-
-See `HUMAN_VALIDATION_REQUIRED.md` item 1 and `AI_ASSISTANCE_DISCLOSURE.md`.
+  53 MB with about 126k states; the extracted checker needs an unlimited stack.
+- No binding checker (L21).
+- The wf and alpha checks are Python, not Coq. Two independent implementations agree; a
+  Coq-verified interval check is designed but not implemented (FORMAL_CONTRACT §3.5).
+- The public benign sample has little statistical power (L27).
+- Finding F1 is under the author's decision 3: no external disclosure. Its specifics were in
+  the public branch history before they were redacted (`DISCLOSURE_READINESS.md`).
