@@ -132,6 +132,15 @@ verdict line is recorded per pair, not the certificate, so earlier pairs were no
   EVADABLE verdicts are re-derived exactly and do not depend on R2-3. The hardened rules in those
   records were checked for P3 with the R2-3 defect, so H4 (hardened ⊇ least) is a direct test of
   whether that defect left hardened rules that are not robust.
+- **Restart of E2 (attempt 2).** In attempt 1 the smallest pair (fltmc) died with a MemoryError
+  in the E3 closure step, after its least repair had been built and VERIFIED; the error report
+  itself could not be sent, so nothing was recorded. A trace of that pair: least repair 12,432
+  states, certificate 4.0 MB, `VERIFIED least` in 17.6 s, hardened ⊇ least true, hardened = least
+  false; then the closure chain on the least repair exhausted 5 GiB. Changes before attempt 2:
+  each completed step is kept and reported on timeout or memory errors; the hardened
+  comparison runs before the closure; the closure has its own budget (400,000 product
+  configurations per stage) and reports `least_closed: null` with the reason when it is
+  exceeded.
 
 ## E3: one-shot versus iterated attacker
 

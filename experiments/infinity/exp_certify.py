@@ -127,11 +127,15 @@ def task_robust(key, tool, pidx, domain, timeout):
     return out
 
 
+CLOSURE_MAX_CONFIGS = 400_000   # E3 budget: product configurations per stage
+
+
 def task_least(key, tool, pidx, domain, timeout, hyaml=None):
     rule = G["rules"][key]
     profile = G["models"][tool][pidx]
     out = {"rule": key[0], "title": key[1], "tool": tool, "profile": pidx, "domain": domain,
            "groups": []}
+    G["partial"] = out                   # reported, step by step, if the task dies later
     t0 = time.time()
     hrule = None
     if hyaml:
@@ -159,19 +163,16 @@ def task_least(key, tool, pidx, domain, timeout, hyaml=None):
         t1 = time.time()
         text, Hstar, ch = pcert.least_certificate(P, A, sfts, meta={
             "rule": key[0], "tool": tool, "profile": pidx, "domain": domain})
-        rec = {"A_states": len(A), "image_states": len(ch.last), "least_states": len(Hstar)}
-        rec["outcome"], rec["check_s"] = certify.check(text)
-        rec["cert_bytes"] = len(text)
+        rec = {"A_states": len(A), "image_states": len(ch.last), "least_states": len(Hstar),
+               "classes": P.n if hasattr(P, "n") else None, "step": "least built"}
+        out["groups"].append(rec)
         rec["build_s"] = round(time.time() - t1, 2)
+        rec["cert_bytes"] = len(text)
+        rec["outcome"], rec["check_s"] = certify.check(text)
+        del text
+        rec["step"] = "least checked"
         robust_already = pcert.inclusion(ch.last, A)[0] is not None
         rec["already_robust_for_tau_plus"] = robust_already
-        if G.get("closure"):
-            # E3 (T7): is the least one-shot repair closed under tau+?  Then it is also the
-            # least repair against the iterated attacker.  Decided, not certified.
-            t2 = time.time()
-            ch2 = pcert.Chain(P, Hstar, sfts)
-            rec["least_closed"] = pcert.inclusion(ch2.last, Hstar)[0] is not None
-            rec["closure_s"] = round(time.time() - t2, 2)
         if Hh is not None:
             Hc = pcert.cnfa_of(Hh, P)
             ok_sub, w = pcert.inclusion(Hstar, Hc)
@@ -183,7 +184,20 @@ def task_least(key, tool, pidx, domain, timeout, hyaml=None):
             if eq is None:
                 rec["avoidable_expansion_example"] = _rep(P, w2)[:200]
                 rec["avoidable_expansion_len"] = len(w2)
-        out["groups"].append(rec)
+            rec["step"] = "hardened compared"
+        if G.get("closure"):
+            # E3 (T7): is the least one-shot repair closed under tau+?  Then it is also the
+            # least repair against the iterated attacker.  Decided, not certified.
+            t2 = time.time()
+            try:
+                ch2 = pcert.Chain(P, Hstar, sfts, max_configs=CLOSURE_MAX_CONFIGS)
+                rec["least_closed"] = pcert.inclusion(ch2.last, Hstar)[0] is not None
+                del ch2
+                rec["step"] = "closure decided"
+            except pcert.Budget as e:
+                rec["least_closed"] = None
+                rec["closure_budget"] = str(e)
+            rec["closure_s"] = round(time.time() - t2, 2)
     out["seconds"] = round(time.time() - t0, 2)
     return out
 
@@ -203,10 +217,18 @@ def _child(conn, fn, args, timeout):
     signal.alarm(timeout)
     try:
         conn.send(fn(*args))
-    except _Timeout:
-        conn.send({"error": "timeout", "args": [str(a) for a in args[:4]]})
-    except MemoryError:
-        conn.send({"error": "MemoryError", "args": [str(a) for a in args[:4]]})
+    except (_Timeout, MemoryError) as e:
+        # free what the task held before pickling the report; keep its completed steps
+        part = G.pop("partial", None)
+        for k in ("rules", "models"):
+            G.pop(k, None)
+        import gc
+        gc.collect()
+        msg = {"error": "timeout" if isinstance(e, _Timeout) else "MemoryError",
+               "args": [str(a) for a in args[:4]]}
+        if part is not None:
+            msg["partial_groups"] = part.get("groups", [])
+        conn.send(msg)
     except Exception as e:
         conn.send({"error": f"{type(e).__name__}: {e}", "trace": traceback.format_exc()[-1500:],
                    "args": [str(a) for a in args[:4]]})
