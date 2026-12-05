@@ -123,6 +123,14 @@ functions are extracted from the same unchanged Coq definitions. The new binary 
 verdict as the old one on every review certificate and on the PCC 1 test suite. E1 on v3 keeps
 producing PCC 1 certificates.
 
+- **Result on v3 (complete, 2026-12-05 18:56 UTC).**
+  - **Every** ROBUST (rule, tool, profile) verdict of v3 E0 was certified: 257 of 257 records
+    (Clopper–Pearson 95%: 98.6–100%), covering 278 of 278 assignment groups, each VERIFIED
+    robust by `pcc-check`.
+  - No COUNTEREXAMPLE, NOT_CERTIFIED, UNSOUND? or error.
+  - Wall-clock per record: median 16.1 s, maximum 327 s (900 s budget).
+  - Certificates are class level (PCC 1). E1c re-certifies them at character level (PCC 2).
+
 ## E1c: character-level re-certification (PCC 2)
 
 Registered 2026-12-05, before any E1c result was computed. A two-pair smoke run of the
