@@ -10,7 +10,8 @@ RuleProof's matcher (Python regular expressions over the event), for
 
 Population: every AMIDES attack event that the original rule matches and whose command line
 invokes the tool the rule was hardened for; ``--samples`` random generator outputs per event and
-profile, plus the evasion witness of the exact per-command decision when there is one.
+profile (built forwards through the exact per-stage images, plus a few random words of the
+closure), and the evasion witness of the exact per-command decision when there is one.
 
 Usage:
     python exp_recall.py --records data/universal_records.jsonl \
@@ -35,6 +36,7 @@ sys.path.insert(0, os.path.join(ROOT, "src"))
 
 from ruleproof import argfuscator as af, matcher, robustness as rb, sfa, sigma  # noqa: E402
 from argfuscator_profiles import executable_of  # noqa: E402
+from exp_crosscheck import forward_outputs  # noqa: E402
 
 _spec = importlib.util.spec_from_file_location(
     "af_replay", os.path.join(ROOT, "independent", "argfuscator-replay", "replay.py"))
@@ -113,7 +115,10 @@ def main(argv=None):
                 if res.verdict == rb.EVADABLE:
                     xs.append(res.witness)
                     row["witness"] = res.witness
-                for _ in range(a.samples):
+                # generator outputs built forwards through the exact per-stage images, plus a
+                # few random words of the closure (a random walk often finds none)
+                xs.extend(forward_outputs(p, c, rnd, a.samples))
+                for _ in range(max(1, a.samples // 4)):
                     x = sfa.random_word(clo, rnd, max_len=2 * len(c) + 64)
                     if x is not None:
                         xs.append(x)
