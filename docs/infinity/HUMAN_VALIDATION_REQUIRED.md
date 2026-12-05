@@ -52,3 +52,15 @@ used internally and is labelled as such everywhere; it is not peer review.
 12. Build `pcc-check` and run `pytest tests/test_pcert.py` on a clean machine. Rebuild the
     Coq development with `make -C formal`, and compare with `formal/build-infinity.log`.
 13. Re-run a sample of the certification experiment from `REPRODUCTION_GUIDE.md`.
+14. **Soundness corrections to OMEGA (R2-1, R2-3).** Read `ADVERSARIAL_REVIEW.md` R2. OMEGA's
+    ROBUST/P3 verdicts computed before 2026-12-05 used an unsound approximation of
+    multi-character case flips and must not be used (L24). Before any public statement about
+    OMEGA's universal results, decide whether earlier OMEGA documents or summaries that were
+    shared anywhere need a correction notice. The submitted manuscript COSE-D-26-07858 makes no
+    ArgFuscator robustness claims and is not affected; confirm this yourself.
+15. **The ManageEngine filter evasion.** The rule
+    `proc_creation_win_java_manageengine_susp_child_process.yml` (SigmaHQ, pinned commit) can be
+    evaded under ArgFuscator's RandomCase via `ﬅ` → `ST` against its ` stop` filter, *in the
+    model*. Whether this matters operationally (does the tool accept the ligature with the same
+    effect?) was not tested. Reporting it to SigmaHQ would be an external disclosure: not done,
+    and only with your decision.
