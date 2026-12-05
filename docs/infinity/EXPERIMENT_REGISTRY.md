@@ -484,7 +484,31 @@ evaluated on OpTC data.
   - E1 certificates remain valid statements about scope (i). They are re-certified for
     scope (ii) where it holds.
 - **Smoke test (not part of the denominator).** First 4 units: 2 STILL_ROBUST, 2 FLIPPED_EVADABLE.
-- **Status.** Full run started.
+- **Result (completed 2026-12-05, code 512cec6df675, 511 units; aggregates only).**
+
+  | Domain | ROBUST units under scope (i) | STILL_ROBUST under (ii) | FLIPPED_EVADABLE | UNDETERMINED | Flip rate, 95% CP |
+  |---|---|---|---|---|---|
+  | trimmed (E1-certified) | 257 | 237 | 19 | 1 | 7.4% [4.5, 11.3] |
+  | all | 254 | 233 | 20 | 1 | 7.9% [4.9, 11.9] |
+
+  - The flips come from 4 of the 62 rules that have a ROBUST unit. They are child-process and
+    parent-image rules whose atoms do not constrain the child's command-line head.
+  - By tool: regsvr32 8, cscript 6, wscript 6, powershell 5, bitsadmin 4, wmic 2, netstat 2,
+    nltest 2, tasklist 2, ping 1, certutil 1.
+  - Both UNDETERMINED units are the renamed-schtasks rule (p0, both domains). The
+    whole-language image hit the memory limit (133 s and 141 s). The procedure stays sound: it
+    does not return ROBUST.
+  - All 4 cross-check contradiction units now get a non-ROBUST verdict (3 EVADABLE,
+    1 UNDETERMINED). No ROBUST verdict under scope (ii) is contradicted by the cross-check
+    sample.
+  - Time per unit: median 0.01 s, max 141 s.
+- **Consequences.**
+  - 237 of the 257 E1 certificates (92.2%) have verdicts that also hold under scope (ii). They
+    must still be re-certified with a tool-free model before they are called certified for (ii).
+  - 20 certificates are valid only for scope (i): the 19 flips, plus the renamed-schtasks
+    unit, which is vacuous under (i) because that rule targets renamed binaries.
+- **Status.** Complete. Scope (ii) is the paper's primary attacker scope. Next: re-certify
+  scope (ii) (E1-ii).
 
 ## Smoke tests already run (not part of the denominators)
 

@@ -192,3 +192,13 @@ The scratch directory is `/tmp/claude-0/s/366504135271/scratchpad`.
 - **Response.** Limitation L28. E10 re-decides every ROBUST unit with the first token
   unrestricted; the smoke test flipped 2 of 4. Headline numbers will be reported under both
   scopes. Register row R42.
+- **E10 result (complete, 511 units).** Under scope (ii), an arbitrary first token:
+  - trimmed: 237 STILL_ROBUST, 19 FLIPPED_EVADABLE, 1 UNDETERMINED (7.4%, CP [4.5, 11.3]);
+  - all: 233 STILL_ROBUST, 20 FLIPPED_EVADABLE, 1 UNDETERMINED (7.9%, CP [4.9, 11.9]);
+  - the flips come from 4 of 62 rules;
+  - renamed-schtasks hits the memory limit and is UNDETERMINED;
+  - all 4 contradiction units are now non-ROBUST.
+
+  Scope (ii) becomes primary. Next: re-certify under scope (ii) with a tool-free model,
+  written in experiments/infinity (OMEGA code stays frozen).
+

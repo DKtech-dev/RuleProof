@@ -91,7 +91,7 @@ evidence. Discussing it in the manuscript is not enough.
 | R40 | Generality: only process creation and only ArgFuscator | OPEN | Scope stated in the title and abstract. The theory is for arbitrary relations τ; a second attacker family if registered |
 | R41 | Multiple comparisons or cherry-picked baselines | OPEN | Every registered comparison reported; confidence intervals only; no selective significance claims |
 
-| R42 | Attacker-model scope hides a soundness gap: τ⁺ assumes the binary keeps its name (L28, finding R6-1) | OPEN, critical | E10 complete; verdicts under both scopes; certificates for the unrestricted scope; the paper states the scope in the abstract |
+| R42 | Attacker-model scope hides a soundness gap: τ⁺ assumes the binary keeps its name (L28, finding R6-1) | OPEN, critical (measured) | E10 done: 7.4% [4.5, 11.3] of trimmed ROBUST verdicts (19/257) and 7.9% of all-domain ones (20/254) depended on the restriction, from 4 rules. Every cross-check contradiction unit is now non-ROBUST. Still needed: scope-(ii) certificates (E1-ii); the scope stated in the abstract; a fresh cross-check under scope (ii); and the finding reported in the paper as a defect the independent checks caught |
 
 ## Order of work
 
