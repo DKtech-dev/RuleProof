@@ -157,20 +157,9 @@ def task_least(key, tool, pidx, domain, timeout, hyaml=None):
         A = pcert.cnfa_of(Lv, P)
         sfts = certify.convert(P, stages)
         t1 = time.time()
-        Hstar, ch = pcert.least_repair(P, A, sfts)
+        text, Hstar, ch = pcert.least_certificate(P, A, sfts, meta={
+            "rule": key[0], "tool": tool, "profile": pidx, "domain": domain})
         rec = {"A_states": len(A), "image_states": len(ch.last), "least_states": len(Hstar)}
-        inv1 = [(q, [2 * q]) for q in range(len(A))]
-        inv3 = [(q, [2 * q + 1]) for q in range(len(ch.last))]
-        inv5 = [(q, [q]) for q in range(len(Hstar))]
-        cert = pcert.Certificate(P, {"rule": key[0], "tool": tool, "profile": pidx,
-                                     "domain": domain})
-        st = ch.write(cert)
-        cert.nfa("H", Hstar)
-        cert.inv("INV1", inv1)
-        cert.inv("INV3", inv3)
-        cert.inv("INV5", inv5)
-        cert.claim("least", "A", "H", st, "INV1", "INV3", "INV5")
-        text = cert.text()
         rec["outcome"], rec["check_s"] = certify.check(text)
         rec["cert_bytes"] = len(text)
         rec["build_s"] = round(time.time() - t1, 2)

@@ -41,10 +41,6 @@ module Nat :
   val ltb : int -> int -> bool
 
   val compare : int -> int -> comparison
-
-  val max : int -> int -> int
-
-  val min : int -> int -> int
  end
 
 val in_dec : ('a1 -> 'a1 -> bool) -> 'a1 -> 'a1 list -> bool

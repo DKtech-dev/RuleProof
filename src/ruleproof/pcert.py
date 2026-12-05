@@ -580,9 +580,27 @@ def inclusion(S: CNFA, T: CNFA, max_entries: Optional[int] = None):
     return inv, None
 
 
-def identity_inv(n_states: int, init):
-    """Invariant for L(A) <= L(A'), A' an isomorphic copy (q -> {q})."""
-    return [(q, [q]) for q in range(n_states)]
+def embedding_inv(n_states: int, f, T: "CNFA"):
+    """Inclusion invariant for L(S) <= L(T) when T contains a copy of S's edges under the state
+    map f (q -> f(q)), e.g. T = union(S, B) with f(q) = 2q. Each entry is the epsilon-closure in
+    T of {f(q)}: the checker needs epsilon-closed target sets (an entry (q, [f(q)]) is rejected
+    as soon as S has an epsilon edge)."""
+    return [(q, sorted(_eclose(T, {f(q)}))) for q in range(n_states)]
+
+
+def least_certificate(P, A, sfts, meta=None, max_configs=None, chain=None):
+    """(text, H, chain): the least repair H = A | chain(A) with its 'least' certificate, using
+    embedding invariants (no inclusion search)."""
+    ch = chain or Chain(P, A, sfts, max_configs)
+    H = union(A, ch.last)
+    cert = Certificate(P, meta)
+    st = ch.write(cert)
+    cert.nfa("H", H)
+    cert.inv("INV1", embedding_inv(len(A), lambda q: 2 * q, H))
+    cert.inv("INV3", embedding_inv(len(ch.last), lambda q: 2 * q + 1, H))
+    cert.inv("INV5", embedding_inv(len(H), lambda q: q, H))
+    cert.claim("least", "A", "H", st, "INV1", "INV3", "INV5")
+    return cert.text(), H, ch
 
 
 # ============================================================================= witnesses

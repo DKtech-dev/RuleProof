@@ -295,8 +295,9 @@ identity or keeps its key object alive, so none is affected.
 
 To *accept* a certified statement about classes and automata, one trusts:
 
-1. the Coq 8.18 kernel, the extraction (with `nat` mapped to OCaml `int`), and the OCaml
-   compiler and runtime;
+1. the Coq 8.18 kernel, the extraction (with `nat` mapped to OCaml `int`, and the directives
+   `Nat.max`/`Nat.min` ↦ `Stdlib.max`/`Stdlib.min` in `PccExtract.v`), and the OCaml compiler
+   and runtime;
 2. `pcc/driver.ml`, the parser. The class-table validation (partition of [0, 0x10FFFF],
    labels within range) does not matter for the class-level statement, because the Coq
    checker never reads the table. It matters only for item 5.

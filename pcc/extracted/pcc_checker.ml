@@ -75,30 +75,6 @@ module Nat =
   (** val compare : int -> int -> comparison **)
 
   let rec compare = fun n m -> if n=m then Eq else if n<m then Lt else Gt
-
-  (** val max : int -> int -> int **)
-
-  let rec max n m =
-    (fun fO fS n -> if n=0 then fO () else fS (n-1))
-      (fun _ -> m)
-      (fun n' ->
-      (fun fO fS n -> if n=0 then fO () else fS (n-1))
-        (fun _ -> n)
-        (fun m' -> Stdlib.Int.succ (max n' m'))
-        m)
-      n
-
-  (** val min : int -> int -> int **)
-
-  let rec min n m =
-    (fun fO fS n -> if n=0 then fO () else fS (n-1))
-      (fun _ -> 0)
-      (fun n' ->
-      (fun fO fS n -> if n=0 then fO () else fS (n-1))
-        (fun _ -> 0)
-        (fun m' -> Stdlib.Int.succ (min n' m'))
-        m)
-      n
  end
 
 (** val in_dec : ('a1 -> 'a1 -> bool) -> 'a1 -> 'a1 list -> bool **)
@@ -1894,7 +1870,8 @@ let memi x i =
 
 let inter i j =
   flat_map (fun p ->
-    map (fun q -> ((Nat.max (fst p) (fst q)), (Nat.min (snd p) (snd q)))) j) i
+    map (fun q -> ((Stdlib.max (fst p) (fst q)),
+      (Stdlib.min (snd p) (snd q)))) j) i
 
 (** val nonempty : iv -> bool **)
 

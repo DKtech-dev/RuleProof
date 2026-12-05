@@ -167,7 +167,7 @@ def _words(n):
     return out
 
 
-def test_class_abstraction_differential():
+def test_class_abstraction_differential(tmp_path):
     """Proposition A, empirically: for random small languages and chains of one or two
     transducers (copy, case flip incl. multi-character flips, insertion, set output), the
     class-level least repair accepts the class word of x iff x is in the character-level
@@ -193,7 +193,36 @@ def test_class_abstraction_differential():
                     if o[0] == "str":
                         singles += o[1]
         P = pcert.Partition(sets, singles, flip=True)
-        H, _ = pcert.least_repair(P, pcert.cnfa_of(L, P), [pcert.csft_of(T, P) for T in Ts])
+        A = pcert.cnfa_of(L, P)
+        txt, H, _ = pcert.least_certificate(P, A, [pcert.csft_of(T, P) for T in Ts])
+        assert check(txt, tmp_path) == (0, "VERIFIED least"), trial
         for x in words:
             want = L.accepts(x) or img.accepts(x)
             assert _accepts(H, P.word(x)) == want, (trial, x)
+
+
+def test_least_certificate_with_epsilon_edges(tmp_path):
+    """Regression: least-mode invariants must be epsilon-closed. An automaton with epsilon
+    edges (from a union and a star) is certified by least_certificate; the naive identity
+    invariant (q, [2q]) is REJECTED by the checker."""
+    L = sfa.union(sfa.concat(sfa.literal("a"), sfa.star(sfa.literal("b"))), sfa.literal("ss"))
+    T = sfa.SFT()
+    q = T.new()
+    T.start = {q}
+    T.final = {q}
+    T.add(q, sfa.ANY, ("copy",), q)
+    T.add(q, None, ("str", "^"), q)
+    P = pcert.Partition(L.charsets(), "^")
+    A = pcert.cnfa_of(L, P)
+    assert any(lab is None for row in A.edges for lab, _ in row), "test needs epsilon edges"
+    txt, H, ch = pcert.least_certificate(P, A, [pcert.csft_of(T, P)])
+    assert check(txt, tmp_path) == (0, "VERIFIED least")
+    naive = pcert.Certificate(P)
+    st = ch.write(naive)
+    naive.nfa("H", H)
+    naive.inv("INV1", [(q, [2 * q]) for q in range(len(A))])
+    naive.inv("INV3", [(q, [2 * q + 1]) for q in range(len(ch.last))])
+    naive.inv("INV5", [(q, [q]) for q in range(len(H))])
+    naive.claim("least", "A", "H", st, "INV1", "INV3", "INV5")
+    code, out = check(naive.text(), tmp_path)
+    assert code == 1 and out == "REJECTED least"

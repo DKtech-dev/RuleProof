@@ -89,3 +89,5 @@ Closed under the global context
 # exit 0 (6.188931374 s)
 # make check
 no Admitted/admit/Axiom/Parameter/Abort in sources
+# --- re-extraction with Nat.max/Nat.min directives, 2026-12-05T08:05:55Z
+# exit 0

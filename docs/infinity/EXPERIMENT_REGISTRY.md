@@ -40,6 +40,13 @@ summaries are committed.
 - **Budget.** 900 s and 5 GiB per pair, one job.
 - **Prediction (H1, H2).** All pairs CERTIFIED or resource-limited; zero UNSOUND?.
 
+**Note on the checker binary during E1.** While E1 was running, `pcc-check` was rebuilt after
+two changes: extraction directives mapping `Nat.max`/`Nat.min` to OCaml's native functions,
+and exit code 3 for resource errors. The checking functions and their Coq proofs are
+unchanged. Unary `max`/`min` had made checking slow, and deep recursion overflowed the stack
+on large certificates. Pairs checked before and after the rebuild are comparable. Only the
+verdict line is recorded per pair, not the certificate, so earlier pairs were not re-checked.
+
 ## E2: least repairs of EVADABLE pairs
 
 - **Command.** `exp_certify.py --mode least --domain trimmed --timeout 1800`.
@@ -55,6 +62,13 @@ summaries are committed.
   profile 0 was profiled before the run. Image sizes per stage were 164, 164, 1230, 2924,
   7159, 6871, 8879, 46196, 62846 and 62798 states. The chain took about 110 s. The original
   400 s budget was not enough for the full task, so the budget was raised to 1800 s.
+- **Producer defect fixed before E2.** The first least-mode producer wrote embedding
+  invariants (q, {2q}) that were not ε-closed. The checker correctly REJECTED them as soon as
+  the rule automaton had ε-edges, as on the 53 MB addinutil certificate. The fix,
+  `pcert.embedding_inv`, closes each entry. A regression test checks that the naive
+  invariant is REJECTED and the closed one VERIFIED.
+- **Checking cost.** That certificate, about 126k automaton states, took more than 10 minutes
+  to check with unary `max`/`min`. With the native functions it takes 216 s.
 - **Scope.** The full EVADABLE set does not fit the session's compute (L19). The run takes
   pairs in record order and reports how many it attempted.
 
