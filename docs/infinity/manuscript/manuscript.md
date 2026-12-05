@@ -31,7 +31,7 @@ expressions, positive Boolean combinations of wildcard patterns, even a one-modi
 can force a rule to have **no least and no minimal** robust repair. This holds under Sigma's
 default case-insensitive matching.
 
-Every ROBUST verdict and every least repair comes with a proof-carrying certificate. The
+A ROBUST verdict or a least repair is accepted only with a proof-carrying certificate. The
 certificate is checked by a checker extracted from Coq, so its trusted base is small and stated
 explicitly. On SigmaHQ's process-creation rules,
 we tried to certify the 148 ROBUST verdicts that the earlier decision procedure produced before
