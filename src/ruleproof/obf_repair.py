@@ -57,6 +57,7 @@ from . import logic, sfa, sigma
 from . import argfuscator as af
 from . import argfuscator_global as ag
 from . import universal as uv
+from .regex import Unsupported
 from . import robustness as rb
 from .charset import CharSet
 from .solver import solve, Budget, SAT, UNSAT
@@ -414,6 +415,44 @@ def _with_windows(parts, cased: bool, adv: Adversary):
     return out
 
 
+def regex_parts(pattern: str, ci: bool, dotall: bool):
+    """The parts of a Sigma ``|re`` atom (a search) in the vocabulary of string atoms, for
+    widening: single characters, classes and ``.*`` become ("c", ch), ("cls", cs) and ("*",);
+    other nodes (alternation, repetition, groups) become ("rx", node), widened recursively.
+    Anchors are allowed only at the ends. Raises ValueError or regex.Unsupported otherwise."""
+    from .regex import parse_regex
+    tree = parse_regex(pattern, ci, dotall)
+    items = list(tree[1]) if tree[0] == "cat" else [tree]
+    start = bool(items) and items[0][0] == "bol"
+    if start:
+        items = items[1:]
+    end = None
+    if items and items[-1][0] in ("eol", "soft_eol"):
+        end = items[-1][0]
+        items = items[:-1]
+    parts = _rx_parts(items)
+    if end == "soft_eol":                   # '$': the end, or before one final newline
+        parts.append(("rx", ("rep", ("set", CharSet.of("\n")), 0, 1)))
+    return ([] if start else [("*",)]) + parts + ([] if end else [("*",)])
+
+
+def _rx_parts(items):
+    out = []
+    for n in items:
+        if n[0] == "set":
+            out.append(("c", chr(n[1].iv[0][0])) if len(n[1].iv) == 1 and n[1].iv[0][0] == n[1].iv[0][1]
+                       else ("cls", n[1]))
+        elif n[0] == "rep" and n[1][0] == "set" and n[1][1] == CharSet.any() and n[2] == 0 and n[3] is None:
+            out.append(("*",))
+        elif n[0] == "cat":
+            out.extend(_rx_parts(n[1]))
+        elif n[0] in ("alt", "rep"):
+            out.append(("rx", n))
+        else:
+            raise ValueError(f"regex anchor inside the pattern ({n[0]})")
+    return out
+
+
 def tolerant_pattern(parts, cased: bool, adv: Adversary, compact: bool = True) -> str:
     """Regex (full match) for the tolerant image of a Sigma string atom's parts.
 
@@ -428,15 +467,16 @@ def tolerant_pattern(parts, cased: bool, adv: Adversary, compact: bool = True) -
     # starts (ends) the command, be removed by the generator's trim: then the rest of the
     # pattern starts (ends) the command.
     def ws_or_star(p):
-        return p[0] == "*" or (p[0] == "c" and p[1] in af.JS_TRIM)
+        return p[0] == "*" or (p[0] == "c" and p[1] in af.JS_TRIM) or \
+            (p[0] == "cls" and not sfa.cs_and(p[1], CharSet.of(af.JS_TRIM)).is_empty())
     j = 0
     while j < len(parts) and ws_or_star(parts[j]):
         j += 1
     k = len(parts)
     while k > j and ws_or_star(parts[k - 1]):
         k -= 1
-    lead = any(p[0] == "c" for p in parts[:j])
-    trail = any(p[0] == "c" for p in parts[k:])
+    lead = any(p[0] != "*" for p in parts[:j])
+    trail = any(p[0] != "*" for p in parts[k:])
 
     def one(cs):                        # a class, doubled or deletable by a Regex statement
         r = _class(cs) + s
@@ -477,6 +517,15 @@ def tolerant_pattern(parts, cased: bool, adv: Adversary, compact: bool = True) -
                 out.append(char(p[1]))
             elif p[0] == "alt":                 # window variants of a literal run
                 out.append("(?:" + "|".join("".join(char(ch) for ch in v) for v in p[1]) + ")")
+            elif p[0] == "rx":                  # a regex node: widened recursively
+                n = p[1]
+                if n[0] == "alt":
+                    out.append("(?:" + "|".join(render(_with_windows(_rx_parts([c]), cased, adv))
+                                                for c in n[1]) + ")")
+                else:
+                    lo, hi = n[2], n[3]
+                    q = "{%d,%s}" % (lo, "" if hi is None else hi)
+                    out.append("(?:" + render(_with_windows(_rx_parts([n[1]]), cased, adv)) + ")" + q)
             elif p[0] in ("set", "cls"):
                 cs = p[1] if cased else p[1].casefold_closure()
                 if any(ch in p[1] for ch in "-/"):
@@ -573,10 +622,17 @@ def harden(rule, profiles, tool, *, check=True, max_states=400_000) -> Repair:
             a = f[1]
             if a.kind == "unsup":
                 raise ValueError(f"unsupported atom: {a.text}")
+            parts = None
             if pos and a.field == TARGET and a.kind == "str":
+                parts, cased = a.payload
+            elif pos and a.field == TARGET and a.kind == "regex":
+                try:
+                    parts, cased = regex_parts(*a.payload), not a.payload[1]
+                except (ValueError, Unsupported, RecursionError):
+                    parts = None                # kept as written (verification reports a gap)
+            if parts is not None:
                 # only positive occurrences are widened: widening an atom under a negation
                 # (a filter) would lose detections
-                parts, cased = a.payload
                 pat = tolerant_pattern(parts, cased, adv)
                 rewritten += 1
                 widened.append((a, pat))
@@ -584,6 +640,9 @@ def harden(rule, profiles, tool, *, check=True, max_states=400_000) -> Repair:
             key, val = _key_value(a)
             if a.field is None or key.startswith("keywords"):
                 raise ValueError("keyword atoms are not re-emitted")
+            # one value of a '|all' list: the conjunction is already in the formula, and a
+            # single value under '|all' does not compile
+            key = "|".join(m for m in key.split("|") if m != "all")
             return sel_for({key: val})
         if k == "not":
             return f"not {emit(f[1], not pos)}"

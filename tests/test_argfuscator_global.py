@@ -310,7 +310,9 @@ def test_image_contains_exact_closure_with_late_modifiers(late_model, seed):
         img = G.image(sfa.literal(c))
         ok, w = sfa.subset(clo, sfa.union(img, sfa.literal(c)))
         assert ok is True, (c, w)
-        loc = ag.LocalModel(p).image(sfa.literal(c))
+        # reduced first: an inclusion in the raw local image (tens of thousands of NFA states)
+        # can need gigabytes
+        loc = sfa.reduce(ag.LocalModel(p).image(sfa.literal(c)), rounds=1)
         ok, w = sfa.included(clo, loc)
         assert ok is True, ("local", c, w)
 
