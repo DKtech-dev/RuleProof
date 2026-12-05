@@ -927,6 +927,19 @@ certified hardening; `windash` and similar modifiers are hand-built, uncertified
 Prelipcean and Dima (FROM 2025, EPTCS 427) [VERIFY] verify detections against attack trees with
 CADP, without string obfuscation or repair.
 
+**Recent work on detection rules (2026).** Several 2026 works are close in topic but differ in
+kind from ours.
+- Ghaffarzadegan et al. (ARMS, arXiv 2026) [VERIFY] generate variant rules for related
+  techniques. Their variants cover alternative procedures, not provably every obfuscation, and are
+  not checked for robustness.
+- Long and Evans (arXiv 2026) [VERIFY] study how Sigma and Splunk rules evolve. Dhananjeyan and
+  Kumaran (arXiv 2026) [VERIFY] show that exclusions accumulate in SigmaHQ. Both relate to our
+  observation that a filter can be the target of an evasion (§3). Neither decides robustness.
+- Maiorano (arXiv 2026) [VERIFY] synthesises Sigma rules from attack-simulation findings.
+- Outrata et al. (NLPAICS 2026) [VERIFY] detect obfuscated command lines with a small
+  transformer model on real telemetry. Like AMIDES, this flags likely obfuscation statistically;
+  we give exact guarantees for a modelled attacker, and the two are complementary.
+
 **Robustness with respect to transformations.** Rubin, Jha and Miller (ACSAC 2004; IEEE S&P
 2005) [VERIFY] express attack transformations as inference rules and check signatures against a
 transformation-closed attack language, at session level and by testing and refinement rather
@@ -1044,6 +1057,11 @@ Bibliographic details were checked against public records on 2026-12-05
 45. A. Weber. Decomposing finite-valued transducers and deciding their equivalence. SIAM J. Comput. 22(1):175–202, 1993. doi:10.1137/0222014.
 46. F. Yu, M. Alkhalaf, T. Bultan. Patching vulnerabilities with sanitization synthesis. ICSE 2011. [CHECK: pages]
 47. Y. Zhang, A. Albarghouthi, L. D'Antoni. Robustness to programmable string transformations via augmented abstract training. ICML 2020, PMLR 119:11023–11032.
+48. S. Ghaffarzadegan, B. Nour, M. Pourzandi, M. Debbabi, C. Assi. Automated rule mutation for emerging attack variants using infrastructure-aware technique proximity. arXiv:2610.24162, 2026.
+49. M. Long, D. Evans. Evolution of log-based detection rules in public repositories. arXiv:2605.05383, 2026.
+50. S. Dhananjeyan, K. U. The exclusion ratchet: False-positive suppression accumulates and persists in detection rule repositories. arXiv:2608.31062, 2026. [CHECK: author name form]
+51. A. C. Maiorano. From attack simulation to SIEM rule: Deterministic detection-as-code synthesis with probe-level traceability. arXiv:2606.05252, 2026.
+52. Outrata, Štěpánková, Polák, Kopp. Command-line obfuscation detection in real-world telemetry under extreme class imbalance. NLPAICS 2026, pp. 74–87 (preprint arXiv:2408.02637). [CHECK: first names]
 
 [Also used, to add as references: the AMIDES data and code (github.com/fkie-cad/amides, commit f39c80885b0d5aadc9e834a6b443f18ee6922de2); DARPA OpTC corrected dataset, doi:10.57745/UXCWOC (CC-BY 4.0), when §8 uses it.]
 

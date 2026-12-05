@@ -1,0 +1,76 @@
+# Rejection-risk register (2026-12-05)
+
+The author's goal: one paper from which every known reason for rejection has been removed, for
+IEEE TDSC or Computers & Security.
+
+**Honest limit.** No paper can be made rejection-proof. Reviewer assignment and judgement vary,
+and a new reviewer can raise a reason nobody listed. What can be done is to remove every *known*
+reason, so that a competent reviewer has nothing substantive left to object to.
+
+## Sources
+
+The reasons below come from:
+- **Venue scope:** the Computers & Security journal page. Cryptology is out of scope. Papers that
+  apply an AI/ML technique to security, or that study the security of AI/ML systems, are out of
+  scope.
+- **IEEE reviewer guidance:** IEEE society and Computer Society reviewer guidance (novelty,
+  significance, lasting archival interest, appropriateness) and IEEE's list of common rejection
+  reasons (lack of significance, quality).
+- **Desk rejection:** editorials on desk rejection (scope misalignment, insufficient empirical
+  validation, reporting guidelines, similarity, originality, flawed design).
+- **Practitioner accounts of security reviewing:**
+  - "the evaluation does not back up the claims" (VUSec, threats to validity);
+  - comparison with the state of the art under the same model (SIGARCH);
+  - presentation as the most common complaint, and a recently read similar paper as the fastest
+    route to rejection (UMD reviewing reflections);
+  - papers that read as technical write-ups rather than science (S&P 2026 reviewer blog).
+
+These are mostly practitioner opinions, not systematic evidence. No accepted TDSC or C&S paper on
+exactly this topic was found, so the closest published comparators are conference papers:
+- AMIDES, USENIX Security 2024;
+- SPECTRA, IEEE S&P 2026;
+- Prelipcean and Dima, EPTCS 427, 2025.
+
+The lack of a close journal paper supports novelty. It also means reviewers may not know the area,
+so the background must be self-contained.
+
+## Register
+
+Status key: **CLEAR** (removed, with evidence) · **OPEN** (work remains) · **AUTHOR** (only the
+author can clear it) · **APPROVAL** (needs the author's yes).
+
+| # | Known reason for rejection | Status | Evidence, or what clears it |
+|---|---|---|---|
+| R01 | Out of scope (C&S: no ML-applied-to-security; no cryptology) | CLEAR | Formal methods for detection rules. ML appears only as baseline B4. For C&S, say so in the cover letter. TDSC's scope explicitly includes dependability and security verification |
+| R02 | Not novel: a similar paper exists | OPEN | Prior-art matrix and a related-work section covering AMIDES, SPECTRA, Rubin et al., Dalla Preda et al., BEK, SFT, regular model checking, certified checkers and 2026 preprints (ARMS, Long–Evans, exclusion ratchet, Maiorano, Outrata et al.). Clears with a final search in the month of submission, recorded with its date |
+| R03 | Contribution not significant | OPEN | Needs the headline results: the fraction of SigmaHQ rules evadable under the model, certified repairs, false-positive cost, and the soundness defect the certificates exposed. Clears when E1–E6 are complete |
+| R04 | Evaluation does not back the claims | OPEN | Every claim tied to a result file (EVIDENCE_MANIFEST, G31). Claims scoped to the modelled attacker. Clears when no [PENDING] remains and the claim-to-evidence audit passes |
+| R05 | No or weak baselines; not compared with the state of the art under the same model | OPEN (G23 FAIL) | E6: B0 original, B1 `windash`, B2 generic normalisation, B3 model-informed normalisation, B4 AMIDES (two operating points), H OMEGA hardening, ρ least repair, on recall (AMIDES attacks) and false positives (SOCBED and OpTC). SPECTRA has no public code; this is stated, and its attack class is argued out of scope |
+| R06 | Insufficient empirical validation / small or unrealistic data | OPEN | 768 rule–tool pairs; AMIDES real evasions; OpTC with 7 benign enterprise days (L27). Clears when E6-A1 is complete |
+| R07 | Threat model unrealistic or too narrow ("only one generator") | OPEN | ArgFuscator is a published, defender-oriented model of 68+ executables. Scope stated in the title or abstract. Partly cleared by a second attacker family (registered before it is run) |
+| R08 | Model fidelity unproven (τ⁺ ⊇ generator only tested) | OPEN / APPROVAL | Differential tests and replay exist (G15). Execution equivalence of modelled variants in an isolated Windows VM, with harmless commands, needs approval B |
+| R09 | Soundness of the tool questionable | CLEAR (mostly) | Coq-extracted checker; PCC 1 and PCC 2 axiom-free; five internal adversarial reviews. The bug the certificates found in the earlier procedure is reported, not hidden. Remaining trusted items are listed in FORMAL_CONTRACT §5 |
+| R10 | Proofs wrong or unchecked | CLEAR for the Coq results / AUTHOR | Coq results are machine-checked. The paper proofs (complexity, T21–T23) need the author's check, ideally an expert's (approval C) |
+| R11 | Overclaiming | OPEN | An internal review on the finished paper checks every "first", "exact" and "certified" against the evidence. Only machine-checked results are called machine-checked. No claim beyond the modelled attacker |
+| R12 | Scalability unclear | OPEN | Runtime and certificate-size distributions, timeouts and UNDECIDED counts with denominators (E0, E1, E2) |
+| R13 | Practicality / usefulness unclear | OPEN / APPROVAL | Hardened rules are usable in Sigma. A running example. Real-world uptake (SigmaHQ contributions) needs approval A |
+| R14 | Not reproducible | OPEN | Artifact with pinned inputs, scripts and checksums (G30). Third-party data fetched, not redistributed. An archived release with a DOI needs the author's approval |
+| R15 | Statistical weakness (no confidence intervals, small denominators) | OPEN | Exact binomial (Clopper–Pearson) intervals for every rate. No p-hacking: all analyses were registered before the runs |
+| R16 | Presentation: unclear, too long, notation-heavy | OPEN | Journal version with a running example and a figure; theory up front, formal details in appendices. Internal readability review. Within TDSC's page limit (if TDSC) |
+| R17 | "Reads like a technical write-up, not science" | OPEN | Frame research questions, hypotheses and registered predictions (EXPERIMENT_REGISTRY), not tool features |
+| R18 | Missing threats to validity / limitations | CLEAR (draft) | §7 and LIMITATIONS_REGISTER (L01–L27). Update after the evaluation |
+| R19 | Ethics concerns (evasion research) | OPEN (draft exists) | Ethics section (TOP_TIER_PLAN §6). Generator never run on attack commands. Public data only. F1 excluded until disclosure |
+| R20 | Duplicate / overlapping submission; self-plagiarism | AUTHOR | Withdraw COSE-D-26-07858 before submitting (or wait for its decision). The paper is self-contained and cites the RuleProof software. The cover letter states the history |
+| R21 | Policy non-compliance (AI disclosure, data statement, format) | AUTHOR / OPEN | AI-use statement in the venue's wording (§10). Data-availability and competing-interest statements. Venue template |
+| R22 | Citation errors or fabricated references | CLEAR (bibliographic) / AUTHOR | CITATION_CHECK.md: 44 works, none fabricated. The [CHECK] items and content attribution are the author's to verify |
+| R23 | Writing errors | OPEN | A final language pass (the author, or a human proofreader) |
+| R24 | Lacks lasting archival value | OPEN | Theory (Theorem W, least repair, PCC) outlives the tool versions. The paper says so |
+| R25 | A reviewer from the AMIDES or SPECTRA community sees competition, not complementarity | OPEN | Explicit complementarity: their methods detect or produce evasions statistically; ours certifies rules against a modelled attacker. Report where B4 wins |
+
+## Order of work
+
+R03–R06 and R12 depend on the running experiments and are the critical path. Then R05, R07, R11,
+R15–R17 and R24–R25 in the writing. R10, R20–R23 belong to the author before submission. R08 and
+R13 need approvals B and A.
+
+Before the paper is called ready, every row must be CLEAR or explicitly accepted by the author.
