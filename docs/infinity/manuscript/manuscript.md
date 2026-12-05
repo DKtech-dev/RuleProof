@@ -2,7 +2,7 @@
 DRAFT. NOT SUBMITTED. Separate from COSE-D-26-07858, which this draft does not modify.
 Author: the human author only (see AI-assistance statement, §10). Every number marked
 [PENDING: file] is filled only from that file after the run completes; none is estimated.
-Every citation marked [VERIFY] must be checked by the author before any use.
+Every citation marked [VERIFY] must be checked by the author before any use. A bibliographic check (existence, authors, venue; not content) is in CITATION_CHECK.md.
 -->
 
 # Certified Robustness and Optimal Repair of Detection Rules against Command-Line Obfuscation
