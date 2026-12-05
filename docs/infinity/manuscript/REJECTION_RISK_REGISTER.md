@@ -60,12 +60,36 @@ author can clear it) · **APPROVAL** (needs the author's yes).
 | R17 | "Reads like a technical write-up, not science" | OPEN | Frame research questions, hypotheses and registered predictions (EXPERIMENT_REGISTRY), not tool features |
 | R18 | Missing threats to validity / limitations | CLEAR (draft) | §7 and LIMITATIONS_REGISTER (L01–L27). Update after the evaluation |
 | R19 | Ethics concerns (evasion research) | OPEN (draft exists) | Ethics section (TOP_TIER_PLAN §6). Generator never run on attack commands. Public data only. F1 excluded until disclosure |
-| R20 | Duplicate / overlapping submission; self-plagiarism | AUTHOR | Withdraw COSE-D-26-07858 before submitting (or wait for its decision). The paper is self-contained and cites the RuleProof software. The cover letter states the history |
+| R20 | Duplicate / overlapping submission; self-plagiarism | OPEN / AUTHOR | Author's decision (§0c of TOP_TIER_PLAN): COSE-D-26-07858 is **not** withdrawn; the new paper waits for its decision. Cleared by a measured text-overlap figure, a contribution-difference table and a disclosure paragraph citing the earlier work, all checked against the venue's concurrent-submission policy (originality audit). Submission timing is the author's |
 | R21 | Policy non-compliance (AI disclosure, data statement, format) | AUTHOR / OPEN | AI-use statement in the venue's wording (§10). Data-availability and competing-interest statements. Venue template |
 | R22 | Citation errors or fabricated references | CLEAR (bibliographic) / AUTHOR | CITATION_CHECK.md: 44 works, none fabricated. The [CHECK] items and content attribution are the author's to verify |
 | R23 | Writing errors | OPEN | A final language pass (the author, or a human proofreader) |
 | R24 | Lacks lasting archival value | OPEN | Theory (Theorem W, least repair, PCC) outlives the tool versions. The paper says so |
 | R25 | A reviewer from the AMIDES or SPECTRA community sees competition, not complementarity | OPEN | Explicit complementarity: their methods detect or produce evasions statistically; ours certifies rules against a modelled attacker. Report where B4 wins |
+
+### Register v2: further reasons found by reviewer-style investigation (2026-12-05)
+
+Rule (author, 2026-12-05): a row that concerns scientific validity is CLEAR only with scientific
+evidence. Discussing it in the manuscript is not enough.
+
+| # | Known reason for rejection | Status | What clears it (evidence required) |
+|---|---|---|---|
+| R26 | Incremental over the author's own earlier paper ("salami slicing") | OPEN | Originality audit: measured text overlap with COSE-D-26-07858, a contribution map, and new results that do not depend on the earlier paper's contributions |
+| R27 | "Certified" is weaker than it sounds: certificates are not bound to the rule and profile (L21) | OPEN, priority | Independent binder: clean-room code that rebuilds L_v from the rule YAML and τ's image from ArgFuscator's source, then checks equivalence with the certificate objects, run over every certified group, with coverage and disagreements reported |
+| R28 | Mathematically trivial: ρ(L) = L ∪ τ(L) is immediate, and images of regular languages under rational transductions are classical | OPEN | Originality audit per theorem. Classical parts framed as classical. The paper leads with the results that are not routine (Theorem W, the complexity of this attacker model, the certificate-size bound, the character-level class-abstraction decision), each checked against the literature |
+| R29 | Character-level (PCC 2) certification shown only on samples | OPEN | E1c over every E1-certified pair, with timings and failures |
+| R30 | Verdicts are relative to the generator, not to Windows (L25; multi-character case flips) | OPEN / APPROVAL B | E5 (one-to-one case model) and the Windows validation package executed on real Windows; until then, the affected verdicts are reported separately |
+| R31 | The optimal repair is impractical: ρ is an automaton, not a Sigma rule, and its FP cost is unknown | OPEN | ρ emitted as a portable regex, validated by independent engines; size distribution; false positives on OpTC via detector R |
+| R32 | Deployability in real detection back-ends not shown | OPEN | Hardened rules and ρ converted with pySigma back-ends and run in at least one real engine, on the same events as the RuleProof matcher, with agreement reported |
+| R33 | Selection bias: the certified subset is the easy subset (timeouts and undecided pairs excluded) | OPEN | Denominators at every stage; a comparison of excluded versus included pairs (size, atoms, tools) |
+| R34 | Benign data from one organisation in 2019 | OPEN (partly irreducible) | OpTC plus SOCBED; stated as a limit; no deployment-wide FP claim |
+| R35 | Results tied to one SigmaHQ snapshot | OPEN | Snapshot commit recorded; a replication on a later snapshot if resources allow, or stated |
+| R36 | Coq extraction trust (nat as OCaml int, overflow) | OPEN | A bound argument plus a driver check that every index stays far below max_int |
+| R37 | AI-assisted research: doubt about validity or authorship | AUTHOR | The AI-use statement, the author's personal verification list, and provenance records |
+| R38 | "Pre-registered" claims cannot be verified | OPEN | Git history shows that each registry entry was committed before its results (a table of commit times) |
+| R39 | Dual use: a list of evadable rules helps attackers | OPEN (draft) | Aggregates only; responsible-disclosure plan (F1 private); the hardened rules are offered upstream (approval A) |
+| R40 | Generality: only process creation and only ArgFuscator | OPEN | Scope stated in the title and abstract. The theory is for arbitrary relations τ; a second attacker family if registered |
+| R41 | Multiple comparisons or cherry-picked baselines | OPEN | Every registered comparison reported; confidence intervals only; no selective significance claims |
 
 ## Order of work
 

@@ -4,6 +4,53 @@ Goal stated by the author: the strongest possible paper for a top-tier venue, wi
 sole author. This plan is an internal assessment. Acceptance cannot be guaranteed, and nothing
 here replaces the author's own judgement or a human expert's reading.
 
+## 0c. Author's decisions (2026-12-05, second; supersede §0, §0a and §0b where they differ)
+
+**Venue and quality bar.**
+- Primary venue: **Computers & Security**, for the best realistic acceptance prospects.
+- The research is developed to IEEE TDSC standards or higher. Ambition is not reduced to fit
+  the venue.
+
+**Submitted manuscript COSE-D-26-07858: protected.**
+- It is not withdrawn, modified or otherwise touched.
+- The new manuscript waits for its editorial decision.
+- Meanwhile we build substantial scientific differentiation, related-work disclosures and
+  publication-ethics compliance (register R20, R26).
+
+**Approvals.**
+- **A (SigmaHQ): conditional yes.** Prepare validated, practically useful rule improvements
+  that keep the legitimate exclusions, with measured false-positive consequences and
+  independent validation. Draft pull requests and evidence privately. Nothing is published,
+  submitted or disclosed without the author's final approval. F1 stays private.
+- **B (Windows): yes.** Isolated Windows semantic validation with harmless commands and
+  synthetic fixtures, wherever the environment permits, on free resources only. No charges and
+  no bypassing of restrictions. If an external Windows environment is needed, prepare a
+  reproducible package for the author.
+- **C (external expert): yes.** Prepare a complete human-review package. The author selects and
+  authorises the reviewer.
+
+**Register.** The rejection-risk register is expanded continuously. A risk counts as cleared
+only with scientific evidence where the objection is about scientific validity, never because
+the manuscript discusses it.
+
+**Priorities.**
+- L21 binding.
+- Contributions differentiated beyond known theory.
+- Corpus-scale PCC 2.
+- Defensible optimal repair.
+- Attacker-model fidelity.
+- Real-world false positives.
+- Fair, reproducible baselines.
+- Deployability.
+- Verification of every citation claim.
+- Scalability.
+- Claim-to-evidence traceability.
+- Differentiation from COSE-D-26-07858.
+
+**Review.** After the experiments: at least five more independent internal review cycles, by
+sub-agents with distinct methods. More cycles while meaningful problems remain. These are
+internal AI reviews, never external peer review.
+
 ## 0b. Author's direction (2026-12-05): make the paper as strong as possible for IEEE TDSC
 
 No paper has a near-certain chance at a selective journal. Reviewer assignment and judgement vary,
