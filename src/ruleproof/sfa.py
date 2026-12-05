@@ -1101,7 +1101,10 @@ def image(m: SNFA, T: SFT, multi_flip: str = "exact", max_states: Optional[int] 
                     if not single.is_empty():
                         out.add(u, single, v)
                     if multi:
-                        out.add(u, CharSet.of("".join(ch for ch, _ in multi)), gadget(v))
+                        # the first output character of the flip; the gadget reads the other
+                        # one or two (an earlier version labelled this edge with the *source*
+                        # characters, so "ß" -> "SS" was missing from the image: R2-3)
+                        out.add(u, multi_chars, gadget(v))
                     continue
                 _out_snfa_edges(o, c, lambda label: edge(u, label, v))
     return out.trim()

@@ -219,6 +219,19 @@ The adversaries are complementary: ArgFuscator varies the *arguments* of one too
   over U+0000–U+D7FF and U+E000–U+FFFF only. Command lines containing astral characters are
   covered by no verdict. This restriction was not stated in earlier versions of this document.
   See `docs/infinity/LIMITATIONS_REGISTER.md` L20.
+* **Correction: two soundness defects found and fixed during RULEPROOF INFINITY (2026-12-05).**
+  (1) The over-approximation of multi-character case flips (`sfa.image(..., multi_flip="over")`,
+  used by the local relation `tau_loc` and by the whole-language images) did not contain the
+  exact image: `ß` -> `SS`, `ﬅ` -> `ST` and the other multi-character flips were missing. The
+  statement above that ROBUST and P3 are sound for the modelled adversary was therefore false for
+  rules where such a flip can make the rule stop matching. A concrete case: a
+  ManageEngine-child-process rule with the filter `CommandLine|contains: ' stop'`, tool
+  bitsadmin, was reported ROBUST; `ﬅ` upper-cased to `ST` creates ` STOP`, the filter fires and
+  the event escapes. The INFINITY certificate experiment found it (exact re-check of a τ⁺
+  counterexample). (2) The SNFA bridge mishandled `$` before a final newline (3 of 768 pairs
+  involve such rules; no verdict changed). Both are fixed with regression tests. No results in
+  §4 had been filled in from the affected runs; the universal pipeline was restarted with the
+  fixes. See `docs/infinity/ADVERSARIAL_REVIEW.md` R2-1 and R2-3.
 * **Independent checking.** EVADABLE witnesses are replayed by an independent re-implementation of
   the generator. ROBUST and P3 have no independent *proof* checker for ArgFuscator profiles (the
   robustness checker in `independent/robustness-checker` covers only the legacy class-based

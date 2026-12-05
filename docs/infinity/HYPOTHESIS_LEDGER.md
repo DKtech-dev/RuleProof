@@ -12,7 +12,7 @@ including refutations. Status values:
 | ID | Hypothesis | Test | Status | Evidence |
 |---|---|---|---|---|
 | H1 | Every OMEGA ROBUST verdict (τ⁺, trimmed domain) has a proof-carrying certificate accepted by the Coq-extracted checker | E1: `exp_certify.py --mode robust` over all ROBUST pairs | OPEN (running) | EXPERIMENT_REGISTRY.md E1 |
-| H2 | No OMEGA ROBUST verdict is unsound: no τ⁺ counterexample re-checks as an exact generator counterexample | E1, `exact_recheck` | OPEN | E1 |
+| H2 | No OMEGA ROBUST verdict is unsound: no τ⁺ counterexample re-checks as an exact generator counterexample | E1, `exact_recheck` | **REFUTED** for the pre-fix OMEGA records: 1 UNSOUND? pair among the first 61 certified (manageengine / bitsadmin), traced to an unsound multi-character flip approximation (R2-3, fixed). To be re-tested on the fixed records (v3) | ADVERSARIAL_REVIEW R2-3 |
 | H3 | Least repairs are certifiable (claim `least`) within the budget for most EVADABLE pairs | E2 | OPEN. Early evidence: the image reaches about 63k states on the first rule profiled, and 400 s was not enough | E2 |
 | H4 | OMEGA's hardened rules contain the least repair (they must, by P3 and T4); a failure would be a bug | E2, `hardened_contains_least` | OPEN | E2 |
 | H5 | OMEGA's hardened rules are often strictly larger than the least repair (avoidable expansion) | E2, `hardened_equals_least`, with witnesses | OPEN | E2 |

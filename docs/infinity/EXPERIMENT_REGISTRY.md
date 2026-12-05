@@ -59,6 +59,13 @@ summaries are committed.
   encode; the exception had been counted as a disagreement. Such strings are outside the
   declared scope. The sampler now drops them, and engine exceptions are counted separately.
 
+- **Restart after R2-3 (2026-12-05, about 09:10 UTC).** E1 exposed an unsound over-approximation
+  of multi-character case flips in OMEGA (ADVERSARIAL_REVIEW R2-3). The running `universal-all`
+  stage (315 of 768 pairs, all computed with the defect) was stopped, its partial records kept as
+  `out/v2/universal/universal_records.partial_buggy_gadget.jsonl`, and the pipeline restarted
+  from the start with both fixes into `out/v3` (`run_all_v3.sh`, code at the commit that fixes
+  R2-3). Only v3 records count for E0.
+
 ## E1: certification of ROBUST verdicts
 
 - **Command.** `experiments/infinity/exp_certify.py --mode robust --domain trimmed`.
