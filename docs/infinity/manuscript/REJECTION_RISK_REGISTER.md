@@ -91,6 +91,8 @@ evidence. Discussing it in the manuscript is not enough.
 | R40 | Generality: only process creation and only ArgFuscator | OPEN | Scope stated in the title and abstract. The theory is for arbitrary relations τ; a second attacker family if registered |
 | R41 | Multiple comparisons or cherry-picked baselines | OPEN | Every registered comparison reported; confidence intervals only; no selective significance claims |
 
+| R42 | Attacker-model scope hides a soundness gap: τ⁺ assumes the binary keeps its name (L28, finding R6-1) | OPEN, critical | E10 complete; verdicts under both scopes; certificates for the unrestricted scope; the paper states the scope in the abstract |
+
 ## Order of work
 
 R03–R06 and R12 depend on the running experiments and are the critical path. Then R05, R07, R11,

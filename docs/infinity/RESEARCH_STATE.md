@@ -178,3 +178,17 @@ The scratch directory is `/tmp/claude-0/s/366504135271/scratchpad`.
   starts E2 on v3 with `--save-least`.
 - **Status of these numbers.** Aggregates only, preliminary until the crosscheck and
   compare_v2_v3 (r23_impact) are done.
+
+## MAJOR FINDING R6-1 (2026-12-05 22:40 UTC): first-token restriction in τ⁺
+
+- **What the v3 cross-check found.** 1,987 contradictions of ROBUST verdicts, all confirmed by
+  the independent replay, in 4 (rule, tool) units, 3 of them on the trimmed domain (certified
+  by E1).
+- **Root cause.** τ⁺ (`type_ok`) admits only command lines whose first token is the tool's
+  basename. The generator obfuscates any command line. The restriction was undocumented.
+- **Consequence.** A ROBUST verdict or E1 certificate means "robust when the binary is invoked
+  by its own name". For rules that target renamed binaries (e.g. renamed schtasks), the verdict
+  is vacuous.
+- **Response.** Limitation L28. E10 re-decides every ROBUST unit with the first token
+  unrestricted; the smoke test flipped 2 of 4. Headline numbers will be reported under both
+  scopes. Register row R42.

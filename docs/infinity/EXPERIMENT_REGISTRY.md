@@ -465,6 +465,27 @@ evaluated on OpTC data.
   Sandbox, or the inactive GitHub Actions workflow, which needs approval). No Windows result
   exists yet.
 
+## E10: first-token sensitivity of ROBUST verdicts (finding R6-1; registered 2026-12-05 22:45 UTC, before the full run)
+
+- **Trigger.** The v3 cross-check (independent, sampled) found 1,987 contradictions of ROBUST
+  verdicts. All were confirmed by the independent generator replay, and all fall in 4
+  (rule, tool) units, 3 of them on the trimmed domain whose verdicts E1 certified. Every one is
+  on a command line whose first token is not the tool's basename.
+- **Root cause.** `argfuscator_global.type_ok(profile, tool)` restricts τ⁺_p to command lines
+  whose first token invokes the tool by name. ArgFuscator has no such restriction. So
+  τ_p ⊆ τ⁺_p fails outside that set, and was undocumented (new limitation L28).
+- **Question.** How many v3 ROBUST verdicts depend on the restriction?
+- **Method.** Re-decide every ROBUST (rule, tool, profile, domain) unit with the first token
+  unrestricted (`tool=None`), same code and the same 240 s budget. Outcomes: STILL_ROBUST,
+  FLIPPED_EVADABLE, UNDETERMINED, TIMEOUT, ERROR.
+- **Consequence, whatever the result.**
+  - Robustness is reported under both attacker scopes: (i) the invoked binary keeps its name;
+    (ii) arbitrary first token, which covers renamed binaries.
+  - E1 certificates remain valid statements about scope (i). They are re-certified for
+    scope (ii) where it holds.
+- **Smoke test (not part of the denominator).** First 4 units: 2 STILL_ROBUST, 2 FLIPPED_EVADABLE.
+- **Status.** Full run started.
+
 ## Smoke tests already run (not part of the denominators)
 
 | Rule / tool | Classes | Chain | Certificate | Check |
