@@ -12,3 +12,5 @@ site/node_modules/
 experiments/robustness/data/*.records.json
 experiments/robustness/data/*_records.jsonl
 experiments/robustness/data/recall_records.json
+# built certificate checker binary (make -C pcc)
+pcc/pcc-check

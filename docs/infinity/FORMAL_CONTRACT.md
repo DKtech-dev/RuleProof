@@ -1,0 +1,276 @@
+# Formal contract of RULEPROOF INFINITY
+
+This document defines what RuleProof INFINITY decides, certifies and repairs, and states the
+theorems behind those claims and their status. "Coq" means machine-checked in
+`formal/theories/Pcc.v` or `Robust.v`, with no axioms (`AuditPcc.v`, `Audit.v`). "Paper" means
+a proof written here and not mechanised. "Empirical" means tested, not proved.
+
+## 1. Objects
+
+**Alphabet and words.**
+
+- Σ is the set of Unicode code points [0, 0x10FFFF].
+- A command line is a word over Σ.
+
+**Events and rules.**
+
+- An event assigns values to fields. *CommandLine* is the target field.
+- A rule R is a Boolean formula over field atoms, using RuleProof's Sigma semantics (the
+  submitted system; its kernel is in `Kleene.v` and `Events.v`).
+- Atoms on CommandLine denote regular languages:
+  - wildcard patterns, contains, startswith and endswith;
+  - regular expressions in the supported fragment;
+  - case-insensitive matching via per-code-point folding.
+- Other atoms are arbitrary predicates, decided by RuleProof's solver.
+
+**Assignment languages.**
+
+- For an assignment v of the non-CommandLine atoms, L_v ⊆ Σ* is the language of command lines
+  for which R holds under v. It is regular.
+- v is *realisable* if some event satisfies R and agrees with v.
+
+**Attacker.**
+
+- The attacker is a relation τ ⊆ Σ* × Σ* on command lines. An event e becomes
+  e[CommandLine := x] for some x ∈ τ(e.CommandLine); other fields are unchanged.
+- For ArgFuscator profile p:
+  - τ_p is the generator (a token-level, probabilistic program);
+  - τ⁺_p ⊇ τ_p is its symbolic over-approximation: a composition of symbolic finite
+    transducers (`argfuscator_global.GlobalModel`, exact case flips);
+  - the inclusion τ_p ⊆ τ⁺_p is a modelling claim. It is validated by differential testing
+    and by independent replay of every counterexample (§5); it is not proved.
+
+**Domain.** "all" means every command line. "trimmed" means non-empty with no leading or
+trailing whitespace (`universal.trimmed_commands`).
+
+## 2. Properties
+
+All properties are relative to τ and the domain D.
+
+| Name | Definition |
+|---|---|
+| Evasion | ∃ e: R(e) ∧ e.CL ∈ D ∧ ∃ x ∈ τ(e.CL): ¬R(e[CL := x]) |
+| Robust | no evasion |
+| P1 (detection preservation) | R ⊆ R′ (as event sets) |
+| P3 (robustness of the repair) | ∀ e. R(e) ∧ e.CL ∈ D → ∀ x ∈ τ(e.CL). R′(e[CL := x]) |
+| P5 (least repair) | R′ satisfies P1 and P3, and R′ ⊆ R″ for every R″ satisfying P1 and P3 |
+| P6 (idempotence) | ρ(ρ(R)) = ρ(R), where ρ(R) = R ∪ τ(R) |
+| P2 (controlled expansion) | the expansion R′ ∖ ρ(R) beyond the least repair is empty (P5), or it is exhibited by a witness (§6) |
+
+P4 (syntactic and semantic validity of the emitted rule) is established by re-compiling the
+emitted rule with RuleProof and re-checking P1 and P3 on the compiled form. It is empirical as
+far as backends are concerned (§7).
+
+## 3. Theorems
+
+### 3.1 Reduction to languages (Coq, `Robust.v`; earlier campaign)
+
+- `universal_reduction`: R is robust iff τ(L_v ∩ D) ⊆ L_v for every realisable v.
+- `image_cover`, `image_conj`, `closed_conj`: compositional splitting.
+- `hardening_p1`, `hardening_p3`: polarity-aware widening is monotone, and hardening is sound.
+
+### 3.2 The repair lattice (Coq, `Pcc.v`, section `Lattice`, for an arbitrary relation τ)
+
+- **`least_repair`.** ρ(L) = L ∪ τ(L) satisfies P1 and P3, and is contained in every language
+  that does. Least repairs therefore always exist semantically. For a rational τ and a regular
+  L, ρ(L) is regular (Elgot–Mezei; standard, not a contribution).
+- **`rho_idempotent_iff`.** ρ is idempotent on L iff ρ(L) is τ-closed (P6 ⇔ robustness of the
+  least repair).
+- **`cl_least_closed`.** cl(L) = τ*(L) is the least τ-closed superset of L. This is the least
+  repair against an attacker who may re-apply the generator.
+- **`iterated_robust_iff`.** L is robust against the iterated attacker iff L is τ-closed.
+- **`one_shot_suffices`.** If ρ(L) is τ-closed, then cl(L) = ρ(L). This gives a *decidable*
+  per-rule criterion: for rational τ, ρ(L) is regular and the closure check is a regular
+  inclusion. Under it, the least one-shot repair is also the least repair against the iterated
+  attacker.
+
+**Boundary (paper, known).** For general rational τ, cl(L) need not be regular. Example: the
+length-increasing rewriting ab → aabb gives cl({ab}) ∩ a*b* = {aⁿbⁿ}. Robustness against
+τ* is then undecidable in general; this is regular model checking (Bouajjani et al. 2000,
+and the surrounding literature). Insertion-only relations give upward closures, which are
+regular (Haines 1969). So non-regularity needs rewriting.
+
+### 3.3 Non-existence of least repairs in Sigma's wildcard fragment (paper; new)
+
+**Fragment.** W⁺ is the class of languages given by positive Boolean combinations (finite ∪
+and ∩) of wildcard-pattern languages. A pattern is a word over Σ ∪ {*, ?}. This is what a
+Sigma rule can express on one field without regular expressions and without negating
+CommandLine atoms. W⁺ is closed under finite ∪ and ∩ by definition.
+
+**Theorem W.** Let x, y, ^, z be distinct characters. Let R be the rule
+`CommandLine|contains: 'xy'`, so L = Σ*xyΣ*. Let τ insert any number of '^' at any positions:
+the CharacterInsertion modifier with character set {^}, as ArgFuscator does with carets for
+cmd.exe. Then:
+
+- (a) the least robust repair is ρ(L) = Σ*x^*yΣ*. It is regular, and is expressible with
+  Sigma's `|re` modifier;
+- (b) ρ(L) ∉ W⁺;
+- (c) no robust repair in W⁺ is least;
+- (d) no robust repair in W⁺ is even minimal.
+
+**Proof.**
+
+(a) *ρ(L) ⊆ Σ*x^*yΣ*.* If w ∈ L contains xy, then any insertion of ^'s turns that occurrence
+into x^ᵏy, so the output contains a factor x^ᵏy.
+
+*Σ*x^*yΣ* ⊆ ρ(L).* Let u contain a factor x^ᵏy. Deleting those k carets gives a word of L
+that τ maps to u.
+
+(b) Suppose ρ(L) = ⋃ᵢ Cᵢ with Cᵢ = ⋂ⱼ L(pᵢⱼ) (disjunctive normal form).
+
+1. The words x^ⁿy (x, then n carets, then y), for n ≥ 0, all lie in ρ(L). There are
+   infinitely many of them, so one Cᵢ contains x^ⁿy for infinitely many n.
+2. Choose such an n with n > K = Σⱼ |pᵢⱼ|, and fix one match of x^ⁿy against each pᵢⱼ.
+3. In a match, at most |pᵢⱼ| positions are matched by literal or `?` symbols. So at most K
+   positions are fixed by some pattern.
+4. Hence some caret position is matched by a `*` in every one of the chosen matches.
+5. Replace that caret by z. Every pᵢⱼ still matches, because `*` matches any character, so
+   the new word is in Cᵢ ⊆ ρ(L).
+6. But the new word x^ᵃz^ᵇy contains no factor of the form x^ᵏy. So it is not in ρ(L).
+   Contradiction.
+
+(c) For a word w ∉ ρ(L), let m = |w| + 1 and
+
+    M_w = ⋃_{k<m} L("*x" ^ᵏ "y*") ∪ L("*x" ^ᵐ "*y*").
+
+1. M_w ∈ W⁺, and M_w ⊇ ρ(L): a factor x^ᵏy with k ≥ m matches the last pattern.
+2. w ∉ M_w. The first patterns describe words of ρ(L). A match of the last pattern needs
+   length ≥ m + 2 > |w|.
+3. If S ∈ W⁺ were a least robust repair, then S ⊆ ⋂_w M_w = ρ(L) ⊆ S. So S = ρ(L) ∈ W⁺,
+   contradicting (b).
+
+(d) Let M ∈ W⁺ be a minimal robust repair.
+
+1. For each w, M ∩ M_w ∈ W⁺ (closure under ∩).
+2. M ∩ M_w ⊇ ρ(L), and M ∩ M_w ⊆ M. By minimality, M ∩ M_w = M, so M ⊆ M_w.
+3. Hence M ⊆ ⋂_w M_w = ρ(L) ⊆ M, so M = ρ(L) ∈ W⁺, contradicting (b). ∎
+
+**Remark.** The argument needs only one insertion modifier. Rules restricted to W⁺ therefore
+cannot be repaired optimally against even the simplest obfuscation. Least repairs exist once
+`|re` is admitted: every regular language has a regular expression, though possibly a large
+one (§4).
+
+### 3.4 Certificates (Coq, `Pcc.v`)
+
+All of these are over a finite class alphabet; §3.5 relates them to characters.
+
+| Theorem | Statement |
+|---|---|
+| `stage_ok` | `check_stage A T B μ D = true` ⇒ L(B) = T(L(A)). μ is a functional bisimulation from the live product configurations of (A, T) to B; D is a set of dead configurations, closed under moves and containing no accepting configuration. |
+| `incl_ok` | `check_incl S T inv = true` ⇒ L(S) ⊆ L(T). inv is an antichain-style inductive invariant over (source state, set of target states); target ε-closures are computed by a fuel-bounded iteration that is sound by construction. |
+| `chain_ok` | composition of stage certificates |
+| `robust_ok` | `check_robust A stages inv = true` ⇒ T_k ∘ ⋯ ∘ T_1 (L(A)) ⊆ L(A) |
+| `repair_ok` | `check_repair` ⇒ P1 and P3 |
+| `least_ok` | `check_least` ⇒ L(H) = L(A) ∪ chain(L(A)), and L(H) ⊆ H′ for every H′ with P1 and P3 (P5) |
+| `evadable_ok` | `check_evadable` ⇒ c ∈ L(A), x ∈ chain({c}), x ∉ L(A), hence not robust |
+| `accepts_ok`, `reject_ok`, `tr_ok_sound`, `wchain_sound` | membership, rejection-certificate and transducer-run soundness |
+| `union_lang` | the union construction used by `least` |
+
+**Completeness of the certificate formats (paper).**
+
+- `incl`: when L(S) ⊆ L(T), the set of reachable pairs (q, ε-closed subset reached) is an
+  invariant. The producer computes its antichain of minimal sets. The checker's fuel,
+  |edges| + 1, bounds the length of shortest ε-paths, so the checker's closure is exact.
+- `stage`: the forward-bisimulation quotient of the live product is a valid (B, μ, D).
+
+So for these chains, every true robustness or least-repair statement has a certificate.
+
+**Certificate size (paper).** Robustness for regex rules against a single insertion transducer
+is PSPACE-hard (§4). If every robust instance had a certificate of polynomial size, checkable
+in polynomial time, the problem would be in NP, and PSPACE ⊆ NP would follow. Worst-case
+exponential certificates are therefore unavoidable unless NP = PSPACE.
+
+### 3.5 Class abstraction (paper; Proposition A)
+
+The producer partitions Σ into classes such that:
+
+- every guard, label and set output is a union of classes;
+- characters written by strings form singleton classes;
+- the JavaScript case flip maps every class either onto a single class (bijectively) or, for a
+  singleton class, to a fixed class word.
+
+**Proposition A.** Let L be a union of class-word languages (class-saturated), and let T be a
+transducer with copy, set, string and flip outputs satisfying the conditions above. The
+character-level image T(L) is class-saturated, and its class abstraction is the class-level
+image of the class abstraction of L.
+
+*Proof sketch.* Every output position depends on one input character:
+
+- copy writes the same character;
+- flip writes flip(c), and is a bijection between classes;
+- string and set outputs do not depend on the input character.
+
+Given a class-level run, choose input characters as follows: for a copy, the output character
+itself; for a flip, its flip preimage; otherwise any character of the class. The resulting
+input word is in L by saturation.
+
+Consequently, class-level inclusions and equalities transfer to characters. The checker
+verifies the class-level statements. The conditions are enforced by the producer, which
+asserts mask exactness and flip uniformity and refines the partition for bijectivity. They are
+**not** re-verified by the checker: they are part of the trusted computing base (§5).
+
+## 4. Complexity (paper)
+
+- **Robustness.** Deciding τ(L ∩ D) ⊆ L for L given by an NFA or regex, and τ a composition of
+  SFTs with decidable label algebra, is in PSPACE: on-the-fly product with a subset
+  construction for the right-hand side.
+- **Hardness.** Robustness is PSPACE-hard already for a regex rule and one insertion
+  transducer that inserts arbitrary characters. Reduction from regex universality (Meyer and
+  Stockmeyer, 1972):
+  - if ε ∉ L(r), output a fixed non-robust instance;
+  - otherwise output L = L(r). Insertion maps {ε} onto Σ*, so τ(L) ⊆ L iff L = Σ*.
+- **Least-repair size.** The least repair has an NFA of size O(|A|·|T_1|⋯|T_k|) before
+  reduction, which is polynomial for a fixed chain length. Regular expressions for NFA
+  languages can be exponentially larger in general (Ehrenfeucht and Zeiger 1976; Gruber and
+  Holzer 2008). Whether the images arising here attain that bound is open. Sizes are reported
+  empirically.
+- **Certificate checking.** `check_stage` is polynomial in |μ| + |D| times the edge degrees
+  and class-set sizes. `check_incl` is O(|inv| · edges · |class set| · |target state set|) up
+  to the costs of map lookups.
+
+## 5. Trusted computing base
+
+To *accept* a certified statement about classes and automata, one trusts:
+
+1. the Coq 8.18 kernel, the extraction (with `nat` mapped to OCaml `int`), and the OCaml
+   compiler and runtime;
+2. `pcc/driver.ml`: the parser, and validation that classes partition [0, 0x10FFFF] and that
+   labels use existing classes.
+
+To *interpret* the statement as being about a Sigma rule and ArgFuscator, one further trusts
+the **binding**:
+
+3. RuleProof's Sigma compiler, and the translation of atoms to automata (`universal.language`,
+   `solver.atom_nfa`), including case folding;
+4. the ArgFuscator model: the stage transducers of `argfuscator_global`, and the claim
+   τ_p ⊆ τ⁺_p (differential tests in `tests/test_argfuscator_global.py`; independent replay of
+   counterexamples, `independent/argfuscator-replay`);
+5. the class abstraction conditions of Proposition A (producer assertions);
+6. the group cover: assignments skipped as unrealisable are decided by RuleProof's solver. The
+   number of such claims is reported per certificate set. The reduction itself is Coq
+   (`universal_reduction`);
+7. the definition of the trimmed domain (when used).
+
+The certificate's `meta` lines record the rule file, tool and profile. Hashes of the inputs
+are recorded by the experiment scripts.
+
+## 6. Outcome vocabulary
+
+| Outcome | Meaning | Evidence |
+|---|---|---|
+| ROBUST (certified) | every realisable group has a verified `robust` certificate | certificate + `pcc-check` VERIFIED |
+| ROBUST (engine) | engine verdict without certificate (budget) | engine only |
+| EVADABLE | exact counterexample (c, x, trace), independently replayed | replay + optional `evadable` certificate (τ⁺ level) |
+| CERTIFIED_REPAIR | P1 + P3 verified for every group | `repair` certificates |
+| OPTIMAL_REPAIR | P5: least repair, verified for every group | `least` certificates |
+| AVOIDABLE_EXPANSION | a repair contains words outside the least repair | witness word in L(H) ∖ ρ(L) |
+| NO_LEAST_IN_FRAGMENT | the fragment admits no least repair | Theorem W (instance class) |
+| UNDETERMINED / TIMEOUT / UNSUPPORTED | no decision within budget, or outside the fragment | reason recorded |
+
+## 7. Out of scope
+
+- Executable semantics: whether an ArgFuscator output behaves like the original command
+  (Beukema checks this empirically; not re-established here).
+- Procedure-level re-realisation (SPECTRA, IEEE S&P 2026): not modelled. Robustness here never
+  means robustness to that attacker.
+- Backend query semantics (KQL, SPL, Elastic) after pySigma conversion: not verified.

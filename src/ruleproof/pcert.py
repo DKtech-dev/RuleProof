@@ -1,0 +1,800 @@
+"""Proof-carrying robustness and repair certificates (RULEPROOF INFINITY research extension).
+
+Research extension; not part of the submitted system.
+
+The decision engine (:mod:`ruleproof.universal`, :mod:`ruleproof.obf_repair`) is large and
+heuristic. This module re-derives the objects a verdict rests on and writes them as a
+certificate that ``pcc/pcc-check`` verifies. That checker is extracted from the Coq development
+``formal/theories/Pcc.v``, whose theorems say what an accepted certificate proves:
+
+* ``robust``   -- every output of the stage chain applied to L(A) is in L(A)  (robust_ok)
+* ``repair``   -- L(A) <= L(H) and every output is in L(H)                    (repair_ok, P1+P3)
+* ``least``    -- moreover L(H) = L(A) | outputs: the least repair             (least_ok, P5)
+* ``evadable`` -- c in L(A), x an output of c, x not in L(A)                   (evadable_ok)
+
+Nothing produced here is trusted: a wrong image, invariant or witness is rejected by the
+checker. What *is* trusted is the binding of the certificate to the rule and the generator: that
+the class-level automata written here denote the rule's language and ArgFuscator's stages
+(docs/infinity/FORMAL_CONTRACT.md, "trusted computing base").
+
+Class abstraction. All automata are written over a partition of the code points into classes
+such that every label is a union of classes. Case-flip outputs need the partition to be closed
+under the flip: each class is mapped into one class word (single characters into a single class,
+multi-character flips from singleton classes). Strings written by a transducer use singleton
+classes. Under these conditions the class-level image is the character-level image of the
+class-saturated languages involved, in both directions (Proposition A in FORMAL_CONTRACT.md),
+and the partition is additionally refined so that the flip maps each class *onto* its target
+class (needed for the exactness direction, P5).
+"""
+from __future__ import annotations
+
+import bisect
+import hashlib
+from collections import deque
+from typing import Optional
+
+from .charset import CharSet, MAXCP
+from . import sfa
+
+FLIP = "flip"
+
+
+# ============================================================================= class partition
+class Partition:
+    """A partition of [0, MAXCP] into classes; every given CharSet is a union of classes."""
+
+    def __init__(self, charsets, singles: str = "", flip: bool = False):
+        sets = [cs for cs in charsets if not cs.is_empty()]
+        sets += [CharSet.of(ch) for ch in set(singles)]
+        pts = {0, MAXCP + 1}
+        for cs in sets:
+            for lo, hi in cs.iv:
+                pts.add(lo)
+                pts.add(hi + 1)
+        pts = sorted(pts)
+        sig = [0] * (len(pts) - 1)
+        for i, cs in enumerate(sets):
+            bit = 1 << i
+            for lo, hi in cs.iv:
+                for j in range(bisect.bisect_left(pts, lo), bisect.bisect_left(pts, hi + 1)):
+                    sig[j] |= bit
+        groups = {}
+        for j, s in enumerate(sig):
+            groups.setdefault(s, []).append((pts[j], pts[j + 1] - 1))
+        classes = [CharSet(ivs) for ivs in groups.values()]
+        if flip:
+            classes = _flip_refine(classes)
+        self._set(classes)
+
+    def _set(self, classes):
+        classes.sort(key=lambda c: c.iv[0][0])
+        self.classes = classes
+        self.n = len(classes)
+        starts = []
+        for k, c in enumerate(classes):
+            for lo, hi in c.iv:
+                starts.append((lo, hi, k))
+        starts.sort()
+        self._lo = [s[0] for s in starts]
+        self._iv = starts
+        self._mask_cache = {}
+
+    def cls(self, ch) -> int:
+        cp = ch if isinstance(ch, int) else ord(ch)
+        i = bisect.bisect_right(self._lo, cp) - 1
+        lo, hi, k = self._iv[i]
+        assert lo <= cp <= hi
+        return k
+
+    def mask(self, cs: CharSet) -> int:
+        """Bitmask of the classes making up cs (asserts that cs is a union of classes)."""
+        key = cs.iv
+        hit = self._mask_cache.get(key)
+        if hit is not None:
+            return hit
+        m = 0
+        covered = 0
+        for lo, hi in cs.iv:
+            i = bisect.bisect_right(self._lo, lo) - 1
+            while i < len(self._iv) and self._iv[i][0] <= hi:
+                l2, h2, k = self._iv[i]
+                if h2 >= lo:
+                    m |= 1 << k
+                i += 1
+        for k in iter_bits(m):
+            covered += _size(self.classes[k])
+        assert covered == _size(cs), "a label is not a union of classes"
+        self._mask_cache[key] = m
+        return m
+
+    def word(self, s: str) -> list:
+        return [self.cls(ch) for ch in s]
+
+
+def _size(cs: CharSet) -> int:
+    return sum(hi - lo + 1 for lo, hi in cs.iv)
+
+
+def iter_bits(m: int):
+    k = 0
+    while m:
+        if m & 1:
+            yield k
+        m >>= 1
+        k += 1
+
+
+def bits(m: int) -> list:
+    out, k = [], 0
+    while m:
+        low = (m & -m).bit_length() - 1
+        out.append(low)
+        m &= m - 1
+    return out
+
+
+def ivs_of_mask(m: int) -> list:
+    """[(lo, hi)] class-id intervals of a bitmask."""
+    out = []
+    for k in bits(m):
+        if out and out[-1][1] == k - 1:
+            out[-1] = (out[-1][0], k)
+        else:
+            out.append((k, k))
+    return out
+
+
+def _flip_targets(cs: CharSet):
+    """{char: flip string} for the characters of cs that the JS case flip changes."""
+    t = sfa.js_tables()["flip"]
+    keys = sfa._FLIP_KEYS or sorted(t)
+    sfa._FLIP_KEYS = keys
+    out = {}
+    for lo, hi in cs.iv:
+        for k in keys[bisect.bisect_left(keys, lo):bisect.bisect_right(keys, hi)]:
+            out[k] = t[k]
+    return out
+
+
+def _flip_refine(classes):
+    """Refine until (1) every class has one flip class word and (2) a single-character flip maps
+    its class onto the target class."""
+    while True:
+        part = _Lookup(classes)
+        changed = False
+        new = []
+        for k, c in enumerate(classes):
+            moved = _flip_targets(c)
+            groups = {}
+            for cp, v in moved.items():
+                groups.setdefault(tuple(part.cls(ord(ch)) for ch in v), []).append(cp)
+            fixed = sfa.cs_minus(c, CharSet([(cp, cp) for cp in moved]))
+            if not fixed.is_empty():
+                groups.setdefault((k,), [])
+            # multi-character flips: singleton classes (their word is fixed)
+            pieces = []
+            for key, cps in groups.items():
+                if len(key) > 1:
+                    pieces.extend(CharSet([(cp, cp)]) for cp in cps)
+                elif key == (k,):
+                    pieces.append(sfa.cs_or(fixed, CharSet([(cp, cp) for cp in cps])))
+                else:
+                    pieces.append(CharSet([(cp, cp) for cp in cps]))
+            pieces = [p for p in pieces if not p.is_empty()]
+            if len(pieces) > 1:
+                changed = True
+            new.extend(pieces)
+        classes = new
+        if changed:
+            continue
+        # onto: the image of each single-character-flip class must be its whole target class
+        part = _Lookup(classes)
+        split = False
+        new = list(classes)
+        for k, c in enumerate(classes):
+            moved = _flip_targets(c)
+            fixed = sfa.cs_minus(c, CharSet([(cp, cp) for cp in moved]))
+            img = sfa.cs_or(fixed, CharSet([(ord(v), ord(v)) for v in moved.values() if len(v) == 1]))
+            if any(len(v) > 1 for v in moved.values()):
+                continue
+            if img.is_empty():
+                continue
+            j = part.cls(img.iv[0][0])
+            tgt = new[j]
+            inside = sfa.cs_and(tgt, img)
+            rest = sfa.cs_minus(tgt, img)
+            if not rest.is_empty() and not inside.is_empty():
+                new[j] = inside
+                new.append(rest)
+                split = True
+                break
+        classes = new
+        if not split:
+            return classes
+
+
+class _Lookup:
+    def __init__(self, classes):
+        iv = sorted((lo, hi, k) for k, c in enumerate(classes) for lo, hi in c.iv)
+        self._lo = [x[0] for x in iv]
+        self._iv = iv
+
+    def cls(self, cp: int) -> int:
+        i = bisect.bisect_right(self._lo, cp) - 1
+        return self._iv[i][2]
+
+
+# ============================================================================= class-level automata
+class CNFA:
+    """init, fin: sets; edges[q] = [(mask or None, q')]."""
+    __slots__ = ("init", "fin", "edges")
+
+    def __init__(self, n=0):
+        self.init, self.fin = set(), set()
+        self.edges = [[] for _ in range(n)]
+
+    def new(self) -> int:
+        self.edges.append([])
+        return len(self.edges) - 1
+
+    def __len__(self):
+        return len(self.edges)
+
+
+class CSFT:
+    """edges[t] = [(gmask or None, out, t')], out in ('N',), ('C',), ('S', mask)."""
+    __slots__ = ("init", "fin", "edges")
+
+    def __init__(self, n=0):
+        self.init, self.fin = set(), set()
+        self.edges = [[] for _ in range(n)]
+
+    def new(self) -> int:
+        self.edges.append([])
+        return len(self.edges) - 1
+
+    def __len__(self):
+        return len(self.edges)
+
+    def flat(self):
+        """The edge list in the order written to the certificate (indices of runs)."""
+        return [(t, g, o, t2) for t in range(len(self.edges)) for g, o, t2 in self.edges[t]]
+
+
+def cnfa_of(m: sfa.SNFA, P: Partition) -> CNFA:
+    out = CNFA(len(m))
+    for s in range(len(m)):
+        for cs, t in m.trans[s]:
+            out.edges[s].append((P.mask(cs), t))
+        for t in m.eps[s]:
+            out.edges[s].append((None, t))
+    out.init, out.fin = set(m.start), set(m.final)
+    return out
+
+
+def csft_of(T: sfa.SFT, P: Partition) -> CSFT:
+    """Normalised class-level transducer: each edge reads at most one class and writes at most
+    one class; strings and multi-character flips become chains of fresh states."""
+    out = CSFT(len(T))
+    out.init, out.fin = set(T.start), set(T.final)
+
+    def chain(s, g, classes_seq, t, first_out=None):
+        """s --g/first--> m1 --/c1--> ... --> t, writing the classes in sequence."""
+        if not classes_seq:
+            out.edges[s].append((g, ("N",), t))
+            return
+        cur = s
+        for i, cm in enumerate(classes_seq):
+            nxt = t if i == len(classes_seq) - 1 else out.new()
+            out.edges[cur].append((g if i == 0 else None, ("S", cm), nxt))
+            cur = nxt
+
+    for s in range(len(T)):
+        for guard, o, t in T.trans[s]:
+            g = None if guard is None else P.mask(guard)
+            kind = o[0]
+            if kind == "copy":
+                out.edges[s].append((g, ("C",), t))
+            elif kind == "set":
+                out.edges[s].append((g, ("S", P.mask(o[1])), t))
+            elif kind == "str":
+                chain(s, g, [1 << P.cls(ch) for ch in o[1]], t)
+            elif kind == "flip":
+                groups = {}
+                for k in bits(g):
+                    groups.setdefault(_flip_word(P, k), 0)
+                    groups[_flip_word(P, k)] |= 1 << k
+                for word, gm in groups.items():
+                    if word == ("self",):
+                        out.edges[s].append((gm, ("C",), t))
+                    else:
+                        chain(s, gm, [1 << c for c in word], t)
+            else:
+                raise ValueError(kind)
+    return out
+
+
+_FW = {}
+
+
+def _flip_word(P: Partition, k: int):
+    """The class word written by the case flip of any character of class k ("self": the flip
+    maps the class onto itself, so writing a copy is exact)."""
+    key = (id(P), k)
+    hit = _FW.get(key)
+    if hit is None:
+        c = P.classes[k]
+        moved = _flip_targets(c)
+        words = {tuple(P.cls(ord(ch)) for ch in v) for v in moved.values()}
+        if _size(c) > len(moved):
+            words.add((k,))
+        assert len(words) == 1, "flip is not class-uniform"
+        w = words.pop()
+        if w == (k,) and all(len(v) == 1 for v in moved.values()):
+            # copy is exact only if the flip is a bijection of the class onto itself
+            img = {ord(v) for v in moved.values()}
+            if img == set(moved):
+                w = ("self",)
+        hit = _FW[key] = w
+    return hit
+
+
+def csft_restrict(K: sfa.SNFA, P: Partition) -> CSFT:
+    """The identity relation on L(K): a transducer copying along K."""
+    out = CSFT(len(K))
+    for s in range(len(K)):
+        for cs, t in K.trans[s]:
+            out.edges[s].append((P.mask(cs), ("C",), t))
+        for t in K.eps[s]:
+            out.edges[s].append((None, ("N",), t))
+    out.init, out.fin = set(K.start), set(K.final)
+    return out
+
+
+# ============================================================================= images
+def moves(A: CNFA, T: CSFT, a: int, t: int):
+    """[(emission mask or None, (a', t'))] as in Pcc.moves."""
+    out = []
+    for lab, a2 in A.edges[a]:
+        if lab is None:
+            out.append((None, (a2, t)))
+    for g, o, t2 in T.edges[t]:
+        if g is None:
+            out.append((o[1] if o[0] == "S" else None, (a, t2)))
+        else:
+            for lab, a2 in A.edges[a]:
+                if lab is None:
+                    continue
+                inter = g & lab
+                if not inter:
+                    continue
+                if o[0] == "N":
+                    out.append((None, (a2, t2)))
+                elif o[0] == "S":
+                    out.append((o[1], (a2, t2)))
+                else:
+                    out.append((inter, (a2, t2)))
+    return out
+
+
+class Budget(MemoryError):
+    pass
+
+
+def image(A: CNFA, T: CSFT, max_configs: Optional[int] = None):
+    """(B, mu, dead): B accepts T(L(A)); mu maps each live configuration to its B state (a
+    forward-bisimulation quotient of the live product); dead lists the configurations from
+    which no final configuration is reachable."""
+    ids, confs, succ = {}, [], []
+    q = deque()
+
+    def cid(c):
+        i = ids.get(c)
+        if i is None:
+            i = ids[c] = len(confs)
+            confs.append(c)
+            succ.append(None)
+            q.append(i)
+            if max_configs is not None and len(confs) > max_configs:
+                raise Budget(f"more than {max_configs} product configurations")
+        return i
+
+    for a in A.init:
+        for t in T.init:
+            cid((a, t))
+    while q:
+        i = q.popleft()
+        a, t = confs[i]
+        succ[i] = [(e, cid(c2)) for e, c2 in moves(A, T, a, t)]
+    n = len(confs)
+    final = [confs[i][0] in A.fin and confs[i][1] in T.fin for i in range(n)]
+    # live = co-reachable to a final configuration
+    rev = [[] for _ in range(n)]
+    for i in range(n):
+        for _, j in succ[i]:
+            rev[j].append(i)
+    live = [False] * n
+    st = [i for i in range(n) if final[i]]
+    for i in st:
+        live[i] = True
+    while st:
+        j = st.pop()
+        for i in rev[j]:
+            if not live[i]:
+                live[i] = True
+                st.append(i)
+    # forward bisimulation on the live part
+    L = [i for i in range(n) if live[i]]
+    blk = {i: (1 if final[i] else 0) for i in L}
+    k = len(set(blk.values()))
+    while True:
+        sig = {}
+        new = {}
+        for i in L:
+            per = {}
+            eps = set()
+            for e, j in succ[i]:
+                if not live[j]:
+                    continue
+                b = blk[j]
+                if e is None:
+                    eps.add(b)
+                else:
+                    per[b] = per.get(b, 0) | e
+            key = (final[i], frozenset(per.items()), frozenset(eps))
+            new[i] = sig.setdefault(key, len(sig))
+        if len(sig) == k:
+            blk = new
+            break
+        blk, k = new, len(sig)
+    B = CNFA(k)
+    done = set()
+    for i in L:
+        r = blk[i]
+        if final[i]:
+            B.fin.add(r)
+        if r in done:
+            continue
+        done.add(r)
+        per, eps = {}, set()
+        for e, j in succ[i]:
+            if not live[j]:
+                continue
+            if e is None:
+                eps.add(blk[j])
+            else:
+                per[blk[j]] = per.get(blk[j], 0) | e
+        for r2, m in per.items():
+            B.edges[r].append((m, r2))
+        for r2 in eps:
+            B.edges[r].append((None, r2))
+    for a in A.init:
+        for t in T.init:
+            i = ids[(a, t)]
+            if live[i]:
+                B.init.add(blk[i])
+    mu = [(confs[i][0], confs[i][1], blk[i]) for i in L]
+    dead = [confs[i] for i in range(n) if not live[i]]
+    return B, mu, dead
+
+
+def union(A: CNFA, B: CNFA) -> CNFA:
+    """The same encoding as Pcc.union_nfa (2q for A, 2q+1 for B)."""
+    n = 2 * max(len(A), len(B)) + 2
+    out = CNFA(n)
+    for q in range(len(A)):
+        for lab, q2 in A.edges[q]:
+            out.edges[2 * q].append((lab, 2 * q2))
+    for q in range(len(B)):
+        for lab, q2 in B.edges[q]:
+            out.edges[2 * q + 1].append((lab, 2 * q2 + 1))
+    out.init = {2 * q for q in A.init} | {2 * q + 1 for q in B.init}
+    out.fin = {2 * q for q in A.fin} | {2 * q + 1 for q in B.fin}
+    return out
+
+
+# ============================================================================= inclusion
+def _eclose(T: CNFA, S) -> frozenset:
+    seen = set(S)
+    st = list(S)
+    while st:
+        u = st.pop()
+        for lab, v in T.edges[u]:
+            if lab is None and v not in seen:
+                seen.add(v)
+                st.append(v)
+    return frozenset(seen)
+
+
+def _post(T: CNFA, S, x: int) -> frozenset:
+    out = set()
+    bit = 1 << x
+    for s in S:
+        for lab, v in T.edges[s]:
+            if lab is not None and lab & bit:
+                out.add(v)
+    return _eclose(T, out)
+
+
+def inclusion(S: CNFA, T: CNFA, max_entries: Optional[int] = None):
+    """(inv, None) with inv an inclusion invariant for L(S) <= L(T), or (None, word) with a
+    word of L(S) - L(T) (as class ids)."""
+    anti = {}                        # q -> list of minimal frozensets
+    parent = {}
+    q0 = _eclose(T, T.init)
+    work = deque()
+
+    def add(q, P, par):
+        lst = anti.setdefault(q, [])
+        for P2 in lst:
+            if P2 <= P:
+                return
+        lst[:] = [P2 for P2 in lst if not P <= P2]
+        lst.append(P)
+        parent[(q, P)] = par
+        work.append((q, P))
+        if max_entries is not None and len(parent) > max_entries:
+            raise Budget(f"more than {max_entries} invariant entries")
+
+    for q in S.init:
+        add(q, q0, None)
+    memo = {}
+    while work:
+        q, P = work.popleft()
+        if P not in anti.get(q, ()):
+            continue                 # superseded by a smaller set
+        if q in S.fin and not (P & T.fin):
+            w = []
+            node = (q, P)
+            while parent[node] is not None:
+                node, x = parent[node]
+                if x is not None:
+                    w.append(x)
+            return None, w[::-1]
+        for lab, q2 in S.edges[q]:
+            if lab is None:
+                add(q2, P, ((q, P), None))
+            else:
+                for x in bits(lab):
+                    key = (P, x)
+                    P2 = memo.get(key)
+                    if P2 is None:
+                        P2 = memo[key] = _post(T, P, x)
+                    add(q2, P2, ((q, P), x))
+    inv = [(q, sorted(P)) for q, lst in anti.items() for P in lst]
+    return inv, None
+
+
+def identity_inv(n_states: int, init):
+    """Invariant for L(A) <= L(A'), A' an isomorphic copy (q -> {q})."""
+    return [(q, [q]) for q in range(n_states)]
+
+
+# ============================================================================= witnesses
+def find_run(T: CSFT, w: list, u: list):
+    """A run of T reading w and writing u: (t0, [(edge index, k, e)]) or None."""
+    flat = T.flat()
+    by_src = {}
+    for idx, (t, g, o, t2) in enumerate(flat):
+        by_src.setdefault(t, []).append((idx, g, o, t2))
+    start = [(t, 0, 0) for t in T.init]
+    par = {s: None for s in start}
+    q = deque(start)
+    while q:
+        t, i, j = q.popleft()
+        if i == len(w) and j == len(u) and t in T.fin:
+            steps = []
+            node = (t, i, j)
+            while par[node] is not None:
+                node, step = par[node]
+                steps.append(step)
+            return node[0], steps[::-1]
+        for idx, g, o, t2 in by_src.get(t, ()):
+            if g is None:
+                k, i2 = None, i
+            else:
+                if i >= len(w) or not (g >> w[i]) & 1:
+                    continue
+                k, i2 = w[i], i + 1
+            if o[0] == "N" or (o[0] == "C" and k is None):
+                e, j2 = None, j
+            else:
+                if j >= len(u):
+                    continue
+                y = u[j]
+                if o[0] == "S" and not (o[1] >> y) & 1:
+                    continue
+                if o[0] == "C" and y != k:
+                    continue
+                e, j2 = y, j + 1
+            nxt = (t2, i2, j2)
+            if nxt not in par:
+                par[nxt] = ((t, i, j), (idx, k, e))
+                q.append(nxt)
+    return None
+
+
+def reject_sets(A: CNFA, x: list):
+    """The exact reachable state sets along x (a rejection certificate when x is rejected)."""
+    S = _eclose(A, A.init)
+    out = [sorted(S)]
+    for k in x:
+        S = _post(A, S, k)
+        out.append(sorted(S))
+    return out
+
+
+# ============================================================================= writer
+def _iv_str(m: int) -> str:
+    return ",".join(f"{lo}-{hi}" for lo, hi in ivs_of_mask(m))
+
+
+class Certificate:
+    def __init__(self, P: Partition, meta: Optional[dict] = None):
+        self.P = P
+        self.lines = ["PCC 1"]
+        for k, v in (meta or {}).items():
+            self.lines.append(f"meta {k} {v}")
+        self.lines.append(f"classes {P.n}")
+        for k, c in enumerate(P.classes):
+            for lo, hi in c.iv:
+                self.lines.append(f"class {k} {lo} {hi}")
+        self.claimed = False
+
+    def nfa(self, name: str, A: CNFA):
+        L = self.lines
+        L.append(f"nfa {name}")
+        L.append("i " + " ".join(map(str, sorted(A.init))))
+        L.append("f " + " ".join(map(str, sorted(A.fin))))
+        for q in range(len(A)):
+            for lab, q2 in A.edges[q]:
+                L.append(f"e {q} {'-' if lab is None else _iv_str(lab)} {q2}")
+        L.append("end")
+
+    def sft(self, name: str, T: CSFT):
+        L = self.lines
+        L.append(f"sft {name}")
+        L.append("i " + " ".join(map(str, sorted(T.init))))
+        L.append("f " + " ".join(map(str, sorted(T.fin))))
+        for t, g, o, t2 in T.flat():
+            out = {"N": "N", "C": "C"}.get(o[0]) or "S:" + _iv_str(o[1])
+            L.append(f"t {t} {'-' if g is None else _iv_str(g)} {out} {t2}")
+        L.append("end")
+
+    def stage(self, name: str, tname: str, bname: str, mu, dead):
+        L = self.lines
+        L.append(f"stage {name} {tname} {bname}")
+        L.extend(f"m {a} {t} {r}" for a, t, r in mu)
+        L.extend(f"d {a} {t}" for a, t in dead)
+        L.append("end")
+
+    def inv(self, name: str, inv):
+        L = self.lines
+        L.append(f"inv {name}")
+        L.extend(f"{q} " + " ".join(map(str, S)) if S else f"{q}" for q, S in inv)
+        L.append("end")
+
+    def word(self, name: str, w):
+        self.lines.append(f"word {name} " + " ".join(map(str, w)))
+
+    def rej(self, name: str, sets):
+        L = self.lines
+        L.append(f"rej {name}")
+        L.extend(" ".join(map(str, S)) if S else "-" for S in sets)
+        L.append("end")
+
+    def wstage(self, name, tname, uname, t0, steps):
+        L = self.lines
+        L.append(f"wstage {name} {tname} {uname} {t0}")
+        f = lambda v: "-" if v is None else str(v)
+        L.extend(f"{i} {f(k)} {f(e)}" for i, k, e in steps)
+        L.append("end")
+
+    def claim(self, *parts):
+        assert not self.claimed
+        self.claimed = True
+        self.lines.append("claim " + " ".join(parts))
+
+    def text(self) -> str:
+        return "\n".join(self.lines) + "\n"
+
+    def sha256(self) -> str:
+        return hashlib.sha256(self.text().encode()).hexdigest()
+
+
+# ============================================================================= certified claims
+class Chain:
+    """A source automaton A (class level) and the chain of its stage images."""
+
+    def __init__(self, P: Partition, A: CNFA, sfts, max_configs: Optional[int] = None):
+        self.P, self.A, self.sfts = P, A, sfts
+        self.langs, self.mus, self.deads = [A], [], []
+        for T in sfts:
+            B, mu, dead = image(self.langs[-1], T, max_configs=max_configs)
+            self.langs.append(B)
+            self.mus.append(mu)
+            self.deads.append(dead)
+
+    @property
+    def last(self) -> CNFA:
+        return self.langs[-1]
+
+    def write(self, cert: Certificate, prefix="s") -> str:
+        cert.nfa("A", self.A)
+        names = []
+        for i, T in enumerate(self.sfts):
+            cert.sft(f"T{i}", T)
+            cert.nfa(f"B{i}", self.langs[i + 1])
+            cert.stage(f"{prefix}{i}", f"T{i}", f"B{i}", self.mus[i], self.deads[i])
+            names.append(f"{prefix}{i}")
+        return ",".join(names) or "-"
+
+
+def robust_certificate(P, A, sfts, meta=None, max_configs=None, max_entries=None):
+    """(certificate text or None, counterexample class word or None)."""
+    ch = Chain(P, A, sfts, max_configs)
+    inv, cex = inclusion(ch.last, A, max_entries)
+    if inv is None:
+        return None, cex
+    cert = Certificate(P, meta)
+    st = ch.write(cert)
+    cert.inv("INV", inv)
+    cert.claim("robust", "A", st, "INV")
+    return cert.text(), None
+
+
+def repair_certificate(P, A, H, sfts, least=False, meta=None, max_configs=None, max_entries=None):
+    """Certificate that H is a repair of A (P1, P3) and, with ``least``, the least one (P5).
+    Returns (text, None) or (None, reason)."""
+    ch = Chain(P, A, sfts, max_configs)
+    inv1, c1 = inclusion(A, H, max_entries)
+    if inv1 is None:
+        return None, ("P1", c1)
+    inv3, c3 = inclusion(ch.last, H, max_entries)
+    if inv3 is None:
+        return None, ("P3", c3)
+    cert = Certificate(P, meta)
+    st = ch.write(cert)
+    cert.nfa("H", H)
+    cert.inv("INV1", inv1)
+    cert.inv("INV3", inv3)
+    if least:
+        inv5, c5 = inclusion(H, union(A, ch.last), max_entries)
+        if inv5 is None:
+            return None, ("P5", c5)
+        cert.inv("INV5", inv5)
+        cert.claim("least", "A", "H", st, "INV1", "INV3", "INV5")
+    else:
+        cert.claim("repair", "A", "H", st, "INV1", "INV3")
+    return cert.text(), None
+
+
+def least_repair(P, A, sfts, max_configs=None):
+    """The least repair L(A) | outputs, as a class-level automaton, with its chain."""
+    ch = Chain(P, A, sfts, max_configs)
+    return union(A, ch.last), ch
+
+
+def evadable_certificate(P, A, sfts, c: str, xs, meta=None):
+    """xs: the intermediate words written by each stage (last = the evading output)."""
+    cert = Certificate(P, meta)
+    cert.nfa("A", A)
+    w = P.word(c)
+    cert.word("C", w)
+    names = []
+    prev = w
+    for i, (T, x) in enumerate(zip(sfts, xs)):
+        cert.sft(f"T{i}", T)
+        u = P.word(x) if isinstance(x, str) else x
+        cert.word(f"W{i}", u)
+        r = find_run(T, prev, u)
+        if r is None:
+            return None, f"stage {i}: no run"
+        t0, steps = r
+        cert.wstage(f"w{i}", f"T{i}", f"W{i}", t0, steps)
+        names.append(f"w{i}")
+        prev = u
+    cert.word("X", prev)
+    cert.rej("REJ", reject_sets(A, prev))
+    cert.claim("evadable", "A", "C", "X", ",".join(names) or "-", "REJ")
+    return cert.text(), None

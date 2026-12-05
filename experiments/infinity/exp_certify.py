@@ -1,0 +1,288 @@
+"""Certify OMEGA's universal verdicts with proof-carrying certificates (RULEPROOF INFINITY).
+
+Research extension; supersedes nothing in the submitted manuscript.
+
+Modes
+  robust  every (rule, tool, profile, domain) that exp_universal.py found ROBUST: one
+          certificate per realisable assignment group, verified by pcc/pcc-check. A group
+          whose certificate cannot be built yields a counterexample of the over-approximating
+          chain (tau+); it is re-checked against the exact generator (an exact counterexample
+          would mean an unsound ROBUST verdict).
+  least   every EVADABLE (rule, tool, profile, domain): the least repair L_v | tau+(L_v) of each
+          group, certified (claim "least"); and, when OMEGA emitted a hardened rule, whether the
+          hardened language contains the least repair (it must) and whether it is strictly
+          larger (avoidable expansion), with a witness word.
+
+Usage
+  python exp_certify.py --mode robust --records OUT/universal/universal_records.jsonl \
+      --rules SIGMA/rules/windows/process_creation --models ARGFUSCATOR/models --out OUT/cert
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import multiprocessing as mp
+import os
+import resource
+import signal
+import sys
+import time
+import traceback
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.join(HERE, "..", "..")
+sys.path.insert(0, os.path.join(ROOT, "src"))
+sys.path.insert(0, os.path.join(ROOT, "experiments", "robustness"))
+sys.path.insert(0, HERE)
+
+import certify  # noqa: E402
+from ruleproof import argfuscator as af, argfuscator_global as ag, matcher, pcert, sfa  # noqa: E402
+from ruleproof import universal as uv  # noqa: E402
+
+MEMORY = 5 * 1024 ** 3
+G = {}
+
+
+class _Timeout(BaseException):
+    pass
+
+
+def _alarm(*_):
+    raise _Timeout()
+
+
+def load(rules_dir, models_dir):
+    from exp_universal import compiled_rules
+    G["models"] = af.load_models(models_dir)
+    G["rules"] = {}
+    for path, rule, err in compiled_rules(rules_dir):
+        if rule is not None and not rule.error:
+            G["rules"][(os.path.basename(path), rule.title or "")] = rule
+
+
+def _rep(P, x):
+    """A character string for a class word (the least character of each class)."""
+    return "".join(chr(P.classes[k].iv[0][0]) for k in x)
+
+
+def exact_recheck(rule, profile, tool, domain, phi, ev, P, cex):
+    """Re-check a tau+ counterexample (a class word of the image not in L_v) with the exact
+    generator: 'SPURIOUS' (no original command produces it exactly) or 'EXACT' (unsound)."""
+    x = _rep(P, cex)
+    Lv = uv.language(phi)
+    L = Lv if domain == "all" else sfa.compact(sfa.intersect(Lv, uv.trimmed_commands()))
+    Gm = ag.GlobalModel.of(profile, tool)
+    langs = Gm.chain(L, multi_flip="exact")
+    c = Gm.preimage(L, langs, x)
+    if c is None:
+        return {"exact": "NO_ORIGINAL", "witness": None}
+    v = uv._confirm(rule, profile, ev, rb_target(), c, x)
+    return {"exact": "EXACT" if v is not None else "SPURIOUS"}
+
+
+def rb_target():
+    from ruleproof import robustness as rb
+    return rb.DEFAULT_TARGET
+
+
+def task_robust(key, tool, pidx, domain, timeout):
+    rule = G["rules"][key]
+    profile = G["models"][tool][pidx]
+    out = {"rule": key[0], "title": key[1], "tool": tool, "profile": pidx, "domain": domain,
+           "groups": []}
+    t0 = time.time()
+    for g in uv.phi_groups(rule):
+        ev = g.event(rule)
+        if ev is None:
+            out["groups"].append({"outcome": "INFEASIBLE (solver, trusted)"})
+            continue
+        if ev == "unknown":
+            out["groups"].append({"outcome": "SOLVER_UNKNOWN"})
+            continue
+        rec, objs = certify.certify_group(rule, profile, tool, domain, g.phi,
+                                          meta={"rule": key[0], "tool": tool, "profile": pidx,
+                                                "domain": domain})
+        if rec["outcome"] == "COUNTEREXAMPLE":
+            P = None
+            # rebuild the partition for the representative characters (cheap)
+            stages = certify.stage_sfts(profile, tool, domain)
+            sets, singles, flip = certify.charsets(stages, [uv.language(g.phi)])
+            P = pcert.Partition(sets, singles, flip)
+            Lv = uv.language(g.phi)
+            A = pcert.cnfa_of(Lv, P)
+            ch = pcert.Chain(P, A, certify.convert(P, stages))
+            _, cex = pcert.inclusion(ch.last, A)
+            rec.update(exact_recheck(rule, profile, tool, domain, g.phi, ev, P, cex))
+        out["groups"].append(rec)
+    outs = [g["outcome"] for g in out["groups"]]
+    out["verdict"] = ("CERTIFIED" if all(o.startswith("VERIFIED") or o.startswith("INFEASIBLE")
+                                         for o in outs) else
+                      "UNSOUND?" if any(g.get("exact") == "EXACT" for g in out["groups"]) else
+                      "NOT_CERTIFIED")
+    out["seconds"] = round(time.time() - t0, 2)
+    return out
+
+
+def task_least(key, tool, pidx, domain, timeout, hyaml=None):
+    rule = G["rules"][key]
+    profile = G["models"][tool][pidx]
+    out = {"rule": key[0], "title": key[1], "tool": tool, "profile": pidx, "domain": domain,
+           "groups": []}
+    t0 = time.time()
+    hrule = None
+    if hyaml:
+        try:
+            hrule = load_yaml_rule(hyaml)
+        except Exception as e:
+            out["hardened_error"] = f"{type(e).__name__}: {e}"
+    extra = (hrule.formula,) if hrule is not None else ()
+    for g in uv.phi_groups(rule, extra=extra):
+        ev = g.event(rule)
+        if ev is None or ev == "unknown":
+            out["groups"].append({"outcome": "INFEASIBLE" if ev is None else "SOLVER_UNKNOWN"})
+            continue
+        Lv = uv.language(g.phi)
+        stages = certify.stage_sfts(profile, tool, domain)
+        langs = [Lv]
+        Hh = None
+        if hrule is not None:
+            Hh = uv.language(g.others[0])
+            langs.append(Hh)
+        sets, singles, flip = certify.charsets(stages, langs)
+        P = pcert.Partition(sets, singles, flip)
+        A = pcert.cnfa_of(Lv, P)
+        sfts = certify.convert(P, stages)
+        t1 = time.time()
+        Hstar, ch = pcert.least_repair(P, A, sfts)
+        rec = {"A_states": len(A), "image_states": len(ch.last), "least_states": len(Hstar)}
+        inv1 = [(q, [2 * q]) for q in range(len(A))]
+        inv3 = [(q, [2 * q + 1]) for q in range(len(ch.last))]
+        inv5 = [(q, [q]) for q in range(len(Hstar))]
+        cert = pcert.Certificate(P, {"rule": key[0], "tool": tool, "profile": pidx,
+                                     "domain": domain})
+        st = ch.write(cert)
+        cert.nfa("H", Hstar)
+        cert.inv("INV1", inv1)
+        cert.inv("INV3", inv3)
+        cert.inv("INV5", inv5)
+        cert.claim("least", "A", "H", st, "INV1", "INV3", "INV5")
+        text = cert.text()
+        rec["outcome"], rec["check_s"] = certify.check(text)
+        rec["cert_bytes"] = len(text)
+        rec["build_s"] = round(time.time() - t1, 2)
+        robust_already = pcert.inclusion(ch.last, A)[0] is not None
+        rec["already_robust_for_tau_plus"] = robust_already
+        if Hh is not None:
+            Hc = pcert.cnfa_of(Hh, P)
+            ok_sub, w = pcert.inclusion(Hstar, Hc)
+            rec["hardened_contains_least"] = ok_sub is not None
+            if ok_sub is None:
+                rec["least_word_missed_by_hardened"] = _rep(P, w)[:200]
+            eq, w2 = pcert.inclusion(Hc, Hstar)
+            rec["hardened_equals_least"] = eq is not None and ok_sub is not None
+            if eq is None:
+                rec["avoidable_expansion_example"] = _rep(P, w2)[:200]
+                rec["avoidable_expansion_len"] = len(w2)
+        out["groups"].append(rec)
+    out["seconds"] = round(time.time() - t0, 2)
+    return out
+
+
+def load_yaml_rule(text):
+    import yaml
+    from ruleproof import sigma as sg
+    r = sg.compile_rule(yaml.safe_load(text))
+    if r.error:
+        raise ValueError(r.error)
+    return r
+
+
+def _child(conn, fn, args, timeout):
+    resource.setrlimit(resource.RLIMIT_AS, (MEMORY, MEMORY))
+    signal.signal(signal.SIGALRM, _alarm)
+    signal.alarm(timeout)
+    try:
+        conn.send(fn(*args))
+    except _Timeout:
+        conn.send({"error": "timeout", "args": [str(a) for a in args[:4]]})
+    except MemoryError:
+        conn.send({"error": "MemoryError", "args": [str(a) for a in args[:4]]})
+    except Exception as e:
+        conn.send({"error": f"{type(e).__name__}: {e}", "trace": traceback.format_exc()[-1500:],
+                   "args": [str(a) for a in args[:4]]})
+    conn.close()
+
+
+def run_one(fn, args, timeout):
+    a, b = mp.Pipe(False)
+    p = mp.get_context("fork").Process(target=_child, args=(b, fn, args, timeout))
+    p.start()
+    b.close()
+    res = None
+    if a.poll(timeout + 60):
+        try:
+            res = a.recv()
+        except EOFError:
+            res = None
+    p.join(5)
+    if p.is_alive():
+        p.kill()
+    if res is None:
+        res = {"error": f"worker died (exit {p.exitcode})", "args": [str(x) for x in args[:4]]}
+    return res
+
+
+def plan(records_path, mode):
+    out = []
+    for line in open(records_path, encoding="utf-8"):
+        r = json.loads(line)
+        hy = (r.get("hardening") or {}).get("yaml")
+        for pr in r.get("profiles", []):
+            for dom in uv.DOMAINS:
+                d = pr.get(dom) or {}
+                if mode == "robust" and d.get("verdict") == uv.ROBUST:
+                    out.append(((r["rule"], r["title"]), r["tool"], pr["profile"], dom, None))
+                if mode == "least" and d.get("verdict") == uv.EVADABLE:
+                    out.append(((r["rule"], r["title"]), r["tool"], pr["profile"], dom, hy))
+    return out
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--mode", choices=("robust", "least"), required=True)
+    ap.add_argument("--records", required=True)
+    ap.add_argument("--rules", required=True)
+    ap.add_argument("--models", required=True)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--timeout", type=int, default=900)
+    ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--domain", default="trimmed")
+    a = ap.parse_args(argv)
+    load(a.rules, a.models)
+    os.makedirs(a.out, exist_ok=True)
+    path = os.path.join(a.out, f"{a.mode}_records.jsonl")
+    done = set()
+    if os.path.exists(path):
+        for line in open(path, encoding="utf-8"):
+            r = json.loads(line)
+            done.add(tuple(r.get("key", [])))
+    todo = [t for t in plan(a.records, a.mode) if t[3] == a.domain or a.domain == "both"]
+    if a.limit:
+        todo = todo[:a.limit]
+    fn = task_robust if a.mode == "robust" else task_least
+    with open(path, "a", encoding="utf-8") as fh:
+        for i, (key, tool, pidx, dom, hy) in enumerate(todo):
+            k = (key[0], key[1], tool, pidx, dom)
+            if k in done:
+                continue
+            args = (key, tool, pidx, dom, a.timeout) + ((hy,) if a.mode == "least" else ())
+            res = run_one(fn, args, a.timeout)
+            res["key"] = list(k)
+            fh.write(json.dumps(res) + "\n")
+            fh.flush()
+            print(f"{i + 1}/{len(todo)} {k} {res.get('verdict') or res.get('error') or ''}",
+                  flush=True)
+
+
+if __name__ == "__main__":
+    main()
