@@ -73,6 +73,8 @@ class Partition:
         self._set(classes)
 
     def _set(self, classes):
+        # a cached flip word refers to the old classes (internal review R3-2)
+        self.__dict__.pop("_fw_cache", None)
         classes.sort(key=lambda c: c.iv[0][0])
         self.classes = classes
         self.n = len(classes)

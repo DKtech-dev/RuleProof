@@ -67,3 +67,25 @@ def test_translate_rule_document():
     assert nd["detection"]["sel"]["Image|endswith"] == "\\x.exe"
     bad = {"detection": {"sel": {"CommandLine|re": r"a\bb"}, "condition": "sel"}}
     assert PR.translate_rule(bad)[0] is None
+
+
+def test_r3_engine_divergent_syntax_is_not_portable():
+    """Internal review R3-1: validate compares RuleProof's readings of p and q, so syntax passed
+    through unchanged must be syntax every engine reads like RuleProof. Each of these was
+    'validated' by an earlier version although RE2 or PCRE2 reads it differently."""
+    import pytest
+    from ruleproof import portable_regex as pr
+    BS = chr(92)
+    for p in ["abc$", "a" + BS + "vb", "(?i)k", "(?a)" + BS + "w", "x{,2}y", "a{,}",
+              "x{1, 2}y", "x{ 1}", BS + "xZZ", "a" + BS + "1", "a" + BS + "0"]:
+        with pytest.raises(pr.NotPortable):
+            pr.translate(p)
+
+
+def test_r3_whitelisted_syntax_still_translates():
+    from ruleproof import portable_regex as pr
+    BS = chr(92)
+    for p, q in [("(?:ab){1,2}c", "(?:ab){1,2}c"), ("a" + BS + "tb", "a" + BS + "x09b"),
+                 ("x{3}|y{2,}", "x{3}|y{2,}")]:
+        assert pr.translate(p) == q
+        assert pr.validate(p, q) == (True, None)

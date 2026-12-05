@@ -375,3 +375,14 @@ def test_closure_refutation_none_when_closed():
     assert words
     text, info = pcert.closure_refutation(P, H, sfts, words)
     assert text is None and info["tested"] == len(words)
+
+
+def test_set_clears_flip_word_cache():
+    """Internal review R3-2: _flip_word caches per partition; replacing the classes must drop
+    the cache, or csft_of writes flip words for the old classes."""
+    P = pcert.Partition([CharSet.of("aA")], "", flip=True)
+    k = P.cls("a")
+    pcert._flip_word(P, k)
+    assert P.__dict__.get("_fw_cache")
+    P._set(list(P.classes))
+    assert not P.__dict__.get("_fw_cache")

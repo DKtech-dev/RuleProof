@@ -66,3 +66,21 @@ counterexample is re-checked against the exact generator. Certification failing 
 verdict is exactly the signal the certificate layer is meant to give. OMEGA's own differential
 test of `tau(c) <= tau_loc(c)` had not covered multi-character flips.
 
+
+## R3: mechanised Proposition A, `check_wf`, portable regexes (2026-12-05)
+
+Reviewer: an AI sub-agent, read-only, with scratch scripts. This is internal review, not
+external human peer review (L17). The reviewer's scripts are not in the repository.
+
+| # | Severity | Finding | Disposition | Evidence |
+|---|---|---|---|---|
+| R3-1 | MAJOR | `validate` compares RuleProof's readings of the original and the translation, so it is blind to syntax that `portable` passes through unchanged. Five such constructs were labelled `validated_all_domain` although RE2 or PCRE2 reads them differently from Python `re` / RuleProof: `$` (RE2 does not match before a final newline), `\v` (PCRE2: vertical-space class), `(?i)` (RE2/PCRE2 also fold U+212A and U+017F), `{,2}` and `{,}` (read literally), `{1, 2}` (PCRE2 reads a quantifier). Malformed `\x`/`\u` raised `ValueError` | **Fixed.** `portable` now passes through only whitelisted syntax and raises `NotPortable` on `$`, `\v`, `\0`, backreferences, unknown letter escapes, every `(?` group except `(?:`, and braces other than `{m}`, `{m,}`, `{m,n}`. The module docstring states that `validate` checks RuleProof semantics only. E4 re-run with the fix (see EXPERIMENT_REGISTRY E4) | `tests/test_portable_regex.py::test_r3_*` |
+| R3-2 | MINOR | `check_wf` checks the character-level stages and the partition, not the class transducers `csft_of` actually writes. Repro: `_flip_word`'s cache survived `Partition._set`, so after re-setting the classes `csft_of` wrote stale flip words, and `check_wf` still passed (test code only; production never re-sets classes) | Cache cleared in `_set`, with a regression test. The gap itself (no comparison of the emitted CSFT with the derived conditions) remains, recorded in L11 | `tests/test_pcert.py::test_set_clears_flip_word_cache` |
+| R3-3 | MINOR | FORMAL_CONTRACT §3.5 said flips are bijective between classes; Coq and `check_wf` need only *onto* (a bijection follows when a class maps to itself) | Wording fixed | FORMAL_CONTRACT §3.5 |
+| R3-4 | NOT A DEFECT | `ClassAbs.v`: `alpha` matches `csft_of`, `csft_restrict` and `cnfa_of` case by case. The hypotheses are satisfiable. The proof compiles axiom-free | — | reviewer's hand check and recompilation |
+| R3-5 | NOT A DEFECT | `check_wf`, differential fuzzing: 1,100 random partitions built without refinement. It accepted 344, whose class-level images matched `sfa.image(..., multi_flip="exact")` on every word up to length 3 over a case-tricky alphabet (0 mismatches) | — | reviewer's `fuzz_wf.py` |
+| R3-6 | NOT A DEFECT | Emitter-shaped regexes: 1,900 fuzzed regexes built with `obf_repair`'s escaping all validated, with no Python-vs-RE2/PCRE2 disagreement | — | reviewer's `fuzz_pr.py` |
+
+Remaining minor observations (no change): a flip with a `None` guard passes `check_wf` but
+crashes `csft_of`. `SFT.add` forbids ε-copy and ε-flip edges with an `assert`, so the check
+disappears under `python -O`; no current code builds such edges.

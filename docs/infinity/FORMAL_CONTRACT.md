@@ -230,8 +230,9 @@ The producer partitions Σ into classes such that:
 
 - every guard, label and set output is a union of classes;
 - characters written by strings form singleton classes;
-- the JavaScript case flip maps every class either onto a single class (bijectively) or, for a
-  singleton class, to a fixed **character** word: every character written by a
+- the JavaScript case flip maps every class either onto a single class (onto suffices; when
+  the target is the class itself, onto a finite set of the same size is a bijection and the
+  producer writes a copy) or, for a singleton class, to a fixed **character** word: every character written by a
   multi-character flip, such as the 'S' of ß → "SS", is itself a singleton class.
 
 **Proposition A.** Let L be a union of class-word languages (class-saturated), and let T be a
@@ -242,7 +243,7 @@ image of the class abstraction of L.
 *Proof sketch.* Every output position depends on one input character:
 
 - copy writes the same character;
-- flip writes flip(c), and is a bijection between classes;
+- flip writes flip(c), and maps each class onto its target class;
 - string and set outputs do not depend on the input character. A multi-character flip writes
   a fixed character word, and each of its characters is a singleton class.
 

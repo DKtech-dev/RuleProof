@@ -20,6 +20,14 @@ A remaining ``\\Z`` has no portable equivalent: Python's and PCRE's ``$`` also m
 final newline and RE2's ``\\z`` is not Python. With ``dollar=True`` it becomes ``$``, which is
 exact only on command lines that do not end in a newline (the trimmed domain).
 
+Everything else that would pass through unchanged is either whitelisted (literals, escaped
+ASCII punctuation, classes, ``(?:``, ``|``, ``? * +``, ``{m}``, ``{m,}``, ``{m,n}``) or refused
+with `NotPortable`: ``$``, ``\\v``, inline flags and other ``(?`` groups, malformed braces,
+backreferences and unknown escapes. This matters because `validate` compares RuleProof's
+readings of p and q: it cannot see an engine reading q differently from RuleProof (internal
+review R3-1: ``abc$``, ``a\\vb``, ``(?i)k`` and ``x{,2}`` were all "validated" by an earlier
+version, and RE2 or PCRE2 read each of them differently).
+
 `validate(p, q, domain)` decides L(p) = L(q) under RuleProof's regex semantics (search
 semantics, exact anchors) restricted to surrogate-free strings (and, for ``"trimmed"``, to
 trimmed command lines) with two automaton inclusions. A translation is used only if it
@@ -27,6 +35,7 @@ validates.
 """
 from __future__ import annotations
 
+import re
 from typing import Optional, Tuple
 
 from . import sfa
@@ -41,6 +50,9 @@ SHORT = {"d": DIGIT, "D": DIGIT.complement(), "w": WORD, "W": WORD.complement(),
 
 class NotPortable(ValueError):
     pass
+
+
+_QUANT = re.compile(r"\{[0-9]+(,[0-9]*)?\}")
 
 
 def _char(cp: int) -> str:
@@ -81,7 +93,10 @@ def portable(p: str, dollar: bool = False) -> str:
             d = p[i + 1]
             if d in "uUx":
                 w = {"u": 4, "U": 8, "x": 2}[d]
-                out.append(_char(int(p[i + 2:i + 2 + w], 16)))
+                digits = p[i + 2:i + 2 + w]
+                if len(digits) != w or any(h not in "0123456789abcdefABCDEF" for h in digits):
+                    raise NotPortable(f"malformed \\{d} escape")
+                out.append(_char(int(digits, 16)))
                 i += 2 + w
             elif d in SHORT:
                 body = _ranges(SHORT[d])
@@ -97,8 +112,17 @@ def portable(p: str, dollar: bool = False) -> str:
                     raise NotPortable("\\Z (no portable end-of-text anchor)")
                 out.append("$")
                 i += 2
-            elif d in "bBzGpPNk" or d.isdigit() and d != "0":
+            elif d in "bBzGpPNkv" or d.isdigit():
+                # \v: PCRE2 reads it as a vertical-space class; \0: octal forms differ
                 raise NotPortable(f"escape \\{d}")
+            elif d.isalnum():
+                # any other letter escape (\t, \n, \f, \r, \a, \e ...) is written as \xHH;
+                # an unknown one is refused rather than passed through
+                ctl = {"t": 9, "n": 10, "f": 12, "r": 13}
+                if d not in ctl:
+                    raise NotPortable(f"escape \\{d}")
+                out.append(_char(ctl[d]))
+                i += 2
             else:
                 out.append(p[i:i + 2])
                 i += 2
@@ -115,6 +139,21 @@ def portable(p: str, dollar: bool = False) -> str:
             out.append(c)
             i += 1
             continue
+        # outside classes only a whitelisted syntax passes through unchanged (validate compares
+        # RuleProof's readings of p and q and cannot see an engine reading q differently):
+        if c == "$":
+            raise NotPortable("$ (matches before a final newline in Python and PCRE, not RE2)")
+        if c == "(" and p.startswith("(?", i) and not p.startswith("(?:", i):
+            raise NotPortable("inline group syntax (flags, lookaround, named groups)")
+        if c == "{":
+            m = _QUANT.match(p, i)
+            if not m:
+                raise NotPortable("brace that is not a {m}, {m,} or {m,n} quantifier")
+            out.append(m.group(0))
+            i = m.end()
+            continue
+        if c == "}":
+            raise NotPortable("unmatched }")
         if c == "[":
             in_class = True
             class_start = True
