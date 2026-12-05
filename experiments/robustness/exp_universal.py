@@ -118,7 +118,7 @@ def tasks(models_dir, rules_dir):
         for exe in sorted(rule_target_exes(rule)):
             tool = exe[:-4] if exe.endswith(".exe") else exe
             if tool in models and models[tool]:
-                out.append((path, rule.title or "", tool))
+                out.append((path, rule.title or "", tool, len(models[tool])))
     return out
 
 
@@ -131,32 +131,55 @@ def _replay(profile, r):
     return "CONFIRMED" if ok else f"REFUTED: {why}"
 
 
+def _timed(seconds, fn, *args):
+    """fn(*args) under a wall-clock limit: (result, None), or (None, 'timeout' | error text)."""
+    signal.signal(signal.SIGALRM, _alarm)
+    try:
+        _ARMED[0] = True
+        signal.setitimer(signal.ITIMER_REAL, seconds, 1.0)
+        return fn(*args), None
+    except _Timeout:
+        return None, "timeout"
+    except MemoryError:
+        return None, f"MemoryError (limit {MEMORY_LIMIT // 1024 ** 3} GiB)"
+    except Exception as e:  # recorded, never hidden
+        return None, f"{type(e).__name__}: {e}"
+    finally:
+        _ARMED[0] = False
+        signal.setitimer(signal.ITIMER_REAL, 0)
+
+
 def run(task, timeout):
-    path, title, tool = task
+    """Each (profile, domain) decision has its own limit of ``timeout`` seconds, and the
+    hardening ``timeout`` per profile: a slow profile costs its own verdict only."""
+    path, title, tool = task[:3]
     rule = next(r for r in G["rules"][path] if (r.title or "") == title)
     profiles = G["models"][tool]
     rec = {"rule": os.path.basename(path), "title": title, "tool": tool, "profiles": []}
-    signal.signal(signal.SIGALRM, _alarm)
     t0 = time.time()
-    try:
-        _ARMED[0] = True
-        signal.setitimer(signal.ITIMER_REAL, timeout, 1.0)
-        for p in profiles:
-            pr = {"profile": p.index, "modelled": p.modelled()}
-            for dom in uv.DOMAINS:
-                r = uv.universal_robustness(rule, p, tool, domain=dom)
-                d = {"verdict": r.verdict, "reason": r.reason, "valuations": r.valuations,
-                     "seconds": r.seconds, "refinements": r.refinements,
-                     "closed_terms": r.closed_terms, "imaged_terms": r.imaged_terms,
-                     "concrete": r.concrete}
-                if r.verdict == uv.EVADABLE:
-                    d.update(original=r.original, witness=r.witness, replay=_replay(p, r),
-                             mechanisms=mechanisms(r.trace or {"identity": True}))
-                pr[dom] = d
-            rec["profiles"].append(pr)
-        evadable = any(pr[d]["verdict"] == uv.EVADABLE for pr in rec["profiles"] for d in uv.DOMAINS)
-        if evadable:
-            h = orp.harden(rule, profiles, tool)
+    for p in profiles:
+        pr = {"profile": p.index, "modelled": p.modelled(), "skipped": p.skipped()}
+        for dom in uv.DOMAINS:
+            r, err = _timed(timeout, lambda: uv.universal_robustness(rule, p, tool, domain=dom))
+            if r is None:
+                pr[dom] = {"verdict": "TIMEOUT" if err == "timeout" else "ERROR", "reason": err,
+                           "seconds": timeout if err == "timeout" else None}
+                continue
+            d = {"verdict": r.verdict, "reason": r.reason, "valuations": r.valuations,
+                 "seconds": r.seconds, "refinements": r.refinements,
+                 "closed_terms": r.closed_terms, "imaged_terms": r.imaged_terms,
+                 "concrete": r.concrete}
+            if r.verdict == uv.EVADABLE:
+                d.update(original=r.original, witness=r.witness, replay=_replay(p, r),
+                         mechanisms=mechanisms(r.trace or {"identity": True}))
+            pr[dom] = d
+        rec["profiles"].append(pr)
+    evadable = any(pr[d]["verdict"] == uv.EVADABLE for pr in rec["profiles"] for d in uv.DOMAINS)
+    if evadable:
+        h, err = _timed(timeout * len(profiles), orp.harden, rule, profiles, tool)
+        if h is None:
+            rec["hardening"] = {"error": err}
+        else:
             rec["hardening"] = {"p1": h.p1, "p1_solver": h.p1_solver, "p3": h.p3,
                                 "overshoot_example": h.overshoot_example,
                                 "counterexample": h.counterexample, "cex_kind": h.cex_kind,
@@ -172,16 +195,6 @@ def run(task, timeout):
                 rec["hardening"]["benign_hits"] = {"original": o, "hardened": n,
                                                    "events": len(G["benign"])}
                 rec["hardening"]["yaml"] = h.yaml_text
-    except _Timeout:
-        _ARMED[0] = False
-        rec["timeout"] = timeout
-    except MemoryError:
-        rec["error"] = f"MemoryError (limit {MEMORY_LIMIT // 1024 ** 3} GiB)"
-    except Exception as e:  # recorded, never hidden
-        rec["error"] = f"{type(e).__name__}: {e}"
-    finally:
-        _ARMED[0] = False
-        signal.setitimer(signal.ITIMER_REAL, 0)
     rec["seconds"] = round(time.time() - t0, 2)
     return rec
 
@@ -240,7 +253,7 @@ def _schedule(ts, timeout, jobs):
             yield rec
         now = time.time()
         for rd, (pr, task, t) in list(running.items()):
-            if now - t > timeout + HARD_GRACE:
+            if now - t > timeout * 3 * (task[3] if len(task) > 3 else 1) + HARD_GRACE:
                 pr.kill()
                 pr.join()
                 rd.close()
@@ -274,7 +287,8 @@ def summarise(recs):
             if not vs or "timeout" in r or "error" in r:
                 continue
             v = (uv.EVADABLE if uv.EVADABLE in vs else
-                 uv.ROBUST if all(x == uv.ROBUST for x in vs) else uv.UNDETERMINED)
+                 uv.ROBUST if all(x == uv.ROBUST for x in vs) else
+                 "INCOMPLETE" if any(x in ("TIMEOUT", "ERROR") for x in vs) else uv.UNDETERMINED)
             pair[v] += 1
             if v == uv.EVADABLE:
                 rules_ev.add(r["rule"])
@@ -282,9 +296,11 @@ def summarise(recs):
                   "unique_rules_evadable": len(rules_ev), "witness_replay": dict(replays),
                   "evadable_profiles_by_mechanism_in_trace": dict(mech),
                   "undetermined_reasons": dict(reasons.most_common(10))}
-    hs = [r["hardening"] for r in recs if "hardening" in r]
+    hs_all = [r["hardening"] for r in recs if "hardening" in r]
+    hs = [h for h in hs_all if "error" not in h]
     s["hardening"] = {
-        "attempted": len(hs),
+        "attempted": len(hs_all),
+        "timeout_or_error": dict(Counter(h["error"][:40] for h in hs_all if "error" in h)),
         "emitted": sum(h["reason"] is None or h["p1"] is not None for h in hs),
         "p1_proved": sum(h["p1"] is True for h in hs),
         "p3_proved": sum(h["p3"] is True for h in hs),
@@ -308,18 +324,17 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--rules", required=True)
     ap.add_argument("--models", required=True)
-    ap.add_argument("--modifiers", choices=("all", "regular"), default="all",
-                    help="'regular': only CharacterInsertion, OptionCharSubstitution, "
-                         "QuoteInsertion and RandomCase (no Sed, no FilePathTransformer), as in the earlier evaluation")
+    ap.add_argument("--modifiers", choices=("all", "six", "regular"), default="all",
+                    help="all: the ten modifiers; six: without Regex, ReorderArgs, Shorthands and "
+                         "UrlTransformer (the previous model); regular: CharacterInsertion, "
+                         "OptionCharSubstitution, QuoteInsertion and RandomCase only")
     ap.add_argument("--benign")
     ap.add_argument("--out", required=True)
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--timeout", type=int, default=600)
     ap.add_argument("--only", default="")
     a = ap.parse_args(argv)
-    if a.modifiers == "regular":
-        af.ENABLED.clear()
-        af.ENABLED.update(("CharacterInsertion", "OptionCharSubstitution", "QuoteInsertion", "RandomCase"))
+    af.set_enabled(a.modifiers)
     os.makedirs(a.out, exist_ok=True)
     ts = [t for t in tasks(a.models, a.rules) if a.only in t[0]]
     print(f"{len(ts)} rule-tool pairs", flush=True)

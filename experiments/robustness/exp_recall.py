@@ -57,17 +57,16 @@ def main(argv=None):
     ap.add_argument("--records", required=True)
     ap.add_argument("--attacks", required=True)
     ap.add_argument("--models", required=True)
-    ap.add_argument("--modifiers", choices=("all", "regular"), default="all",
-                    help="'regular': only CharacterInsertion, OptionCharSubstitution, "
-                         "QuoteInsertion and RandomCase (no Sed, no FilePathTransformer), as in the earlier evaluation")
+    ap.add_argument("--modifiers", choices=("all", "six", "regular"), default="all",
+                    help="all: the ten modifiers; six: without Regex, ReorderArgs, Shorthands and "
+                         "UrlTransformer (the previous model); regular: CharacterInsertion, "
+                         "OptionCharSubstitution, QuoteInsertion and RandomCase only")
     ap.add_argument("--rules", required=True, help="SigmaHQ process_creation directory")
     ap.add_argument("--out", required=True)
     ap.add_argument("--samples", type=int, default=40)
     ap.add_argument("--seed", type=int, default=7)
     a = ap.parse_args(argv)
-    if a.modifiers == "regular":
-        af.ENABLED.clear()
-        af.ENABLED.update(("CharacterInsertion", "OptionCharSubstitution", "QuoteInsertion", "RandomCase"))
+    af.set_enabled(a.modifiers)
     rnd = random.Random(a.seed)
     models = af.load_models(a.models)
     attacks = [r["event"] for r in json.load(open(a.attacks, encoding="utf-8")) if r["event"].get("CommandLine")]

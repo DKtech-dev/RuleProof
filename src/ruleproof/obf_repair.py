@@ -72,14 +72,68 @@ class Adversary:
     option_chars: str
     random_case: bool
     sed: tuple = ()                     # Sed statements (any profile, any token type)
-    paths: frozenset = frozenset()      # FilePathTransformer rewrites enabled by some profile
+    paths: frozenset = frozenset()      # FilePathTransformer (and URL) slash rewrites
+    windows: tuple = ()                 # further rewrite windows (find, replacements, ci):
+                                        # Shorthands, ReorderArgs, Regex, UrlTransformer
+    lower: bool = False                 # Shorthands lower-cases a rewritten token
+    dup: CharSet = field(default_factory=CharSet)       # characters a Regex may double
+    optional: CharSet = field(default_factory=CharSet)  # characters a Regex may delete
 
     @staticmethod
     def of(profiles):
+        from . import argfuscator_mods as mods
         ins, q, opts, rc, sed, paths = CharSet(), False, set(), False, [], set()
+        wins, lower, dup, optional = [], False, CharSet(), CharSet()
+
+        def win(find, reps, ci, whole=False):
+            st = Window(find, tuple(reps), ci, whole)
+            if st not in wins:
+                wins.append(st)
         for p in profiles:
             for name, params in p.ordered():
-                if name not in af.MODELLED or name not in af.ENABLED or af._probability(params) <= 0:
+                if not p._uses(name, params):
+                    continue
+                if name == "Shorthands":
+                    cs = af._flag(params.get("CaseSensitive"))
+                    lower = lower or not cs
+                    for key, options in mods.shorthand_table(p.args, cs).items():
+                        win(key, options, not cs, whole=True)
+                elif name == "ReorderArgs":
+                    for al, alts in mods.swap_table(p.args).items():
+                        win(al, alts, False, whole=True)
+                elif name == "UrlTransformer":
+                    for k in ("PathTraversal", "SubstituteSlashes"):
+                        if af._flag(params.get(k)):
+                            paths.add(k)
+                    if af._flag(params.get("LeaveOutDoubleSlashes")):
+                        win("://", [":/"], False)
+                elif name == "Regex":
+                    key = (params.get("RegexMatch"), params.get("RegexReplace"))
+                    ci = not af._flag(params.get("CaseSensitive"))
+                    if key == ("^(.)a$", "$1g"):
+                        win("a", ["g"], ci)
+                    elif key == ("^(.)c$", "$1command"):
+                        win("c", ["command"], ci)
+                    elif key == ('.msi(")?$', "$1"):
+                        win(".msi", [""], ci)
+                    elif key == ("/?/", "//"):
+                        win("/", ["//"], False)
+                    elif key == ("^([/-])([a-z]+)$", "$1r$2"):
+                        win("/", ["/r"], False)
+                        win("-", ["-r"], False)
+                    elif key == ("^(\\w:)\\\\", "$1"):
+                        win(":\\", [":"], False)
+                    elif key == (":+$", " "):
+                        win(":", [" "], False)
+                        optional = sfa.cs_or(optional, CharSet.of(":"))
+                    elif key == ("([a-zA-Z])$", "$1$1"):
+                        dup = sfa.cs_or(dup, mods.LETTER)
+                    elif key == ("(\\w)", "$1$1"):
+                        dup = sfa.cs_or(dup, mods.WORD)
+                    elif key == ("(\\w)\\w+", "$1"):
+                        optional = sfa.cs_or(optional, mods.WORD)
+                    elif key == ("^([0-9]+)$", "0$1"):
+                        ins = sfa.cs_or(ins, CharSet.of("0"))
                     continue
                 if name == "FilePathTransformer":
                     for k in ("PathTraversal", "SubstituteSlashes", "ExtraSlashes"):
@@ -98,7 +152,8 @@ class Adversary:
                     opts |= set("".join(params.get("OutputOptionChars", [])))
                 elif name == "RandomCase":
                     rc = True
-        return Adversary(ins, q, "".join(sorted(opts)), rc, tuple(sed), frozenset(paths))
+        return Adversary(ins, q, "".join(sorted(opts)), rc, tuple(sed), frozenset(paths),
+                         tuple(wins), lower, dup, optional)
 
     def slot(self, compact: bool = True) -> CharSet:
         """Characters the generator can insert, closed under RandomCase's flip (an inserted
@@ -141,11 +196,36 @@ class Adversary:
                             raise ValueError(f"multi-character Sed replacement {r!r} in a class")
                         if r:
                             nxt = sfa.cs_or(nxt, CharSet.of(r))
+            if self.lower:                      # Shorthands writes the token lower-cased
+                low = [js for js in (_js_lower_char(c) for c in _chars(nxt)) if len(js) == 1]
+                if low:
+                    nxt = sfa.cs_or(nxt, CharSet.of("".join(low)))
             if not cased:
                 nxt = nxt.casefold_closure()
             if nxt == cs:
                 return cs
             cs = nxt
+
+
+def _chars(cs: CharSet, limit: int = 4096):
+    """The characters of a set that a lower-casing can change (letters with a case mapping);
+    sets are small around the literal characters this is used on."""
+    from .sfa import js_tables
+    low = js_tables()["lower"]
+    for lo, hi in cs.iv:
+        if hi - lo > limit:
+            for cp in low:
+                if lo <= cp <= hi:
+                    yield chr(cp)
+        else:
+            for cp in range(lo, hi + 1):
+                if cp in low:
+                    yield chr(cp)
+
+
+def _js_lower_char(c: str) -> str:
+    from .sfa import js_tables
+    return js_tables()["lower"].get(ord(c), c)
 
 
 def flip_closure(cs: CharSet) -> CharSet:
@@ -255,6 +335,19 @@ def path_slash(b: str, cased: bool, adv: Adversary, slot_re: str) -> str:
 MAX_VARIANTS = 32
 
 
+@dataclass(frozen=True)
+class Window:
+    """A rewrite of a literal run: an occurrence of ``find`` (case-insensitively if ``ci``) may
+    become any of ``replace``. A ``whole`` window rewrites a whole token (Shorthands,
+    ReorderArgs): the occurrence must not continue a word inside the run, i.e. it is preceded
+    by the run's start or an option character and followed by the run's end or a value
+    character."""
+    find: str
+    replace: tuple
+    ci: bool
+    whole: bool = False
+
+
 def window_variants(w: str, star_before: bool, star_after: bool, cased: bool, adv: Adversary):
     """Spellings of the literal run ``w`` after Sed statements with a Find string longer than
     one character (option renamings such as ``encodedcommand`` -> ``ec``), iterated: every
@@ -262,7 +355,7 @@ def window_variants(w: str, star_before: bool, star_after: bool, cased: bool, ad
     there is one -- may be replaced by one of its replacements. A character of the run is taken
     to match a Find character when the generator can turn it into one (its class meets the
     Find character's case class). None if the variants exceed MAX_VARIANTS."""
-    wins = [st for st in adv.sed if len(st.find) > 1]
+    wins = [Window(st.find, st.replace, st.ci) for st in adv.sed if len(st.find) > 1] + list(adv.windows)
     if not wins:
         return [w]
     out, todo = [w], [w]
@@ -274,6 +367,9 @@ def window_variants(w: str, star_before: bool, star_after: bool, cased: bool, ad
             lo = -(n - 1) if star_before else 0
             hi = len(v) - 1 if star_after else len(v) - n
             for o in range(lo, hi + 1):
+                if st.whole and ((o > 0 and v[o - 1] not in af.COMMON_OPTION_CHARS + adv.option_chars)
+                                 or (o + n < len(v) and v[o + n] not in af.VALUE_CHARS)):
+                    continue
                 if all(not (0 <= o + j < len(v))
                        or not sfa.cs_and(char_class(v[o + j], cased, adv), guards[j]).is_empty()
                        for j in range(n)):
@@ -283,14 +379,18 @@ def window_variants(w: str, star_before: bool, star_after: bool, cased: bool, ad
                             if len(out) >= MAX_VARIANTS:
                                 return None
                             out.append(u)
-                            todo.append(u)
+                            # a replacement containing its own Find string (Regex '/' -> '//')
+                            # is applied once, as the generator does, not iterated
+                            # (a whole-token rewrite, too: the generator applies it once)
+                            if not st.whole and st.find.casefold() not in r.casefold():
+                                todo.append(u)
     return out
 
 
 def _with_windows(parts, cased: bool, adv: Adversary):
     """Replace each maximal run of literal characters (no separator or quote) by an ("alt",
     variants) part when Sed window statements can rewrite it."""
-    if not any(len(st.find) > 1 for st in adv.sed):
+    if not adv.windows and not any(len(st.find) > 1 for st in adv.sed):
         return parts
     out, i = [], 0
     while i < len(parts):
@@ -338,6 +438,23 @@ def tolerant_pattern(parts, cased: bool, adv: Adversary, compact: bool = True) -
     lead = any(p[0] == "c" for p in parts[:j])
     trail = any(p[0] == "c" for p in parts[k:])
 
+    def one(cs):                        # a class, doubled or deletable by a Regex statement
+        r = _class(cs) + s
+        if not sfa.cs_and(cs, adv.optional).is_empty():
+            return "(?:" + r + "){0,2}" if not sfa.cs_and(cs, adv.dup).is_empty() else "(?:" + r + ")?"
+        if not sfa.cs_and(cs, adv.dup).is_empty():
+            return "(?:" + r + "){1,2}"
+        return r
+
+    def char(ch):
+        if ch in "\\/" and adv.paths:
+            return path_slash(ch, cased, adv, s)
+        if ch == '"' and adv.quotes:
+            return '"?' + s
+        if ch == af.SEPARATION_CHAR:
+            return " +" + s
+        return one(char_class(ch, cased, adv))
+
     def render(ps):
         out = []
         i = 0
@@ -354,20 +471,33 @@ def tolerant_pattern(parts, cased: bool, adv: Adversary, compact: bool = True) -
                 out.append(" +" + s)               # a run of separators collapses to one
                 i = j
                 continue
-            elif p[0] == "c" and p[1] in "\\/" and adv.paths:
-                out.append(path_slash(p[1], cased, adv, s))
-            elif p[0] == "c" and p[1] == '"' and adv.quotes:
-                out.append('"?' + s)               # the parity fix may delete an original quote
             elif p[0] == "c":
-                out.append(_class(char_class(p[1], cased, adv)) + s)
-            elif p[0] == "alt":                 # Sed window variants of a literal run
-                out.append("(?:" + "|".join("".join(_class(char_class(ch, cased, adv)) + s for ch in v)
-                                            for v in p[1]) + ")")
+                # a path separator under FilePathTransformer; an original quote the parity
+                # fix may delete; otherwise the character's class
+                out.append(char(p[1]))
+            elif p[0] == "alt":                 # window variants of a literal run
+                out.append("(?:" + "|".join("".join(char(ch) for ch in v) for v in p[1]) + ")")
             elif p[0] in ("set", "cls"):
                 cs = p[1] if cased else p[1].casefold_closure()
                 if any(ch in p[1] for ch in "-/"):
                     cs = sfa.cs_or(cs, CharSet.of(adv.option_chars + "-/"))
-                out.append(_class(cs) + s)
+                try:
+                    cs = adv.close(cs, cased=cased)
+                except ValueError:
+                    pass                        # verification decides what is left out
+                slashes = [b for b in "/\\" if b in cs] if adv.paths else []
+                # a one-character window (Regex '-' -> '-r') on a member of the set
+                reps = [r for st in adv.windows if len(st.find) == 1
+                        and not sfa.cs_and(cs, af.ci_class(st.find) if st.ci else CharSet.of(st.find)).is_empty()
+                        for r in st.replace]
+                if slashes or reps:             # FilePathTransformer may rewrite a slash member
+                    rest = sfa.cs_minus(cs, CharSet.of("/\\")) if slashes else cs
+                    alts = ([one(rest)] if not rest.is_empty() else []) + \
+                           [path_slash(b, cased, adv, s) for b in slashes] + \
+                           ["".join(char(ch) for ch in r) if r else "" for r in dict.fromkeys(reps)]
+                    out.append("(?:" + "|".join(alts) + ")")
+                else:
+                    out.append(one(cs))
             else:
                 raise ValueError(f"unsupported part {p!r}")
             i += 1
@@ -551,15 +681,15 @@ def verify(rule, rep: Repair, profiles, tool, *, max_states=400_000):
                 out = wide.get(key[0]) if lit[1] else None
                 if out is None:
                     out = L
+                # The local over-approximation only (bounded): when it fails, the terms that
+                # contain the literal are decided by p3_term on their joint image (a smaller
+                # language than the literal's). The local image contains tau+(L), so a word
+                # outside it is a certified overshoot witness.
                 try:
-                    # the local over-approximation first; the exact relation if it fails
-                    img = ag.LocalModel.of(p).image(L)
+                    img = ag.LocalModel.of(p).image(L, max_states=uv.LOCAL_MAX_STATES)
                     ok, _ = sfa.included(img, out, max_pairs=uv.LOCAL_MAX_PAIRS)
-                    if ok is not True:
-                        img = uv.literal_image(G, lit)
-                        ok, _ = sfa.included(img, out)
                 except MemoryError:
-                    img, ok = None, "memory"
+                    img, ok = None, "local check over budget"
                 lit_ok[key] = ok is True
                 rep.literal_checks.append((p.index, lit[0].text, lit[1], ok))
                 if img is not None and lit[1] and key[0] in wide and rep.overshoot.get(key[0]) is None:

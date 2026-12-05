@@ -155,3 +155,89 @@ def test_emitted_regex_dialect_agrees_with_python_re(value):
                 continue
             assert bool(rx.fullmatch(w)) == expected, (value, w)
             assert bool(rx.search(w)) == expected, (value, w)
+
+
+# ------------------------------------------------- grouping without enumerating assignments
+def _rand_formula(rnd, free, target, depth=0):
+    from ruleproof import logic
+    if depth > 3 or rnd.random() < 0.3:
+        a = rnd.choice(free + target)
+        f = ("atom", a)
+        return logic.Not(f) if rnd.random() < 0.3 else f
+    kids = [_rand_formula(rnd, free, target, depth + 1) for _ in range(rnd.randint(2, 3))]
+    return (logic.And if rnd.random() < 0.5 else logic.Or)(*kids)
+
+
+@pytest.mark.parametrize("seed", range(40))
+def test_shannon_groups_equal_exhaustive_enumeration(seed):
+    """phi_groups (Shannon expansion, cubes) induces exactly the formulas, and covers exactly
+    the assignments, of the enumeration of all 2^n assignments it replaced."""
+    import itertools
+    from types import SimpleNamespace
+    from ruleproof import logic
+    rnd = random.Random(seed)
+    free = [sigma.Atom("Image", "str", ((f"i{k}",), False), f"i{k}") for k in range(rnd.randint(1, 7))]
+    target = [sigma.Atom("CommandLine", "str", ((f"c{k}",), False), f"c{k}") for k in range(3)]
+    f = _rand_formula(rnd, free, target)
+    r = SimpleNamespace(formula=f)
+    groups = uv.phi_groups(r, "CommandLine")
+    keys = list(dict.fromkeys(uv._ident(a) for a in logic.atoms(f) if a.field != "CommandLine"))
+    for bits in itertools.product((True, False), repeat=len(keys)):
+        val = dict(zip(keys, bits))
+        phi = uv._substitute(f, "CommandLine", val)
+        hits = [g for g in groups if any(all(val[k] == b for k, b in cube.items()) for cube in g.vals)]
+        if phi == logic.FALSE:
+            assert not hits, val
+            continue
+        assert len(hits) == 1, (val, len(hits))
+        assert repr(hits[0].phi) == repr(phi), val
+    # cubes of distinct groups never overlap, and no group is FALSE
+    assert all(g.phi != logic.FALSE for g in groups)
+
+
+def test_many_free_atoms_no_longer_abstain():
+    det = {"img": {"Image|endswith": [f"\\t{k}.exe" for k in range(30)]},
+           "par": {"ParentImage|endswith": [f"\\p{k}.exe" for k in range(20)]},
+           "cl": {"CommandLine|contains": " -a"}, "condition": "img and not par and cl"}
+    r = sigma.compile_rule({"title": "x", "logsource": {"category": "process_creation", "product": "windows"},
+                            "detection": det})
+    groups = uv.phi_groups(r, "CommandLine")
+    assert len(groups) == 1
+    res = uv.universal_robustness(r, profile(), "t")
+    assert res.verdict in (uv.EVADABLE, uv.ROBUST) and res.reason is None
+
+
+# ------------------------------------------------- hardening against the later modifiers
+NEW_ARGS = [af.Arg(("-EncodedCommand", "-ec", "-enc"), 1), af.Arg(("-NoProfile", "-nop"), 0),
+            af.Arg(("-urlcache",), 0), af.Arg(("-f",), 0)]
+NEW_CASES = {
+    "shorthands": [("Shorthands", {"AppliesTo": ["argument"], "Probability": "0.5", "CaseSensitive": False}),
+                   ("RandomCase", {"AppliesTo": ["argument"], "Probability": "0.5"})],
+    "swap": [("ReorderArgs", {"AppliesTo": ["argument"], "Probability": "0.5", "SwapLongShortForm": True})],
+    "regex-double": [("Regex", {"AppliesTo": ["argument"], "Probability": "0.5", "RegexMatch": "([a-zA-Z])$",
+                                "RegexReplace": "$1$1", "CaseSensitive": False})],
+    "regex-r": [("Regex", {"AppliesTo": ["argument"], "Probability": "0.5", "RegexMatch": "^([/-])([a-z]+)$",
+                           "RegexReplace": "$1r$2", "CaseSensitive": False})],
+    "regex-first": [("Regex", {"AppliesTo": ["argument"], "Probability": "1", "RegexMatch": "(\\w)\\w+",
+                               "RegexReplace": "$1", "CaseSensitive": False})],
+    "url": [("UrlTransformer", {"AppliesTo": ["url"], "Probability": "0.5", "PathTraversal": True,
+                                "LeaveOutDoubleSlashes": True, "SubstituteSlashes": True})],
+    "paths-in-sets": [("FilePathTransformer", {"AppliesTo": ["path", "value", "argument"], "Probability": "0.5",
+                                               "SubstituteSlashes": True})],
+}
+
+
+@pytest.mark.parametrize("case", sorted(NEW_CASES))
+@pytest.mark.parametrize("sel", [{"CommandLine|contains": " -EncodedCommand "},
+                                 {"CommandLine|contains|windash": "-urlcache"},
+                                 {"CommandLine|contains": "http://"},
+                                 {"CommandLine|contains|all": ["-nop", "-f"]}])
+def test_hardening_covers_the_later_modifiers(case, sel):
+    """The widening tolerates option shortening, alias swaps, Regex rewrites, URL rewriting and
+    slash rewriting inside windash sets: P3 is decided exactly on the emitted rule."""
+    p = af.ToolProfile("t", 0, NEW_CASES[case], NEW_ARGS, "windows")
+    assert p.skipped() == []
+    r = rule(sel)
+    h = orp.harden(r, [p], "t")
+    assert h.reason is None, h.reason
+    assert h.p1 is True and h.p3 is True, (h.cex_kind, h.counterexample, h.yaml_text)
