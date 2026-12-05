@@ -518,3 +518,25 @@ evaluated on OpTC data.
 | same rule / powershell | — | 37 s | 13.5 MB, 34,735 invariant entries | VERIFIED robust, 34 s |
 
 The first two least-mode smoke tasks (addinutil and powershell rules) timed out at 400 s.
+
+## E1-ii: certificates under attacker scope (ii), arbitrary first token (registered before the full run)
+
+- **Question.** Which of the 257 trimmed-domain units that E1 certified under scope (i) can be
+  certified when the first token is unrestricted?
+- **Method.** `experiments/infinity/exp_certify_scope2.py` runs `exp_certify.py --mode robust`
+  with `GlobalModel.of(profile, None)`. Everything else is identical to E1: the same producer,
+  the Coq-extracted checker, a 900 s timeout and the same unit order. The 19 E10 flips are
+  included as a control.
+- **Prediction.**
+  - About 237 CERTIFIED (the E10 STILL_ROBUST units), minus timeouts, which may increase
+    because the first-token stage is larger.
+  - The 19 flips end as EVADABLE_CONFIRMED: a counterexample from the class-level chain,
+    confirmed by the exact recheck.
+  - Any other outcome on a STILL_ROBUST unit (a confirmed counterexample) would mean E10 and
+    E1-ii disagree, and is reported as such.
+- **Smoke tests (not in the denominator).**
+  - The 6 smallest units: all CERTIFIED.
+  - Control (tasklist p0, an E10 flip): EVADABLE_CONFIRMED in 2.6 s.
+  - The tool-free TypeOK automaton has 7 states, against 48 under scope (i).
+- **Later.** PCC 2 (`--chars`) for scope (ii), then export and the binder.
+
