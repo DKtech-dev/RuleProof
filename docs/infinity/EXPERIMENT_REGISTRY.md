@@ -58,6 +58,19 @@ summaries are committed.
   RE2/PCRE2 disagreements. Each one was a sample containing a lone surrogate, which RE2 cannot
   encode; the exception had been counted as a disagreement. Such strings are outside the
   declared scope. The sampler now drops them, and engine exceptions are counted separately.
+- **Result** (`experiments/infinity/data/backend_check.json`; 258 hardened rules, 1,814 regexes):
+  - *As emitted.* pySigma 2.4 loads 7 of 258 rules (251 fail: RE2 rejects `\u`). RE2 compiles 5
+    of 1,814 regexes; PCRE2 compiles 1,792 (22 "range out of order") and disagrees with the
+    reference on 508 of 627,592 samples, all on strings ending in a newline where the reference
+    does not match (PCRE's `\Z` matches before a final newline).
+  - *Portable.* All 1,814 regexes translate and validate (1,457 on all surrogate-free strings,
+    357 only on the trimmed domain). All 258 rules convert with the Splunk, Kusto and SQLite
+    backends. Lucene converts 9: pySigma's Lucene translator rejects `\x` escapes in classes.
+    RE2 and PCRE2 agree with the reference on all 537,992 samples each.
+  - *Reference check.* Python `re.ASCII` agrees with RuleProof's automaton on all 634,458
+    samples.
+  - **Prediction met** for pySigma (emitted fails) and RE2/PCRE2 (portable agrees on every
+    sample). Not met for Lucene conversion.
 
 - **Restart after R2-3 (2026-12-05, about 09:10 UTC).** E1 exposed an unsound over-approximation
   of multi-character case flips in OMEGA (ADVERSARIAL_REVIEW R2-3). The running `universal-all`

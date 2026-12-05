@@ -227,9 +227,11 @@ The threats to validity are:
 - execution equivalence (ArgFuscator's own claim);
 - the BMP restriction;
 - IpToHex over-approximation;
-- regex dialect: the emitted regexes use Python-only syntax and do not load in pySigma 2.4; a
-  validated translation loads and agrees with RE2 and PCRE2 on sampled strings [PENDING:
-  experiments/infinity/data/backend_check.json], while Lucene and real SIEMs were not run;
+- regex dialect: the emitted regexes use Python-only syntax and do not load in pySigma 2.4; as
+  emitted, 7 of 258 hardened rules load. A validated translation loads for all 258 in the
+  Splunk, Kusto and SQLite backends and agrees with RE2 and PCRE2 on all 537,992 sampled strings
+  each (`experiments/infinity/data/backend_check.json`). Lucene (9 of 258 convert) and real
+  SIEMs were not run;
 - benign precision (empirical only);
 - procedure-level attacks (out of scope);
 - all reviews were internal.
