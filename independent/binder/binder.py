@@ -474,6 +474,27 @@ def _atom_text(key, value):
     return f"{key}: {value!r}"
 
 
+def _struct_key(field, mods, v):
+    """A structural spelling of a plain string atom, (field, "str", (tokens, cased)), with tokens
+    ('*',), ('?',) or ('c', ch). Used only to match cube atom ids when the metadata has no
+    source texts (older exports), and as a cross-check otherwise."""
+    if not isinstance(v, str) or any(m not in ("contains", "startswith", "endswith", "cased",
+                                               "all") for m in mods):
+        return None
+    segs = parse_wildcard(v)
+    toks = []
+    for sg in segs:
+        if isinstance(sg, str):
+            toks.extend(("c", ch) for ch in sg)
+        else:
+            toks.append(("*",) if sg[0] == "star" else ("?",))
+    if ("contains" in mods or "endswith" in mods) and toks[:1] != [("*",)]:
+        toks = [("*",)] + toks
+    if ("contains" in mods or "startswith" in mods) and toks[-1:] != [("*",)]:
+        toks = toks + [("*",)]
+    return repr((field, "str", (tuple(toks), "cased" in mods)))
+
+
 class ClAtom:
     """A CommandLine predicate: ('pat', tokens, cased) | ('re', pattern, i, s) | ('const', b)."""
 
@@ -520,6 +541,7 @@ class Rule:
         self.cl_atoms: list[ClAtom] = []
         self._cl_index: dict = {}
         self.other_atoms: dict = {}      # text -> (field, key, value)
+        self.struct_keys: dict = {}      # structural atom id (see _struct_key) -> text
         det = doc.get("detection")
         if not isinstance(det, dict):
             raise Unsupported("no detection mapping")
@@ -569,6 +591,9 @@ class Rule:
                     raise Unsupported("nested detection value")
                 t = _atom_text(key, v)
                 self.other_atoms.setdefault(t, (field, key, v))
+                sk = _struct_key(field, mods, v)
+                if sk is not None:
+                    self.struct_keys.setdefault(sk, t)
                 fs.append(("ext", t))
             return f_and(fs) if is_all else f_or(fs)
         mods2 = [m for m in mods if m != "all"]

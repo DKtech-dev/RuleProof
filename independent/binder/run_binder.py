@@ -225,6 +225,19 @@ def bind_certificate(cert_path, meta, rules_dir, ctx_cache):
     for aid, txt in atoms.items():
         text_of[aid] = txt
     notes = []
+    # structural cross-check (and fallback when the metadata has no source texts)
+    struct_disagree = []
+    for cube in meta.get("cubes", []):
+        for aid in cube:
+            st = rule.struct_keys.get(aid)
+            if aid not in text_of:
+                if st is not None:
+                    text_of[aid] = st
+                    rec["atom_matching"] = "structural (metadata has no atom texts)"
+            elif st is not None and st != text_of[aid]:
+                struct_disagree.append((aid[:80], text_of[aid], st))
+    if struct_disagree:
+        rec["struct_key_disagreements"] = struct_disagree[:10]
     cubes = []
     for cube in meta.get("cubes", []):
         c = {}

@@ -1,13 +1,13 @@
 {
   "version": "1.0",
   "purpose": "Harmless, non-interactive instantiations of ArgFuscator-modelled Windows executables, as typed ArgFuscator token lists, used to test behavioural equivalence of obfuscated variants on real Windows. These are NOT the models' example commands (many of which are attack commands).",
-  "token_format": "Each command is a list of tokens {type, text, hasValue?}. 'type' is one of command/argument/value/path/url/disabled and mirrors ArgFuscator's tokeniser classification, which selects which modifiers apply. Placeholders like <WORK> are substituted by run_validation.ps1 against a fresh temp workspace.",
+  "token_format": "Each command is a list of tokens {type, text, hasValue?}. 'type' is one of command/argument/value/path/url/disabled and mirrors ArgFuscator's tokeniser classification, which selects which modifiers apply. Placeholders like the temp workspace (child CWD) are substituted by run_validation.ps1 against a fresh temp workspace.",
   "normalisation_rules": {
     "trim": "Strip leading/trailing whitespace; normalise CRLF to LF; compare SHA-256 of the result.",
     "trim_lower": "As 'trim', then lowercase (for hex hash output whose case is irrelevant).",
     "exitcode_only": "Compare the process exit code only; stdout/stderr are environment-volatile and are not hashed for equivalence.",
     "mask_numbers": "As 'trim', then replace every maximal run of ASCII digits with '#' before hashing.",
-    "mask_paths": "As 'trim', then replace the temp workspace path (case-insensitively) with '<WORK>' before hashing.",
+    "mask_paths": "As 'trim', then replace the temp workspace path (case-insensitively) with 'the temp workspace (child CWD)' before hashing.",
     "sort_trim": "As 'trim', then sort the lines (order of enumeration is not significant).",
     "sc_identity": "Keep only lines containing 'SERVICE_NAME' or 'TYPE'; trim; hash (service run-state is volatile).",
     "reg_export_body": "Drop the 'Windows Registry Editor ...' header line and blank lines; trim; hash the key/value body.",
@@ -140,7 +140,7 @@
         "cscript",
         "//nologo",
         "//B",
-        "<WORK>\\fixture.vbs"
+        ".\\fixture.vbs"
       ],
       "command": [
         {
@@ -157,7 +157,7 @@
         },
         {
           "type": "path",
-          "text": "<WORK>\\fixture.vbs"
+          "text": ".\\fixture.vbs"
         }
       ],
       "setup": "runner writes fixture.vbs containing: WScript.Echo \"RULEPROOF_OK\"",
@@ -199,7 +199,7 @@
       "argv": [
         "certutil",
         "-hashfile",
-        "<WORK>\\fixture.txt",
+        ".\\fixture.txt",
         "SHA256"
       ],
       "command": [
@@ -214,7 +214,7 @@
         },
         {
           "type": "path",
-          "text": "<WORK>\\fixture.txt"
+          "text": ".\\fixture.txt"
         },
         {
           "type": "value",
@@ -391,7 +391,7 @@
         "findstr",
         "/L",
         "RULEPROOF",
-        "<WORK>\\fixture.txt"
+        ".\\fixture.txt"
       ],
       "command": [
         {
@@ -408,7 +408,7 @@
         },
         {
           "type": "path",
-          "text": "<WORK>\\fixture.txt"
+          "text": ".\\fixture.txt"
         }
       ],
       "setup": "runner writes fixture.txt with content 'RULEPROOF_OK\\n'",
@@ -450,7 +450,7 @@
       "argv": [
         "forfiles",
         "/p",
-        "<WORK>",
+        ".",
         "/m",
         "*.txt",
         "/c",
@@ -468,7 +468,7 @@
         },
         {
           "type": "path",
-          "text": "<WORK>"
+          "text": "."
         },
         {
           "type": "argument",
@@ -489,7 +489,7 @@
           "text": "cmd /c echo @fname"
         }
       ],
-      "setup": "runner creates <WORK> with fixture.txt",
+      "setup": "runner creates the temp workspace (child CWD) with fixture.txt",
       "admin_required": false,
       "output_volatility": "low",
       "normalisation": "mask_paths",
@@ -564,7 +564,7 @@
       "argv": [
         "regedit",
         "/e",
-        "<WORK>\\export.reg",
+        ".\\export.reg",
         "HKEY_CURRENT_USER\\Software\\RuleProofFixture"
       ],
       "command": [
@@ -579,7 +579,7 @@
         },
         {
           "type": "path",
-          "text": "<WORK>\\export.reg"
+          "text": ".\\export.reg"
         },
         {
           "type": "disabled",
@@ -790,7 +790,7 @@
       "executable_version": "10.0.22621.1",
       "argv": [
         "cipher",
-        "<WORK>\\fixture.txt"
+        ".\\fixture.txt"
       ],
       "command": [
         {
@@ -799,7 +799,7 @@
         },
         {
           "type": "path",
-          "text": "<WORK>\\fixture.txt"
+          "text": ".\\fixture.txt"
         }
       ],
       "setup": "runner writes fixture.txt",
@@ -1034,7 +1034,7 @@
       "argv": [
         "expand",
         "-D",
-        "<WORK>\\fixture.cab"
+        ".\\fixture.cab"
       ],
       "command": [
         {
@@ -1047,7 +1047,7 @@
         },
         {
           "type": "path",
-          "text": "<WORK>\\fixture.cab"
+          "text": ".\\fixture.cab"
         }
       ],
       "setup": "runner builds fixture.cab from fixture.txt via makecab",
@@ -1063,8 +1063,8 @@
       "executable_version": "10.0.22621.1",
       "argv": [
         "xcopy",
-        "<WORK>\\fixture.txt",
-        "<WORK>\\dest\\",
+        ".\\fixture.txt",
+        ".\\dest\\",
         "/L",
         "/I",
         "/Y"
@@ -1076,11 +1076,11 @@
         },
         {
           "type": "path",
-          "text": "<WORK>\\fixture.txt"
+          "text": ".\\fixture.txt"
         },
         {
           "type": "path",
-          "text": "<WORK>\\dest\\"
+          "text": ".\\dest\\"
         },
         {
           "type": "argument",
@@ -1108,7 +1108,7 @@
       "executable_version": "10.0.22621.1",
       "argv": [
         "icacls",
-        "<WORK>\\fixture.txt"
+        ".\\fixture.txt"
       ],
       "command": [
         {
@@ -1117,7 +1117,7 @@
         },
         {
           "type": "path",
-          "text": "<WORK>\\fixture.txt"
+          "text": ".\\fixture.txt"
         }
       ],
       "setup": "runner writes fixture.txt",
@@ -1134,7 +1134,7 @@
       "argv": [
         "extrac32",
         "/D",
-        "<WORK>\\fixture.cab"
+        ".\\fixture.cab"
       ],
       "command": [
         {
@@ -1147,7 +1147,7 @@
         },
         {
           "type": "path",
-          "text": "<WORK>\\fixture.cab"
+          "text": ".\\fixture.cab"
         }
       ],
       "setup": "runner builds fixture.cab via makecab",
