@@ -66,7 +66,7 @@ summaries are committed.
   - *Portable.* All 1,814 regexes translate and validate (1,457 on all surrogate-free strings,
     357 only on the trimmed domain). All 258 rules convert with the Splunk, Kusto and SQLite
     backends. Lucene converts 9: pySigma's Lucene translator rejects `\x` escapes in classes.
-    RE2 and PCRE2 agree with the reference on all 537,992 samples each.
+    RE2 and PCRE2 agree with the reference on all 537,256 samples each (re-run 2026-12-05 after the R4-1 fix, translator `c1e3a16`; the R3 run gave the same counts of compiled translations and no disagreement).
   - *Reference check.* Python `re.ASCII` agrees with RuleProof's automaton on all 634,458
     samples.
   - **Prediction met** for pySigma (emitted fails) and RE2/PCRE2 (portable agrees on every

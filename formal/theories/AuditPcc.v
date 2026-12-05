@@ -51,5 +51,7 @@ Local Example audit_cl_least_closed : True. Proof. idtac "[cl_least_closed]". ex
 Print Assumptions cl_least_closed.
 Local Example audit_one_shot_suffices : True. Proof. idtac "[one_shot_suffices]". exact I. Qed.
 Print Assumptions one_shot_suffices.
+Local Example audit_one_shot_iff : True. Proof. idtac "[one_shot_iff]". exact I. Qed.
+Print Assumptions one_shot_iff.
 Local Example audit_iterated_robust_iff : True. Proof. idtac "[iterated_robust_iff]". exact I. Qed.
 Print Assumptions iterated_robust_iff.

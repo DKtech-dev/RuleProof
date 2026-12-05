@@ -117,6 +117,10 @@ Local Example audit_eval_subst : True. Proof. idtac "[eval_subst]". exact I. Qed
 Print Assumptions eval_subst.
 Local Example audit_universal_reduction : True. Proof. idtac "[universal_reduction]". exact I. Qed.
 Print Assumptions universal_reduction.
+Local Example audit_universal_reduction_converse : True. Proof. idtac "[universal_reduction_converse]". exact I. Qed.
+Print Assumptions universal_reduction_converse.
+Local Example audit_universal_reduction_iff : True. Proof. idtac "[universal_reduction_iff]". exact I. Qed.
+Print Assumptions universal_reduction_iff.
 Local Example audit_image_cover : True. Proof. idtac "[image_cover]". exact I. Qed.
 Print Assumptions image_cover.
 Local Example audit_image_conj : True. Proof. idtac "[image_conj]". exact I. Qed.

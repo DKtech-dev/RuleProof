@@ -41,192 +41,795 @@ records; least repairs certified / attempted; hardened-vs-least comparison].
 
 ## 1. Introduction
 
-Detection engineering depends on rules that match process command lines (MITRE ATT&CK
-T1027.010 documents command obfuscation). Generators now produce obfuscations at scale:
+Detection knowledge is largely written as signature-style rules over endpoint telemetry.
+Sigma is a vendor-neutral format for such rules, with a large public repository (Sigma
+specification and SigmaHQ rule repository) [VERIFY]. A typical process-creation rule flags an
+event whose `CommandLine` contains certain substrings, possibly restricted by other fields and
+weakened by filters for benign variants. But the attacker chooses the command line, and many
+Windows programs accept one instruction in many surface forms: with ignored inserted
+characters, quotes, another option character, different case, or a shortened option. MITRE
+ATT&CK documents this as command obfuscation (T1027.010) [VERIFY]. A rule matching one form can
+miss an equivalent one.
 
-- ArgFuscator (Beukema) for argument-level rewriting [VERIFY];
-- procedure-level re-realisation (SPECTRA, IEEE S&P 2026) [VERIFY].
+Such variants are now produced by generators. ArgFuscator (Beukema, 2025; Nullcon 2025)
+[VERIFY] publishes, per executable, a model of the argument-level transformations that leave
+the program's behaviour unchanged, validated empirically against the real binaries, together
+with a generator that applies them. SPECTRA ("Catch Me If You Can", Shoaib et al., IEEE S&P
+2026) [VERIFY] goes further and re-realises procedures with equivalent tools. AMIDES ("You
+Cannot Escape Me", Uetz et al., USENIX Security 2024) [VERIFY] studies evasions of Sigma rules
+empirically and learns a classifier that flags likely evasions, and Sigma offers hand-built
+widenings such as the `windash` modifier. None of these gives a defender a *guarantee* about a
+rule, or the *best* fix.
 
-AMIDES (USENIX Security 2024) learns to flag likely evasions [VERIFY]. None of these gives a
-defender a *guarantee* about a rule, or the *best* fix.
+We ask three questions about a rule R and an obfuscation generator τ:
+
+1. Is R robust against τ over *every* event it matches, not only over the events in some test
+   set?
+2. If it is not, what is the *least* repair: the smallest detection language that keeps every
+   original detection and also catches every obfuscation of it?
+3. Can both answers be checked by a small, machine-verified checker, so that a defender need
+   not trust the large and heuristic engine that produced them?
+
+The set of matched events is infinite, so a universal answer must cover command lines that
+no log contains. The generator is a probabilistic, token-level JavaScript program whose
+behaviour depends on its tokeniser, its typing of tokens, the order of its modifiers and
+JavaScript's Unicode case mappings. Rules have negated filters, so an obfuscation can defeat a
+rule by breaking a selection or by pushing the event *into* an exclusion. A repair that widens
+too little still admits a bypass; one that widens too much only adds false positives. Finally,
+a decision procedure combining transducer images, case splits, budgets and refinement is large
+enough that its own soundness is a real question; here it had a non-trivial answer (§6.7).
+
+**Approach.** We model ArgFuscator's generator (71 Windows profiles, ten modifiers) as a chain
+τ⁺ of symbolic finite transducers over-approximating its support (§2), reduce robustness to one
+regular inclusion per realisable assignment of the non-command-line atoms (§3), and decide it
+with exact refinement of counterexamples (§4). We study the least repair ρ(L) = L ∪ τ(L), the
+iterated attacker, and the expressiveness of Sigma's fragment without regular expressions (§5).
+ROBUST verdicts and least repairs are accepted only with a certificate verified by a checker
+extracted from Coq (§6).
 
 **Contributions.**
 
-1. **An exact robustness decision** for Sigma field semantics against a formal model of a
-   published generator, over all matched command lines (§3–4). Counterexamples are replayed
-   independently.
+1. **An exact robustness decision** for RuleProof's Sigma field semantics against a formal
+   model of a published generator, over all matched command lines (§3–4). The reduction to
+   regular inclusions is proved in Coq in the direction soundness needs (Theorem 1);
+   counterexamples are replayed independently. The robustness notion is not new (Rubin, Jha
+   and Miller; Dalla Preda et al.; §9); to our knowledge, this exact decision is.
 2. **Optimal repair theory** (§5):
-   - least repairs exist semantically and are regular;
-   - a per-rule decidable criterion tells when they also defeat the iterated attacker;
-   - Theorem W: no least or minimal repair exists within Sigma's wildcard fragment. This is an
-     application of polynomial-closure theory [VERIFY Pin–Weil] to rule repair, mechanised in
-     Coq.
+   - least repairs exist semantically and are regular (elementary; Proposition 2); they define
+     what certificates check (P5) and measure the avoidable expansion of other repairs;
+   - a per-rule decidable criterion for when they also defeat the iterated attacker
+     (Proposition 4; an elementary fixpoint fact, claimed modestly);
+   - Theorem W: no least, and not even a minimal, robust repair exists within Sigma's wildcard
+     fragment W⁺, already for one modifier and under case-insensitive matching, mechanised in
+     Coq. Part (b) is an instance of polynomial-closure theory [VERIFY Pin–Weil;
+     Place–Zeitoun]; the contribution is the consequence for rule repair.
 3. **Proof-carrying results** (§6): certificates for chains of symbolic transducers over
-   character classes, including exact image certificates (a functional bisimulation with a
-   certified dead set). These make least repair (P5), not only robustness, checkable. The
-   checker is extracted from Coq, following the architecture of Boyer, Genet and Jensen
-   (IJCAR 2008) [VERIFY].
-4. **Complexity** (§5.4): robustness is PSPACE-complete already for a regex rule and one
-   insertion transducer. Certificates must therefore be worst-case superpolynomial unless
-   NP = PSPACE.
+   character classes, with exact image certificates (a functional bisimulation with a certified
+   dead set) that make least repair (P5), not only robustness, checkable. The checker is
+   extracted from Coq, following Boyer, Genet and Jensen (IJCAR 2008) [VERIFY]. The transfer to
+   characters (Proposition A) is proved in Coq; that the producer meets its conditions is
+   checked at run time by independent, unverified code.
+4. **Complexity** (§5.4, paper proofs): robustness is PSPACE-complete already for a regex rule
+   and one insertion transducer. Certificates must therefore be worst-case superpolynomial
+   unless NP = PSPACE.
 5. **Evaluation** on SigmaHQ (§8), with all denominators, ablations and independent
    cross-checks.
 
-**Scope.** The guarantee is relative to the generator model (§7). It does not cover tool
-substitution or procedure-level re-realisation. Robustness against ArgFuscator does not imply
-robustness against SPECTRA-style attacks.
+Borrowed, and not claimed: symbolic finite transducers (Veanes et al., POPL 2012) [VERIFY]
+and BEK's question whether an attack string can pass a transformation (Hooimeijer et al.,
+USENIX Security 2011) [VERIFY]; regularity of rational images (Elgot and Mezei, 1965) [VERIFY];
+antichain inclusion (De Wulf et al., CAV 2006) [VERIFY]; and the producer/extracted-checker
+architecture of Boyer, Genet and Jensen. The rule semantics and compiler are RuleProof's [the
+author's earlier work; citation to be completed by the author]. The certificate layer also
+exposed a soundness defect in the earlier decision procedure, upstream of anything the checker
+sees (§6.7).
+
+**Scope.** Every guarantee is relative to the modelled attacker (ArgFuscator's ten modifiers
+on 71 Windows profiles, as captured by τ⁺) and to command lines over the Basic Multilingual
+Plane. That τ⁺ contains the real generator is validated by testing and replay, not proved, and
+the generator was never executed (§7). Execution equivalence is ArgFuscator's claim, not ours.
+Tool substitution and procedure-level re-realisation are not covered: robustness against
+ArgFuscator does not imply robustness against SPECTRA-style attacks.
+
+**Outline.** §2 fixes the semantics and the attacker model; §3 defines robustness; §4
+describes the decision procedure (OMEGA in the artifact); §5 develops repair theory; §6
+presents the certificates and the trusted base; §7–§9 cover threats, evaluation and related
+work.
 
 ## 2. Background and model
 
-- **Rules.** We use RuleProof's Sigma semantics: Boolean formulas over field atoms.
-  Command-line atoms are regular languages: wildcards, contains, startswith and endswith, a
-  regex fragment, and case folding per code point.
-- **Attacker.** τ ⊆ Σ* × Σ* acts on the command line only.
-- **Generator model.** τ⁺ ⊇ τ is a chain of stages:
-  - domain restriction;
-  - BMP restriction;
-  - the tokeniser;
-  - typing;
-  - one stage per modifier, in canonical order;
-  - erasure.
+### 2.1 Sigma rules and their semantics
 
-  The inclusion τ ⊆ τ⁺ is validated by differential tests and replay, not proved (§7).
-- **Domain.** We use command lines over the BMP, either all of them or only those without
-  surrounding whitespace ("trimmed").
+A Sigma rule defines named *searches* (a map of field items is a conjunction, a list of maps a
+disjunction) and a *condition* combining them, typically `selection and not filter`. Value
+modifiers refine a comparison: `contains`, `startswith` and `endswith` add wildcards, `all`
+makes a value list conjunctive, `re` compares with a regular expression, and `cased` makes
+matching case-sensitive; otherwise it is case-insensitive. Values may contain `*` (any string)
+and `?` (one character).
+
+We use RuleProof's reference semantics. An event is a finite flat map from field names to
+values (absent, null or a string); patterns match the whole value; case-insensitive matching
+uses a per-code-point, length-preserving fold (single-code-point `casefold()`, else `lower()`,
+else the identity); `|re` is a search over an admitted regular fragment with ASCII classes. The
+kernel of this semantics is mechanised in Coq (`Kleene.v`, `Events.v`, `CaseFold.v`); that
+RuleProof's Python compiler and matcher implement it is tested, not proved (L08).
+
+**Definition 1 (rules, target field, assignment languages).** Let Σ be the set of Unicode code
+points [0, 0x10FFFF]. A command line is a word over Σ. *CommandLine* (CL) is the target field.
+
+- A rule R is a Boolean formula over field atoms. An atom on CL denotes a regular language over
+  Σ: a wildcard, `contains`, `startswith` or `endswith` pattern, a regular expression in the
+  supported fragment, or one of these under case folding. Any other atom is a predicate on the
+  other fields, decided by RuleProof's solver.
+- An *assignment* v gives a truth value to every non-CL atom of R. Substituting v into R leaves
+  a Boolean combination of CL atoms, whose language L_v ⊆ Σ* is regular.
+- v is *realisable* if some event satisfies R and agrees with v.
+
+L_v is well defined because CL atoms read only the command line and the other atoms read only
+the other fields. These two locality conditions are the hypotheses `target_only` and
+`other_only` of the Coq development (`Robust.v`).
+
+### 2.2 ArgFuscator
+
+An ArgFuscator profile describes one executable (arguments, aliases, enabled modifiers with
+parameters and probabilities). The ten modifiers are: **CharacterInsertion** (characters from a
+profile-specific set, e.g. carets for cmd.exe); **FilePathTransformer** (path traversal, slash
+substitution, extra slashes); **OptionCharSubstitution**; **QuoteInsertion**; **RandomCase**
+(JavaScript `toUpperCase`/`toLowerCase`); **Regex** (one fixed JavaScript `replace`);
+**ReorderArgs** (used only to swap an argument's aliases); **Sed** (`s/find/r1|r2/i` statements,
+mostly homoglyphs and option renamings); **Shorthands** (unambiguous option prefixes); and
+**UrlTransformer** (path traversal, `://` → `:/`, slash substitution, and IPv4 addresses written
+as numbers, IpToHex).
+
+The generator trims its input, tokenises it, types each token (command, argument, value,
+path, url or disabled), applies the enabled modifiers in a fixed canonical order to the tokens
+of applicable type, and re-assembles the line. Its *support* on c is the set of outputs it
+produces with non-zero probability; ArgFuscator's per-binary validation of execution
+equivalence covers the support, and we rely on it without re-establishing it (L05).
+
+### 2.3 The attacker and the generator model
+
+**Definition 2 (attacker).** An attacker is a relation τ ⊆ Σ* × Σ* on command lines. It turns
+an event e into e[CL := x] for some x ∈ τ(e.CL) and leaves every other field unchanged. For an
+ArgFuscator profile p, τ_p is the support of the generator under p.
+
+τ_p is defined only by a JavaScript program, so we work with a symbolic model. A *symbolic
+finite transducer* (SFT) (Veanes et al., POPL 2012) carries predicates over a large alphabet
+(here, interval sets of code points) on its transitions; its outputs copy, case-flip or replace
+the character read, or write fixed strings. Images of regular languages under SFTs are regular.
+
+**Definition 3 (generator model).** For a profile p, τ⁺_p is the relational composition of the
+following stages, applied in order:
+
+1. *Domain*: the identity on the domain D (§2.4), omitted for the domain "all";
+2. *BMP*: the identity on words over the Basic Multilingual Plane;
+3. *Tokenise*: an SFT reproducing ArgFuscator's tokeniser, which wraps each token in markers
+   (code points of the Supplementary Private Use Area-A) carrying a guessed type and the
+   separator to print after it;
+4. *TypeOK*: a regular filter admitting the type guesses consistent with ArgFuscator's typing;
+5. one stage D_m per enabled modifier m, in canonical order, applying m's per-token transducer
+   inside tokens of applicable type;
+6. *Erase*: removal of the markers and printing of the separators.
+
+Case flips, including JavaScript's multi-character mappings, are exact. The typing, Sed
+statements with multi-character search strings, and IpToHex (arithmetic, not rational) are
+over-approximated. Two behaviours are excluded by definition (L03): a Sed defect of the
+generator, where a preceding character whose upper case is longer shifts the search index and
+the replacement overwrites an unrelated character (we model the *well-formed* runs and
+over-approximate after such characters); and UrlTransformer's *LeaveOutProtocol*, which no
+profile uses.
+
+**Modelling claim (T25, empirical).** τ_p ⊆ τ⁺_p. It cannot be proved without a formal
+semantics of ArgFuscator. Differential tests compare the chain with a per-command model, itself
+compared in both directions with an exhaustive enumeration of a literal transliteration of each
+modifier on small commands, and every counterexample is replayed by an independent
+re-implementation. The generator was never executed (§7).
+
+### 2.4 Domains
+
+**Definition 4 (domains).** Let BMP be the code points U+0000–U+D7FF and U+E000–U+FFFF: no
+surrogates and no astral characters.
+
+- D_all = BMP*.
+- D_trim ⊆ D_all contains the non-empty command lines with no leading or trailing whitespace,
+  in the sense of JavaScript's `trim`.
+
+The BMP restriction comes from the generator model (on the BMP, UTF-16 code units and code
+points coincide); no verdict covers command lines with astral characters (L20). Because the
+generator trims its input, D_trim sets aside outputs that differ from the original only by
+surrounding whitespace (L09).
+
+### 2.5 Two case semantics
+
+Two different notions of letter case meet in this problem.
+
+*Rule side.* RuleProof matches case-insensitively through the fold f of §2.1. The Coq lemma
+`ci_iff` (`CaseFold.v`) shows that, when "same fold" is the case equivalence, this is
+case-sensitive matching of the folded pattern against f(s). The Unicode tables behind f are not
+modelled in Coq; that f preserves length and is idempotent was checked over all code points.
+
+*Attacker side.* RandomCase uses JavaScript's `toUpperCase` and `toLowerCase` (V8 tables;
+`toLocaleLowerCase` is assumed to behave like `toLowerCase`). `toUpperCase` maps 76 characters,
+such as `ß`, to two or three letters, and τ⁺ models this exactly. Such a mapping changes the
+length of the line and can create letters that complete or break a pattern. Windows'
+case-insensitive comparison is expected to be one-to-one per UTF-16 unit, so execution
+equivalence of these outputs is doubtful, and verdicts that depend on them are relative to the
+generator (L25; §7). The class abstraction of §6 must also treat them specially (§6.7).
 
 ## 3. Robustness
 
-**Definition.** A rule R is robust if no matched event e and no x ∈ τ(e.CL) gives
-¬R(e[CL := x]).
+Throughout this section, R is a rule, τ an attacker and D a domain.
 
-**Theorem 1 (Coq, `Robust.v`).** R is robust iff τ(L_v ∩ D) ⊆ L_v for every realisable
-assignment v of the non-command-line atoms.
+**Definition 5 (evasion, robustness).** An *evasion* of R is a pair (e, x) such that R(e),
+e.CL ∈ D, x ∈ τ(e.CL) and ¬R(e[CL := x]). R is *robust* (with respect to τ and D) if it has no
+evasion.
+
+Robustness quantifies over every matched event and every attacker output, relative to τ and D
+only. Since τ_p ⊆ τ⁺_p (T25), robustness against τ⁺_p implies robustness against τ_p, but not
+conversely; counterexamples found with τ⁺ are therefore re-checked exactly (§4).
+
+**Definition 6 (closed language).** For a language M ⊆ Σ*, write τ(M) = {x | ∃w ∈ M. (w, x) ∈ τ}.
+M is *τ-closed* if τ(M) ⊆ M.
+
+**Theorem 1 (universal reduction, T1).** R is robust if and only if τ(L_v ∩ D) ⊆ L_v for every
+realisable assignment v.
+
+*Status.* Both directions are mechanised in Coq (`Robust.v`), for an arbitrary relation τ,
+arbitrary atom semantics and arbitrary rule formulas, with no axioms:
+- `universal_reduction` is the "if" direction;
+- `universal_reduction_converse` is the "only if" direction, for the assignment of every event,
+  matched or not;
+- `universal_reduction_iff` states the equivalence, with the assignments of matched events on
+  the right.
+
+The domain is absorbed by instantiating the relation with its restriction
+τ_D = τ ∩ (D × Σ*), for which τ_D(L) = τ(L ∩ D). The paper proof below follows the Coq proof.
+
+*Proof.* (If.) Let (e, x) satisfy R(e), e.CL ∈ D and x ∈ τ(e.CL), and let v be the assignment
+that e realises. Then v is realisable and e.CL ∈ L_v ∩ D, so x ∈ L_v. The event e[CL := x] has
+the same non-CL fields as e, hence realises v, so R(e[CL := x]).
+(Only if.) Let v be realisable, witnessed by an event e₀, and let w ∈ L_v ∩ D and x ∈ τ(w). The
+event e = e₀[CL := w] agrees with v on the non-CL atoms, and w ∈ L_v, so R(e). By robustness,
+R(e[CL := x]), so x ∈ L_v. ∎
+
+The two directions play different roles. The soundness of a ROBUST verdict rests on the "if"
+direction. An EVADABLE verdict could rest on the "only if" direction (also machine-checked),
+but it does not need to: every EVADABLE verdict is confirmed on concrete events (§4.4).
+
+**Proposition 1 (compositional splitting, T2; Coq, `Robust.v`: `image_cover`, `image_conj`,
+`closed_conj`).**
+
+- (a) If L ⊆ t₁ ∪ ⋯ ∪ t_k and τ(t_i) ⊆ M for every i, then τ(L) ⊆ M.
+- (b) If τ(L_i) ⊆ M_i for every i, then τ(⋂ᵢ L_i) ⊆ ⋂ᵢ M_i. In particular, a finite
+  intersection of τ-closed languages is τ-closed.
+
+Part (a) justifies splitting L_v into DNF terms, part (b) proving a term robust literal by
+literal. Part (b) is only sufficient; otherwise the procedure uses the term's joint image
+(§4.3).
+
+**Verdicts.** The decision procedure returns one of three verdicts per (rule, tool, profile, domain):
+
+- **ROBUST**: every inclusion of Theorem 1 holds for τ⁺. This is sound for the exact generator
+  under T25 and under the trusted components of §4.5;
+- **EVADABLE**: an exact evasion (c, x) with a generation trace, confirmed against the exact
+  per-command semantics and replayed independently;
+- **UNDETERMINED**: no decision within the budget, or counterexamples that remain spurious
+  after a bounded number of refinements.
+
+§6 adds certified versions of these outcomes.
+
+A ROBUST verdict thus says only that no output of the modelled generator, applied to a matched
+BMP command line, escapes the rule; it says nothing about procedure-level attacks (L01),
+execution equivalence (L05) or astral characters (L20), and is generator-relative where it
+depends on multi-character case mappings (L25).
 
 ## 4. Decision procedure
 
-Each realisable assignment v gets its own check:
+The decision procedure (OMEGA in the artifact; `src/ruleproof/universal.py`) checks the
+inclusions of Theorem 1 per realisable assignment group. ROBUST must be sound for the modelled
+attacker and EVADABLE exact; completeness is given up where necessary (UNDETERMINED).
 
-1. compute the image of L_v through the stage chain;
-2. decide inclusion with antichains;
-3. refine counterexamples with the exact per-command semantics.
+### 4.1 The exact per-command decision
 
-OMEGA's implementation is described in the artifact.
+For one command c, τ_p(c) is a regular language built by tokenising and typing c concretely and
+applying exact per-token transducers (`src/ruleproof/argfuscator.py`); the model abstains
+outside an explicit domain, e.g. on commands the tokeniser re-spells. With the other fields of a
+matched event fixed and φ the corresponding command-line language, c is evadable iff
+τ_p(c) ∖ φ ≠ ∅, decided by RuleProof's product engine with a witness and a generation trace.
+The universal procedure uses this decision to find cheap counterexamples and to re-check every
+τ⁺ counterexample.
+
+### 4.2 Enumerating assignments
+
+Assignments are enumerated by Shannon expansion, splitting a cube only while the CL formula
+still depends on an unassigned atom, and grouped by the CL formula φ they induce. Realisability
+is asked of RuleProof's solver when needed; groups it judges unrealisable are skipped, a trusted
+claim (L13). Beyond 4,096 groups the verdict is UNDETERMINED.
+
+### 4.3 Checking one group
+
+For a group with CL formula φ, the procedure tries four steps in order of cost:
+
+1. *Split.* φ is split into DNF terms (Proposition 1(a)).
+2. *Closed literals.* A term whose literals l are all closed, τ⁺(L(l)) ⊆ L(l), is robust
+   (Proposition 1(b)). Closure is first tried with a *local relation* τ_loc that applies each
+   modifier's effect anywhere in the command, in the generator's order (whole-token modifiers
+   only on factors that can be whole tokens). Every token-level step is a local step, so
+   τ(c) ⊆ τ_loc(c) (tested differentially), and τ_loc(L) ⊆ M implies τ⁺(L) ⊆ M.
+3. *Concrete members.* The exact per-command decision (§4.1) runs on a few concrete members of
+   the term, looking for a cheap evasion.
+4. *Joint image.* Otherwise the procedure computes the image of the term through the stage
+   chain and decides τ⁺(L_t) ⊆ L_v. An inclusion A ⊆ B complements the minimal DFA of B when
+   it is small enough (at most 50,000 states), and otherwise uses an antichain search (De Wulf
+   et al., CAV 2006) that never determinises B.
+
+For one profile whose exact closure is exponential, tokens are composed exactly up to a
+budget and the remaining Sed statements over-approximated; counterexamples are then confirmed
+backwards from the word (P_n = {x}, P_k = T_k⁻¹(P_{k+1})).
+
+### 4.4 Counterexamples and refinement
+
+A word in τ⁺(L_t) ∖ L_v is only a candidate. It may be an artefact of the typing
+over-approximation, of Sed or of IpToHex. Before an EVADABLE verdict is reported, the procedure
+
+1. finds an original command c whose image contains the word, by preimage;
+2. checks that the word is in the exact per-command support τ_p(c);
+3. confirms with RuleProof's Sigma matcher, on two concrete events, that the original event
+   matches and the obfuscated one does not;
+4. records the generation trace, which an independent re-implementation of the generator
+   (`independent/argfuscator-replay`) replays without automata.
+
+A spurious candidate is excluded and the search is repeated. After a bounded number of
+refinements (four for a whole-language check, 25 refuted words per command), the verdict is
+UNDETERMINED. EVADABLE is never reported from the over-approximation alone.
+
+### 4.5 What the verdicts rest on
+
+ROBUST is sound if T25 holds, if the automata constructions compute the languages that the
+reasoning of `Robust.v` assumes (tested, not proved), and if the solver's infeasibility claims
+are correct. Two defects in this layer were found and fixed with regression tests: a bridge
+that mishandled `$` before a final newline (R2-1), and an over-approximation of multi-character
+case flips that missed part of the exact image (R2-3), found by the certificate layer (§6.7).
+Without that layer, ROBUST verdicts are only cross-checked by sampling: matched commands are
+decided by the exact per-command procedure and by forward simulation with the Sigma matcher,
+which is evidence, not proof. Since the problem is PSPACE-complete (§5.4), budgets and
+UNDETERMINED verdicts are unavoidable in general.
 
 ## 5. Optimal repair
 
 ### 5.1 Least repair
 
-**Definition.**
+**Definition 7 (repair properties).** Let R be a rule and R′ a candidate repair, both read as
+sets of events. Relative to τ and D:
 
-- P1: R′ ⊇ R.
-- P3: τ(R) ⊆ R′.
-- P5: R′ is least among the languages satisfying P1 and P3.
+- **P1** (detection preservation): R ⊆ R′;
+- **P3** (robustness of the repair): for every event e with R(e) and e.CL ∈ D, and every
+  x ∈ τ(e.CL), R′(e[CL := x]);
+- **P5** (least repair): R′ satisfies P1 and P3, and R′ ⊆ R″ for every R″ that satisfies P1
+  and P3;
+- **P6** (idempotence): ρ(ρ(R)) = ρ(R), where ρ(R) = R ∪ τ(R);
+- **P2** (controlled expansion): the expansion R′ ∖ ρ(R) beyond the least repair is empty, as
+  under P5, or it is exhibited by a witness.
 
-**Proposition 2 (Coq, `least_repair`).** ρ(L) = L ∪ τ(L) is the least language with P1 and
-P3. For rational τ and regular L it is regular (Elgot–Mezei) [VERIFY].
+On languages, a *one-shot repair* of L is a language S with L ⊆ S (P1) and τ(L) ⊆ S (P3).
+
+**Proposition 2 (least repair, T4; Coq, `Pcc.v`, `least_repair`).** For every relation τ and
+every language L, ρ(L) = L ∪ τ(L) satisfies P1 and P3, and ρ(L) ⊆ S for every S that satisfies
+P1 and P3. For a rational τ and a regular L, ρ(L) is regular, a known fact (Elgot and Mezei,
+1965) that we do not claim.
+
+*Proof.* P1 and P3 say L ⊆ S and τ(L) ⊆ S, that is, ρ(L) ⊆ S. ∎
+
+The proposition is elementary; its role is to fix the target that certificates check (P5,
+§6.3) and the yardstick for other repairs.
+
+**Proposition 3 (idempotence, T5; Coq, `Pcc.v`, `rho_idempotent_iff`).** ρ(ρ(L)) = ρ(L) iff
+ρ(L) is τ-closed. That is, P6 holds exactly when the least repair is itself robust.
+
+**From languages to rules.** As in Theorem 1, P1 and P3 decompose over realisable assignments
+into L_v ⊆ L′_v and τ(L_v ∩ D) ⊆ L′_v. For widened rules this is mechanised (`hardening_p1`,
+`hardening_p3`, T3, `Robust.v`); in general, and for P5, it is a paper argument. Certificates
+are issued per group, with least repair ρ(L_v) = L_v ∪ τ⁺(L_v ∩ D).
+
+**Least with respect to the model.** The certified least repair is least with respect to τ⁺.
+By T25 it satisfies P1 and P3 against τ_p, but it may contain words produced only by the
+over-approximated parts of τ⁺ (typing, Sed, IpToHex), so it is least against τ_p only where τ⁺
+is exact on L.
+
+**Avoidable expansion and hardening.** Every repair H with P1 and P3 contains ρ(L); H ∖ ρ(L)
+is *avoidable expansion*, which can only add false positives, and a word in it is a witness
+(outcome AVOIDABLE_EXPANSION in the artifact). OMEGA's repair, *hardening*, is not designed to be least: it widens
+each positively occurring CL atom into a regular expression tolerant of the generator
+(case-closed character classes, option-character classes, insertion slots, optional quotes).
+Filters are never widened, so a push into an exclusion yields a counterexample, not a repair
+(L06). P1 holds by monotonicity of polarity-aware widening (T3, Coq) and P3 is decided on the
+emitted rule; the widening is a heuristic on which correctness does not rest. §8 compares
+hardened rules with least repairs (E2). With `|re`, every regular language, and hence every
+least repair, is expressible, possibly at large size (§5.4); without it, least repairs may not
+exist (§5.3).
 
 ### 5.2 The iterated attacker
 
-**Proposition 3 (Coq, `cl_least_closed`, `iterated_robust_iff`, `one_shot_suffices`).**
+An attacker may run the generator on its own output, and a repair that is least against one
+application of τ need not be robust against two.
 
-- τ*(L) is the least τ-closed superset of L.
-- L is robust against iterated application iff it is τ-closed.
-- If ρ(L) is closed, then τ*(L) = ρ(L).
+**Definition 8 (iterated attacker).** Let τ* be the reflexive-transitive closure of τ and
+cl(L) = τ*(L). R is robust against the iterated attacker if it is robust with respect to τ*.
 
-The last condition is a regular inclusion, so it is decidable per rule. In general τ*(L) need
-not be regular (regular model checking [VERIFY Bouajjani et al.]).
+**Proposition 4 (iteration; Coq, `Pcc.v`, for an arbitrary relation τ).**
+
+- (a) (T6, `cl_least_closed`.) τ*(L) is the least τ-closed superset of L. It is therefore the
+  least repair against the iterated attacker.
+- (b) (T8, `iterated_robust_iff`.) L is robust against the iterated attacker iff L is τ-closed.
+- (c) (T7, `one_shot_suffices`.) If ρ(L) is τ-closed, then τ*(L) = ρ(L).
+
+Conversely, if τ*(L) = ρ(L), then ρ(L) is τ-closed by (a) (`one_shot_iff`, Coq, which states
+both directions). So the least one-shot repair is the least repair against the iterated attacker
+exactly when it is closed.
+
+**A decidable criterion.** For rational τ, such as τ⁺, ρ(L) is regular and closure is the
+regular inclusion τ(ρ(L)) ⊆ ρ(L), so whether one-shot repair suffices is decidable per rule even
+when τ*(L) is not computable. Both answers are certifiable (§6): closure by a `robust`
+certificate for the least-repair automaton H, non-closure by an `evadable` certificate of H
+against itself. Proposition 4 is an elementary fixpoint fact; its value is that it reduces an
+unbounded attacker to one checkable inclusion.
+
+**The boundary (T24, known).** For general rational τ, τ*(L) need not be regular. The
+length-increasing rewriting ab → aabb gives cl({ab}) ∩ a*b* = {aⁿbⁿ | n ≥ 1}. Robustness
+against τ* is then undecidable in general. This is the setting of regular model checking
+(Bouajjani, Jonsson, Nilsson and Touili, CAV 2000) [VERIFY] and the surrounding literature,
+and we claim nothing new about it. Insertion-only relations give upward closures, which are
+regular (Haines, 1969) [VERIFY], so non-regularity needs rewriting. Whether ArgFuscator's stages
+compose idempotently is open; §8 (E3) reports what could be decided within budget.
 
 ### 5.3 Theorem W: no optimal repair inside the wildcard fragment
 
-Let W⁺ be the positive Boolean combinations of whole-string wildcard-pattern languages. This is
-what Sigma expresses on one field without `|re` and without negated atoms.
+**Definition 9 (wildcard fragment).** A pattern is a word over Σ ∪ {*, ?}, and L(p) is its
+whole-string language, with `*` matching any string and `?` any one character. W⁺ is the
+smallest class of languages that contains every L(p), ∅ and Σ*, and is closed under finite
+union and finite intersection. The size of a formula φ in W⁺ is the total length of its
+patterns.
 
-**Theorem W (Coq, `NoLeast.v`).** Take the rule `CommandLine|contains: 'xy'` and an attacker
-inserting carets.
+W⁺ is what a Sigma rule can express on one field without `|re` and without negating
+command-line atoms. `contains`, `startswith` and `endswith` add `*` to a pattern, value lists
+are unions, `all` gives intersections, and conditions combine searches with `and` and `or`.
 
-- (a) ρ(L) = Σ*x^*yΣ* is the least robust repair.
-- (b) Every W⁺ language containing ρ(L) also contains a word outside it, so ρ(L) ∉ W⁺.
-- (c) No robust repair in W⁺ is least.
-- (d) No robust repair in W⁺ is even minimal.
+**Theorem W (T15–T18; Coq, `NoLeast.v`, no axioms).** Let x, y, ^ and z be distinct characters.
+Let R be the rule `CommandLine|contains: 'xy'`, so L = Σ*xyΣ*. Let τ insert any number of
+carets ^ at any positions: the CharacterInsertion modifier with character set {^}, as
+ArgFuscator does with carets for cmd.exe. Call S a *robust repair* if L ⊆ S and S is
+τ-closed. Then:
 
-The theorem holds for the closure reading and for the one-shot reading (P1, P3) of "repair".
-It also holds under Sigma's case-insensitive matching, for any per-code-point fold that fixes
-x, y, ^ and z and maps only ^ to ^. Letters qualify: the theorem is instantiated in Coq for
-`contains 'ab'` with lowercase folding.
+- (a) (`rho_eq`, `R_least`.) ρ(L) = Σ*x^*yΣ*, and it is the least robust repair. It is
+  regular and can be written with Sigma's `|re` modifier;
+- (b) (`R_not_W`, via `W_overshoots`.) Every language of W⁺ that contains ρ(L) also contains a
+  word outside ρ(L). In particular, ρ(L) ∉ W⁺;
+- (c) (`no_least_W`.) No robust repair in W⁺ is least;
+- (d) (`no_minimal_W`.) No robust repair in W⁺ is even minimal.
 
-*Proof idea.* A W⁺ formula φ fixes at most size(φ) positions of any word it accepts: every
-other position lies under a `*` in every pattern match (`pb_free`). In x^ⁿy with
-n > size(φ), some caret can then be replaced by a fresh z, which leaves ρ(L). For (c) and (d),
-the languages M_w = ⋃_{k<m} "*x^ky*" ∪ "*x^m*y*" are W⁺ repairs, each excluding a chosen
-word w ∉ ρ(L).
+Caret insertion is transitive, so the one-shot and closure readings of "repair" have the same
+least element; Coq proves (a)–(d) for both readings (§5.3.2).
 
-*Positioning.* W⁺ is the polynomial-closure level 1/2 of the concatenation hierarchy, and
-membership in it is characterised [VERIFY Pin–Weil; Place–Zeitoun]. Part (b) is an instance;
-the contribution is its consequence for rule repair. Rules restricted to W⁺ cannot be
-optimally repaired even against the simplest obfuscation. Optimal repairs need `|re`.
+#### 5.3.1 Proof
+
+The mechanised proof follows a paper proof with one simplification: it needs no disjunctive
+normal form. Its key lemma bounds the number of positions that a W⁺ formula can pin down.
+
+**Lemma (free positions, `pb_free`).** If w ∈ L(φ) for φ ∈ W⁺, there is a set F of at most
+size(φ) positions of w such that changing the character at any position outside F, to any
+character, yields a word that is still in L(φ).
+
+*Proof.* By induction on φ. For a pattern p, fix one match of p against w; at most |p|
+positions are matched by a literal or by `?`, and every other position lies under a `*`
+(`gmatch_free`). For φ₁ ∧ φ₂, take the union of the two sets. For φ₁ ∨ φ₂, take the set of a
+disjunct that w satisfies. ∎
+
+*Proof of (a).* Inserting carets turns an occurrence of xy into a factor x^ᵏy; conversely,
+deleting the k carets of a factor x^ᵏy yields a word of L. So ρ(L) = Σ*x^*yΣ*, which is
+τ-closed and hence the least robust repair.
+
+*Proof of (b).* Let φ ∈ W⁺ with ρ(L) ⊆ L(φ), and let n = size(φ) + 1. The word x^ⁿy is in ρ(L),
+hence in L(φ). By the lemma, at most n − 1 of its n caret positions are in F, so some caret
+position is not. Replacing that caret by z gives a word x^ᵃz^ᵇy that is still in L(φ). It
+contains no factor x^ᵏy, so it is not in ρ(L).
+
+*Proof of (c).* For a word w ∉ ρ(L), let m = |w| + 1 and
+
+    M_w = ⋃_{k<m} L("*x" ^ᵏ "y*") ∪ L("*x" ^ᵐ "*y*").
+
+M_w is in W⁺ and contains ρ(L): a factor x^ᵏy with k ≥ m matches the last pattern. M_w is
+τ-closed, so it is a robust repair. And w ∉ M_w: the first patterns describe words of ρ(L), and
+a match of the last pattern has length at least m + 2 > |w|. If S ∈ W⁺ were a least robust
+repair, then S ⊆ M_w for every w ∉ ρ(L), so S ⊆ ρ(L) ⊆ S and S = ρ(L) ∈ W⁺, contradicting (b).
+
+*Proof of (d).* Let M ∈ W⁺ be a minimal robust repair. For every w ∉ ρ(L), M ∩ M_w is in W⁺
+(closure under ∩), contains ρ(L), is τ-closed and is contained in M. By minimality,
+M ∩ M_w = M, so M ⊆ M_w. Hence M ⊆ ρ(L) ⊆ M, and M = ρ(L) ∈ W⁺, contradicting (b). ∎
+
+In Coq, (c) and (d) are derived from `W_overshoots`, which is stronger than (b), and from the
+separating repairs `M` (`M_repair`, `M_excludes`).
+
+#### 5.3.2 Variants
+
+**One-shot reading (T18a; Coq, `NoLeast.v`: `R_least1`, `no_least_W1`, `no_minimal_W1`).** With
+"repair" read as P1 and P3 (S ⊇ L and τ(L) ⊆ S) instead of closure, ρ(L) is again the least
+repair, and no W⁺ repair is least or minimal. The separating languages M_w are closed
+supersets of ρ(L), hence one-shot repairs.
+
+**Case-insensitive matching (T18b; Coq, `NoLeast.v`: `Rci_not_W`, `no_least_W_ci`,
+`no_minimal_W_ci`).** Let patterns be matched through a per-code-point fold f
+(`CaseFold.ci_iff`), with rule language {w | f(w) ∈ L}, and assume that f fixes x, y, ^ and z
+and that only ^ folds to ^. Then {w | f(w) ∈ ρ(L)} is the least robust repair, it is not in W⁺,
+and no case-insensitive W⁺ repair is least or minimal. This is mechanised for the closure
+reading only. The hypotheses do not require caseless x and y: `NoLeastLetters.v` instantiates
+them with code points, ASCII lowercase folding, the rule `contains 'ab'` and z = '0'
+(`no_least_letters`, `no_minimal_letters`, `not_W_letters`, axiom-free). Transferring the
+instance to RuleProof's Unicode fold requires that fold to meet the hypotheses for these
+characters; the Unicode tables are not modelled in Coq.
+
+#### 5.3.3 Positioning and consequences
+
+Since Σ is finite, a wildcard pattern denotes a finite union of languages u₀Σ*u₁⋯Σ*u_k, and W⁺
+is the polynomial-closure level 1/2 of the concatenation hierarchy (dot-depth or
+Straubing–Thérien level 1/2), whose membership has an equational characterisation [VERIFY
+Pin–Weil] and whose separation and covering problems are decidable [VERIFY Place–Zeitoun].
+Part (b) is an instance of this theory, proved here directly. The contribution is the
+consequence for repair: (c) and (d) follow from (b), from M_w ∈ W⁺, and from W⁺ not being
+closed under *infinite* intersections. A rule restricted to W⁺ cannot be repaired optimally even
+against one insertion modifier: every W⁺ repair over-expands, and every one can be strictly
+improved within W⁺, so a search for the best wildcard-only repair has no end point.
+
+The limits (L15): one rule shape and one modifier; no statement about how often this matters on
+SigmaHQ, or about fragments with negated command-line atoms. Being about the exact
+caret-insertion relation, the theorem does not depend on the fidelity of τ⁺.
 
 ### 5.4 Complexity (paper proofs)
 
-- Robustness is in PSPACE.
-- It is PSPACE-hard already for a regex rule and one insertion transducer, by reduction from
-  regex universality.
-- Hence polynomial certificates would imply PSPACE ⊆ NP.
+The results of this subsection are paper proofs (T21–T23); they are not mechanised (L16).
+
+**Theorem 2 (membership, T21).** Deciding τ(L ∩ D) ⊆ L, for L given by an NFA or a regular
+expression and τ a composition of SFTs over a decidable label algebra, is in PSPACE.
+
+*Proof sketch.* On-the-fly product of the automaton for L ∩ D with the transducer chain, with
+a subset construction for the right-hand side; each configuration has polynomial size. ∎
+
+**Theorem 3 (hardness, T22).** Robustness is PSPACE-hard already for a rule given by one
+regular expression and an attacker given by one insertion transducer that inserts arbitrary
+characters.
+
+*Proof.* By reduction from universality of regular expressions, which is PSPACE-complete
+(Meyer and Stockmeyer, 1972) [VERIFY]. Given r: if ε ∉ L(r), then L(r) ≠ Σ*, and the reduction
+outputs a fixed non-robust instance. Otherwise it outputs the rule L = L(r), with D = Σ*.
+Insertion maps {ε} onto Σ*, so τ(L) ⊆ L implies Σ* ⊆ L; and if L = Σ*, the rule is trivially
+robust. Hence τ(L) ⊆ L iff L(r) = Σ*. ∎
+
+**Corollary 1 (certificate size, T23).** If every robust instance had a certificate of
+polynomial size, checkable in polynomial time, robustness would be in NP, and PSPACE ⊆ NP would
+follow. Certificates must therefore be superpolynomial in the worst case unless NP = PSPACE.
+
+**Sizes and checking cost.** The least repair has an NFA of size O(|A| · |T₁| ⋯ |T_k|) before
+reduction, polynomial for a fixed chain length; regular expressions can be exponentially larger
+than NFAs (Ehrenfeucht and Zeiger, 1976; Gruber and Holzer, 2008) [VERIFY], and whether the
+images here attain that bound is open (sizes: §8; L14). `check_stage` (§6.3) is polynomial in
+|μ| + |D| times edge degrees and class-set sizes, and `check_incl` is
+O(|inv| · edges · |class set| · |target state set|) up to map lookups: the checker is polynomial
+in the certificate, and it is the certificates that can be large.
 
 ## 6. Proof-carrying certificates
 
-**Objects.** All statements are over a finite alphabet of character classes. Certificates
-contain:
+### 6.1 Architecture
 
-- NFAs over class sets and class-level transducers;
-- per stage, B with a functional bisimulation μ from the live product configurations of
-  (A, T) to B, plus a dead set D;
-- antichain inclusion invariants.
+Following Boyer, Genet and Jensen (IJCAR 2008), in the tradition of proof-carrying code
+(Necula, POPL 1997) [VERIFY], an untrusted *producer* (`src/ruleproof/pcert.py`) re-derives the
+automata and transducers a verdict rests on, computes their images and inclusions independently
+of the decision procedure, and writes a certificate. The checker `pcc-check` consists of
+functions defined and proved sound in Coq (`Pcc.v`), extracted to OCaml (`PccExtract.v`) and
+wrapped by a parser (`pcc/driver.ml`); it answers verified, rejected or malformed, and a
+resource error is never a verdict. A wrong image, invariant or witness is rejected; what is
+trusted is that the certified objects are the right ones (§6.6).
 
-**Checker.** The checker is written and proved in Coq (`Pcc.v`: `stage_ok`, `incl_ok`,
-`chain_ok`, `robust_ok`, `repair_ok`, `least_ok`, `evadable_ok`), extracted to OCaml, and
-wrapped by a small parser.
+### 6.2 The class alphabet
 
-**Class abstraction.** It is exact when every label is a union of classes, characters written
-by strings or by multi-character case flips are singleton classes, and case flips are
-onto between classes (Proposition A, proved in Coq in `ClassAbs.v` without axioms; that the
-producer meets the conditions is trusted and differentially tested).
+The checker works over a finite alphabet of character *classes*: the producer partitions Σ
+and writes every object over class numbers.
 
-**Trusted base.** Accepting a class-level claim requires trusting:
+**Definition 10 (admissible partition).** A partition of Σ into classes, with class map cls, is
+*admissible* for a chain of character-level stages if:
 
-- Coq, the extraction and the parser.
+- (i) every guard, automaton label and set output is exactly a union of classes;
+- (ii) every character written by a string output forms a singleton class;
+- (iii) for every class k in the guard of a case flip, either the flip maps k onto exactly one
+  class (when that class is k itself, the flip is then a bijection of k, and the producer
+  writes a copy), or k is a singleton whose flip is a fixed word of two or more characters,
+  each of which forms a singleton class.
 
-Reading the claim as a statement about a Sigma rule and ArgFuscator further requires trusting:
+A language L ⊆ Σ* is *class-saturated* if L = {w | cls(w) ∈ M} for a language M of class
+words; L then *reflects* M.
 
-- the rule compiler;
-- the generator model;
-- the producer's partition;
-- the solver's infeasibility claims;
-- the domain definition.
+The producer starts from the coarsest partition in which every character set of the rule and
+the stages is a union of classes, adds the characters written by multi-character flips as
+singletons, and refines until flips are class-uniform and onto (`pcert.Partition`,
+`_flip_refine`). Strings and multi-character flips become chains of one-character outputs
+through fresh states (`csft_of`).
 
-The full list is in the artifact. Certificates are not bound to rules by the checker.
+### 6.3 Certificate objects and the checker
 
-**Internal falsification.** An internal review attacked the checker with adversarial
-certificates and found no false class-level claim accepted. It did find that a first version
-of the class abstraction was wrong for multi-character case flips (ß → "SS"). This was fixed
-before the experiments, and regression and differential tests were added. We report it as a
-negative result: proof-carrying checking at class level does not protect against an incorrect
-abstraction outside the checker.
+All of the following is over class numbers (T9–T13; Coq, `Pcc.v`, no axioms).
 
-The certificate layer also found a soundness defect in the decision procedure it was built to
-certify. On one SigmaHQ rule, the producer could not certify a ROBUST verdict: its τ⁺
-counterexample re-checked as an exact generator counterexample. There, a negated filter fires
-after JavaScript upper-cases a Unicode character to two letters, so the event escapes. The
-decision procedure's over-approximation of multi-character case flips had omitted exactly
-these outputs. (The rule's identity is withheld pending a disclosure decision. As §7 argues,
-the evasion is most likely an artefact of the generator's case semantics rather than an
-operational one.) After the fix, the earlier
+NFAs have ε-edges and edges labelled by class sets (interval lists); a transducer edge reads
+at most one class from a guard set and writes nothing, a class from a set, or a copy.
+
+*Stage certificates.* For (A, T), a certificate is an NFA B, a map μ from product
+configurations (a, t) to states of B, and a set D of dead configurations. `check_stage`
+verifies that D is closed under moves and non-accepting; that initial configurations map to
+initial states of B (or are dead) and every initial state of B is hit; and that for each mapped
+configuration acceptance agrees, every move reaches a mapped configuration along a covering
+B-edge (or a dead one), and every B-edge is matched by moves. μ is thus a functional
+bisimulation from the live product configurations to B.
+
+> **T9 (`stage_ok`).** If `check_stage A T B μ D` succeeds, then L(B) = T(L(A)).
+
+*Inclusion certificates.* For L(S) ⊆ L(T), a certificate is a set inv of pairs (source state,
+set of target states), in the style of antichain algorithms. `check_incl` verifies that initial
+states are covered, that accepting source states are paired only with sets containing an
+accepting target, and that successors under every class are covered. Target ε-closures use a
+fuel-bounded iteration (edges + 1), sound by construction; its exactness belongs to the paper
+completeness argument below.
+
+> **T10 (`incl_ok`).** If `check_incl S T inv` succeeds, then L(S) ⊆ L(T).
+
+*Claims.* Stage certificates compose into chains (T11, `chain_ok`). On top of chains the
+checker verifies four claims, each with a soundness theorem (T12, T13):
+
+| Claim | What the checker verifies | What it proves |
+|---|---|---|
+| `robust` (`robust_ok`) | a chain from A and an inclusion of its last automaton in A | T_k ∘ ⋯ ∘ T₁(L(A)) ⊆ L(A) |
+| `repair` (`repair_ok`) | a chain and inclusions L(A) ⊆ L(H) and last ⊆ L(H) | P1 and P3 for H |
+| `least` (`least_ok`) | `repair`, plus L(H) ⊆ L(A) ∪ L(last), using a verified union construction (`union_lang`) | L(H) = L(A) ∪ chain(L(A)), and L(H) ⊆ H′ for every H′ with P1 and P3 (P5) |
+| `evadable` (`evadable_ok`) | c ∈ L(A) by forward simulation, a transducer run per stage from c to x, and a rejection certificate for x | c ∈ L(A), x ∈ chain({c}), x ∉ L(A), hence not robust |
+
+The chain for an assignment group starts with the domain restriction, so for a group with
+language L_v the chain image is τ⁺(L_v ∩ D), and `least` certifies ρ(L_v) as defined in §5.1.
+
+*Producing certificates.* Images are forward-bisimulation quotients of the live product
+(`pcert.image`), giving (B, μ, D) directly; inclusion invariants come from an antichain search
+(`pcert.inclusion`); for `least`, H is the union of A and the last image and the invariants are
+embeddings into it (`embedding_inv`). A first producer wrote embeddings that were not ε-closed,
+and the checker rejected them: a producer defect led to a rejection, not a false verdict.
+
+**Completeness (T20, paper).** Every true robustness or least-repair statement over these chains
+has a certificate: the reachable pairs (q, ε-closed target set) form an invariant, and the
+forward-bisimulation quotient of the live product is a valid (B, μ, D). By Corollary 1 such
+certificates can be large.
+
+### 6.4 From classes to characters: Proposition A
+
+**Proposition A (T19; Coq, `ClassAbs.v`, no axioms).** Let cls : C → {0, …, n − 1} be a
+surjective class map on a character type C, and T a character transducer whose transitions read
+at most one character and write nothing, a character from a set, a copy, or a one-character
+flip f(c), each also carrying the class guard and output written into the certificate; alpha(T)
+keeps only the latter. Assume `wf_tr` for every transition: guards and set outputs are exactly
+their class sets; a flip with a class-set output maps guarded characters into those classes and
+is onto each of them from every guarded class; a flip written as a copy preserves classes and is
+onto within each. Then:
+
+- (`reflects_img`) if L reflects M, then T(L) reflects alpha(T)(M);
+- (`reflects_chain`) the same holds for chains;
+- (`robust_chars`, `repair_chars`, `least_chars`) if `check_robust`, `check_repair` or
+  `check_least` succeeds on the abstracted chain, then robustness, P1 and P3, or P1, P3 and P5
+  hold for the character languages {w | cls(w) ∈ L(A)} and {w | cls(w) ∈ L(H)}.
+
+*Proof idea.* Every output position depends on at most one input character. In one direction, a
+character run abstracts to a class run (`ctrun_sound`). In the other, a class run is
+concretised by choosing input characters (`ctrun_complete`): for a copy, the output character
+itself; for a flip, a preimage of the output character in the guarded class, which exists
+because the flip is onto; otherwise any character of the class, which exists because cls is
+surjective. The concretised input word is in L because L is class-saturated. ∎
+
+Strings and multi-character flips appear in Coq as chains of singleton-set outputs, so
+conditions (ii) and (iii) of Definition 10 are instances of the set-output condition;
+`wf_nonvacuous` shows the conditions are satisfiable with a genuine flip. Not mechanised: that
+character stages writing strings are faithfully expanded into one-output transitions (a short
+paper argument: runs correspond one-to-one through the fresh chain states), and that the
+producer's partition satisfies `wf`, which the checker cannot test because `wf` mentions
+characters.
+
+### 6.5 Runtime checks of the producer's obligations
+
+The producer-side obligations are checked at run time on every certificate, by code written
+separately from the producer.
+
+- `pcert.check_wf` re-derives the conditions of Definition 10 for the actual character stages
+  from the raw JavaScript case-flip table and the partition, without using the refinement code:
+  the classes partition the code space, labels and set outputs are exact class unions, string
+  characters are singletons, and each flip class has a uniform multi-character word over
+  singletons or an image equal to one class.
+- `pcert.check_csft` re-derives alpha of each stage's one-output expansion and requires the
+  emitted class transducer to have exactly those paths (as a multiset), the same initial and
+  final states, and fresh states only as chain interiors.
+
+Records carry the flags `wf_checked` and `csft_checked`, and both checks raise exceptions, so
+they run under `python -O`. Tests show that they reject the defective partition of §6.7, a
+non-onto flip, a tampered set output, a dropped chain step, and a stale-cache transducer that
+`check_wf` alone accepted. A second, pointwise implementation of `check_wf` sharing no code with
+it agrees with it on one pair per tool profile of the re-run records
+(`experiments/infinity/scripts/wf_bruteforce.py`). The checks
+are about 200 lines of unverified Python: they replace trust in the producer by trust in shorter,
+independent code, and with `reflects_chain` they cover the producer-side obligation of
+Proposition A except the one-output expansion (§6.4).
+
+### 6.6 Extraction, outcomes and the trusted computing base
+
+**Extraction.** `PccExtract.v` extracts the checking functions to OCaml, with `nat` mapped to
+`int` and `Nat.max`/`Nat.min` mapped to OCaml's native functions by extraction directives (unary
+versions made large certificates slow and stack-hungry). The parser rejects negative numbers
+and numbers of 2⁴⁰ or more.
+
+**Outcomes.** A pair is ROBUST (certified), CERTIFIED_REPAIR or OPTIMAL_REPAIR when every
+realisable group has a verified `robust`, `repair` or `least` certificate. When certifying a
+ROBUST verdict yields a τ⁺ counterexample, it is re-checked against the
+exact generator on one concretisation (the least character of each class). EXACT is conclusive
+(label UNSOUND?: the engine's verdict is refuted); SPURIOUS_FOR_REPRESENTATIVE is not (L22).
+Neither yields a CERTIFIED verdict.
+
+**Trusted computing base.** To *accept* a certified statement about classes and automata, one
+trusts:
+
+1. the Coq 8.18 kernel, the extraction (with `nat` mapped to `int` and the `max`/`min`
+   directives) and the OCaml compiler and runtime (L12);
+2. the parser `pcc/driver.ml`. Its validation of the class table does not matter for the
+   class-level statement, because the Coq checker never reads the table.
+
+To *interpret* the statement as being about a Sigma rule and ArgFuscator, one further trusts
+the binding:
+
+3. RuleProof's Sigma compiler and the translation of atoms to automata, including case folding
+   (L08);
+4. the generator model: the stage transducers, and the claim τ_p ⊆ τ⁺_p (T25; L02);
+5. that the producer meets the conditions of Proposition A (sufficiency proved in Coq,
+   instances re-checked at run time, §6.5), and the producer code that builds the certified
+   objects (stage composition, character-set extraction, conversion to classes). The checker
+   does *not* bind a certificate to a rule or profile: it verifies whatever objects the file
+   contains, and the `meta` lines naming rule, tool and profile are unchecked text (L21);
+6. the solver's claims that skipped assignment groups are unrealisable; their number is
+   reported per certificate set (L13). The reduction itself is Theorem 1;
+7. the definition of the trimmed domain, when used, and the BMP restriction (L09, L20).
+
+"Certified" therefore means: certified for the objects that the producer built from the rule
+and the profile. A binding checker that rebuilt those objects independently would remove item 5
+from the binding (L21).
+
+### 6.7 Internal falsification and negative results
+
+**Adversarial review of the checker.** An internal review by an AI agent instructed to falsify
+the work (not independent peer review; L17) attacked the checker with adversarial certificates,
+re-extracted it byte-identically, and found no false class-level claim accepted. It did find
+that a first version of the class abstraction was wrong for multi-character case flips
+(ß → "SS"): the 'S' written by the flip shared a class with 'I', so the class-level image
+over-approximated the character-level one, and a VERIFIED `least` claim could be false at
+character level (the least repair of {ß} under optional flipping accepted "II"). Robustness
+claims were unaffected, since over-approximation keeps them sound. The defect was fixed before
+any least-repair experiment, with regression and differential tests; the differential test also
+exposed a stale flip-word cache in the producer. We report this as a negative result:
+proof-carrying checking at class level does not protect against an incorrect abstraction outside
+the checker. Proposition A is now machine-checked and its conditions checked at run time, but
+the lesson applies to every component of the binding.
+
+**A defect found in the decision procedure.** The certificate layer also found a soundness
+defect in the decision procedure it was built to certify. For one SigmaHQ rule (finding F1; its
+identity is withheld pending a disclosure decision), the producer could not certify a ROBUST
+verdict: its τ⁺ counterexample re-checked as an exact generator counterexample. The cause was the
+decision procedure's over-approximation of multi-character case flips, which had omitted exactly
+these outputs (R2-3, §4.5). As §7 argues, the evasion is most likely an artefact of the
+generator's case semantics rather than an operational one (L25). After the fix, the earlier
 pipeline was discarded and re-run. Among the 148 ROBUST verdicts computed before the fix,
 the certifier verified 133. The other 15 (10%) all came from this one rule, across 13 tools,
 and each had an exact counterexample (`experiments/infinity/data/certify_summary.json`).
-[PENDING: the v2/v3 comparison over all pairs, `compare_v2_v3.py`]. The lesson is the one proof-carrying code promises: a certifier that is
-implemented independently of the decision procedure, with an exact re-check of its failures,
-catches errors that testing of the decision procedure missed. The checker itself would not have
-caught the defect, because it lies upstream of the certified objects.
+[PENDING: the v2/v3 comparison over all pairs, `compare_v2_v3.py`]. The lesson is the one
+proof-carrying code promises: a certifier that is implemented independently of the decision
+procedure, with an exact re-check of its failures, catches errors that testing of the decision
+procedure missed. The checker itself would not have caught the defect, because it lies upstream
+of the certified objects.
 
 ## 7. Threats to validity
 
@@ -241,7 +844,7 @@ The threats to validity are:
 - IpToHex over-approximation;
 - regex dialect: the emitted regexes use Python-only syntax and do not load in pySigma 2.4; as
   emitted, 7 of 258 hardened rules load. A validated translation loads for all 258 in the
-  Splunk, Kusto and SQLite backends and agrees with RE2 and PCRE2 on all 537,992 sampled strings
+  Splunk, Kusto and SQLite backends and agrees with RE2 and PCRE2 on all 537,256 sampled strings
   each (`experiments/infinity/data/backend_check.json`). Lucene (9 of 258 convert) and real
   SIEMs were not run;
 - benign precision (empirical only);
@@ -279,16 +882,90 @@ The registered experiments are E0–E3 (artifact: `EXPERIMENT_REGISTRY.md`).
 
 ## 9. Related work
 
-See the artifact's prior-art matrix. The main points of comparison are:
+The artifact's prior-art matrix (`docs/infinity/PRIOR_ART_MATRIX.md`), compiled by an AI agent
+and checked only internally, details each comparison; every citation here must be verified by
+the author (L18).
 
-- AMIDES and SPECTRA (empirical);
-- Rubin, Jha and Miller; Dalla Preda et al. (robustness notions);
-- BEK and SFTs (sanitizer analysis);
-- automata-based sanitizer repair (Yu, Alkhalaf, Bultan);
-- regular model checking (iteration);
-- Boyer, Genet and Jensen (certified checker architecture);
-- HKC (coinductive certificates);
-- Pin–Weil and Place–Zeitoun (W⁺).
+**Empirical evasion and generators.** AMIDES ("You Cannot Escape Me", Uetz et al., USENIX
+Security 2024) [VERIFY] studies evasions of SIEM rules and trains a classifier that flags likely
+evasions; it gives statistical evidence, with no decision procedure, repair or certificate.
+SPECTRA ("Catch Me If You Can", Shoaib et al., IEEE S&P 2026) [VERIFY] generates evasions by
+procedure-level re-realisation, without a formal model, decision or repair. It matters for
+significance rather than novelty: robustness against ArgFuscator, which varies the arguments of
+one tool, does not imply robustness against re-realisation, which varies the tool (L01).
+ArgFuscator (Beukema; blog and tool, 2025; Nullcon 2025) [VERIFY], our threat model, checks
+execution equivalence empirically but has no formal semantics and does not evaluate rules.
+Invoke-DOSfuscation and Revoke-Obfuscation (Bohannon, Black Hat 2017/2018) [VERIFY] provide
+generators and machine-learned detection. Ordeal (PrincipleBreach, GitHub 2026) [VERIFY]
+mutation-tests Sigma rules and suggests unchecked fixes, the closest practical framing of
+certified hardening; `windash` and similar modifiers are hand-built, uncertified widenings.
+Prelipcean and Dima (EPTCS 427, FROM 2025) [VERIFY] verify detections against attack trees with
+CADP, without string obfuscation or repair.
+
+**Robustness with respect to transformations.** Rubin, Jha and Miller (ACSAC 2004; IEEE S&P
+2005) [VERIFY] express attack transformations as inference rules and check signatures against a
+transformation-closed attack language, at session level and by testing and refinement rather
+than exact inclusion or certificates; this is the closest conceptual prior work for our
+decision and hardening. Dalla Preda, Christodorescu, Jha and Debray (POPL 2007) [VERIFY] define
+soundness and completeness of a malware detector with respect to obfuscation classes, for
+binaries and without decision or repair. Definition 5 is an instance of this prior notion.
+
+**String analysis with transducers.** SFTs and their algorithms are due to Veanes et al. (POPL
+2012) [VERIFY]. BEK (Hooimeijer et al., USENIX Security 2011) [VERIFY] asks with SFTs whether a
+sanitizer can output an attack string, our kind of question posed for sanitizers and without
+repair. Argyros et al. ("Back in Black", IEEE S&P 2016; SFADiff, CCS 2016) [VERIFY] learn filter
+models and search for evasions, without exactness or certified repair. OSTRICH (Chen et al.,
+POPL 2019) [VERIFY] is an alternative transducer-based engine. Antichain inclusion (De Wulf et
+al., CAV 2006; Abdulla et al., TACAS 2010) [VERIFY] is used as published.
+
+**Automata-based repair.** Yu, Alkhalaf and Bultan (ICSE 2011) and Alkhalaf, Aydin and Bultan
+(ISSTA 2014) [VERIFY] synthesise sanitizer patches with automata; the idea of repairing string
+checks with automata is theirs, though not for detection rules or with proof-carrying checks.
+RFixer (Pan et al., OOPSLA 2019) [VERIFY] repairs regular expressions minimally from examples,
+without an adversary. A3T (Zhang, Albarghouthi and D'Antoni, ICML 2020) [VERIFY] and Pierazzi et
+al. (IEEE S&P 2020) [VERIFY] are machine-learning analogues.
+
+**Iteration and regular model checking.** The iterated attacker of §5.2 is the setting of
+regular model checking (Bouajjani, Jonsson, Nilsson and Touili, CAV 2000; Kesten et al.,
+TCS 2001; the survey by Abdulla et al.; abstract regular model checking, Bouajjani, Habermehl and
+Vojnar, CAV 2004) [VERIFY], which studies iterated transducers, acceleration and abstraction.
+That τ*(L) can be non-regular and that iterated robustness is undecidable in general are
+folklore there (T24). Regular inductive invariants have been used as certificates in that
+setting (Neider and Jansen, NFM 2013; Chen, Hong, Lin and Rümmer, FMCAD 2017) [VERIFY], without
+a proof-assistant checker. Proposition 4(c) is an elementary fixpoint fact that avoids computing τ* when the least
+one-shot repair is closed.
+
+**Certified checking.** Our architecture is that of Boyer, Genet and Jensen ("Certifying a Tree
+Automata Completion Checker", IJCAR 2008) [VERIFY] and Boichut et al. (ICFEM 2012) [VERIFY]: an
+untrusted tool's automaton over-approximation of reachable terms is verified by a Coq-proved
+checker extracted to OCaml. They treat tree automata and rewriting; we treat chains of symbolic
+transducers over classes, exact images and least repairs. The methodology goes back to
+proof-carrying code (Necula, POPL 1997) and certifying algorithms (McConnell et al., Computer
+Science Review 2011) [VERIFY]. HKC (Bonchi and Pous, POPL 2013) [VERIFY] gives Coq-formalised
+coinductive certificates for NFA equivalence, and Braibant and Pous (LMCS 2012) and Nipkow and
+Traytel (ITP 2014) [VERIFY] verify regular-expression equivalence; none handles transducers. The
+internal prior-art search found no certified antichain-inclusion checker (unverified).
+
+**Language theory.** Rational images of regular languages are regular (Elgot and Mezei, 1965)
+[VERIFY]. Equivalence of rational transducers is undecidable in general (Griffiths, 1968) and
+decidable in the finite-valued case (Weber, 1993) [VERIFY]. Upward closures are regular (Haines,
+1969) [VERIFY]. Universality of regular expressions is PSPACE-complete (Meyer and Stockmeyer,
+1972) [VERIFY], and regular expressions for NFA languages can be exponentially larger than the
+automata (Ehrenfeucht and Zeiger, 1976; Gruber and Holzer, 2008) [VERIFY]. The class W⁺ of §5.3
+is level 1/2 of the concatenation hierarchy (polynomial closure), whose membership has an
+equational characterisation (Pin and Weil) and whose separation and covering problems are
+decidable (Place and Zeitoun) [VERIFY Pin–Weil; Place–Zeitoun; bibliographic details not in the
+artifact]. Theorem W(b) is an instance of this theory; parts (c) and (d) are its application to
+rule repair.
+
+**Positioning.** Subject to the author's verification of the citations, we believe three things
+are new: the exact robustness decision for Sigma semantics against a formal model of a
+published generator, with replayed counterexamples; the mechanised negative result that Sigma's
+wildcard fragment admits no least or minimal robust repair, even for one modifier and under
+case-insensitive matching; and certificates for chains of symbolic transducers over classes,
+with exact image certificates that make least repair checkable by a Coq-extracted checker. The
+robustness notion, the transducer technique, the regularity of least repairs, the iteration
+theory and the checker architecture are borrowed.
 
 ## 10. AI-assistance statement (for the author to adapt)
 

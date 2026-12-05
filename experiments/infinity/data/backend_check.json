@@ -14,9 +14,9 @@
   "emitted | pcre2": 1792,
   "emitted | python": 1814,
   "emitted | re2": 5,
-  "portable | pcre2": 1814,
-  "portable | python": 1814,
-  "portable | re2": 1814
+  "portable | pcre2": 1812,
+  "portable | python": 1812,
+  "portable | re2": 1812
  },
  "engine_disagreements_vs_python_on_emitted": {
   "emitted | pcre2": 508,
@@ -27,26 +27,25 @@
   "emitted | pcre2": 627592,
   "emitted | python": 634458,
   "emitted | re2": 1840,
-  "portable | pcre2": 537992,
-  "portable | python": 537992,
-  "portable | re2": 537992
+  "portable | pcre2": 537256,
+  "portable | python": 537256,
+  "portable | re2": 537256
  },
  "hardened_rules": 258,
- "input": "hardened rules of the complete earlier OMEGA record set (768 pairs, 258 hardened rules); the dialect question does not depend on how P3 was checked",
  "note": "'emitted' = regexes as obf_repair writes them; 'portable' = validated translation, compared with Python re on the emitted regex (trimmed-domain translations only on trimmed sample strings). Lucene's regex engine was not executed. Samples: random words of the regex's search language, mutations, and trailing-newline variants.",
  "pysigma_converted": {
   "emitted | kusto": 7,
   "emitted | lucene": 7,
   "emitted | splunk": 7,
   "emitted | sqlite": 7,
-  "portable | kusto": 258,
+  "portable | kusto": 257,
   "portable | lucene": 9,
-  "portable | splunk": 258,
-  "portable | sqlite": 258
+  "portable | splunk": 257,
+  "portable | sqlite": 257
  },
  "pysigma_errors": {
   "emitted:parse: SigmaRegularExpressionError: Regular expression": 251,
-  "portable:lucene: LuceneRegexError: Regular expression escape \\x in a character class can": 249
+  "portable:lucene: LuceneRegexError: Regular expression escape \\x in a character class can": 248
  },
  "reference_python_ascii_vs_ruleproof_automaton": {
   "agree": 634458
@@ -61,9 +60,10 @@
   "\\x": 1756
  },
  "regexes": 1814,
- "rules_fully_translated": 258,
+ "rules_fully_translated": 257,
  "translation_outcomes": {
-  "validated_all_domain": 1457,
+  "not_portable:inline group syntax (flags, lookaround, ": 1,
+  "validated_all_domain": 1456,
   "validated_trimmed_domain": 357
  }
 }

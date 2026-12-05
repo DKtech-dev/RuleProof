@@ -76,7 +76,11 @@ far as backends are concerned (§7).
 
 ### 3.1 Reduction to languages (Coq, `Robust.v`; earlier campaign)
 
-- `universal_reduction`: R is robust iff τ(L_v ∩ D) ⊆ L_v for every realisable v.
+- `universal_reduction` ("if"), `universal_reduction_converse` ("only if"; every event's
+  assignment) and `universal_reduction_iff`: R is robust iff τ(L_v ∩ D) ⊆ L_v for every
+  assignment v realised by a matched event. D enters by instantiating τ with τ ∩ (D × Σ*). Until
+  2026-12-05 only the "if" direction was mechanised, although this line already said "iff".
+  The manuscript-expansion review found this and the converse was then proved.
 - `image_cover`, `image_conj`, `closed_conj`: compositional splitting.
 - `hardening_p1`, `hardening_p3`: polarity-aware widening is monotone, and hardening is sound.
 
@@ -90,7 +94,8 @@ far as backends are concerned (§7).
 - **`cl_least_closed`.** cl(L) = τ*(L) is the least τ-closed superset of L. This is the least
   repair against an attacker who may re-apply the generator.
 - **`iterated_robust_iff`.** L is robust against the iterated attacker iff L is τ-closed.
-- **`one_shot_suffices`.** If ρ(L) is τ-closed, then cl(L) = ρ(L). This gives a *decidable*
+- **`one_shot_suffices`** (with **`one_shot_iff`** for the equivalence). If ρ(L) is τ-closed,
+  then cl(L) = ρ(L); conversely, cl(L) = ρ(L) implies that ρ(L) is closed. This gives a *decidable*
   per-rule criterion: for rational τ, ρ(L) is regular and the closure check is a regular
   inclusion. Under it, the least one-shot repair is also the least repair against the iterated
   attacker.

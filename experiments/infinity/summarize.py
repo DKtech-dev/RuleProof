@@ -11,6 +11,7 @@ import collections
 import hashlib
 import json
 import os
+import sys
 import statistics
 
 
@@ -47,16 +48,26 @@ def summarize_robust(recs):
                 chain_s.append(g.get("chain_s"))
                 inv.append(g.get("inv_entries"))
         if r.get("verdict") == "UNSOUND?":
-            # rule identities of unsound verdicts are withheld (author decision 3: no external
-            # disclosure yet); a short hash lets the private record be matched
-            k = r.get("key") or []
-            h = hashlib.sha256(str(k[0] if k else "").encode()).hexdigest()[:12]
-            unsound.append({"rule_sha256_12": h, "tool": k[2] if len(k) > 2 else None,
-                            "profile": k[3] if len(k) > 3 else None})
+            unsound.append(r.get("key") or [])
+    # Rule identities of unsound verdicts are withheld (author decision 3: no external
+    # disclosure yet). An unsalted hash of the rule file name would be reversible by trying the
+    # few thousand SigmaHQ file names, and tool names narrow the rule down, so only opaque
+    # finding labels and counts are published. The label -> key mapping goes to a private file
+    # (--private-map), never to the published summary.
+    labels, by_label = {}, collections.Counter()
+    for k in unsound:
+        rule = k[0] if k else ""
+        lab = labels.setdefault(rule, f"F{len(labels) + 1}")
+        by_label[lab] += 1
+    PRIVATE_UNSOUND.extend({"finding": labels[k[0] if k else ""], "key": k} for k in unsound)
+    unsound = [{"finding": lab, "pairs": n} for lab, n in sorted(by_label.items())]
     return {"pairs": len(recs), "verdicts": dict(verdicts), "groups": dict(groups),
             "counterexample_recheck": dict(exact), "unsound_keys": unsound,
             "cert_bytes": _dist(bytes_), "check_s": _dist(check_s), "chain_s": _dist(chain_s),
             "inv_entries": _dist(inv)}
+
+
+PRIVATE_UNSOUND = []
 
 
 def omega_p3(records_path):
@@ -141,6 +152,8 @@ def main(argv=None):
     ap.add_argument("--label", default="")
     ap.add_argument("--records", default=None,
                     help="OMEGA universal_records.jsonl, to split H4 by OMEGA's P3 claim")
+    ap.add_argument("--private-map", default=None,
+                    help="private file for the finding label -> record key mapping (never commit)")
     a = ap.parse_args(argv)
     os.makedirs(a.out, exist_ok=True)
     s = {"label": a.label,
@@ -149,6 +162,12 @@ def main(argv=None):
                                   omega_p3(a.records))}
     with open(os.path.join(a.out, "certify_summary.json"), "w") as fh:
         json.dump(s, fh, indent=1, sort_keys=True)
+    if a.private_map:
+        with open(a.private_map, "w") as fh:
+            json.dump(PRIVATE_UNSOUND, fh, indent=1)
+    elif PRIVATE_UNSOUND:
+        print("note: unsound keys withheld; pass --private-map to keep the mapping privately",
+              file=sys.stderr)
     print(json.dumps(s, indent=1, sort_keys=True))
 
 

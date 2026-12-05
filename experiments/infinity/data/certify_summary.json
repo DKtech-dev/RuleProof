@@ -91,6 +91,7 @@
   },
   "pairs": 7
  },
+ "redaction_note": "unsound_keys reduced to opaque finding labels and pair counts on 2026-12-05 (an unsalted rule-name hash and the tool names were reversible); other fields unchanged",
  "robust": {
   "cert_bytes": {
    "max": 17083169,
@@ -130,79 +131,8 @@
   "pairs": 148,
   "unsound_keys": [
    {
-    "profile": 0,
-    "rule_sha256_12": "7709158acd5f",
-    "tool": "bitsadmin"
-   },
-   {
-    "profile": 0,
-    "rule_sha256_12": "7709158acd5f",
-    "tool": "certutil"
-   },
-   {
-    "profile": 0,
-    "rule_sha256_12": "7709158acd5f",
-    "tool": "cscript"
-   },
-   {
-    "profile": 0,
-    "rule_sha256_12": "7709158acd5f",
-    "tool": "forfiles"
-   },
-   {
-    "profile": 0,
-    "rule_sha256_12": "7709158acd5f",
-    "tool": "net"
-   },
-   {
-    "profile": 0,
-    "rule_sha256_12": "7709158acd5f",
-    "tool": "powershell"
-   },
-   {
-    "profile": 0,
-    "rule_sha256_12": "7709158acd5f",
-    "tool": "query"
-   },
-   {
-    "profile": 0,
-    "rule_sha256_12": "7709158acd5f",
-    "tool": "reg"
-   },
-   {
-    "profile": 0,
-    "rule_sha256_12": "7709158acd5f",
-    "tool": "whoami"
-   },
-   {
-    "profile": 0,
-    "rule_sha256_12": "7709158acd5f",
-    "tool": "wmic"
-   },
-   {
-    "profile": 0,
-    "rule_sha256_12": "7709158acd5f",
-    "tool": "schtasks"
-   },
-   {
-    "profile": 0,
-    "rule_sha256_12": "7709158acd5f",
-    "tool": "wscript"
-   },
-   {
-    "profile": 1,
-    "rule_sha256_12": "7709158acd5f",
-    "tool": "curl"
-   },
-   {
-    "profile": 2,
-    "rule_sha256_12": "7709158acd5f",
-    "tool": "curl"
-   },
-   {
-    "profile": 3,
-    "rule_sha256_12": "7709158acd5f",
-    "tool": "curl"
+    "finding": "F1",
+    "pairs": 15
    }
   ],
   "verdicts": {

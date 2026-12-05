@@ -14,13 +14,13 @@ both were left untouched.
 
 | ID | Statement | Status | Where | Notes |
 |---|---|---|---|---|
-| T1 | Universal reduction: a rule is robust iff τ(L_v ∩ D) ⊆ L_v for every realisable assignment v | Coq | `Robust.v` `universal_reduction` | OMEGA. Assignment realisability is decided by the solver (trusted) |
+| T1 | Universal reduction: a rule is robust iff τ(L_v ∩ D) ⊆ L_v for every realisable assignment v | Coq (both directions since 2026-12-05; before, only "if") | `Robust.v` `universal_reduction`, `universal_reduction_converse`, `universal_reduction_iff` | OMEGA. Assignment realisability is decided by the solver (trusted) |
 | T2 | Image cover and conjunction splitting | Coq | `Robust.v` `image_cover`, `image_conj` | OMEGA |
 | T3 | Polarity-aware widening: P1 and P3 | Coq | `Robust.v` `hardening_p1`, `hardening_p3` | OMEGA |
 | T4 | ρ(L) = L ∪ τ(L) is the least language with P1 and P3 | Coq | `Pcc.v` `least_repair` | Elementary. For rational τ and regular L it is regular by Elgot–Mezei (Known) |
 | T5 | ρ idempotent on L ⇔ ρ(L) τ-closed | Coq | `Pcc.v` `rho_idempotent_iff` | |
 | T6 | τ*(L) is the least τ-closed superset of L | Coq | `Pcc.v` `cl_least_closed` | |
-| T7 | If ρ(L) is closed then τ*(L) = ρ(L) (a decidable per-rule criterion) | Coq | `Pcc.v` `one_shot_suffices` | Modest: an elementary fixpoint fact |
+| T7 | τ*(L) = ρ(L) iff ρ(L) is closed (a decidable per-rule criterion) | Coq | `Pcc.v` `one_shot_suffices`, `one_shot_iff` | Modest: an elementary fixpoint fact |
 | T8 | Robust against the iterated attacker ⇔ τ-closed | Coq | `Pcc.v` `iterated_robust_iff` | |
 | T9 | Stage certificate soundness: L(B) = T(L(A)) | Coq | `Pcc.v` `stage_ok` | Functional bisimulation plus dead set |
 | T10 | Inclusion certificate soundness | Coq | `Pcc.v` `incl_ok` | Antichain invariant; fuel-bounded ε-closure |

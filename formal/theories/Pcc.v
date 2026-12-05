@@ -3,10 +3,11 @@
 
    Everything is stated over a finite alphabet of character *classes* (natural numbers): the
    certificate producer partitions the character set so that every label of every automaton is
-   a union of classes.  The class/character correspondence (Proposition A) is a paper proof and
-   rests on the producer's partition (src/ruleproof/pcert.py); pcc/driver.ml only checks that
-   the class table partitions the code points.  Both are trusted components listed in
-   docs/infinity/FORMAL_CONTRACT.md §5.
+   a union of classes.  The class/character correspondence (Proposition A) is mechanised in
+   ClassAbs.v under the producer's partition conditions (wf); that the producer's partition
+   meets them is checked at run time (pcert.check_wf, pcert.check_csft), not here, and
+   pcc/driver.ml only checks that the class table partitions the code points.  See
+   docs/infinity/FORMAL_CONTRACT.md §3.5 and §5.
 
    Objects:
    * nfa: an NFA with epsilon edges, edge labels are class sets (lists of closed intervals);
@@ -19,7 +20,7 @@
      from the product configurations of (A, T) to the states of B;
    * check_incl S T inv: lang S is included in lang T; inv is an antichain-style inductive
      invariant (source state, set of target states);
-   * check_robust / check_repair / check_witness: robustness, certified repair (P1, P3) and
+   * check_robust / check_repair / check_least / check_evadable: robustness, certified repair (P1, P3) and
      least repair (P5), and counterexamples.
 
    No axioms; Audit.v prints the assumptions of the main theorems. *)
@@ -1195,6 +1196,16 @@ Proof.
   - intros [Hu|[w [Hw Ht]]].
     + exists u. split; auto. constructor.
     + exists w. split; auto. econstructor; eauto. constructor.
+Qed.
+
+(* the converse: if the one-shot least repair coincides with the least closed superset, it is
+   closed; so the decidable criterion is exact *)
+Theorem one_shot_iff : forall L, (forall u, cl L u <-> rho L u) <-> closed (rho L).
+Proof.
+  intros L. split.
+  - intros H u Hu. apply H. destruct (cl_least_closed L) as [_ [Hc _]]. apply Hc.
+    destruct Hu as [w [Hw Ht]]. exists w. split; auto. apply H; auto.
+  - apply one_shot_suffices.
 Qed.
 
 (* robustness against the iterated attacker is closure *)

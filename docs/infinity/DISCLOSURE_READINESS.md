@@ -66,12 +66,16 @@ conflicts with decision 1 and would not recall copies already made. That was not
 
 ## Private evidence
 
-Kept outside the repository in this session's scratch area (`private_evidence/`): the check
-script, its output, and the E1 records with full keys. **The scratch area is deleted with the
-container.** To keep the evidence, the author must copy it to private storage. The E1 records
-can also be regenerated from the pinned inputs with `exp_certify.py` (REPRODUCTION_GUIDE §5).
-The committed `certify_summary.json` identifies the rule only by `rule_sha256_12 = 7709158acd5f`
-(SHA-256 of the rule file name, first 12 hex digits).
+The evidence is kept in the author's **private** GitHub repository
+`DKtech-dev/ruleproof-infinity-evidence`, created 2026-12-05 for this purpose and backed up
+incrementally every 15 minutes while the session runs. Its README lists the F1 paths: the check
+script, its output, the E1 records with full keys, and the label → rule mapping. Nothing that
+identifies the rule is in this public repository's current tree:
+- `certify_summary.json` now publishes only the opaque label F1 and a pair count;
+- the earlier unsalted rule-name hash, which could be reversed by trying SigmaHQ's file names,
+  was removed on 2026-12-05.
+
+It remains in the branch history (see "Prior exposure").
 
 ## Steps still needed before any disclosure
 

@@ -462,7 +462,7 @@ Proof.
 Qed.
 
 (** The core of [W_overshoots] for one word, as used by the case-insensitive variant
-    (NoLeastCI.v): a W+ formula accepting x ^(size+1) y also accepts some x ^j z ^m y. *)
+    (section below): a W+ formula accepting x ^(size+1) y also accepts some x ^j z ^m y. *)
 Lemma overshoot_word : forall f, psem f (x :: repeat car (S (size f)) ++ [y]) ->
   exists j m, psem f (x :: repeat car j ++ z :: repeat car m ++ [y]).
 Proof.
@@ -477,8 +477,10 @@ Qed.
 
     Sigma matches case-insensitively by default.  RuleProof decides this through a per-code-point
     fold [fold] (CaseFold.v: [cimatch p s <-> gmatch (fold_pat p) (fold_str s)]).  Theorem W
-    holds unchanged when x, y, ^ and z are caseless: each is fixed by the fold, and only ^
-    folds to ^.  Examples are digits and punctuation, such as the rule contains '1/'. *)
+    holds unchanged when x, y, ^ and z are fixed by the fold and only ^ folds to ^ (hypotheses
+    fx, fy, fc, fz, fc_only below).  They need not be caseless: a fold to lower case fixes
+    lower-case letters, and NoLeastLetters.v instantiates the theorem with letters.  Digits
+    and punctuation (the rule contains '1/') are another instance. *)
 
 Variable fold : C -> C.
 Definition ceqf (c d : C) : Prop := fold c = fold d.

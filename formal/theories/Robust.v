@@ -5,7 +5,8 @@
     arbitrary obfuscation relation [tau] on command lines (ArgFuscator's generator in the
     implementation), arbitrary atom semantics, and arbitrary rule formulas:
 
-    - [universal_reduction]: all-events robustness of a rule follows from one language
+    - [universal_reduction] (with [universal_reduction_converse], [universal_reduction_iff]):
+      all-events robustness of a rule is equivalent to one language
       inclusion [image tau L_v <= L_v] per assignment [v] of the non-command-line atoms that is
       realised by a matched event (the implementation checks one per group of assignments that
       induce the same formula, and skips groups no matched event realises);
@@ -133,6 +134,26 @@ Section Robust.
     assert (Hs : L_of f (val_of o s) o s) by (unfold L_of; rewrite eval_subst; exact Hf).
     specialize (H o s Hf s' (ex_intro _ s (conj Hs Ht))).
     unfold L_of in H. rewrite eval_subst in H. exact H.
+  Qed.
+
+  (** The converse: a robust rule satisfies the inclusion for every assignment any event
+      realises (matched or not), so the reduction is exact. *)
+  Theorem universal_reduction_converse : forall f, robust f ->
+      forall o s, incl (image (L_of f (val_of o s) o)) (L_of f (val_of o s) o).
+  Proof.
+    intros f Hr o s y [x [Hx Ht]].
+    unfold L_of in *. rewrite eval_subst in Hx |- *.
+    exact (Hr o x y Hx Ht).
+  Qed.
+
+  Theorem universal_reduction_iff : forall f,
+      robust f <->
+      (forall o s, eval f o s = true ->
+         incl (image (L_of f (val_of o s) o)) (L_of f (val_of o s) o)).
+  Proof.
+    intros f. split.
+    - intros Hr o s _. exact (universal_reduction_converse f Hr o s).
+    - apply universal_reduction.
   Qed.
 
   (** Splitting a language into covering terms (e.g. its DNF terms). *)
