@@ -143,6 +143,8 @@ def main(argv=None):
     os.makedirs(a.out, exist_ok=True)
     with open(os.path.join(a.out, "recall_records.json"), "w", encoding="utf-8") as fh:
         json.dump({"summary": s, "records": out}, fh, indent=1, ensure_ascii=False)
+    with open(os.path.join(a.out, "recall_summary.json"), "w", encoding="utf-8") as fh:
+        json.dump(s, fh, indent=2)
     print(json.dumps(s, indent=2))
 
 
