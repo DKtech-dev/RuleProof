@@ -20,9 +20,11 @@ shortcuts. This experiment checks it along routes that share none of those:
    by token, from the per-stage word images (no language inclusion involved); the matcher must
    still match each one. A miss contradicts ROBUST; its trace is derived and replayed.
 
-For each hardened rule with P3 proved, steps 1-3 are repeated with the matched commands of the
-*original* rule and the matcher run on the *hardened* rule (P3: every obfuscation of an event
-the original matched is caught by the hardened rule).
+For each hardened rule with P3 proved, steps 1 and 3 are repeated with the matched commands of
+the *original* rule and the matcher run on the *hardened* rule (P3: every obfuscation of an
+event the original matched is caught by the hardened rule); the hardened rule must also match
+each matched command itself (P1, whose all-events solver re-check is often inconclusive on the
+large widened patterns).
 
 A clean run is evidence, not proof: it samples. A contradiction would be a soundness defect and
 is recorded with its command and output, never hidden.
@@ -168,6 +170,12 @@ def check_pair(rule, judge_doc, profile, domain, ncmd, nout, seed):
             c["out_of_domain"] += 1
             continue
         c["commands"] += 1
+        if judge_doc is not rule.doc:       # P1: the hardened rule keeps the original's match
+            if matcher.evaluate(judge_doc, event) is True:
+                c["p1_kept"] += 1
+            else:
+                c["p1_lost"] += 1
+                bad.append({"kind": "p1", "command": cmd})
         if judge_doc is rule.doc:
             try:
                 v = rb.robustness(rule, event, profile, target_field=target)
