@@ -4,6 +4,24 @@ Goal stated by the author: the strongest possible paper for a top-tier venue, wi
 sole author. This plan is an internal assessment. Acceptance cannot be guaranteed, and nothing
 here replaces the author's own judgement or a human expert's reading.
 
+## 0b. Author's direction (2026-12-05): make the paper as strong as possible for IEEE TDSC
+
+No paper has a near-certain chance at a selective journal. Reviewer assignment and judgement vary,
+and the same paper can get different decisions from different reviewers. What can be done is to
+remove every reason a competent reviewer could give for rejection. Ordered by expected effect:
+
+| # | Strengthening | Status | Needs the author's approval |
+|---|---|---|---|
+| 1 | Complete evaluation (E1–E6, E6-A1), all denominators, every negative result reported | Running | No |
+| 2 | Baselines (G23): B0–B4 incl. AMIDES, `windash`, normalisation; where each wins | After v3 | No |
+| 3 | Real-world impact: hardened rules and bypass reports offered to SigmaHQ; merged changes are strong evidence | Not started | **Yes** (external contact) |
+| 4 | Execution equivalence of modelled variants checked in an isolated Windows VM with harmless commands | Not started | **Yes** (VM; possibly paid resources) |
+| 5 | Generality: a second attacker family, registered before it is run | Not started | No |
+| 6 | One external human expert reads the paper before submission (internal AI reviews do not replace this) | Not started | **Yes** (the author chooses the person) |
+| 7 | Five more internal adversarial reviews, on the finished paper: the soundness of claims, the statistics, and a reviewer-style report | After writing | No |
+| 8 | Presentation: 12 IEEE pages, a running example, Figure 1, a headline table; proofs in the supplement; an artifact with a DOI | After results | No |
+| 9 | The author verifies every proof statement, number and citation | Before submission | The author's own task |
+
 ## 0a. Final decision (2026-12-05, supersedes §0): Computers & Security
 
 The author asked for the single venue with the highest chance of acceptance *and* the best
