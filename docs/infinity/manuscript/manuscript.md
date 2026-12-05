@@ -119,8 +119,9 @@ Borrowed, and not claimed: symbolic finite transducers (Veanes et al., POPL 2012
 and BEK's question whether an attack string can pass a transformation (Hooimeijer et al.,
 USENIX Security 2011) [VERIFY]; regularity of rational images (Elgot and Mezei, 1965) [VERIFY];
 antichain inclusion (De Wulf et al., CAV 2006) [VERIFY]; and the producer/extracted-checker
-architecture of Boyer, Genet and Jensen. The rule semantics and compiler are RuleProof's [the
-author's earlier work; citation to be completed by the author]. The certificate layer also
+architecture of Boyer, Genet and Jensen. The rule semantics and compiler are those of the
+open-source RuleProof tool [cite the software release, e.g. its archived version; §2.1 restates
+the semantics so that this paper is self-contained and does not depend on any other manuscript]. The certificate layer also
 exposed a soundness defect in the earlier decision procedure, upstream of anything the checker
 sees (§6.7).
 
