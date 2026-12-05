@@ -34,8 +34,10 @@ default case-insensitive matching.
 Every ROBUST verdict and every least repair comes with a proof-carrying certificate. The
 certificate is checked by a checker extracted from Coq, so its trusted base is small and stated
 explicitly. On SigmaHQ's process-creation rules,
-[PENDING: experiments/infinity/data/certify_summary.json — certified / ROBUST pairs; least
-repairs certified / attempted; hardened-vs-least comparison].
+we tried to certify the 148 ROBUST verdicts that the earlier decision procedure produced before
+a defect was found. 133 were certified. The other 15 had exact counterexamples, and these
+exposed a soundness defect in that procedure, since fixed. [PENDING: E1 on the re-run (v3)
+records; least repairs certified / attempted; hardened-vs-least comparison].
 
 ## 1. Introduction
 
@@ -214,8 +216,10 @@ its τ⁺ counterexample re-checked as an exact generator counterexample. A filt
 `CommandLine|contains: ' stop'` is evaded because JavaScript upper-cases the ligature `ﬅ`
 (U+FB05) to `ST`, creating ` STOP`. The decision procedure's over-approximation of
 multi-character case flips had omitted exactly these outputs. After the fix, the earlier
-pipeline was discarded and re-run [PENDING: experiments/infinity/data/certify_summary.json and
-the v2/v3 comparison]. The lesson is the one proof-carrying code promises: a certifier that is
+pipeline was discarded and re-run. Among the 148 ROBUST verdicts computed before the fix,
+the certifier verified 133. The other 15 (10%) all came from this one rule, across 13 tools,
+and each had an exact counterexample (`experiments/infinity/data/certify_summary.json`).
+[PENDING: the v2/v3 comparison over all pairs, `compare_v2_v3.py`]. The lesson is the one proof-carrying code promises: a certifier that is
 implemented independently of the decision procedure, with an exact re-check of its failures,
 catches errors that testing of the decision procedure missed. The checker itself would not have
 caught the defect, because it lies upstream of the certified objects.
@@ -245,10 +249,26 @@ The registered experiments are E0–E3 (artifact: `EXPERIMENT_REGISTRY.md`).
   [PENDING: experiments/robustness/data/universal_summary_all.json], with ablations
   [PENDING: universal_summary_six.json, universal_summary_regular.json] and cross-check
   [PENDING: crosscheck_summary.json].
-- **E1.** Certification of ROBUST verdicts [PENDING: certify_summary.json → robust].
+- **E1.** Certification of ROBUST verdicts. On the 148 ROBUST (trimmed) verdicts of the
+  pre-fix records, all completed within 900 s and 5 GiB per pair:
+  - 133 CERTIFIED, with 160 assignment groups, each VERIFIED by the extracted checker
+    (certificates median 3.1 MB, max 17.1 MB; checking median 11.3 s, max 128.5 s);
+  - 15 had exact counterexamples (one rule; the defect of §6).
+
+  [PENDING: E1 on the v3 records, `out/cert_v3`.]
 - **E2.** Least repairs and the comparison with OMEGA's hardening: containment (must hold),
-  avoidable expansion, and sizes [PENDING: certify_summary.json → least].
-- **E3.** One-shot versus iterated attacker [PENDING].
+  avoidable expansion, and sizes. The run is restricted to small instances (§8 scope), and the
+  results so far are on the two fltmc rules:
+  - every attempted least repair was VERIFIED (5,876 to 12,432 states, 6 to 19 s to check);
+  - OMEGA's hardened rule always over-expanded relative to the least repair;
+  - where OMEGA had claimed P3, its hardened rule contained the least repair;
+  - where OMEGA had reported P3 false, it missed words of the least repair in 2 of 3 groups,
+    as expected.
+
+  [PENDING: final E2 counts, certify_summary.json → least.]
+- **E3.** One-shot versus iterated attacker. Every attempt so far exceeded the closure budget
+  (100,000 product configurations per stage), so E3 is undecided on every attempted instance.
+  [PENDING: final.]
 
 ## 9. Related work
 
