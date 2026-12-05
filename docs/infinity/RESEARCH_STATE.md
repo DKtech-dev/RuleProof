@@ -143,3 +143,14 @@ The scratch directory is `/tmp/claude-0/s/366504135271/scratchpad`.
 - **Lesson.** Background jobs survive only while the session stays active. A 10-minute
   heartbeat monitor now keeps it active while jobs run. The independent binder (E8) and the
   Windows package (E9) sub-agents were restarted.
+
+**Redistribution incident (2026-12-05 16:45 UTC).**
+- Commit f188907 pushed `windows_validation/gen_variants/argfuscator_bundle.js`. It is a local
+  compilation of ArgFuscator's TypeScript source (GPL-3.0), made by the Windows-package
+  sub-agent. That breaks the rule against redistributing ArgFuscator in this repository. It also
+  lacked the GPL licence notice.
+- It was removed in the next commit and is now ignored by git. `build_bundle.sh` rebuilds it from
+  a local ArgFuscator checkout.
+- Published history was not rewritten (standing rule), so the file remains in f188907.
+- The generated `variants.jsonl` contains only outputs on harmless commands. It is not
+  ArgFuscator code.
