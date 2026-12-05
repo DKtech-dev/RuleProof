@@ -57,6 +57,9 @@ def export_one(rec, outdir, chars):
                "tool": rec["tool"], "profile": rec["profile"], "domain": rec["domain"],
                "group": gi, "format": "PCC 2" if chars else "PCC 1",
                "phi": repr(g.phi), "cubes": [{str(k): v for k, v in c.items()} for c in g.vals],
+               # source text of each non-command-line atom a cube mentions, so that a binder can
+               # read the cubes without RuleProof's internal atom identifiers
+               "atoms": {str(k): getattr(a, "text", repr(a)) for k, a in g.free.items()},
                "recorded_sha256": grec.get("sha256"), "sha256": r2.get("sha256"),
                "deterministic": (grec.get("sha256") == r2.get("sha256")
                                  if grec.get("format", "PCC 1") == r2.get("format") else None),

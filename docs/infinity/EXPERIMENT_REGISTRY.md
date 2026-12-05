@@ -366,6 +366,59 @@ evaluated on OpTC data.
   This waits for E2 on v3. If it is not built, ρ's false positives are reported as not measured;
   they are not inferred from H.
 
+## E7: deployability in a real Sigma back-end engine (registered 2026-12-05 14:10 UTC, before any run)
+
+- **Question.** Do the original rules (B0), the hardened rules (H) and the least repairs (ρ)
+  behave in a real Sigma back-end as they do in RuleProof's matcher? Register rows R31, R32.
+- **Engine.** pySigma 2.4.0 with pySigma-backend-sqlite 2.3.0, executed in SQLite 3 (Python
+  `sqlite3`), with `REGEXP` bound to Python `re`. This is the execution model of the Zircolite
+  Sigma tool. The H rules are converted after the portable regex translation (E4). ρ becomes a
+  Sigma rule: the original rule OR, per group, (the group's cubes AND
+  `CommandLine|re: <regex of L(H_v)>`). The regex comes from state elimination over the
+  certificate's class NFA, with each class written as a character set.
+- **Events.** AMIDES attack events (`amides_matches.json`, recall) and the distinct OpTC benign
+  events of every extracted day (E6-A1). Each event becomes one row of a table whose columns are
+  the event's fields.
+- **Measures.**
+  - Per rule and detector: conversion success, query errors, and agreement between the engine
+    and RuleProof's matcher on every event.
+  - Every disagreement is classified by cause, e.g. SQLite `LIKE` folding only ASCII, regex
+    dialect, or a field-mapping difference.
+  - For ρ: regex size (characters) and conversion success.
+- **Expected limits (stated before the run).** SQLite `LIKE` is case-insensitive only for
+  ASCII, while Sigma requires full case-insensitivity. Disagreements on non-ASCII letters are
+  therefore expected and are reported as a back-end limitation, not hidden.
+- **Status.** Registered.
+
+## E8: independent binding check (L21; registered 2026-12-05 14:10 UTC, before any run)
+
+- **Question.** Is each certified automaton the language of the rule it names (rule binding)?
+  Does each certified chain contain the image computed by an independent ArgFuscator model
+  (model binding)? Register row R27.
+- **Method.**
+  - `export_certs.py` regenerates and keeps every E1 certificate. A regenerated SHA-256 equal to
+    the recorded one shows deterministic production.
+  - A clean-room binder (`independent/binder/`), written without reading RuleProof's producer
+    code, compiles each rule from its YAML. It decides L_binder = L(A_cert) at the character
+    level, for every exported group.
+  - Model binding is a second stage, registered separately before it is run.
+- **Outcomes.** BOUND, MISMATCH (with a witness, investigated against the Sigma specification),
+  UNSUPPORTED (the construct is named) and ERROR. All counts are reported.
+- **Status.** Registered. Rule binding is in development; the first export is deterministic for
+  3 of 3 groups checked.
+
+## E9: Windows semantic validation (approval B, registered 2026-12-05 14:10 UTC)
+
+- **Question.** Do variants of harmless commands produced by ArgFuscator's own generator, and the
+  multi-character case mappings of L25, behave like the original commands on real Windows?
+- **Package.** `experiments/infinity/windows_validation/`: harmless invocations, generator
+  variants (seeded), argv-echo fixture, case-mapping tests, runner, analysis with Clopper–Pearson
+  intervals.
+- **Where.** This container cannot run Windows (no KVM). The package runs in an isolated
+  Windows VM or Windows Sandbox, chosen by the author, or in a GitHub Actions Windows runner
+  once the author approves.
+- **Status.** Registered. The package is being built. No Windows result exists yet.
+
 ## Smoke tests already run (not part of the denominators)
 
 | Rule / tool | Classes | Chain | Certificate | Check |
