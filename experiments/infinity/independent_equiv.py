@@ -109,9 +109,17 @@ def full_form(p: str, original: bool) -> str | None:
 
 
 def _fsm(pat):
+    r"""The pattern's language over real surrogate-free code points.
+
+    The universe is written as explicit ranges. A negated class such as [^\uD800-\uDFFF] would
+    also admit greenery's out-of-alphabet symbol ("anything else"), which is not a character;
+    the first version did that, and reported one DIFFERENT whose only witness used that symbol
+    (a [\s\S] on one side, an explicit range ending at U+10FFFF on the other). Equality over the
+    larger universe implies equality here, so earlier "equivalent" outcomes stand; DIFFERENT
+    outcomes of the first version are re-decided with --recheck."""
     global SURR_FREE
     if SURR_FREE is None:
-        SURR_FREE = parse("[^" + chr(0xD800) + "-" + chr(0xDFFF) + "]*").to_fsm()
+        SURR_FREE = parse("[\x00-" + chr(0xD7FF) + chr(0xE000) + "-" + chr(0x10FFFF) + "]*").to_fsm()
     return parse(pat).to_fsm() & SURR_FREE
 
 
@@ -146,7 +154,11 @@ def main(argv=None):
     ap.add_argument("--out", required=True)
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--timeout", type=int, default=60)
+    ap.add_argument("--recheck", help="run.log of an earlier run: re-decide only its DIFFERENT items")
     a = ap.parse_args(argv)
+    only = None
+    if a.recheck:
+        only = {int(l.split()[0]) for l in open(a.recheck) if l.split()[1:2] == ["DIFFERENT"]}
     seen, out = set(), collections.Counter()
     diffs = 0
     n = 0
@@ -162,6 +174,8 @@ def main(argv=None):
             n += 1
             if a.limit and n > a.limit:
                 break
+            if only is not None and n not in only:
+                continue
             try:
                 q = PR.translate(p)
                 ok, _ = PR.validate(p, q)
