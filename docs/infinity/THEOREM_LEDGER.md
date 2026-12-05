@@ -31,8 +31,10 @@ both were left untouched.
 | T15 | Theorem W(a): for `contains 'xy'` under caret insertion, ρ(L) = Σ*x^*yΣ* is the least robust repair | Coq | `NoLeast.v` `rho_eq`, `R_least` | |
 | T16 | Theorem W, overshoot: every positive Boolean wildcard combination that contains ρ(L) contains a word outside it | Coq | `NoLeast.v` `W_overshoots` | Stronger than (b) |
 | T17 | Theorem W(b): ρ(L) ∉ W⁺ | Coq | `NoLeast.v` `R_not_W` | |
-| T18 | Theorem W(c, d): no least and no minimal robust repair in W⁺ | Coq | `NoLeast.v` `no_least_W`, `no_minimal_W` | New, as far as the internal review found (PRIOR_ART_MATRIX.md); claim with that qualification |
-| T19 | Proposition A: class-level image equals character-level image for class-saturated languages | Paper | FORMAL_CONTRACT §3.5 | In the TCB; conditions asserted by the producer |
+| T18 | Theorem W(c, d): no least and no minimal robust repair in W⁺ | Coq | `NoLeast.v` `no_least_W`, `no_minimal_W` | Part (b) is an instance of known dot-depth-1/2 theory (Pin–Weil; Place–Zeitoun; UNVERIFIED citations). Present (c) and (d) as an application to rule repair, not as new language theory |
+| T18a | Theorem W for the one-shot P1/P3 reading (S ⊇ L, τ(L) ⊆ S) | Coq | `NoLeast.v` `R_least1`, `no_least_W1`, `no_minimal_W1` | Added after internal review |
+| T18b | Theorem W under Sigma's default case-insensitive matching (per-code-point fold), for caseless x, y, ^, z | Coq | `NoLeast.v` `Rci_not_W`, `no_least_W_ci`, `no_minimal_W_ci` | Added after internal review. Letters: argued, not proved |
+| T19 | Proposition A: class-level image equals character-level image for class-saturated languages | Paper; empirical differential test | FORMAL_CONTRACT §3.5; `tests/test_pcert.py::test_class_abstraction_differential` | In the TCB. **Corrected**: the first statement ("fixed class word") was false for multi-character flips |
 | T20 | Certificate completeness: every true robust or least claim over these chains has a certificate | Paper | FORMAL_CONTRACT §3.4 | |
 | T21 | Robustness ∈ PSPACE | Paper | FORMAL_CONTRACT §4 | Standard construction |
 | T22 | Robustness is PSPACE-hard (regex rule, one insertion transducer) | Paper | FORMAL_CONTRACT §4 | Reduction from regex universality (Known: Meyer–Stockmeyer) |

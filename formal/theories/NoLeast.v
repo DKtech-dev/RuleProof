@@ -22,7 +22,7 @@
     Closed under the global context (see Print Assumptions at the end): no axioms. *)
 
 From Coq Require Import List Arith Lia.
-From RuleProof Require Import Glob.
+From RuleProof Require Import Glob CaseFold.
 Import ListNotations.
 
 Section NoLeast.
@@ -420,6 +420,240 @@ Proof.
   apply (Hmin _ Hrep (fun u Hu => proj1 Hu) w H1).
 Qed.
 
+(** ** The one-shot reading of P1/P3 (FORMAL_CONTRACT §2): S ⊇ L and τ(L) ⊆ S.  Theorem W
+    holds for it too: its least element is again R, and the separating M_m are closed
+    supersets of R, hence one-shot repairs. *)
+Definition repair1 (S : list C -> Prop) : Prop :=
+  (forall w, Lc w -> S w) /\ (forall u v, Lc u -> ins u v -> S v).
+
+Lemma repair_repair1 : forall S, repair S -> repair1 S.
+Proof.
+  intros S [HL HR]. split; [exact HL|]. intros u v Hu Hi. apply (HR u); [apply HL|]; assumption.
+Qed.
+
+Theorem R_least1 : repair1 R /\ forall S, repair1 S -> forall w, R w -> S w.
+Proof.
+  split; [apply repair_repair1, (proj1 R_least)|].
+  intros S [HL HT] w Hw. apply rho_eq in Hw. destruct Hw as [H|[u [Hu Hi]]].
+  - apply HL, H.
+  - apply (HT u); assumption.
+Qed.
+
+Theorem no_least_W1 : ~ exists f, repair1 (psem f) /\
+  forall g, repair1 (psem g) -> forall w, psem f w -> psem g w.
+Proof.
+  intros [f [Hf Hleast]].
+  destruct (W_overshoots f) as [w [H1 H2]]; [apply (proj2 R_least1); exact Hf|].
+  apply (M_excludes w H2). apply (Hleast _ (repair_repair1 _ (M_repair _))). exact H1.
+Qed.
+
+Theorem no_minimal_W1 : ~ exists f, repair1 (psem f) /\
+  forall g, repair1 (psem g) -> (forall w, psem g w -> psem f w) -> forall w, psem f w -> psem g w.
+Proof.
+  intros [f [[HfL HfT] Hmin]].
+  destruct (W_overshoots f) as [w [H1 H2]]; [apply (proj2 R_least1); split; assumption|].
+  assert (Hrep : repair1 (psem (PAnd f (M (S (length w)))))).
+  { split.
+    - intros u Hu. split; [apply HfL, Hu|apply (proj1 (M_repair _)), Hu].
+    - intros u v Hu Hi. split; [apply (HfT u); assumption|].
+      apply (M_robust _ u); [apply (proj1 (M_repair _)), Hu|exact Hi]. }
+  apply (M_excludes w H2).
+  apply (Hmin _ Hrep (fun u Hu => proj1 Hu) w H1).
+Qed.
+
+(** The core of [W_overshoots] for one word, as used by the case-insensitive variant
+    (NoLeastCI.v): a W+ formula accepting x ^(size+1) y also accepts some x ^j z ^m y. *)
+Lemma overshoot_word : forall f, psem f (x :: repeat car (S (size f)) ++ [y]) ->
+  exists j m, psem f (x :: repeat car j ++ z :: repeat car m ++ [y]).
+Proof.
+  intros f H0. remember (S (size f)) as n eqn:En.
+  destruct (pb_free _ _ H0) as [F [HF Hu]].
+  destruct (pigeon n F) as [j [Hj Hn]]; [lia|].
+  exists j, (n - S j). specialize (Hu (S j) z Hn). simpl in Hu.
+  rewrite upd_reps in Hu by exact Hj. exact Hu.
+Qed.
+
+(** ** Sigma's default case-insensitive matching
+
+    Sigma matches case-insensitively by default.  RuleProof decides this through a per-code-point
+    fold [fold] (CaseFold.v: [cimatch p s <-> gmatch (fold_pat p) (fold_str s)]).  Theorem W
+    holds unchanged when x, y, ^ and z are caseless: each is fixed by the fold, and only ^
+    folds to ^.  Examples are digits and punctuation, such as the rule contains '1/'. *)
+
+Variable fold : C -> C.
+Definition ceqf (c d : C) : Prop := fold c = fold d.
+Hypothesis fx : fold x = x.
+Hypothesis fy : fold y = y.
+Hypothesis fc : fold car = car.
+Hypothesis fz : fold z = z.
+Hypothesis fc_only : forall c, fold c = car -> c = car.
+
+Fixpoint psemi (f : pb) (w : list C) : Prop :=
+  match f with
+  | PTrue => True
+  | PFalse => False
+  | PAt p => cimatch C ceqf p w
+  | PAnd a b => psemi a w /\ psemi b w
+  | POr a b => psemi a w \/ psemi b w
+  end.
+
+Fixpoint foldf (f : pb) : pb :=
+  match f with
+  | PAt p => PAt (fold_pat C fold p)
+  | PAnd a b => PAnd (foldf a) (foldf b)
+  | POr a b => POr (foldf a) (foldf b)
+  | f => f
+  end.
+
+Let fs := fold_str C fold.
+
+Lemma psemi_iff : forall f w, psemi f w <-> psem (foldf f) (fs w).
+Proof.
+  induction f as [| |p|a IHa b IHb|a IHa b IHb]; intros w; simpl; try tauto.
+  - apply (ci_iff C fold ceqf). intros c d. unfold ceqf. tauto.
+  - rewrite IHa, IHb. tauto.
+  - rewrite IHa, IHb. tauto.
+Qed.
+
+Lemma size_foldf : forall f, size (foldf f) = size f.
+Proof.
+  induction f as [| |p|a IHa b IHb|a IHa b IHb]; simpl; auto.
+  unfold fold_pat. apply map_length.
+Qed.
+
+Lemma fs_reps : forall n, fs (repeat car n) = repeat car n.
+Proof. induction n; simpl; [reflexivity|]. unfold fs, fold_str in *. simpl. rewrite fc, IHn. reflexivity. Qed.
+
+Lemma fs_app : forall a b, fs (a ++ b) = fs a ++ fs b.
+Proof. intros. unfold fs, fold_str. apply map_app. Qed.
+
+Lemma fs_witness : forall j m,
+  fs (x :: repeat car j ++ z :: repeat car m ++ [y]) = x :: repeat car j ++ z :: repeat car m ++ [y].
+Proof.
+  intros. change (fs (x :: repeat car j ++ z :: repeat car m ++ [y]))
+    with (fold x :: fs (repeat car j ++ z :: repeat car m ++ [y])).
+  rewrite fs_app. change (fs (z :: repeat car m ++ [y])) with (fold z :: fs (repeat car m ++ [y])).
+  rewrite fs_app, !fs_reps. simpl. rewrite fx, fz, fy. reflexivity.
+Qed.
+
+(** The case-insensitive rule language, its least repair and repairs. *)
+Definition Lci (w : list C) : Prop := Lc (fs w).
+Definition Rci (w : list C) : Prop := R (fs w).
+Definition repair_ci (S : list C -> Prop) : Prop := (forall w, Lci w -> S w) /\ robust S.
+
+Lemma ins_fold : forall u v, ins u v -> ins (fs u) (fs v).
+Proof.
+  intros u v H. induction H; simpl.
+  - constructor.
+  - unfold fs, fold_str in *. simpl. constructor. exact IHins.
+  - unfold fs, fold_str in *. simpl. rewrite fc. constructor. exact IHins.
+Qed.
+
+Lemma fs_reps_inv : forall n w b, fs w = repeat car n ++ b ->
+  exists b', w = repeat car n ++ b' /\ fs b' = b.
+Proof.
+  induction n as [|n IH]; intros w b E; simpl in *.
+  - exists w. auto.
+  - destruct w as [|c w]; [discriminate|]. unfold fs, fold_str in E. simpl in E.
+    injection E as Ec E. apply fc_only in Ec. subst c.
+    destruct (IH w b E) as [b' [-> Hb]]. exists b'. auto.
+Qed.
+
+Lemma Rci_least : forall S, repair_ci S -> forall w, Rci w -> S w.
+Proof.
+  intros S [HL HR] w [a [b [n E]]].
+  unfold fs, fold_str in E. apply map_eq_app in E. destruct E as [a' [r [-> [Ea Er]]]].
+  apply map_eq_cons in Er. destruct Er as [x' [r1 [-> [Ex Er1]]]].
+  fold (fold_str C fold r1) in Er1. fold fs in Er1.
+  destruct (fs_reps_inv _ _ _ Er1) as [r2 [-> Er2]].
+  unfold fs, fold_str in Er2. apply map_eq_cons in Er2. destruct Er2 as [y' [b' [-> [Ey Eb]]]].
+  apply (HR (a' ++ x' :: y' :: b')).
+  - apply HL. exists (map fold a'), (map fold b'). unfold fs, fold_str.
+    rewrite map_app. simpl. rewrite Ex, Ey. reflexivity.
+  - apply ins_app_fwd; [apply ins_refl|]. constructor. apply ins_reps. constructor. apply ins_refl.
+Qed.
+
+Lemma Rci_repair : repair_ci Rci.
+Proof.
+  split; [intros w H; apply Lc_R, H|]. intros u v Hu Hi. apply (R_robust (fs u)); [exact Hu|].
+  apply ins_fold, Hi.
+Qed.
+
+Theorem W_overshoots_ci : forall f, (forall w, Rci w -> psemi f w) -> exists w, psemi f w /\ ~ Rci w.
+Proof.
+  intros f Hsup. set (n := S (size f)).
+  assert (H0 : psem (foldf f) (x :: repeat car (S (size (foldf f))) ++ [y])).
+  { rewrite size_foldf.
+    assert (Hw : fs (x :: repeat car (S (size f)) ++ [y]) = x :: repeat car (S (size f)) ++ [y]).
+    { change (fs (x :: repeat car (S (size f)) ++ [y])) with (fold x :: fs (repeat car (S (size f)) ++ [y])).
+      rewrite fs_app, fs_reps. simpl. rewrite fx, fy. reflexivity. }
+    rewrite <- Hw. apply psemi_iff, Hsup. unfold Rci. rewrite Hw. exists [], [], (S (size f)).
+    reflexivity. }
+  destruct (overshoot_word _ H0) as [j [m Hjm]].
+  exists (x :: repeat car j ++ z :: repeat car m ++ [y]). split.
+  - apply psemi_iff. rewrite fs_witness. exact Hjm.
+  - unfold Rci. rewrite fs_witness. apply not_R.
+Qed.
+
+Theorem Rci_not_W : ~ exists f, forall w, psemi f w <-> Rci w.
+Proof.
+  intros [f Hf]. destruct (W_overshoots_ci f) as [w [H1 H2]]; [intros w; apply Hf|].
+  apply H2, Hf, H1.
+Qed.
+
+(** M_m needs no folding: its literals are caseless. *)
+Lemma foldf_M_sem : forall m w, psemi (M m) w <-> psem (M m) (fs w).
+Proof.
+  intros m w. rewrite psemi_iff.
+  assert (Hp : forall l, fold_pat C fold (map Lit l) = map Lit (map fold l)).
+  { intros l. unfold fold_pat. rewrite !map_map. reflexivity. }
+  assert (Hr : forall k, map fold (repeat car k) = repeat car k).
+  { induction k; simpl; [reflexivity|]. rewrite fc, IHk. reflexivity. }
+  assert (Hk : forall k, fold_pat C fold (pat_k k) = pat_k k).
+  { intros k. unfold pat_k. simpl. unfold fold_pat. rewrite map_app. simpl.
+    fold (fold_pat C fold (map Lit (repeat car k ++ [y]))). rewrite Hp, map_app, Hr. simpl.
+    rewrite fx, fy. reflexivity. }
+  assert (Hors : forall k, foldf (ors k) = ors k).
+  { induction k; cbn [ors foldf]; [reflexivity|]. rewrite IHk, Hk. reflexivity. }
+  assert (Hm : fold_pat C fold (pat_m m) = pat_m m).
+  { unfold pat_m. simpl. unfold fold_pat. rewrite map_app. simpl.
+    fold (fold_pat C fold (map Lit (repeat car m))). rewrite Hp, Hr. simpl. rewrite fx, fy. reflexivity. }
+  assert (HM : foldf (M m) = M m) by (unfold M; cbn [foldf]; rewrite Hors, Hm; reflexivity).
+  rewrite HM. tauto.
+Qed.
+
+Lemma M_repair_ci : forall m, repair_ci (psemi (M m)).
+Proof.
+  intros m. split.
+  - intros w H. apply foldf_M_sem. apply R_M, Lc_R, H.
+  - intros u v Hu Hi. apply foldf_M_sem in Hu. apply foldf_M_sem.
+    apply (M_robust m (fs u)); [exact Hu|apply ins_fold, Hi].
+Qed.
+
+Lemma M_excludes_ci : forall w, ~ Rci w -> ~ psemi (M (S (length (fs w)))) w.
+Proof. intros w HR H. apply foldf_M_sem in H. exact (M_excludes (fs w) HR H). Qed.
+
+Theorem no_least_W_ci : ~ exists f, repair_ci (psemi f) /\
+  forall g, repair_ci (psemi g) -> forall w, psemi f w -> psemi g w.
+Proof.
+  intros [f [Hf Hleast]].
+  destruct (W_overshoots_ci f) as [w [H1 H2]]; [apply Rci_least; exact Hf|].
+  apply (M_excludes_ci w H2). apply (Hleast _ (M_repair_ci _)). exact H1.
+Qed.
+
+Theorem no_minimal_W_ci : ~ exists f, repair_ci (psemi f) /\
+  forall g, repair_ci (psemi g) -> (forall w, psemi g w -> psemi f w) -> forall w, psemi f w -> psemi g w.
+Proof.
+  intros [f [[HfL HfR] Hmin]].
+  destruct (W_overshoots_ci f) as [w [H1 H2]]; [apply Rci_least; split; assumption|].
+  assert (Hrep : repair_ci (psemi (PAnd f (M (S (length (fs w))))))).
+  { split.
+    - intros u Hu. split; [apply HfL, Hu|apply (proj1 (M_repair_ci _)), Hu].
+    - intros u v [Hu1 Hu2] Hi. split; [apply (HfR u); assumption|apply (proj2 (M_repair_ci _) u); assumption]. }
+  apply (M_excludes_ci w H2).
+  apply (Hmin _ Hrep (fun u Hu => proj1 Hu) w H1).
+Qed.
+
 End NoLeast.
 
 Print Assumptions rho_eq.
@@ -428,3 +662,8 @@ Print Assumptions W_overshoots.
 Print Assumptions R_not_W.
 Print Assumptions no_least_W.
 Print Assumptions no_minimal_W.
+Print Assumptions no_least_W1.
+Print Assumptions no_minimal_W1.
+Print Assumptions Rci_not_W.
+Print Assumptions no_least_W_ci.
+Print Assumptions no_minimal_W_ci.

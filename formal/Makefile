@@ -34,4 +34,4 @@ clean:
 
 $(T)/AuditPcc.vo: $(T)/Pcc.vo
 $(T)/PccExtract.vo: $(T)/Pcc.vo
-$(T)/NoLeast.vo: $(T)/Glob.vo
+$(T)/NoLeast.vo: $(T)/Glob.vo $(T)/CaseFold.vo

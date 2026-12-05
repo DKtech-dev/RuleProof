@@ -213,6 +213,12 @@ The adversaries are complementary: ArgFuscator varies the *arguments* of one too
   refuted ends in UNDETERMINED (after 25 refuted words per command, or 4 refinements of a
   whole-language check), never in EVADABLE.
 * **Execution-equivalence** is ArgFuscator's validation, not re-verified here.
+* **Input alphabet (added during RULEPROOF INFINITY).** The ArgFuscator model treats command
+  lines as BMP strings (`argfuscator_global.BMP`; `GlobalModel.image` intersects the rule
+  language with BMP\*). Every ROBUST and P3 statement therefore covers matched command lines
+  over U+0000–U+D7FF and U+E000–U+FFFF only. Command lines containing astral characters are
+  covered by no verdict. This restriction was not stated in earlier versions of this document.
+  See `docs/infinity/LIMITATIONS_REGISTER.md` L20.
 * **Independent checking.** EVADABLE witnesses are replayed by an independent re-implementation of
   the generator. ROBUST and P3 have no independent *proof* checker for ArgFuscator profiles (the
   robustness checker in `independent/robustness-checker` covers only the legacy class-based

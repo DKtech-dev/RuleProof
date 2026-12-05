@@ -19,7 +19,7 @@
      claim least A H STAGES INV1 INV3 INV5
      claim evadable A WORD_C WORD_X WSTAGES REJ
    STAGES / WSTAGES: comma-separated names, '-' for none.
-   Exit status: 0 verified, 1 rejected, 2 malformed. *)
+   Exit status: 0 verified, 1 rejected, 2 malformed, 3 resource error (no verdict). *)
 
 open Pcc_checker
 
@@ -184,3 +184,5 @@ let () =
   | (kind, false) -> Printf.printf "REJECTED %s\n" kind; exit 1
   | exception Malformed m -> Printf.printf "MALFORMED %s\n" m; exit 2
   | exception Sys_error m -> Printf.printf "MALFORMED %s\n" m; exit 2
+  | exception Stack_overflow -> Printf.printf "ERROR stack overflow (no verdict)\n"; exit 3
+  | exception Out_of_memory -> Printf.printf "ERROR out of memory (no verdict)\n"; exit 3

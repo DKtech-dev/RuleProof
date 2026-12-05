@@ -67,7 +67,11 @@ def _rep(P, x):
 
 def exact_recheck(rule, profile, tool, domain, phi, ev, P, cex):
     """Re-check a tau+ counterexample (a class word of the image not in L_v) with the exact
-    generator: 'SPURIOUS' (no original command produces it exactly) or 'EXACT' (unsound)."""
+    generator. The class word is concretised with ONE representative (the least character of
+    each class), so the outcome is 'EXACT' (a genuine counterexample: the ROBUST verdict would
+    be unsound), 'SPURIOUS_FOR_REPRESENTATIVE' (this concretisation is not an exact output;
+    another one might be), or 'NO_ORIGINAL' (no preimage for this concretisation). Only EXACT is
+    conclusive (internal review finding 4)."""
     x = _rep(P, cex)
     Lv = uv.language(phi)
     L = Lv if domain == "all" else sfa.compact(sfa.intersect(Lv, uv.trimmed_commands()))
@@ -75,9 +79,9 @@ def exact_recheck(rule, profile, tool, domain, phi, ev, P, cex):
     langs = Gm.chain(L, multi_flip="exact")
     c = Gm.preimage(L, langs, x)
     if c is None:
-        return {"exact": "NO_ORIGINAL", "witness": None}
+        return {"exact": "NO_ORIGINAL_FOR_REPRESENTATIVE", "witness": None}
     v = uv._confirm(rule, profile, ev, rb_target(), c, x)
-    return {"exact": "EXACT" if v is not None else "SPURIOUS"}
+    return {"exact": "EXACT" if v is not None else "SPURIOUS_FOR_REPRESENTATIVE"}
 
 
 def rb_target():
@@ -172,6 +176,13 @@ def task_least(key, tool, pidx, domain, timeout, hyaml=None):
         rec["build_s"] = round(time.time() - t1, 2)
         robust_already = pcert.inclusion(ch.last, A)[0] is not None
         rec["already_robust_for_tau_plus"] = robust_already
+        if G.get("closure"):
+            # E3 (T7): is the least one-shot repair closed under tau+?  Then it is also the
+            # least repair against the iterated attacker.  Decided, not certified.
+            t2 = time.time()
+            ch2 = pcert.Chain(P, Hstar, sfts)
+            rec["least_closed"] = pcert.inclusion(ch2.last, Hstar)[0] is not None
+            rec["closure_s"] = round(time.time() - t2, 2)
         if Hh is not None:
             Hc = pcert.cnfa_of(Hh, P)
             ok_sub, w = pcert.inclusion(Hstar, Hc)
@@ -257,7 +268,10 @@ def main(argv=None):
     ap.add_argument("--timeout", type=int, default=900)
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--domain", default="trimmed")
+    ap.add_argument("--closure", action="store_true",
+                    help="least mode: also decide whether the least repair is tau+-closed (E3)")
     a = ap.parse_args(argv)
+    G["closure"] = a.closure
     load(a.rules, a.models)
     os.makedirs(a.out, exist_ok=True)
     path = os.path.join(a.out, f"{a.mode}_records.jsonl")

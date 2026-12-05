@@ -45,7 +45,13 @@ class Partition:
 
     def __init__(self, charsets, singles: str = "", flip: bool = False):
         sets = [cs for cs in charsets if not cs.is_empty()]
-        sets += [CharSet.of(ch) for ch in set(singles)]
+        singles = set(singles)
+        if flip:
+            # every character written by a multi-character flip (e.g. 'S' of the flip of 'ß')
+            # must be a singleton class: the chain writes that fixed character, and a wider
+            # class would over-approximate the image (Proposition A needs fixed character words)
+            singles |= _multi_flip_chars()
+        sets += [CharSet.of(ch) for ch in singles]
         pts = {0, MAXCP + 1}
         for cs in sets:
             for lo, hi in cs.iv:
@@ -83,7 +89,8 @@ class Partition:
         cp = ch if isinstance(ch, int) else ord(ch)
         i = bisect.bisect_right(self._lo, cp) - 1
         lo, hi, k = self._iv[i]
-        assert lo <= cp <= hi
+        if not lo <= cp <= hi:
+            raise ValueError("code point outside the class table")
         return k
 
     def mask(self, cs: CharSet) -> int:
@@ -103,7 +110,8 @@ class Partition:
                 i += 1
         for k in iter_bits(m):
             covered += _size(self.classes[k])
-        assert covered == _size(cs), "a label is not a union of classes"
+        if covered != _size(cs):
+            raise ValueError("a label is not a union of classes")
         self._mask_cache[key] = m
         return m
 
@@ -142,6 +150,10 @@ def ivs_of_mask(m: int) -> list:
         else:
             out.append((k, k))
     return out
+
+
+def _multi_flip_chars() -> set:
+    return {ch for v in sfa.js_tables()["flip"].values() if len(v) > 1 for ch in v}
 
 
 def _flip_targets(cs: CharSet):
@@ -314,28 +326,31 @@ def csft_of(T: sfa.SFT, P: Partition) -> CSFT:
     return out
 
 
-_FW = {}
 
 
 def _flip_word(P: Partition, k: int):
     """The class word written by the case flip of any character of class k ("self": the flip
     maps the class onto itself, so writing a copy is exact)."""
-    key = (id(P), k)
-    hit = _FW.get(key)
+    # cached on the partition itself (an id()-keyed global cache returned stale words once a
+    # partition was freed and its id reused: found by test_class_abstraction_differential)
+    cache = P.__dict__.setdefault("_fw_cache", {})
+    key = k
+    hit = cache.get(key)
     if hit is None:
         c = P.classes[k]
         moved = _flip_targets(c)
         words = {tuple(P.cls(ord(ch)) for ch in v) for v in moved.values()}
         if _size(c) > len(moved):
             words.add((k,))
-        assert len(words) == 1, "flip is not class-uniform"
+        if len(words) != 1:
+            raise ValueError("flip is not class-uniform")
         w = words.pop()
         if w == (k,) and all(len(v) == 1 for v in moved.values()):
             # copy is exact only if the flip is a bijection of the class onto itself
             img = {ord(v) for v in moved.values()}
             if img == set(moved):
                 w = ("self",)
-        hit = _FW[key] = w
+        hit = cache[key] = w
     return hit
 
 
@@ -691,7 +706,8 @@ class Certificate:
         L.append("end")
 
     def claim(self, *parts):
-        assert not self.claimed
+        if self.claimed:
+            raise ValueError("certificate already has a claim")
         self.claimed = True
         self.lines.append("claim " + " ".join(parts))
 

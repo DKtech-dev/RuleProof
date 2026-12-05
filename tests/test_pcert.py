@@ -91,3 +91,109 @@ def test_malformed_class_table(toy, tmp_path):
     lines = [l for l in txt.split("\n") if not l.startswith("class ")]
     code, out = check("\n".join(lines), tmp_path)
     assert code == 2 and out.startswith("MALFORMED")
+
+
+def _accepts(N, w):
+    S = pcert._eclose(N, N.init)
+    for k in w:
+        S = pcert._post(N, S, k)
+    return bool(S & N.fin)
+
+
+def test_multi_character_flip_least_is_exact(tmp_path):
+    """Regression (internal review finding 1): the flip of 'ß' writes "SS". If 'S' shared a
+    class with 'I', the class-level least repair would also accept "II" and "IS", which no
+    character-level run produces. Characters written by multi-character flips are singletons."""
+    L = sfa.literal("ß")
+    T = sfa.SFT()
+    q = T.new()
+    T.start = {q}
+    T.final = {q}
+    T.add(q, sfa.ANY, ("copy",), q)
+    T.add(q, sfa.ANY, ("flip",), q)
+    sets = L.charsets() + [g for row in T.trans for g, _, _ in row if g is not None]
+    P = pcert.Partition(sets, "", flip=True)
+    A = pcert.cnfa_of(L, P)
+    CT = pcert.csft_of(T, P)
+    H, _ = pcert.least_repair(P, A, [CT])
+    txt, _ = pcert.repair_certificate(P, A, H, [CT], least=True)
+    assert check(txt, tmp_path) == (0, "VERIFIED least")
+    exact = {"ß", "SS"}
+    for s in ["ß", "SS", "II", "IS", "SI", "ſſ", "ss", "S"]:
+        assert _accepts(H, P.word(s)) == (s in exact), s
+
+
+ALPHA = "aAsSßſKkKıIiİ^\"ﬀfF"
+
+
+def _rand_lang(rnd):
+    parts = []
+    for _ in range(rnd.randint(1, 3)):
+        r = rnd.random()
+        if r < 0.5:
+            parts.append(sfa.literal("".join(rnd.choice(ALPHA) for _ in range(rnd.randint(1, 2)))))
+        elif r < 0.8:
+            parts.append(sfa.star(sfa.literal(rnd.choice(ALPHA))))
+        else:
+            parts.append(sfa.any_string(CharSet.of(rnd.choice(ALPHA))))
+    m = sfa.concat(*parts)
+    if rnd.random() < 0.3:
+        m = sfa.union(m, sfa.literal(rnd.choice(ALPHA)))
+    return m
+
+
+def _rand_sft(rnd):
+    T = sfa.SFT()
+    q = T.new()
+    T.start = {q}
+    T.final = {q}
+    T.add(q, sfa.ANY, ("copy",), q)
+    kind = rnd.choice(["flip", "insert", "set"])
+    if kind == "flip":
+        T.add(q, sfa.ANY, ("flip",), q)
+    elif kind == "insert":
+        T.add(q, None, ("str", rnd.choice(["^", "\"", "SS"])), q)
+    else:
+        T.add(q, CharSet.of(rnd.choice(ALPHA)), ("set", CharSet.of("aA")), q)
+    return T
+
+
+def _words(n):
+    out = [""]
+    layer = [""]
+    for _ in range(n):
+        layer = [w + c for w in layer for c in ALPHA]
+        out += layer
+    return out
+
+
+def test_class_abstraction_differential():
+    """Proposition A, empirically: for random small languages and chains of one or two
+    transducers (copy, case flip incl. multi-character flips, insertion, set output), the
+    class-level least repair accepts the class word of x iff x is in the character-level
+    L | T2(T1(L)) for every word up to length 3 over a case-tricky alphabet."""
+    import random
+    rnd = random.Random(20261205)
+    words = _words(3)
+    for trial in range(60):
+        L = _rand_lang(rnd)
+        Ts = [_rand_sft(rnd) for _ in range(rnd.randint(1, 2))]
+        img = L
+        for T in Ts:
+            img = sfa.image(img, T, multi_flip="exact")
+        sets = list(L.charsets())  # wide classes: unrelated characters share a class
+        singles = ""
+        for T in Ts:
+            for row in T.trans:
+                for g, o, _ in row:
+                    if g is not None:
+                        sets.append(g)
+                    if o[0] == "set":
+                        sets.append(o[1])
+                    if o[0] == "str":
+                        singles += o[1]
+        P = pcert.Partition(sets, singles, flip=True)
+        H, _ = pcert.least_repair(P, pcert.cnfa_of(L, P), [pcert.csft_of(T, P) for T in Ts])
+        for x in words:
+            want = L.accepts(x) or img.accepts(x)
+            assert _accepts(H, P.word(x)) == want, (trial, x)

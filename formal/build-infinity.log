@@ -71,3 +71,21 @@ Closed under the global context
 # exit 0 (2.811862721 s)
 # make check
 no Admitted/admit/Axiom/Parameter/Abort in sources
+# --- rebuild after internal review (case-insensitive and one-shot corollaries), 2026-12-05T07:47:24Z
+# coqc CaseFold.v (dependency)
+# exit 0
+# coqc NoLeast.v
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+# exit 0 (6.188931374 s)
+# make check
+no Admitted/admit/Axiom/Parameter/Abort in sources

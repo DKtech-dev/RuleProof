@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import hashlib
 import os
+import resource
 import subprocess
 import sys
 import tempfile
@@ -76,10 +77,22 @@ def check(text):
         fh.write(text)
         path = fh.name
     t0 = time.time()
-    r = subprocess.run([CHECKER, path], capture_output=True, text=True)
+    r = subprocess.run([CHECKER, path], capture_output=True, text=True, preexec_fn=_big_stack)
     dt = time.time() - t0
     os.unlink(path)
-    return r.stdout.strip(), round(dt, 3)
+    out = r.stdout.strip()
+    if r.returncode not in (0, 1, 2) or not out:
+        out = f"CHECKER_ERROR exit={r.returncode} {out} {r.stderr.strip()[-200:]}".strip()
+    return out, round(dt, 3)
+
+
+def _big_stack():
+    # the extracted checker uses non-tail-recursive list functions; large certificates need a
+    # large native stack (a crash is reported as CHECKER_ERROR, never as a verdict)
+    try:
+        resource.setrlimit(resource.RLIMIT_STACK, (resource.RLIM_INFINITY, resource.RLIM_INFINITY))
+    except (ValueError, OSError):
+        pass
 
 
 def certify_group(rule, profile, tool, domain, phi, meta=None, keep=None, max_configs=2_000_000):

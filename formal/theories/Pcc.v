@@ -3,8 +3,10 @@
 
    Everything is stated over a finite alphabet of character *classes* (natural numbers): the
    certificate producer partitions the character set so that every label of every automaton is
-   a union of classes; the class/character correspondence is validated outside this file
-   (pcc/validate.ml, a trusted component listed in docs/infinity/FORMAL_CONTRACT.md).
+   a union of classes.  The class/character correspondence (Proposition A) is a paper proof and
+   rests on the producer's partition (src/ruleproof/pcert.py); pcc/driver.ml only checks that
+   the class table partitions the code points.  Both are trusted components listed in
+   docs/infinity/FORMAL_CONTRACT.md §5.
 
    Objects:
    * nfa: an NFA with epsilon edges, edge labels are class sets (lists of closed intervals);

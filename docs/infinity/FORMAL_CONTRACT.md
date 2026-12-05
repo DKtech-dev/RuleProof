@@ -2,7 +2,8 @@
 
 This document defines what RuleProof INFINITY decides, certifies and repairs, and states the
 theorems behind those claims and their status. "Coq" means machine-checked in
-`formal/theories/Pcc.v` or `Robust.v`, with no axioms (`AuditPcc.v`, `Audit.v`). "Paper" means
+`formal/theories/Pcc.v`, `NoLeast.v` or `Robust.v`, with no axioms (`AuditPcc.v`, `Audit.v`,
+the `Print Assumptions` in `NoLeast.v`). "Paper" means
 a proof written here and not mechanised. "Empirical" means tested, not proved.
 
 ## 1. Objects
@@ -40,8 +41,18 @@ a proof written here and not mechanised. "Empirical" means tested, not proved.
   - the inclusion τ_p ⊆ τ⁺_p is a modelling claim. It is validated by differential testing
     and by independent replay of every counterexample (§5); it is not proved.
 
-**Domain.** "all" means every command line. "trimmed" means non-empty with no leading or
-trailing whitespace (`universal.trimmed_commands`).
+**Domain.**
+
+- "all" means every command line over the Basic Multilingual Plane (BMP): code points
+  U+0000–U+D7FF and U+E000–U+FFFF, with no surrogates and no astral characters.
+- "trimmed" additionally requires a non-empty line with no leading or trailing whitespace
+  (`universal.trimmed_commands`).
+
+The BMP restriction comes from the ArgFuscator model, which treats input command lines as
+BMP strings (`argfuscator_global.BMP`; `GlobalModel.image` intersects with BMP*). OMEGA's
+verdicts carry the same restriction. Command lines containing astral characters are covered
+by **no** verdict (LIMITATIONS_REGISTER L20). An internal AI-agent review found this; it had
+not been documented before.
 
 ## 2. Properties
 
@@ -92,7 +103,18 @@ regular (Haines 1969). So non-regularity needs rewriting.
 
 ### 3.3 Non-existence of least repairs in Sigma's wildcard fragment (Coq, `NoLeast.v`; new)
 
-*Mechanization note.* `formal/theories/NoLeast.v` proves (a)–(d) with no axioms. It follows
+*Mechanization note.* `formal/theories/NoLeast.v` proves (a)–(d) with no axioms. Two further
+results were added after the internal review:
+
+- the one-shot reading of P1/P3 (S ⊇ L and τ(L) ⊆ S): `R_least1`, `no_least_W1`,
+  `no_minimal_W1`;
+- Sigma's default **case-insensitive** matching through RuleProof's per-code-point fold
+  (`CaseFold.ci_iff`): `Rci_not_W`, `no_least_W_ci`, `no_minimal_W_ci`. These assume that x,
+  y, ^ and z are caseless (fixed by the fold, and only ^ folds to ^), for example digits and
+  punctuation. The theorem is mechanised for such rules only; for letters it is argued, not
+  proved.
+
+The core proof It follows
 the paper proof with one simplification: it uses no disjunctive normal form. It proves a
 "free positions" lemma by induction on the formula, `pb_free`: a word satisfying a positive
 combination φ has at most size(φ) positions that cannot be changed freely. The key lemma
@@ -153,6 +175,17 @@ that τ maps to u.
 2. M ∩ M_w ⊇ ρ(L), and M ∩ M_w ⊆ M. By minimality, M ∩ M_w = M, so M ⊆ M_w.
 3. Hence M ⊆ ⋂_w M_w = ρ(L) ⊆ M, so M = ρ(L) ∈ W⁺, contradicting (b). ∎
 
+**Relation to known theory (internal review finding 8; citations UNVERIFIED, to be checked).**
+Over a finite alphabet, whole-string wildcard patterns denote finite unions of languages
+u₀Σ*u₁⋯Σ*u_k ('?' is a finite union of letters). Positive Boolean combinations of these are
+the polynomial-closure level often called dot-depth (or Straubing–Thérien) level 1/2. That
+class has an equational characterisation (Pin and Weil, polynomial closure), and its
+separation and covering problems are decidable (Place and Zeitoun). Part (b) is therefore an
+instance of a known decidable property, proved here directly. The repair-theoretic content is
+the consequence for repair: (c) and (d) follow from (b), from M_w ∈ W⁺, and from the failure
+of W⁺ to be closed under *infinite* intersections. Present Theorem W as an application of
+this theory to rule repair, not as a new kind of language-theoretic result.
+
 **Remark.** The argument needs only one insertion modifier. Rules restricted to W⁺ therefore
 cannot be repaired optimally against even the simplest obfuscation. Least repairs exist once
 `|re` is admitted: every regular language has a regular expression, though possibly a large
@@ -195,7 +228,8 @@ The producer partitions Σ into classes such that:
 - every guard, label and set output is a union of classes;
 - characters written by strings form singleton classes;
 - the JavaScript case flip maps every class either onto a single class (bijectively) or, for a
-  singleton class, to a fixed class word.
+  singleton class, to a fixed **character** word: every character written by a
+  multi-character flip, such as the 'S' of ß → "SS", is itself a singleton class.
 
 **Proposition A.** Let L be a union of class-word languages (class-saturated), and let T be a
 transducer with copy, set, string and flip outputs satisfying the conditions above. The
@@ -206,16 +240,37 @@ image of the class abstraction of L.
 
 - copy writes the same character;
 - flip writes flip(c), and is a bijection between classes;
-- string and set outputs do not depend on the input character.
+- string and set outputs do not depend on the input character. A multi-character flip writes
+  a fixed character word, and each of its characters is a singleton class.
 
 Given a class-level run, choose input characters as follows: for a copy, the output character
 itself; for a flip, its flip preimage; otherwise any character of the class. The resulting
 input word is in L by saturation.
 
 Consequently, class-level inclusions and equalities transfer to characters. The checker
-verifies the class-level statements. The conditions are enforced by the producer, which
-asserts mask exactness and flip uniformity and refines the partition for bijectivity. They are
-**not** re-verified by the checker: they are part of the trusted computing base (§5).
+verifies the class-level statements. The conditions are enforced by the producer, which raises an error unless every mask is exact
+and every flip uniform, refines the partition for bijectivity, and makes every character
+written by a multi-character flip a singleton (`pcert._multi_flip_chars`). They are **not**
+re-verified by the checker: they are part of the trusted computing base (§5).
+
+*Correction (internal review finding 1).* The first version allowed a fixed *class* word.
+Multi-character flip outputs could then share a class with other characters: 'S' shared one
+with 'I'. The class-level image over-approximated the character-level image. A VERIFIED
+`least` claim could therefore be false at character level: the least repair of {ß} under
+optional flipping accepted "II". Robustness claims were not affected, because
+over-approximation keeps them sound.
+
+The defect was found before any least-repair experiment was run. Two regression tests now
+fail if it is reintroduced:
+
+- `test_multi_character_flip_least_is_exact`;
+- `test_class_abstraction_differential`, which compares class-level and character-level
+  images on random instances.
+
+The differential test also exposed a second producer defect. A flip-word cache keyed by
+`id(partition)` returned stale entries after a partition was freed. It is now stored on the
+partition. The `id()`-keyed caches in OMEGA's code were audited. Each either checks object
+identity or keeps its key object alive, so none is affected.
 
 ## 4. Complexity (paper)
 
@@ -242,8 +297,9 @@ To *accept* a certified statement about classes and automata, one trusts:
 
 1. the Coq 8.18 kernel, the extraction (with `nat` mapped to OCaml `int`), and the OCaml
    compiler and runtime;
-2. `pcc/driver.ml`: the parser, and validation that classes partition [0, 0x10FFFF] and that
-   labels use existing classes.
+2. `pcc/driver.ml`, the parser. The class-table validation (partition of [0, 0x10FFFF],
+   labels within range) does not matter for the class-level statement, because the Coq
+   checker never reads the table. It matters only for item 5.
 
 To *interpret* the statement as being about a Sigma rule and ArgFuscator, one further trusts
 the **binding**:
@@ -253,11 +309,28 @@ the **binding**:
 4. the ArgFuscator model: the stage transducers of `argfuscator_global`, and the claim
    τ_p ⊆ τ⁺_p (differential tests in `tests/test_argfuscator_global.py`; independent replay of
    counterexamples, `independent/argfuscator-replay`);
-5. the class abstraction conditions of Proposition A (producer assertions);
+5. the class abstraction conditions of Proposition A, and the producer code that builds the
+   certified objects. A certificate is **not** bound to a rule or a profile by the checker:
+   `pcc-check` verifies whatever automata and transducers the file contains, and `meta` lines
+   are unchecked text. The binding code is trusted:
+   - `certify.stage_sfts`: the stage composition Domain, BMP, Tokenise, TypeOK, the modifier
+     stages, then Erase;
+   - `certify.charsets` and `certify.convert`;
+   - `pcert.Partition`, `_flip_refine`, `_flip_word`, `cnfa_of`, `csft_of` and
+     `csft_restrict`.
+
+   Their checks raise exceptions rather than using `assert`, so they still run under
+   `python -O`;
 6. the group cover: assignments skipped as unrealisable are decided by RuleProof's solver. The
    number of such claims is reported per certificate set. The reduction itself is Coq
    (`universal_reduction`);
-7. the definition of the trimmed domain (when used).
+7. the definition of the trimmed domain (when used), and the BMP restriction (§1);
+8. for the labels NOT_CERTIFIED / UNSOUND? only: a τ⁺ counterexample is re-checked against the
+   exact generator on one concretisation, the least character of each class.
+   - EXACT is conclusive.
+   - SPURIOUS_FOR_REPRESENTATIVE is not: another concretisation might be an exact output.
+
+   These labels never produce a CERTIFIED verdict.
 
 The certificate's `meta` lines record the rule file, tool and profile. Hashes of the inputs
 are recorded by the experiment scripts.
