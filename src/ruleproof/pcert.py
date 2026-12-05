@@ -1121,3 +1121,117 @@ def closure_refutation(P, H: CNFA, sfts, words, max_configs=None, meta=None):
         info.update(witness_in_len=len(w), witness_out_len=len(cex))
         return text, info
     return None, info
+
+
+# ============================================================================= emitted-CSFT check
+def _flip_outcome(P: Partition, k: int):
+    """Independent derivation of the class-level output of a flip on class k (same rules as
+    check_wf): ("copy",), ("set", j) or ("word", (j1, j2, ...)); raises WFError."""
+    flip = sfa.js_tables()["flip"]
+    c = P.classes[k]
+    moved = {}
+    keys = sorted(flip)
+    for lo, hi in c.iv:
+        for cp in keys[bisect.bisect_left(keys, lo):bisect.bisect_right(keys, hi)]:
+            moved[cp] = flip[cp]
+    n_fixed = _size(c) - len(moved)
+    words = set(moved.values())
+    if any(len(v) > 1 for v in words):
+        if len(words) != 1 or n_fixed:
+            raise WFError(f"class {k}: multi-character flip is not uniform")
+        return ("word", tuple(P.cls(ord(ch)) for ch in next(iter(words))))
+    img_cls = {P.cls(ord(v)) for v in words} | ({k} if n_fixed else set())
+    if len(img_cls) != 1:
+        raise WFError(f"class {k}: flip image meets {len(img_cls)} classes")
+    j = img_cls.pop()
+    return ("copy",) if j == k else ("set", j)
+
+
+def _paths(C: CSFT, n_orig: int):
+    """Decompose C into paths between original states (< n_orig) through fresh chain states:
+    a Counter of (src, guard, (outputs...), dst). Fresh states must lie on exactly one chain."""
+    from collections import Counter
+    indeg = [0] * len(C)
+    for t in range(len(C)):
+        for _, _, t2 in C.edges[t]:
+            indeg[t2] += 1
+    for m in range(n_orig, len(C)):
+        if indeg[m] != 1 or len(C.edges[m]) != 1 or m in C.init or m in C.fin:
+            raise WFError(f"fresh state {m} is not an interior chain state")
+    out = Counter()
+    for s in range(n_orig):
+        for g, o, t in C.edges[s]:
+            outs = [o]
+            cur = t
+            steps = 0
+            while cur >= n_orig:
+                g2, o2, nxt = C.edges[cur][0]
+                if g2 is not None:
+                    raise WFError("a chain continuation reads input")
+                outs.append(o2)
+                cur = nxt
+                steps += 1
+                if steps > len(C):
+                    raise WFError("cycle through fresh states")
+            out[(s, g, tuple(outs), cur)] += 1
+    return out
+
+
+def check_csft(P: Partition, kind: str, obj, C: CSFT) -> dict:
+    """Independent check that the class transducer C written by the producer is exactly the
+    class abstraction (alpha in ClassAbs.v) of the one-output expansion of the character stage
+    `obj` ("sft": an sfa.SFT; "restrict": an SNFA, i.e. the identity on its language).
+
+    Expected paths are derived from the character stage, the partition and the raw flip table:
+    copy -> [C]; set S -> [S mask(S)]; string s -> [S {cls(c)} for c in s] ([N] if empty);
+    flip on guard g -> per class k of g: [C] if the flip keeps k, [S {j}] if it maps k onto j,
+    [S {j1}, S {j2}, ...] for a multi-character word; classes with the same output share one
+    path whose guard is their union. C must have exactly these paths (as a multiset), the same
+    initial and final states, and no other states than the original ones and chain interiors.
+    Together with check_wf (the expansion meets wf) and ClassAbs.reflects_chain, this is the
+    whole producer-side obligation of Proposition A."""
+    from collections import Counter
+    n = len(obj)
+    exp = Counter()
+    if kind == "restrict":
+        init, fin = set(obj.start), set(obj.final)
+        for s in range(n):
+            for cs, t in obj.trans[s]:
+                exp[(s, P.mask(cs), (("C",),), t)] += 1
+            for t in obj.eps[s]:
+                exp[(s, None, (("N",),), t)] += 1
+    else:
+        init, fin = set(obj.start), set(obj.final)
+        for s in range(n):
+            for guard, o, t in obj.trans[s]:
+                g = None if guard is None else P.mask(guard)
+                if o[0] == "copy":
+                    exp[(s, g, (("C",),), t)] += 1
+                elif o[0] == "set":
+                    exp[(s, g, (("S", P.mask(o[1])),), t)] += 1
+                elif o[0] == "str":
+                    outs = tuple(("S", 1 << P.cls(ch)) for ch in o[1]) or (("N",),)
+                    exp[(s, g, outs, t)] += 1
+                elif o[0] == "flip":
+                    if g is None:
+                        raise WFError("flip without a guard")
+                    groups = {}
+                    for k in bits(g):
+                        r = _flip_outcome(P, k)
+                        outs = ((("C",),) if r[0] == "copy" else
+                                (("S", 1 << r[1]),) if r[0] == "set" else
+                                tuple(("S", 1 << j) for j in r[1]))
+                        groups[outs] = groups.get(outs, 0) | (1 << k)
+                    for outs, gm in groups.items():
+                        exp[(s, gm, outs, t)] += 1
+                else:
+                    raise WFError(f"unknown output {o[0]}")
+    if set(C.init) != init or set(C.fin) != fin:
+        raise WFError("initial or final states differ")
+    got = _paths(C, n)
+    if got != exp:
+        extra = got - exp
+        missing = exp - got
+        raise WFError(f"emitted transducer differs: {sum(extra.values())} unexpected and "
+                      f"{sum(missing.values())} missing paths")
+    return {"paths": sum(exp.values()), "fresh_states": len(C) - n}

@@ -386,3 +386,62 @@ def test_set_clears_flip_word_cache():
     assert P.__dict__.get("_fw_cache")
     P._set(list(P.classes))
     assert not P.__dict__.get("_fw_cache")
+
+
+def test_check_csft_accepts_producer_output():
+    """The emitted class transducers equal the independently derived abstraction for every
+    random chain of the differential test (copy, flip incl. multi-character, insertion, set)."""
+    import random
+    rnd = random.Random(20261206)
+    for trial in range(80):
+        L = _rand_lang(rnd)
+        Ts = [_rand_sft(rnd) for _ in range(rnd.randint(1, 2))]
+        sets, singles = _stage_sets(L, Ts)
+        P = pcert.Partition(sets, singles, flip=True)
+        for T in Ts:
+            pcert.check_csft(P, "sft", T, pcert.csft_of(T, P))
+        pcert.check_csft(P, "restrict", L, pcert.csft_restrict(L, P))
+
+
+def test_check_csft_rejects_tampered_output():
+    """Each kind of producer error is caught: a wrong set output, a flip written as a copy, a
+    dropped chain step, and a stale flip word (the R3-2 scenario)."""
+    T = _flip_stage()
+    P = pcert.Partition([CharSet.of("aA"), CharSet.of("ßS")], "", flip=True)
+    C = pcert.csft_of(T, P)
+    pcert.check_csft(P, "sft", T, C)
+    # 1. turn one single-class set output into a copy (or a copy into a set)
+    bad = pcert.csft_of(T, P)
+    for t in range(len(bad.edges)):
+        for i, (g, o, t2) in enumerate(bad.edges[t]):
+            if o[0] == "S" and g is not None:
+                bad.edges[t][i] = (g, ("C",), t2)
+                break
+        else:
+            continue
+        break
+    with pytest.raises(pcert.WFError):
+        pcert.check_csft(P, "sft", T, bad)
+    # 2. drop the last step of the multi-character chain (ß -> S S becomes ß -> S)
+    bad2 = pcert.csft_of(T, P)
+    fresh = len(T)
+    if len(bad2.edges) > fresh:
+        g, o, t2 = bad2.edges[fresh][0]
+        bad2.edges[fresh][0] = (g, ("N",), t2)
+        with pytest.raises(pcert.WFError):
+            pcert.check_csft(P, "sft", T, bad2)
+    # 3. the R3-2 scenario: flip words cached for an old class table (cache forced back in,
+    #    since _set now clears it), check_csft must reject the transducer written with them
+    T3 = _flip_stage()
+    P3 = pcert.Partition([CharSet.of("a"), CharSet.of("A")], "", flip=True)
+    pcert.csft_of(T3, P3)
+    stale = dict(P3.__dict__["_fw_cache"])
+    P2 = pcert.Partition([CharSet.of("b"), CharSet.of("B"), CharSet.of("a"), CharSet.of("A")], "",
+                         flip=True)
+    P3._set(list(P2.classes))
+    pcert.check_wf(P3, [("sft", T3)])                     # the character-level stage is fine
+    P3.__dict__["_fw_cache"] = stale
+    with pytest.raises(pcert.WFError, match="differs"):
+        pcert.check_csft(P3, "sft", T3, pcert.csft_of(T3, P3))
+    P3.__dict__.pop("_fw_cache")
+    pcert.check_csft(P3, "sft", T3, pcert.csft_of(T3, P3))

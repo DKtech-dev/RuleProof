@@ -65,9 +65,13 @@ def charsets(stages, langs):
 
 
 def convert(P, stages):
+    """Class transducers for the stages; each is checked against the independently derived
+    class abstraction of its character stage (pcert.check_csft; raises pcert.WFError)."""
     out = []
     for _, (kind, obj) in stages:
-        out.append(pcert.csft_restrict(obj, P) if kind == "restrict" else pcert.csft_of(obj, P))
+        C = pcert.csft_restrict(obj, P) if kind == "restrict" else pcert.csft_of(obj, P)
+        pcert.check_csft(P, kind, obj, C)
+        out.append(C)
     return out
 
 
@@ -111,7 +115,7 @@ def certify_group(rule, profile, tool, domain, phi, meta=None, keep=None, max_co
     t2 = time.time()
     inv, cex = pcert.inclusion(ch.last, A)
     t3 = time.time()
-    rec = {"classes": P.n, "A_states": len(A), "wf_checked": True,
+    rec = {"classes": P.n, "A_states": len(A), "wf_checked": True, "csft_checked": True,
            "stage_states": [len(b) for b in ch.langs[1:]],
            "dead": [len(d) for d in ch.deads], "convert_s": round(t1 - t0, 2),
            "chain_s": round(t2 - t1, 2), "inclusion_s": round(t3 - t2, 2)}

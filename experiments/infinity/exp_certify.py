@@ -177,7 +177,7 @@ def task_least(key, tool, pidx, domain, timeout, hyaml=None):
             "rule": key[0], "tool": tool, "profile": pidx, "domain": domain})
         rec = {"A_states": len(A), "image_states": len(ch.last), "least_states": len(Hstar),
                "classes": P.n if hasattr(P, "n") else None, "step": "least built",
-               "wf_checked": True}
+               "wf_checked": True, "csft_checked": True}
         out["groups"].append(rec)
         rec["build_s"] = round(time.time() - t1, 2)
         rec["cert_bytes"] = len(text)

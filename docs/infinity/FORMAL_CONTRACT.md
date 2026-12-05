@@ -281,8 +281,21 @@ an image equal to exactly one class. The producers (`certify.certify_group`,
 `wf_checked`. It passes on the 48 (tool, profile) stage sets of the v2 sample
 (`experiments/infinity/data/wf_corpus.json`). Its tests include the R1-1 partition and a
 non-onto flip, both rejected. It replaces trust in the refinement code by trust in a shorter,
-independent check. It is not verified, and it does not compare the class outputs `csft_of`
-writes with the ones it computes.
+independent check.
+
+**Runtime check of the emitted class transducers.** `pcert.check_csft(P, kind, stage, C)`
+re-derives, from the character stage, the partition and the raw flip table, the class
+abstraction (`alpha`) of the stage's one-output expansion. It then requires the emitted `C` to
+have exactly those paths: same initial and final states, fresh states only as chain
+interiors, and the path multiset equal. `certify.convert` runs it on every stage of every
+certificate. With `check_wf` and `ClassAbs.reflects_chain`, the producer-side obligation of
+Proposition A is checked on every certificate. It passes on the 48 corpus stage sets
+(85,899 paths, `experiments/infinity/data/wf_csft_corpus.json`). It rejects a wrong set
+output, a dropped chain step, and the stale-cache transducer of R3-2, which `check_wf` alone
+accepted.
+
+The two checks are unverified Python. They replace trust in the producer by trust in about 200
+lines written separately from it.
 
 Consequently, class-level inclusions and equalities transfer to characters. The checker
 verifies the class-level statements. The conditions are enforced by the producer, which raises an error unless every mask is exact
