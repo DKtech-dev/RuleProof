@@ -4,7 +4,7 @@ Coordinator-owned; updated at each coordinator checkpoint. **Account D must not 
 before unblinding** (it summarises results). Counts are aggregates only (no unit-level verdicts in
 the public repository). "Interim" means a running job; interim numbers are not results.
 
-Last updated: 2026-12-06 15:02 UTC (A).
+Last updated: 2026-12-06 15:42 UTC (A).
 
 ## Accounts
 
@@ -17,13 +17,15 @@ Last updated: 2026-12-06 15:02 UTC (A).
 
 ## Running computations
 
-| Job | Owner / host | Progress (14:15 UTC) | Notes |
+| Job | Owner / host | Progress (15:42 UTC) | Notes |
 |---|---|---|---|
-| E2 least repairs, positions 0–174 | A | 110/457 recorded (44 completed, 66 time-outs at 900 s) | Stops at position 175 only once the B and C shards run (coordination/e2/README.md) |
+| E2 least repairs, positions 0–174 | A | 119/175 records of A's range | Stops at position 175 only once the B and C shards run (coordination/e2/README.md) |
 | E2 shards B1, B2, C1, C2 | B, C | B1, B2 running since 14:38:47 UTC; C1, C2 since 14:46:22 UTC; A's stop at position 175 armed at 2026-12-06 15:02 UTC | 71/71/70/70 units |
-| E11 hardening P3 under scope (ii) | A | 214/389, interim | Interim: no unit with P3 true under scope (i) has lost it under scope (ii); YAML identical in all 207 comparable records |
-| E6-A1 OpTC false positives | A | 356/768 | |
-| E6 baselines decide | A | 1018/1418 | |
+| E11 hardening P3 under scope (ii) | A | 353/389, interim | Interim: no unit with P3 true under scope (i) has lost it under scope (ii); YAML identical in all 207 comparable records |
+| E6-A1 OpTC false positives | A | 434 log lines | |
+| E12 T25 conformance (real generator as oracle) | GitHub-hosted ubuntu runners (20 jobs) | run 1 (superseded by amendment A1) and run 2 (primary) queued | Smoke: misses in two narrow classes under the UI order, plus order sensitivity (L30) |
+| E9 Windows validation | GitHub-hosted windows-latest | runs 1 and 2 complete (identical counts) | 94.5% strict equivalence; ≤ 99.3% counting echo-only differences; ≥ 18 behavioural failures; ligature prediction confirmed |
+| E6 baselines decide | A |  | |
 
 ## Completed results (registered, in EXPERIMENT_REGISTRY.md)
 
@@ -33,12 +35,12 @@ ablations (reconciled denominators).
 
 ## Open challenges
 
-CH-B-1, CH-B-2 (major) and CH-B-3: fixed in the theory text. No experimental claim is affected.
+CH-B-1–3, CH-B-4 (blocker), CH-B-6 and CH-B-7 (major): fixed in the text (L29 added). CH-B-5: open (recount pending).
+AIR-1 (AI expert review 1, not human review): reject-and-resubmit as the draft stood; work items assigned to A, B and C (REVIEW_LOG).
 
 ## Decisions waiting for the author
 
-Windows validation venue (approval B), external expert (approval C), SigmaHQ package (approval A),
-F1 disclosure, and any submission. See docs/infinity/HUMAN_VALIDATION_REQUIRED.md.
+Decided 2026-12-06 (DECISIONS.md D1–D5). F1: the private draft now recommends not sending (the Windows evidence shows a generator artefact); the author decides. Any submission stays the author's. See docs/infinity/HUMAN_VALIDATION_REQUIRED.md.
 
 ## Measured compute
 

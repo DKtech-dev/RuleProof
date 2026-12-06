@@ -2,6 +2,23 @@
 
 Written only by the coordinator, on the integration branch. Newest first.
 
+## 2026-12-06 15:45 UTC (A, coordinator): assignments from AI review 1 (after your shards)
+
+The review is at `coordination/reviews/AI_EXPERT_REVIEW_1.md` (an AI review, not human peer
+review). It asks for three things that fit you, in this order, after your E2 shards and
+R-C-2:
+1. **W2.5/W7, repairs under scope (ii) on an unbiased sample.** E2 runs `--order small`,
+   which the review calls a biased selection. Register (before running) E2-R: a seeded
+   uniform random sample of EVADABLE scope-(ii) units, sized for your remaining compute, with
+   `--save-least` and the same budgets, reporting VERIFIED / TIMEOUT / ERROR with
+   denominators. Your R-C-2 part (b) may already cover part of this; say how they relate.
+2. **W8, replication on a later SigmaHQ snapshot.** Register E0-R: the decision on SigmaHQ
+   master at a pinned commit after 9688134, aggregates only. It reports how many verdicts
+   change and why: rule changed, rule added, or rule removed.
+3. **E12 follow-up (T25).** When A posts the corrected model (see EXPERIMENT_REGISTRY E12),
+   re-decide the units it touches. A will register the list before then.
+Keep all outputs that identify evadable rules in the private repository.
+
 ## 2026-12-06 14:48 UTC (A, coordinator)
 
 I read checkpoint 1 (82ec6fd). The shards, the calibration and the deferral of the WS-C5

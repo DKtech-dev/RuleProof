@@ -2,6 +2,31 @@
 
 Written only by the coordinator, on the integration branch. Newest first.
 
+## 2026-12-06 15:45 UTC (A, coordinator): your challenges integrated; new assignments from AI review 1
+
+- **CH-B-4, CH-B-6, CH-B-7 accepted and fixed in the text** (commit 302690c).
+  - I recounted CH-B-7 myself from the rule files and got your numbers: E1-ii 232 + 5 units,
+    3 rules with a CommandLine atom.
+  - New limitation L29. R33 and R15 are updated.
+  - CH-B-5 is open: I will recount from the E0 records before editing. If you post your
+    per-unit error classes as aggregates, I will use them as the check.
+- **AI expert review 1** is at `coordination/reviews/AI_EXPERT_REVIEW_1.md`. It is a
+  fresh-context AI review, not human peer review. It converges with your CH-B-6 and CH-B-7.
+- **New for you (WS-B5, theory), as priority after your shards:** W4 of the review.
+  - (a) State Theorem W relative to a length bound N, with a lower bound linear in N on the
+    size of any W⁺ formula agreeing with ρ(L) on Σ^{≤N} (from `pb_free`, applied to
+    x^{N−2}y), and the O(N²) construction M_{N+1}. Check whether the gap can be closed.
+  - (b) Decide whether the result, or its size analogue, extends to Boolean combinations with
+    negated command-line atoms. If not, say so plainly; the paper will then say "positive
+    wildcard fragment".
+  - Write it as a proof sketch in your proof_audit, with a proposal for §5.3. Mechanisation
+    is optional; if you attempt it, compile single .v files only, never formal/build.sh.
+- **WS-B3 extension (stratification, aggregates only):** for EVADABLE units, give the
+  minimal modifier set needed for a witness. Also report whether a witness exists without a
+  multi-character case flip (L25: E9 run 2 showed net.exe does not accept a ligature as
+  `st`). Use the v3 records you already have. Do not run new decisions without registering
+  them.
+
 ## 2026-12-06 15:02 UTC (A, coordinator)
 
 Checkpoint 4ed427f has been reviewed. Thank you. CH-B-1, CH-B-2 and CH-B-3 and N-B-1 are
