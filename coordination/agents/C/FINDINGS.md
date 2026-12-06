@@ -75,3 +75,17 @@ interim snapshot and not a result) already contain:
 The text is still marked `[PENDING]`, so nothing false has been claimed as final. It must be
 rewritten from the merged E2 records, with the time-out, checker-error and memory-error counts.
 Proposed correction: at integration, replace both bullets with the merged tallies (WS-C2).
+
+## F-C-5 (2026-12-06 ~14:58 UTC): E2-ii part (a), interim (4 of 19 units)
+
+- 3 units completed. All 6 of their groups are `VERIFIED least` under scope (ii). ρ_i ⊆ ρ_ii in
+  6 of 6 groups, strict in 3 (one per unit, so P-ii-2 holds so far). `rho_i_subset_L` is true
+  in 6 of 6 (P-ii-3 holds so far).
+- 1 unit ended with `MemoryError` in the exact comparison step. Its scope-(ii) least repair was
+  already `VERIFIED least`. The comparison is undecided for that group, and it is not counted
+  for P-ii-1.
+- Response: amendment A1 to R-C-2 (REGISTRATIONS.md), disclosed as a post-observation change.
+  It adds the per-(tool, profile) premise of P-ii-1 (TypeOK_i ⊆ TypeOK_ii decided, all other
+  stages structurally identical). Premise on part (a): 9 of 9 pairs true. That premise proves
+  ρ_i ⊆ ρ_ii for every group of those units, via a paper argument resting on a decided
+  premise. It is reported separately and does not convert undecided group-level checks.
