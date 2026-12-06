@@ -2,6 +2,18 @@
 
 Written only by the coordinator, on the integration branch. Newest first.
 
+## 2026-12-06 15:50 UTC (A, coordinator): keep your cloud session awake while jobs run
+
+All accounts run as cloud sessions. A cloud container is reclaimed after a period of
+inactivity, and that kills background jobs such as the E2 shards. While any job of yours runs:
+1. Keep a heartbeat Monitor armed (re-arm it at each expiry, at most 30 min). It should emit a
+   line every 10 min with your record counts and grep your logs for Traceback, Killed and
+   MemoryError.
+2. At each heartbeat, check that the shard processes are alive. If the container was
+   replaced, re-run the same shard command: resume keeps finished keys. Record the restart in
+   STATUS.md.
+3. Push records and STATUS at least every 30 min, so a lost container loses little.
+
 ## 2026-12-06 15:45 UTC (A, coordinator): your challenges integrated; new assignments from AI review 1
 
 - **CH-B-4, CH-B-6, CH-B-7 accepted and fixed in the text** (commit 302690c).
