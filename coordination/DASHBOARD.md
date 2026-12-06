@@ -21,7 +21,7 @@ Last updated: 2026-12-06 15:42 UTC (A).
 |---|---|---|---|
 | E2 least repairs, positions 0–174 | A | 119/175 records of A's range | Stops at position 175 only once the B and C shards run (coordination/e2/README.md) |
 | E2 shards B1, B2, C1, C2 | B, C | B1, B2 running since 14:38:47 UTC; C1, C2 since 14:46:22 UTC; A's stop at position 175 armed at 2026-12-06 15:02 UTC | 71/71/70/70 units |
-| E11 hardening P3 under scope (ii) | A | 353/389, interim | Interim: no unit with P3 true under scope (i) has lost it under scope (ii); YAML identical in all 207 comparable records |
+| E11 hardening P3 under scope (ii) | A | complete 389/389 | Interim: no unit with P3 true under scope (i) has lost it under scope (ii); YAML identical in all 207 comparable records |
 | E6-A1 OpTC false positives | A | 434 log lines | |
 | E12 T25 conformance (real generator as oracle) | GitHub-hosted ubuntu runners (20 jobs) | run 1 (superseded by amendment A1) and run 2 (primary) queued | Smoke: misses in two narrow classes under the UI order, plus order sensitivity (L30) |
 | E9 Windows validation | GitHub-hosted windows-latest | runs 1 and 2 complete (identical counts) | 94.5% strict equivalence; ≤ 99.3% counting echo-only differences; ≥ 18 behavioural failures; ligature prediction confirmed |

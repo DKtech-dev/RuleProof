@@ -851,6 +851,28 @@ run 1's numbers stand as the registered result.
 - **Consequence.** Repair claims and any SigmaHQ contribution (approval A) use the scope-(ii)
   P3.
 - **Smoke test (not in the denominator).** The first 3 records: YAML identical, P3 True→True.
+- **Result** (complete 2026-12-06; 389 of 389 records; code `89cc68e3bd70`; records SHA-256
+  `6d3e9018…94df5b0`, scratch, mirrored to the private repository).
+  - *Emitted YAML.* 379 of 379 emitted records are identical to v3. The other 10:
+    - 8 were not emitted, in v3 either, for the same reasons: 6 "multi-character case flip
+      not supported in a class", 1 Sed window limit, 1 regex anchor;
+    - 2 timed out (ping, regedit), both P3 None in v3.
+  - *P1.* 379 True→True; 10 None (the 8 not emitted and the 2 timeouts).
+  - *P3* (v3 → scope (ii)):
+
+    | v3 \ scope (ii) | True | False | None |
+    |---|---|---|---|
+    | True | **274** (223 rules) | 0 | 0 |
+    | False | 0 | 99 (89 filter-entry, 10 residual) | 0 |
+    | None | 1 (curl, 621 s) | 0 | 15 (incl. 2 timeouts, 8 not emitted) |
+
+  - *Predictions.*
+    - YAML identical everywhere: confirmed.
+    - Most P3 proofs hold: all 274 hold.
+    - P3 fails where a filter depends on the first token: not observed, 0 of 274.
+  - Time: median 13.8 s, max 620.7 s per record.
+  - *Scope of the result.* Every P3 here is relative to τ⁺_p. Whether τ⁺_p contains the real
+    generator is tested by E12. P3 inherits any miss E12 confirms.
 
 ## Smoke tests already run (not part of the denominators)
 
