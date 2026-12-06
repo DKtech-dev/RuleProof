@@ -643,6 +643,16 @@ evaluated on OpTC data.
   - Prediction: 0 contradictions.
   - Any contradiction is a soundness defect of the scope-(ii) verdicts and is reported.
   - Queued after audit A1, `--jobs 2`.
+  - **Result (completed 2026-12-06 ~11:50 UTC).**
+    - Of the 470 units (225 rule-tool pairs), 423 were checked and 47 hit the 300 s check
+      timeout.
+    - 397,758 matched commands, each also decided ROBUST by the exact per-command procedure.
+    - 4,480,412 forward generator outputs.
+    - 12,666 sampled commands fell outside the model's domain and were skipped.
+    - **0 contradictions.**
+  - Together with (a): over 1.1 M sampled commands and 12.3 M generator outputs from two
+    independent seed sets, no scope-(ii) ROBUST verdict is contradicted. This is evidence, not
+    proof: the cross-check samples.
 
 ## Smoke tests already run (not part of the denominators)
 
