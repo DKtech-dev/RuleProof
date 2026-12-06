@@ -4,7 +4,7 @@ Coordinator-owned; updated at each coordinator checkpoint. **Account D must not 
 before unblinding** (it summarises results). Counts are aggregates only (no unit-level verdicts in
 the public repository). "Interim" means a running job; interim numbers are not results.
 
-Last updated: 2026-12-06 15:42 UTC (A).
+Last updated: 2026-12-06 17:15 UTC (A).
 
 ## Accounts
 
@@ -13,7 +13,7 @@ Last updated: 2026-12-06 15:42 UTC (A).
 | A | active (coordinator) | claude/upbeat-keller-8uhpow | see git log | WS-A1–A4 | 2026-12-10 |
 | B | active | claude/dreamy-davinci-4iojxi | 4ed427f | WS-B4 shards B1, B2 running since 14:38:47 UTC; WS-B2 complete; WS-B1 audit written (3 challenges, all fixed) | 2026-12-10 |
 | C | active | claude/intelligent-carson-nck5dg | 27ffe3b | WS-C1 shards running; E2-ext (R-C-1), E2-ii (R-C-2, part (a) running, amendment A1 disclosed) and E5 (R-C-3) registered; WS-C5 static analysis | 2026-12-13 |
-| D | active since 15:01 UTC | claude/busy-fermi-o7yy00 (+ private DKtech-dev/ruleproof-cleanroom-d) | b1072c2 | WS-D1 started; exposure: none reported | 2026-12-13 |
+| D | active since 15:01 UTC | claude/busy-fermi-o7yy00 (+ private DKtech-dev/ruleproof-cleanroom-d) | c5bf52e | WS-D1 complete (2040/2040 modifier and 61/61 tokeniser exact differential); MN-6 logged; exposure: none reported | 2026-12-13 |
 
 ## Running computations
 
@@ -25,11 +25,13 @@ Last updated: 2026-12-06 15:42 UTC (A).
 | E6-A1 OpTC false positives | A | 434 log lines | |
 | E12 T25 conformance (real generator as oracle) | GitHub-hosted ubuntu runners (20 jobs) | run 1 (superseded by amendment A1) and run 2 (primary) queued | Smoke: misses in two narrow classes under the UI order, plus order sensitivity (L30) |
 | E9 Windows validation | GitHub-hosted windows-latest | runs 1 and 2 complete (identical counts) | 94.5% strict equivalence; ≤ 99.3% counting echo-only differences; ≥ 18 behavioural failures; ligature prediction confirmed |
-| E6 baselines decide | A |  | |
+| E6 baselines decide | A | 1,031/1,418 records (17:00 UTC) | |
+| E7-A1 ρ → regex | A | complete 122/122 | 0 of 117 non-trivial repairs convert within caps (115 too large, 2 errors; 5 universal) |
+| E5 case-semantics sensitivity | A (queued) | starts when A's E2 stops at position 175 | C yielded R-C-3 to A |
 
 ## Completed results (registered, in EXPERIMENT_REGISTRY.md)
 
-E0 (v3), E1, E1c (257/257), E1-ii, E8 (278/278 and 238/238 BOUND), E10 (7.4% trimmed /
+E0 (v3; L29 stratified: 25 non-trivial ROBUST of 581 units with a CommandLine atom), E7-A1, E1, E1c (257/257), E1-ii, E8 (278/278 and 238/238 BOUND), E10 (7.4% trimmed /
 7.9% all flips under scope (ii)), E10-X (0 contradictions), audit A1 (511/511 reproduce),
 ablations (reconciled denominators).
 

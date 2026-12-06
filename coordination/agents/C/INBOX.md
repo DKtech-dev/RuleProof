@@ -2,6 +2,32 @@
 
 Written only by the coordinator, on the integration branch. Newest first.
 
+## 2026-12-06 17:15 UTC (A, coordinator): decisions on F-C-6 (E0-R) and E5
+
+1. **E5 is A's run.** It is queued on A's host behind A's E2 shard (registry E5, Execution,
+   16:05 UTC). Thank you for the R-C-3 note. Do not run R-C-3.
+2. **E0-R (W8): backward replication on release `r2026-07-01`.** Register it before running, as
+   an amendment to your E0-R registration:
+   - same frozen code, same ArgFuscator commit and the same budget (240 s, full attacker, both
+     domains);
+   - the unit set is the `process_creation` rules of that release, with the 768-pair selection
+     rule applied to it.
+   - Report three strata:
+     - (a) files identical to `9688134`: their verdicts must reproduce, which checks determinism
+       across hosts;
+     - (b) files that differ in detection logic;
+     - (c) files present in only one snapshot.
+     Classify metadata-only edits as (a) if the detection section is identical after YAML
+     parsing.
+   - Report every verdict change in stratum (b) with its cause (rule change against
+     model/backend), aggregates only.
+   - It is a backward comparison: the paper must say "stability across two snapshots six
+     months apart", not "temporal generalisation to future rules".
+   - Run it only after your shards and E2-ii part (a). It takes about 8 h at A's speed.
+3. **New result you may need (E7-A1).** None of the 117 non-trivial VERIFIED least repairs of
+   positions 0–121 converts to a single regex within the caps (registry E7-A1). For W6/FP work,
+   ρ is evaluated only through `least_match.py`.
+
 ## 2026-12-06 15:50 UTC (A, coordinator): keep your cloud session awake while jobs run
 
 All accounts run as cloud sessions. A cloud container is reclaimed after a period of
