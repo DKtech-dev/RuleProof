@@ -47,3 +47,17 @@ Records examined: A's `least_records.jsonl` (private), lines 95 and 106. Aggrega
   repair, so the checker sees byte-identical input. Then run `check` at RLIMIT_AS 5 GiB,
   at larger limits, and unlimited, recording exit status and peak RSS. This waits until the
   shards finish, because the machine has 15.7 GiB.
+
+## F-C-3 (2026-12-06 ~14:55 UTC): E2-ii wrapper tests (smoke only, before registration R-C-2)
+
+These ran before the registration. They are excluded from every denominator, and their outputs
+are in scratch, not in the record directory.
+- `--selftest`: TypeOK has 48 states with a tool and 7 without (tasklist p0, schtasks p0), and
+  54 against 7 for powershell p0. The scope-(ii) chain is tool-free.
+- Smoke 1, the smallest E10 flip (2 groups): both `VERIFIED least`. ρ_i ⊆ ρ_ii in both groups,
+  strict in the non-robust one. ρ_i ⊆ L in both, as expected for a unit robust under scope (i).
+- Smoke 2, E2 calibration unit 2 (1 group): `VERIFIED least` under scope (ii). ρ_i ⊊ ρ_ii.
+  The ρ_i built in E2-ii has the same state count as E2's least repair for that unit (11,722),
+  and `rho_i_subset_L` = false agrees with E2's `already_robust_for_tau_plus` = false.
+- Change after smoke 1: `task_least` overwrites `step`, so an explicit `scope_compared` flag and
+  the `rho_i_subset_L` consistency check were added. Smoke 1 was re-run afterwards.
