@@ -225,11 +225,19 @@ All of these are over a finite class alphabet; §3.5 relates them to characters.
 - `stage`: the forward-bisimulation quotient of the live product is a valid (B, μ, D).
 
 So for these chains, every true robustness or least-repair statement has a certificate.
+- *Alphabet.* This is a statement over the class alphabet. A PCC 2 (`*_c`) certificate exists
+  for a true claim only when the character-level stages satisfy Proposition A's conditions
+  (`kind_wf`, `cstage_wf`).
+- *Size.* Completeness says nothing about size. Certificates can be exponentially large, and
+  must be superpolynomial in the worst case unless NP = PSPACE.
+- *Driver bound.* The driver rejects numbers of 2⁴⁰ or more.
 
 **Certificate size (paper).** Robustness for regex rules against a single insertion transducer
 is PSPACE-hard (§4). If every robust instance had a certificate of polynomial size, checkable
-in polynomial time, the problem would be in NP, and PSPACE ⊆ NP would follow. Worst-case
-exponential certificates are therefore unavoidable unless NP = PSPACE.
+in polynomial time, the problem would be in NP, and PSPACE ⊆ NP would follow. Certificates
+must therefore be superpolynomial in the worst case unless NP = PSPACE. This concerns the
+instance class of the hardness proof (regular-expression rules, arbitrary insertion); it says
+nothing about W⁺ rules or the ArgFuscator transducer.
 
 ### 3.5 Class abstraction (Proposition A; Coq, `ClassAbs.v`)
 
@@ -411,9 +419,16 @@ identity or keeps its key object alive, so none is affected.
 
 ## 4. Complexity (paper)
 
-- **Robustness.** Deciding τ(L ∩ D) ⊆ L for L given by an NFA or regex, and τ a composition of
-  SFTs with decidable label algebra, is in PSPACE: on-the-fly product with a subset
-  construction for the right-hand side.
+- **Robustness.** Deciding τ(L ∩ D) ⊆ L is in PSPACE when:
+  - L and D are given by NFAs or regexes;
+  - τ is a composition of SFTs whose label predicates are evaluable in polynomial space, such as
+    the code-point interval sets used here.
+
+  The method is a nondeterministic on-the-fly product with a subset construction for the right-hand
+  side (Savitch). Over a merely decidable label algebra the problem can lie outside PSPACE
+  (internal review CH-B-2: a predicate whose emptiness encodes a decidable set outside PSPACE).
+  Rules reduce to this case through T1, by enumerating the realisable assignments in
+  polynomial space.
 - **Hardness.** Robustness is PSPACE-hard already for a regex rule and one insertion
   transducer that inserts arbitrary characters. Reduction from regex universality (Meyer and
   Stockmeyer, 1972):

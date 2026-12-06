@@ -129,7 +129,8 @@ USENIX Security 2011) [VERIFY]; regularity of rational images (Elgot and Mezei, 
 antichain inclusion (De Wulf et al., CAV 2006) [VERIFY]; the producer/extracted-checker
 architecture of Boyer, Genet and Jensen; and the complexity of the problem. Against an
 attacker that inserts arbitrary characters, robustness is upward-closedness, which is
-PSPACE-complete (Karandikar, Niewerth and Schnoebelen, 2016, Prop. 7.1). §5.4 restates this
+PSPACE-complete for languages given by NFAs (Karandikar, Niewerth and Schnoebelen, 2016,
+Prop. 7.1). §5.4 restates this
 for our setting, together with the folklore consequence for certificate size.
 
 **Relation to our earlier work.** The rule semantics, the compiler and the extracted-checker
@@ -614,14 +615,27 @@ caret-insertion relation, the theorem does not depend on the fidelity of τ⁺.
 
 The results of this subsection are paper proofs (T21–T23); they are not mechanised (L16).
 
-**Theorem 2 (membership, T21).** Deciding τ(L ∩ D) ⊆ L, for L given by an NFA or a regular
-expression and τ a composition of SFTs over a decidable label algebra, is in PSPACE.
+**Theorem 2 (membership, T21).** Consider deciding τ(L ∩ D) ⊆ L, where:
+- L and D are given by NFAs or regular expressions;
+- τ is a composition of SFTs whose label predicates can be evaluated in polynomial space
+  (membership of a character, emptiness of a Boolean combination), for example the finite
+  unions of code-point intervals that RuleProof uses.
 
-*Proof sketch.* On-the-fly product of the automaton for L ∩ D with the transducer chain, with
-a subset construction for the right-hand side; each configuration has polynomial size. ∎
+This problem is in PSPACE. Some restriction on the labels is necessary: over a label algebra
+that is merely decidable, the problem can lie outside PSPACE.
 
-**Theorem 3 (hardness, T22; known, restated).** This is upward-closedness under another name,
-shown PSPACE-complete by Karandikar, Niewerth and Schnoebelen (2016, Prop. 7.1); we restate it
+*Proof sketch.* Search the product nondeterministically (Savitch). A configuration consists of:
+- a state of the automaton for L ∩ D;
+- for each transducer, a state and a position in the output string of its current transition;
+- a subset of the states of L's automaton (the right-hand side, complemented on the fly).
+
+Each configuration has polynomial size. For a Sigma rule, robustness holds iff the condition
+holds for every realisable assignment v (T1). The assignments can be enumerated in polynomial
+space, so robustness of rules is also in PSPACE. ∎
+
+**Theorem 3 (hardness, T22; known, restated).** For rules given by NFAs or regular expressions,
+this is upward-closedness under another name, shown PSPACE-complete by Karandikar, Niewerth
+and Schnoebelen (2016, Prop. 7.1); we restate it
 with a short proof in our terms. Robustness is PSPACE-hard already for a rule given by one
 regular expression and an attacker given by one insertion transducer that inserts arbitrary
 characters.
@@ -635,7 +649,8 @@ robust. Hence τ(L) ⊆ L iff L(r) = Σ*. ∎
 
 **Corollary 1 (certificate size, T23).** If every robust instance had a certificate of
 polynomial size, checkable in polynomial time, robustness would be in NP, and PSPACE ⊆ NP would
-follow. Certificates must therefore be superpolynomial in the worst case unless NP = PSPACE.
+follow. Certificates must therefore be superpolynomial in the worst case unless NP = PSPACE,
+for the instance class of Theorem 3.
 
 **Sizes and checking cost.** The least repair has an NFA of size O(|A| · |T₁| ⋯ |T_k|) before
 reduction, polynomial for a fixed chain length; regular expressions can be exponentially larger
