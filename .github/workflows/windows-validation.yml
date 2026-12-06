@@ -62,38 +62,47 @@ jobs:
           mkdir -p "$RUNNER_TEMP/regen"
           node gen_variants/run_harness.js --bundle "$RUNNER_TEMP/argfuscator_bundle.js" \
             --models "$RUNNER_TEMP/af/models" --harmless harmless_commands.json --out "$RUNNER_TEMP/regen" --n 20
-          a=$(sha256sum gen_variants/variants.jsonl | cut -d' ' -f1); b=$(sha256sum "$RUNNER_TEMP/regen/variants.jsonl" | cut -d' ' -f1)
-          echo "{\"committed_sha256\": \"$a\", \"regenerated_sha256\": \"$b\", \"identical\": $([ "$a" = "$b" ] && echo true || echo false)}" > out/regen_check.json
+          # the Windows checkout converts LF to CRLF (core.autocrlf); compare the LF form, which is the committed blob
+          a=$(tr -d '\r' < gen_variants/variants.jsonl | sha256sum | cut -d' ' -f1); b=$(tr -d '\r' < "$RUNNER_TEMP/regen/variants.jsonl" | sha256sum | cut -d' ' -f1)
+          raw=$(cat "$RUNNER_TEMP/regen/variants.jsonl" | sha256sum | cut -d' ' -f1)
+          echo "{\"committed_lf_sha256\": \"$a\", \"regenerated_lf_sha256\": \"$b\", \"regenerated_raw_sha256\": \"$raw\", \"identical\": $([ "$a" = "$b" ] && echo true || echo false)}" > out/regen_check.json
+          cp "$RUNNER_TEMP/regen/variants.jsonl" out/regenerated_variants.jsonl
           cat out/regen_check.json
 
       - uses: ilammy/msvc-dev-cmd@v1
 
       - name: Build argv_echo
+        id: build
         continue-on-error: true
         shell: cmd
         run: argv_echo\build.cmd
 
       - name: (a) Generator variants on real Windows (all 4,320; harmless only)
+        id: variants
         continue-on-error: true
         shell: powershell
         run: .\run_validation.ps1 -IUnderstandIsolated -MaxPerScenario 0 -TimeoutSec 15 -OutDir out
 
       - name: (b) L25 case-mapping tests
+        id: casemap
         continue-on-error: true
         shell: powershell
         run: .\case_mapping\case_tests.ps1 -IUnderstandIsolated -OutDir out
 
       - name: (b2) L25 ligature argv test (net.exe, nonexistent service; harmless)
+        id: ligature
         continue-on-error: true
         shell: powershell
         run: .\case_mapping\ligature_argv_test.ps1 -IUnderstandIsolated -OutDir out
 
       - name: (c) argv tokenisation (documented cases + every variant)
+        id: argv
         continue-on-error: true
         shell: bash
         run: python argv_echo/argv_check.py --exe argv_echo/argv_echo.exe --variants gen_variants/variants.jsonl --out out/argv_results.json
 
       - name: Analyse
+        id: analyse
         continue-on-error: true
         shell: bash
         run: python analyze.py out/results.csv --out out/analysis.json

@@ -257,6 +257,10 @@ try {
     $origNorm = Normalise ($b.StdOut + $b.StdErr) $rule $origExit
     $origHash = if ($rule -eq 'exitcode_only') { '' } else { Hash $origNorm }
     $baseLaunched = $b.Launched
+    # E9-A2 diagnostic (does not change any classification): run the original a second time to
+    # detect output that varies between identical runs.
+    $b2 = [Win32Launch]::Run($exe, $origStr, $work, $TimeoutSec*1000)
+    $baseStable = ($b2.ExitCode -eq $origExit) -and ((Normalise ($b2.StdOut + $b2.StdErr) $rule $b2.ExitCode) -eq $origNorm)
 
     # variants
     $vs = $variantsByTool[$tool]
@@ -271,7 +275,7 @@ try {
         }
         $rv = [Win32Launch]::Run($exe, [string]$v.variant, $work, $TimeoutSec*1000)
         $varExit = $rv.ExitCode
-        $equivalent = $false; $category = 'equivalent'
+        $equivalent = $false; $category = 'equivalent'; $ciEq = ''; $origHead = ''; $varHead = ''
         if (-not $rv.Launched) { $category = 'variant_launch_failed' }
         elseif ($rv.TimedOut) { $category = 'variant_timeout' }
         else {
@@ -283,6 +287,12 @@ try {
             elseif (-not $exitEq -and -not $outEq) { $category = 'both_differ' }
             elseif (-not $exitEq) { $category = 'exit_differs' }
             else { $category = 'output_differs' }
+            if (-not $equivalent -and $rule -ne 'exitcode_only') {
+                # E9-A2 diagnostics for non-equivalent variants only (classification unchanged)
+                $ciEq = ($varNorm.ToLowerInvariant() -eq $origNorm.ToLowerInvariant())
+                $cut = { param($x) $y = ($x -replace "`n",' | '); if ($y.Length -gt 240) { $y.Substring(0,240) } else { $y } }
+                $origHead = & $cut $origNorm; $varHead = & $cut $varNorm
+            }
         }
         if ($equivalent) { $equivCount++ }
         $run++
@@ -291,7 +301,8 @@ try {
             admin_required=$c.admin_required; equivalent=$equivalent; category=$category;
             orig_exit=$origExit; var_exit=$varExit;
             baseline_launched=$baseLaunched; normalisation=$rule;
-            note=$rv.Error
+            note=$rv.Error; baseline_stable=$baseStable; out_eq_ignorecase=$ciEq;
+            orig_out_head=$origHead; var_out_head=$varHead
         })
     }
     Write-Host ("{0,-12} exe={1,-10} variants={2,4} equivalent={3,4}" -f $tool, (Split-Path $exe -Leaf), $run, $equivCount)

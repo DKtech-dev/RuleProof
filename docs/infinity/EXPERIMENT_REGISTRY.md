@@ -162,9 +162,11 @@ summaries are committed.
     of 1,814 regexes; PCRE2 compiles 1,792 (22 "range out of order") and disagrees with the
     reference on 508 of 627,592 samples, all on strings ending in a newline where the reference
     does not match (PCRE's `\Z` matches before a final newline).
-  - *Portable.* All 1,814 regexes translate and validate (1,457 on all surrogate-free strings,
-    357 only on the trimmed domain). All 258 rules convert with the Splunk, Kusto and SQLite
-    backends. Lucene converts 9: pySigma's Lucene translator rejects `\x` escapes in classes.
+  - *Portable.* 1,813 of 1,814 regexes translate and validate (1,456 on all surrogate-free
+    strings, 357 only on the trimmed domain). One is not portable (inline group syntax), and
+    1,812 translations compile in Python, RE2 and PCRE2. 257 of 258 rules are fully translated and
+    convert with the Splunk, Kusto and SQLite backends. (Corrected 2026-12-06, challenge CH-B-4:
+    this text had kept the pre-R4-1 counts 1,814, 1,457 and 258; the data file had 257.) Lucene converts 9: pySigma's Lucene translator rejects `\x` escapes in classes.
     RE2 and PCRE2 agree with the reference on all 537,256 samples each (re-run 2026-12-05 after the R4-1 fix, translator `c1e3a16`; the R3 run gave the same counts of compiled translations and no disagreement).
   - *Reference check.* Python `re.ASCII` agrees with RuleProof's automaton on all 634,458
     samples.
@@ -662,6 +664,60 @@ progress and before any of its results were seen; it applies from run 2).**
   `SYNTAX_ERROR`, because Windows case mapping is one-to-one per UTF-16 unit. If so, witnesses
   that need a multi-character flip are generator artefacts for this program (L25).
 
+**E9 run 1: result** (GitHub Actions run 47665991878, commit `d576ef4`, Windows Server 2025
+Datacenter build 26100, runner image win25-vs2026 20261129.326.1, 2026-12-06 15:17–15:23 UTC;
+raw outputs on branch `claude/upbeat-keller-8uhpow-winval`, `winval/run-47665991878-1/`).
+- *Determinism.* The variants regenerated from ArgFuscator `aeca415` are byte-identical to the
+  committed file (SHA-256 `8564f35d…`, LF line endings). The workflow's own check reported
+  `identical: false`. It had hashed the Windows checkout, which `core.autocrlf` converts to CRLF
+  (`3aa2c5b3…`, which is exactly the committed file with CRLF). This reconciliation was done
+  after the run and can be checked by anyone. Run 2 compares the LF forms and saves the
+  regenerated file.
+- *(a) Generator variants.*
+  - 4,320 registered; 4,220 run. The 100 `wmic` variants were not run because `wmic.exe` is
+    absent from Windows Server 2025 (recorded as `exe_not_found`, not counted as equivalent).
+  - Of the 4,220: 3,990 equivalent (94.5%) and 230 not equivalent. By category: 216
+    output_differs, 10 both_differ, 4 variant_timeout.
+  - They concentrate in a few (tool, scenario) cells:
+    - taskkill: RandomCase 20/20, all 20/20;
+    - icacls: RandomCase 20/20, all 20/20, FilePathTransformer 16/20;
+    - extrac32: RandomCase 20/20, all 20/20 (15 output, 3 timeout, 2 both), QuoteInsertion 4/20
+      both;
+    - certutil: FilePathTransformer 17/20, all 17/20;
+    - expand: FilePathTransformer 17/20, all 14/20, Sed 3/20;
+    - xcopy: all 10/20, FilePathTransformer 7/20;
+    - reg: CharacterInsertion 2/20, all 2/20 (both);
+    - certreq: all 1/20 (timeout).
+  - Every other cell is 20/20 equivalent. Per-cell Clopper–Pearson intervals are in
+    `analysis.json`.
+  - *Cause not yet determined.* Run 1 kept only hashes of the normalised output. In many
+    output_differs cells the exit codes are equal (e.g. taskkill 128 and 128), which fits output
+    that echoes the case-changed argument, but that is not established. **No variant is
+    reclassified.** Run 2 adds diagnostics without changing any classification.
+- *(b) Case mapping (L25).* 40 of 40 characters behave as predicted. The JavaScript
+  multi-character upper-case form is not equal under .NET OrdinalIgnoreCase, not `CSTR_EQUAL`
+  under `CompareStringOrdinal(ignoreCase)`, and not found by a file-system lookup. Each
+  character's own .NET upper-case form passes all three checks (40 of 40). U+FB05 and U+FB06
+  were not among the 40 characters; (b2) covers them.
+- *(c) argv.*
+  - Documented cases: the CRT matches the expected argv in 11 of 11 cases,
+    CommandLineToArgvW in 10 of 11. For `"a""b" c`, CommandLineToArgvW gives `a"b c`: it stays
+    in quote mode after a doubled quote. The CRT gives `a"b` and `c`. This is a known
+    difference between shell32 and the post-2008 CRT; the expected file followed the CRT.
+  - (c+): 4,361 lines (41 originals and 4,320 variants). CommandLineToArgvW, the CRT and the
+    reference splitter agree on argv[1:] for every line; 0 errors.
+
+**E9 amendment A3: diagnostics for run 2 (registered 2026-12-06, after run 1's results were
+seen; disclosed as such).** These measures only describe; no classification rule changes, and
+run 1's numbers stand as the registered result.
+- `run_validation.ps1` runs each original twice and records `baseline_stable`.
+- For non-equivalent variants only, it records `out_eq_ignorecase` and the first 240
+  characters of both normalised outputs.
+- The regeneration check compares LF forms and saves the regenerated variants.
+- Every step has an id, so `step_outcomes.json` records each step's outcome.
+- Any explanation of the 230 non-equivalences drawn from these diagnostics is reported as a
+  post-hoc analysis, next to the registered counts.
+
 ## E10: first-token sensitivity of ROBUST verdicts (finding R6-1; registered 2026-12-05 22:24 UTC (commit 512cec6), before the full run)
 
 - **Trigger.** The v3 cross-check (independent, sampled) found 1,987 contradictions of ROBUST
@@ -687,6 +743,12 @@ progress and before any of its results were seen; it applies from run 2).**
   |---|---|---|---|---|---|
   | trimmed (E1-certified) | 257 | 237 | 19 | 1 | 7.4% [4.5, 11.3] |
   | all | 254 | 233 | 20 | 1 | 7.9% [4.9, 11.9] |
+
+  *Note (2026-12-06, challenge CH-B-6).* The intervals in this table treat the 257 units as
+  independent trials. They are a census of all ROBUST units and cluster by rule (the 19 flips
+  come from 4 of 62 rules), so the publication reports the counts with the rule-level count
+  (4 of 62) beside them. An interval, if kept, is computed at rule level (Clopper–Pearson 95%
+  [1.8, 15.7]%) with the population assumption stated. The numbers above are unchanged.
 
   - The flips come from 4 of the 62 rules that have a ROBUST unit. They are child-process and
     parent-image rules whose atoms do not constrain the child's command-line head.

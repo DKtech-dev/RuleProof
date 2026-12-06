@@ -908,8 +908,10 @@ The threats to validity are:
 - attacker scope: an earlier version of τ⁺ admitted only command lines whose first token is
   the executable's own basename, which ArgFuscator does not require. The independent v3
   cross-check found 1,987 replay-confirmed contradictions, all on other first tokens. With the
-  first token unrestricted (E10), 19 of 257 trimmed-domain ROBUST verdicts (7.4%, 95% CP
-  [4.5, 11.3]) became EVADABLE and 1 UNDETERMINED (memory limit), all from 4 rules. All
+  first token unrestricted (E10), 19 of 257 trimmed-domain ROBUST verdicts (7.4%) became
+  EVADABLE and 1 UNDETERMINED (memory limit), all from 4 of the 62 rules with a ROBUST unit.
+  These are counts over all ROBUST units, not a sample; because units cluster by rule, the
+  rule-level count is given beside the unit-level one rather than a binomial interval; All
   headline verdicts and certificates are reported under the unrestricted scope (L28);
 - case semantics: RandomCase uses JavaScript's multi-character upper-casing, whose execution
   equivalence on Windows is doubtful; verdicts that depend on it are generator-relative (L25,
@@ -918,8 +920,8 @@ The threats to validity are:
 - the BMP restriction;
 - IpToHex over-approximation;
 - regex dialect: the emitted regexes use Python-only syntax and do not load in pySigma 2.4; as
-  emitted, 7 of 258 hardened rules load. A validated translation loads for all 258 in the
-  Splunk, Kusto and SQLite backends and agrees with RE2 and PCRE2 on all 537,256 sampled strings
+  emitted, 7 of 258 hardened rules load. A validated translation loads for 257 of 258 in the
+  Splunk, Kusto and SQLite backends (one regex has no portable translation) and agrees with RE2 and PCRE2 on all 537,256 sampled strings
   each (`experiments/infinity/data/backend_check.json`). Lucene (9 of 258 convert) and real
   SIEMs were not run;
 - benign precision (empirical only);
@@ -952,6 +954,13 @@ The registered experiments are E0–E3 (artifact: `EXPERIMENT_REGISTRY.md`).
   flip and the UNDETERMINED unit timed out at 900 s. The two independent paths never
   disagree. At character level (PCC 2) the same 237 units are certified (238 groups) and
   all 19 flips are confirmed. The renamed-schtasks unit exhausts memory.
+  *Most of these ROBUST verdicts are trivial.* Of the 237 units certified under scope (ii), 232
+  come from 55 rules with no `CommandLine` atom (they constrain the image, parent image,
+  original file name or hashes). For such a rule the command-line language of every
+  assignment is Σ*, so robustness against any command-line rewriting holds trivially and the
+  certificate checks a one-state automaton. The non-trivial certified cases are 5 units from 3
+  rules. All EVADABLE, UNDETERMINED, TIMEOUT and ERROR verdicts come from rules with a
+  `CommandLine` atom (L29).
 - **E2.** Least repairs and the comparison with OMEGA's hardening: containment (must hold),
   avoidable expansion, and sizes. The run is restricted to small instances (§8 scope), and the
   results so far are on the two fltmc rules:
