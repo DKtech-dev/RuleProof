@@ -647,6 +647,21 @@ evaluated on OpTC data.
   - This validates the generator variants of harmless instantiations. It does not cover the
     whole support of τ_p, nor attack commands.
 
+**E9 amendment A2: added measure (b2) (registered 2026-12-06 15:22 UTC, while run 1 was in
+progress and before any of its results were seen; it applies from run 2).**
+- *Question.* Does a real Windows program read a JavaScript multi-character case mapping as the
+  ASCII letters? This is the L25 question asked of a program's argument parser rather than of a
+  string-comparison API.
+- *Method.* `case_mapping/ligature_argv_test.ps1` runs `net.exe stop` and `net.exe start` on a
+  fixed service name that cannot exist (checked before the run). The sub-command is written
+  in ASCII, in upper case, and with U+FB05 or U+FB06 in place of `st`. A nonsense sub-command is
+  the control. Each case is classified from net.exe's output: `SUBCOMMAND_UNDERSTOOD` (message
+  2185, "service name is invalid"), `SYNTAX_ERROR`, or `OTHER`. All raw exit codes and output
+  heads are kept. It is harmless: no service exists to stop or start.
+- *Prediction.* The ASCII and upper-case forms are understood. The ligature forms give
+  `SYNTAX_ERROR`, because Windows case mapping is one-to-one per UTF-16 unit. If so, witnesses
+  that need a multi-character flip are generator artefacts for this program (L25).
+
 ## E10: first-token sensitivity of ROBUST verdicts (finding R6-1; registered 2026-12-05 22:24 UTC (commit 512cec6), before the full run)
 
 - **Trigger.** The v3 cross-check (independent, sampled) found 1,987 contradictions of ROBUST
