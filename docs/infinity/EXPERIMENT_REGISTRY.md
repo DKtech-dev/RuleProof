@@ -1034,3 +1034,33 @@ already queued).
     character appended after the `:`, so the UI's renderer then inserts a separating space;
     reg).
   The other in-domain misses are in `all_model_order`.
+
+**E12 amendment A2: model v4 and run 3** (registered 2026-12-06, before any full-run result of
+E12 was seen).
+- *Model v4* (`experiments/infinity/model_v4/model_v4.py`). The frozen v3 modules are wrapped,
+  not edited. v4 is designed from the smoke misses, so its E12 check is secondary evidence; the
+  registered primary measure stays the v3 one.
+  - *Renderer spacing.* A respacing stage before the erasing stage of τ⁺ sets each separator
+    from the token's final last character. The per-command closure is assembled the same way.
+  - *Domain D4.* D minus every command containing one of the 102 characters whose JavaScript
+    upper case is longer than one code unit (`argfuscator.expanding()`). This removes Sed's
+    misaligned case-insensitive index and RandomCase's multi-character flips, which Windows
+    does not treat as case variants (E9 run 2).
+- *Smoke check of v4.* All in-domain misses under the UI's order vanish: harmless 0 of 46,
+  synthetic 0 of 440. The remaining in-domain misses are all in `all_model_order` (L30).
+- *Run 3.* The same generator and the same inputs H and S, plus a new set S4 (seed 13, 250
+  commands per model). S4's value fragments contain no D4-excluded character, so D4 is
+  sampled densely. Every output is checked against both v3 and v4
+  (`model_v4/check_v4.py`).
+- *v4 measure.* In-D4 outputs of scenario `all` and of single modifiers: the count outside
+  τ⁺(v4) under scope (ii), with distinct inputs and cells, and every miss root-caused. If it is
+  0 in about 10⁶ outputs, T25 is supported for v4 on D4, with the order scope of L30. That is
+  sampling evidence, not proof.
+- *Consequence if v4 passes.*
+  - All verdicts are re-decided under v4 on D4. ROBUST verdicts can change only through
+    respacing, since D4 is a subset of D.
+  - EVADABLE witnesses that use an excluded character, or that rely on the old spacing, are
+    re-checked.
+  - The re-decision is registered separately before it runs.
+- *Run 3 is triggered* once run 2 is running: a new pending run in the same concurrency group
+  would cancel a pending one.

@@ -17,6 +17,7 @@ import argparse
 import json
 import os
 import random
+import sys
 
 VALUES = ["C:\\Temp\\rp_test.txt", "\"C:\\Program Files\\RuleProof Test\\a b.txt\"", "C:/Temp/rp_test.txt",
           "\\\\localhost\\c$\\Temp\\rp.txt", "..\\rp\\x.dat", "http://example.invalid/rp/a.txt",
@@ -43,11 +44,20 @@ def main():
     ap.add_argument("--k", type=int, default=250)
     ap.add_argument("--seed", type=int, default=12)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--no-expanding", action="store_true",
+                    help="set S4: drop value fragments with a multi-character upper case (model v4 domain D4)")
+    ap.add_argument("--set-name", default="S")
     a = ap.parse_args()
     rnd = random.Random(a.seed)
+    values = VALUES
+    if a.no_expanding:
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "src"))
+        from ruleproof import argfuscator as af
+        exp = af.expanding()
+        values = [v for v in VALUES if not any(c in exp for c in v)]
     n_h = n_s = 0
     with open(a.out, "w", encoding="utf-8") as fo:
-        for c in json.load(open(a.harmless, encoding="utf-8"))["commands"]:
+        for c in ([] if a.no_expanding else json.load(open(a.harmless, encoding="utf-8"))["commands"]):
             fo.write(json.dumps({"id": f"H-{c['tool']}", "set": "H", "tool": c["tool"], "model": c["model"],
                                  "command": render([t["text"] for t in c["command"]])}) + "\n")
             n_h += 1
@@ -69,10 +79,10 @@ def main():
                     if vocab and rnd.random() < 0.6:
                         o, vc = rnd.choice(vocab)
                         toks.append(o)
-                        toks += [rnd.choice(VALUES) for _ in range(min(vc, 2))]
+                        toks += [rnd.choice(values) for _ in range(min(vc, 2))]
                     else:
-                        toks.append(rnd.choice(VALUES))
-                fo.write(json.dumps({"id": f"S-{tool}-{k}", "set": "S", "tool": tool, "model": fn,
+                        toks.append(rnd.choice(values))
+                fo.write(json.dumps({"id": f"{a.set_name}-{tool}-{k}", "set": a.set_name, "tool": tool, "model": fn,
                                      "command": render(toks)}, ensure_ascii=True) + "\n")
                 n_s += 1
     print(json.dumps({"harmless": n_h, "synthetic": n_s, "out": a.out}))

@@ -45,20 +45,25 @@ jobs:
           python $D/make_inputs.py --models "$RUNNER_TEMP/af/models" --harmless experiments/infinity/windows_validation/harmless_commands.json --k 250 --seed 12 --out "$RUNNER_TEMP/inputs.jsonl"
           grep '"set": "H"' "$RUNNER_TEMP/inputs.jsonl" > "$RUNNER_TEMP/in_H.jsonl"
           grep '"set": "S"' "$RUNNER_TEMP/inputs.jsonl" > "$RUNNER_TEMP/in_S.jsonl"
+          python $D/make_inputs.py --models "$RUNNER_TEMP/af/models" --harmless none --k 250 --seed 13 --no-expanding --set-name S4 --out "$RUNNER_TEMP/in_S4.jsonl"
+          cat "$RUNNER_TEMP/in_S4.jsonl" >> "$RUNNER_TEMP/inputs.jsonl"
           sha256sum "$RUNNER_TEMP/inputs.jsonl" "$RUNNER_TEMP/bundle.js" | sed "s#$RUNNER_TEMP/##" > inputs_sha256.txt
-      - name: Generate and check (4 processes)
+      - name: Generate and check (4 processes; models v3 and v4)
         run: |
-          D=experiments/infinity/t25_conformance; K=${{ matrix.shard }}; mkdir -p out
+          D=experiments/infinity/t25_conformance; V=experiments/infinity/model_v4; K=${{ matrix.shard }}; mkdir -p out
           for j in 0 1 2 3; do
             ( s=$((K*4+j))
-              node $D/t25_gen.js --bundle "$RUNNER_TEMP/bundle.js" --models "$RUNNER_TEMP/af/models" --inputs "$RUNNER_TEMP/in_H.jsonl" --out "$RUNNER_TEMP/gH" --n 500 --shard $s/80 --trace > out/gen_H_$j.json
-              node $D/t25_gen.js --bundle "$RUNNER_TEMP/bundle.js" --models "$RUNNER_TEMP/af/models" --inputs "$RUNNER_TEMP/in_S.jsonl" --out "$RUNNER_TEMP/gS" --n 10 --shard $s/80 --trace > out/gen_S_$j.json
-              python $D/check_membership.py --models "$RUNNER_TEMP/af/models" --outputs "$RUNNER_TEMP/gH/outputs_${s}_of_80.jsonl" --out out/res_H_$j.json --memory-gib 3 --max-misses 300 > out/log_H_$j.txt 2>&1
-              python $D/check_membership.py --models "$RUNNER_TEMP/af/models" --outputs "$RUNNER_TEMP/gS/outputs_${s}_of_80.jsonl" --out out/res_S_$j.json --memory-gib 3 --max-misses 300 > out/log_S_$j.txt 2>&1
+              for set in H S S4; do
+                n=10; [ $set = H ] && n=500
+                node $D/t25_gen.js --bundle "$RUNNER_TEMP/bundle.js" --models "$RUNNER_TEMP/af/models" --inputs "$RUNNER_TEMP/in_$set.jsonl" --out "$RUNNER_TEMP/g$set" --n $n --shard $s/80 --trace > out/gen_${set}_$j.json
+                python $D/check_membership.py --models "$RUNNER_TEMP/af/models" --outputs "$RUNNER_TEMP/g$set/outputs_${s}_of_80.jsonl" --out out/res_${set}_$j.json --memory-gib 3 --max-misses 300 > out/log_${set}_$j.txt 2>&1
+                python $V/check_v4.py --models "$RUNNER_TEMP/af/models" --outputs "$RUNNER_TEMP/g$set/outputs_${s}_of_80.jsonl" --out out/res4_${set}_$j.json --memory-gib 3 --max-misses 300 > out/log4_${set}_$j.txt 2>&1
+              done
             ) &
           done
           wait
           cp inputs_sha256.txt out/
+
       - name: Push results to claude/upbeat-keller-8uhpow-t25
         if: always()
         run: |
