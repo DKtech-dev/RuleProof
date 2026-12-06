@@ -15,3 +15,20 @@ Account B is an AI session, not an independent human reviewer. Verdicts: *suppor
 | NC6 SFT model of ArgFuscator | **supported** | Nothing found modelling ArgFuscator formally (Q2, Q29) |
 | NC7 "None of these gives a defender a guarantee about a rule, or the best fix" | **supported for the named works**; context incomplete | SPECTRA §7 explicitly leaves defences out of scope (Q3, text checked); AMIDES is ML-based (Q4). But guarantees about signatures under adversaries exist in other settings (Hamsa, Q19; Dalla Preda, Q32) — add Hamsa to §9 if absent |
 | NC8 PSPACE-completeness citation (KNS 2016 Prop. 7.1) | **citation correct only for NFA input** | Prop. 7.1 is for NFAs (binary alphabet); Prop. 7.2: NL-complete for DFAs (Q16, text checked). The manuscript's restatement must name the input representation; WS-B1 audits T21/T22 against this |
+
+## Part 2: final verdicts (after the comparison; see COMPARISON_WITH_INTERNAL_AUDIT.md)
+
+The blind verdicts stand, with these refinements after reading §1 "Borrowed", §5.4 and §9:
+
+| Claim | Final verdict | Change from blind, and why |
+|---|---|---|
+| NC1 | **supported** (qualified, as already worded) | §1 "Borrowed" already credits Elgot–Mezei, SFTs, BEK and "the complexity of the problem", and §9 cites OSTRICH; the blind "weakened in wording" is withdrawn |
+| NC2 | **supported as labelled** | §9 cites Yu et al. and Alkhalaf et al. (lines 1007–1009) |
+| NC3 | **supported as labelled** | §9 cites Bouajjani et al., Neider–Jansen |
+| NC4 | **supported (modest)**, pending WS-B1's audit of part (b) | unchanged |
+| NC5 | **supported** | §9 cites Bonchi–Pous and Braibant–Pous; unchanged |
+| NC6 | **supported** | unchanged |
+| NC7 | **supported**; minor addition | add Hamsa (D2) to §9 |
+| NC8 | **weakened (wording)** | Theorem 3 (line 623) must restrict the KNS citation to NFA/regex input; DFA input is NL-complete (CH-B-1) |
+
+No novelty claim is refuted by account B's search.
