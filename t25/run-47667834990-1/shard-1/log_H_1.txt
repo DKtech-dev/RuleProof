@@ -1,0 +1,1 @@
+{"outputs_read": 3500, "originals": 1, "counts": {"originals_in_domain": 1, "outputs": 3500, "unchanged": 365, "over_ii=True": 3500, "in_domain:over_ii=True": 3500, "over_i=True": 3500, "in_domain:over_i=True": 3500, "exact=True": 3499, "in_domain:exact=True": 3499, "exact=error:TimeoutError": 1, "in_domain:exact=error:TimeoutError": 1}, "seconds": 2850.2, "n_failures": 0}

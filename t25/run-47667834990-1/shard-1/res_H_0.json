@@ -1,0 +1,7741 @@
+{
+ "inputs_tokenise_failed": 0,
+ "outputs_read": 3000,
+ "generator_errors": 0,
+ "originals": 1,
+ "counts": {
+  "originals_in_domain": 1,
+  "outputs": 3000,
+  "unchanged": 1255,
+  "over_ii=True": 2798,
+  "in_domain:over_ii=True": 2798,
+  "over_i=True": 2798,
+  "in_domain:over_i=True": 2798,
+  "exact=True": 2798,
+  "in_domain:exact=True": 2798,
+  "over_ii=False": 202,
+  "in_domain:over_ii=False": 202,
+  "over_i=False": 202,
+  "in_domain:over_i=False": 202,
+  "exact=False": 202,
+  "in_domain:exact=False": 202,
+  "miss_modelled": 202,
+  "miss_modelled_in_domain": 202
+ },
+ "seconds": 20.9,
+ "by_tool_scenario": {
+  "net::FilePathTransformer": {
+   "over_ii=True": 500,
+   "over_i=True": 500,
+   "exact=True": 500
+  },
+  "net::QuoteInsertion": {
+   "over_ii=True": 500,
+   "over_i=True": 500,
+   "exact=True": 500
+  },
+  "net::RandomCase": {
+   "over_ii=True": 500,
+   "over_i=True": 500,
+   "exact=True": 500
+  },
+  "net::Sed": {
+   "over_ii=True": 500,
+   "over_i=True": 500,
+   "exact=True": 500
+  },
+  "net::Shorthands": {
+   "over_ii=True": 500,
+   "over_i=True": 500,
+   "exact=True": 500
+  },
+  "net::all": {
+   "over_ii=True": 298,
+   "over_i=True": 298,
+   "exact=True": 298,
+   "over_ii=False": 202,
+   "over_i=False": 202,
+   "exact=False": 202
+  }
+ },
+ "misses": [
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 3958818734,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NET1 acC\"o\"UNTS",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NET1 acCoUNTS"
+    ],
+    [
+     "FilePathTransformer",
+     "NET1 acCoUNTS"
+    ],
+    [
+     "QuoteInsertion",
+     "NET1 acC\"o\"UNTS"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 3975596353,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "nEt1 A\"ccOU\"nt\"s\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "nEt1 AccOUnts"
+    ],
+    [
+     "FilePathTransformer",
+     "nEt1 AccOUnts"
+    ],
+    [
+     "QuoteInsertion",
+     "nEt1 A\"ccOU\"nt\"s\""
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 3942041115,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "nEt1 ACcOuNTs",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "nEt1 ACcOuNTs"
+    ],
+    [
+     "FilePathTransformer",
+     "nEt1 ACcOuNTs"
+    ],
+    [
+     "QuoteInsertion",
+     "nEt1 ACcOuNTs"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 277415156,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NeT1 Ac\"CoU\"NtS",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NeT1 AcCoUNtS"
+    ],
+    [
+     "FilePathTransformer",
+     "NeT1 AcCoUNtS"
+    ],
+    [
+     "QuoteInsertion",
+     "NeT1 Ac\"CoU\"NtS"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 310970394,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "neT1 A\"Cc\"OuNTS",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "neT1 ACcOuNTS"
+    ],
+    [
+     "FilePathTransformer",
+     "neT1 ACcOuNTS"
+    ],
+    [
+     "QuoteInsertion",
+     "neT1 A\"Cc\"OuNTS"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 159971823,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NEt1 A\"cCount\"s",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NEt1 AcCounts"
+    ],
+    [
+     "FilePathTransformer",
+     "NEt1 AcCounts"
+    ],
+    [
+     "QuoteInsertion",
+     "NEt1 A\"cCount\"s"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 2172741650,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "neT1 ac\"cOU\"nts",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "neT1 accOUnts"
+    ],
+    [
+     "FilePathTransformer",
+     "neT1 accOUnts"
+    ],
+    [
+     "QuoteInsertion",
+     "neT1 ac\"cOU\"nts"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 2072075936,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "nET1 ac\"cO\"u\"N\"TS",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "nET1 accOuNTS"
+    ],
+    [
+     "FilePathTransformer",
+     "nET1 accOuNTS"
+    ],
+    [
+     "QuoteInsertion",
+     "nET1 ac\"cO\"u\"N\"TS"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 2088853555,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "nET1 A\"cc\"OuNts",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "nET1 AccOuNts"
+    ],
+    [
+     "FilePathTransformer",
+     "nET1 AccOuNts"
+    ],
+    [
+     "QuoteInsertion",
+     "nET1 A\"cc\"OuNts"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 2239999221,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NeT1 ACc\"O\"u\"nTs\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NeT1 ACcOunTs"
+    ],
+    [
+     "FilePathTransformer",
+     "NeT1 ACcOunTs"
+    ],
+    [
+     "QuoteInsertion",
+     "NeT1 ACc\"O\"u\"nTs\""
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 2223221602,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NeT1 acC\"Oun\"TS",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NeT1 acCOunTS"
+    ],
+    [
+     "FilePathTransformer",
+     "NeT1 acCOunTS"
+    ],
+    [
+     "QuoteInsertion",
+     "NeT1 acC\"Oun\"TS"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 2189666364,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NeT1 a\"c\"c\"OU\"N\"tS\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NeT1 accOUNtS"
+    ],
+    [
+     "FilePathTransformer",
+     "NeT1 accOUNtS"
+    ],
+    [
+     "QuoteInsertion",
+     "NeT1 a\"c\"c\"OU\"N\"tS\""
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 2156111126,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NeT1 acc\"o\"u\"nTS\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NeT1 accounTS"
+    ],
+    [
+     "FilePathTransformer",
+     "NeT1 accounTS"
+    ],
+    [
+     "QuoteInsertion",
+     "NeT1 acc\"o\"u\"nTS\""
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 2374220173,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NET1 A\"CCO\"U\"Nt\"s",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NET1 ACCOUNts"
+    ],
+    [
+     "FilePathTransformer",
+     "NET1 ACCOUNts"
+    ],
+    [
+     "QuoteInsertion",
+     "NET1 A\"CCO\"U\"Nt\"s"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 326909370,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "Net1 acc\"o\"U\"n\"Ts",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "Net1 accoUnTs"
+    ],
+    [
+     "FilePathTransformer",
+     "Net1 accoUnTs"
+    ],
+    [
+     "QuoteInsertion",
+     "Net1 acc\"o\"U\"n\"Ts"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 343686989,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NeT1 a\"C\"CO\"U\"NTS",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NeT1 aCCOUNTS"
+    ],
+    [
+     "FilePathTransformer",
+     "NeT1 aCCOUNTS"
+    ],
+    [
+     "QuoteInsertion",
+     "NeT1 a\"C\"CO\"U\"NTS"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 293354132,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NeT1 a\"CCo\"UnTs",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NeT1 aCCoUnTs"
+    ],
+    [
+     "FilePathTransformer",
+     "NeT1 aCCoUnTs"
+    ],
+    [
+     "QuoteInsertion",
+     "NeT1 a\"CCo\"UnTs"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 276576513,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NeT1 Ac\"C\"OUnt\"s\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NeT1 AcCOUnts"
+    ],
+    [
+     "FilePathTransformer",
+     "NeT1 AcCOUnts"
+    ],
+    [
+     "QuoteInsertion",
+     "NeT1 Ac\"C\"OUnt\"s\""
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 243021275,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NeT1 a\"C\"c\"o\"u\"N\"Ts",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NeT1 aCcouNTs"
+    ],
+    [
+     "FilePathTransformer",
+     "NeT1 aCcouNTs"
+    ],
+    [
+     "QuoteInsertion",
+     "NeT1 a\"C\"c\"o\"u\"N\"Ts"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 192688418,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NEt1 acC\"o\"UNT\"S\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NEt1 acCoUNTS"
+    ],
+    [
+     "FilePathTransformer",
+     "NEt1 acCoUNTS"
+    ],
+    [
+     "QuoteInsertion",
+     "NEt1 acC\"o\"UNT\"S\""
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 2071928841,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NEt1 AC\"cO\"U\"Nt\"S",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NEt1 ACcOUNtS"
+    ],
+    [
+     "FilePathTransformer",
+     "NEt1 ACcOUNtS"
+    ],
+    [
+     "QuoteInsertion",
+     "NEt1 AC\"cO\"U\"Nt\"S"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 2088706460,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "neT1 A\"c\"cO\"U\"nt\"s\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "neT1 AccOUnts"
+    ],
+    [
+     "FilePathTransformer",
+     "neT1 AccOUnts"
+    ],
+    [
+     "QuoteInsertion",
+     "neT1 A\"c\"cO\"U\"nt\"s\""
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 2155816936,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NET1 acc\"OuN\"Ts",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NET1 accOuNTs"
+    ],
+    [
+     "FilePathTransformer",
+     "NET1 accOuNTs"
+    ],
+    [
+     "QuoteInsertion",
+     "NET1 acc\"OuN\"Ts"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 125283752,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NeT1 aC\"C\"ouN\"T\"S",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NeT1 aCCouNTS"
+    ],
+    [
+     "FilePathTransformer",
+     "NeT1 aCCouNTS"
+    ],
+    [
+     "QuoteInsertion",
+     "NeT1 aC\"C\"ouN\"T\"S"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 142061371,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "Net1 Ac\"cO\"uNTs",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "Net1 AccOuNTs"
+    ],
+    [
+     "FilePathTransformer",
+     "Net1 AccOuNTs"
+    ],
+    [
+     "QuoteInsertion",
+     "Net1 Ac\"cO\"uNTs"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 175616609,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NeT1 Acc\"OU\"NTs",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NeT1 AccOUNTs"
+    ],
+    [
+     "FilePathTransformer",
+     "NeT1 AccOUNTs"
+    ],
+    [
+     "QuoteInsertion",
+     "NeT1 Acc\"OU\"NTs"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 209171847,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "neT1 A\"C\"COuNTS",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "neT1 ACCOuNTS"
+    ],
+    [
+     "FilePathTransformer",
+     "neT1 ACCOuNTS"
+    ],
+    [
+     "QuoteInsertion",
+     "neT1 A\"C\"COuNTS"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 225949466,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "nEt1 AccoU\"n\"TS",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "nEt1 AccoUnTS"
+    ],
+    [
+     "FilePathTransformer",
+     "nEt1 AccoUnTS"
+    ],
+    [
+     "QuoteInsertion",
+     "nEt1 AccoU\"n\"TS"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 242727085,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "Net1 AC\"C\"oU\"n\"ts",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "Net1 ACCoUnts"
+    ],
+    [
+     "FilePathTransformer",
+     "Net1 ACCoUnts"
+    ],
+    [
+     "QuoteInsertion",
+     "Net1 AC\"C\"oU\"n\"ts"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 226096561,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "Net1 ac\"Cou\"nTS",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "Net1 acCounTS"
+    ],
+    [
+     "FilePathTransformer",
+     "Net1 acCounTS"
+    ],
+    [
+     "QuoteInsertion",
+     "Net1 ac\"Cou\"nTS"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 276429418,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NET1 aCc\"O\"UN\"t\"S",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NET1 aCcOUNtS"
+    ],
+    [
+     "FilePathTransformer",
+     "NET1 aCcOUNtS"
+    ],
+    [
+     "QuoteInsertion",
+     "NET1 aCc\"O\"UN\"t\"S"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 242874180,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "Net1 a\"cC\"OUntS",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "Net1 acCOUntS"
+    ],
+    [
+     "FilePathTransformer",
+     "Net1 acCOUntS"
+    ],
+    [
+     "QuoteInsertion",
+     "Net1 a\"cC\"OUntS"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 91875609,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NeT1 a\"ccOU\"N\"t\"s",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NeT1 accOUNts"
+    ],
+    [
+     "FilePathTransformer",
+     "NeT1 accOUNts"
+    ],
+    [
+     "QuoteInsertion",
+     "NeT1 a\"ccOU\"N\"t\"s"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 2205311150,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NeT1 a\"c\"C\"ouNT\"s",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NeT1 acCouNTs"
+    ],
+    [
+     "FilePathTransformer",
+     "NeT1 acCouNTs"
+    ],
+    [
+     "QuoteInsertion",
+     "NeT1 a\"c\"C\"ouNT\"s"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 2205458245,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NEt1 Ac\"C\"ou\"n\"ts",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NEt1 AcCounts"
+    ],
+    [
+     "FilePathTransformer",
+     "NEt1 AcCounts"
+    ],
+    [
+     "QuoteInsertion",
+     "NEt1 Ac\"C\"ou\"n\"ts"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 2306123959,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "Net1 A\"cC\"Oun\"t\"s",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "Net1 AcCOunts"
+    ],
+    [
+     "FilePathTransformer",
+     "Net1 AcCOunts"
+    ],
+    [
+     "QuoteInsertion",
+     "Net1 A\"cC\"Oun\"t\"s"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 2289346340,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "neT1 aC\"c\"o\"U\"N\"t\"S",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "neT1 aCcoUNtS"
+    ],
+    [
+     "FilePathTransformer",
+     "neT1 aCcoUNtS"
+    ],
+    [
+     "QuoteInsertion",
+     "neT1 aC\"c\"o\"U\"N\"t\"S"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 1370853909,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NEt1 a\"C\"c\"ounts\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NEt1 aCcounts"
+    ],
+    [
+     "FilePathTransformer",
+     "NEt1 aCcounts"
+    ],
+    [
+     "QuoteInsertion",
+     "NEt1 a\"C\"c\"ounts\""
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 1286965814,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "nEt1 a\"C\"co\"UNt\"S",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "nEt1 aCcoUNtS"
+    ],
+    [
+     "FilePathTransformer",
+     "nEt1 aCcoUNtS"
+    ],
+    [
+     "QuoteInsertion",
+     "nEt1 a\"C\"co\"UNt\"S"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 1270188195,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NEt1 aC\"cou\"nt\"S\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NEt1 aCcountS"
+    ],
+    [
+     "FilePathTransformer",
+     "NEt1 aCcountS"
+    ],
+    [
+     "QuoteInsertion",
+     "NEt1 aC\"cou\"nt\"S\""
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 1488297242,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "nET1 AcC\"O\"UNts",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "nET1 AcCOUNts"
+    ],
+    [
+     "FilePathTransformer",
+     "nET1 AcCOUNts"
+    ],
+    [
+     "QuoteInsertion",
+     "nET1 AcC\"O\"UNts"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 3417473164,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "nEt1 aCC\"O\"uN\"T\"S",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "nEt1 aCCOuNTS"
+    ],
+    [
+     "FilePathTransformer",
+     "nEt1 aCCOuNTS"
+    ],
+    [
+     "QuoteInsertion",
+     "nEt1 aCC\"O\"uN\"T\"S"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 3451028402,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NeT1 a\"CcOu\"Nts",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NeT1 aCcOuNts"
+    ],
+    [
+     "FilePathTransformer",
+     "NeT1 aCcOuNts"
+    ],
+    [
+     "QuoteInsertion",
+     "NeT1 a\"CcOu\"Nts"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 3467806021,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "nET1 AC\"C\"ounTS",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "nET1 ACCounTS"
+    ],
+    [
+     "FilePathTransformer",
+     "nET1 ACCounTS"
+    ],
+    [
+     "QuoteInsertion",
+     "nET1 AC\"C\"ounTS"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 3350362688,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NeT1 ACCo\"UNt\"S",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NeT1 ACCoUNtS"
+    ],
+    [
+     "FilePathTransformer",
+     "NeT1 ACCoUNtS"
+    ],
+    [
+     "QuoteInsertion",
+     "NeT1 ACCo\"UNt\"S"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 3400695545,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "nEt1 a\"cCOu\"nT\"S\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "nEt1 acCOunTS"
+    ],
+    [
+     "FilePathTransformer",
+     "nEt1 acCOunTS"
+    ],
+    [
+     "QuoteInsertion",
+     "nEt1 a\"cCOu\"nT\"S\""
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 1555701908,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NET1 Ac\"C\"OuNT\"s\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NET1 AcCOuNTs"
+    ],
+    [
+     "FilePathTransformer",
+     "NET1 AcCOuNTs"
+    ],
+    [
+     "QuoteInsertion",
+     "NET1 Ac\"C\"OuNT\"s\""
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 1606034765,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "neT1 aC\"C\"o\"u\"nts",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "neT1 aCCounts"
+    ],
+    [
+     "FilePathTransformer",
+     "neT1 aCCounts"
+    ],
+    [
+     "QuoteInsertion",
+     "neT1 aC\"C\"o\"u\"nts"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 1589257146,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "neT1 AC\"cO\"U\"N\"T\"s\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "neT1 ACcOUNTs"
+    ],
+    [
+     "FilePathTransformer",
+     "neT1 ACcOUNTs"
+    ],
+    [
+     "QuoteInsertion",
+     "neT1 AC\"cO\"U\"N\"T\"s\""
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 1488591432,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "nEt1 Ac\"c\"oUN\"t\"s",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "nEt1 AccoUNts"
+    ],
+    [
+     "FilePathTransformer",
+     "nEt1 AccoUNts"
+    ],
+    [
+     "QuoteInsertion",
+     "nEt1 Ac\"c\"oUN\"t\"s"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 1538924289,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NEt1 A\"CC\"OUNTS",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NEt1 ACCOUNTS"
+    ],
+    [
+     "FilePathTransformer",
+     "NEt1 ACCOUNTS"
+    ],
+    [
+     "QuoteInsertion",
+     "NEt1 A\"CC\"OUNTS"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 1522146670,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NEt1 ACc\"O\"UNTS",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NEt1 ACcOUNTS"
+    ],
+    [
+     "FilePathTransformer",
+     "NEt1 ACcOUNTS"
+    ],
+    [
+     "QuoteInsertion",
+     "NEt1 ACc\"O\"UNTS"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 1421480956,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "Net1 A\"c\"c\"O\"u\"n\"tS",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "Net1 AccOuntS"
+    ],
+    [
+     "FilePathTransformer",
+     "Net1 AccOuntS"
+    ],
+    [
+     "QuoteInsertion",
+     "Net1 A\"c\"c\"O\"u\"n\"tS"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 1354223385,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NET1 a\"Cc\"o\"UnT\"S",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NET1 aCcoUnTS"
+    ],
+    [
+     "FilePathTransformer",
+     "NET1 aCcoUnTS"
+    ],
+    [
+     "QuoteInsertion",
+     "NET1 a\"Cc\"o\"UnT\"S"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 1487605694,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NeT1 A\"C\"c\"o\"u\"N\"t\"s\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NeT1 ACcouNts"
+    ],
+    [
+     "FilePathTransformer",
+     "NeT1 ACcouNts"
+    ],
+    [
+     "QuoteInsertion",
+     "NeT1 A\"C\"c\"o\"u\"N\"t\"s\""
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 1470828075,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "neT1 AC\"Cou\"nT\"s\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "neT1 ACCounTs"
+    ],
+    [
+     "FilePathTransformer",
+     "neT1 ACCounTs"
+    ],
+    [
+     "QuoteInsertion",
+     "neT1 AC\"Cou\"nT\"s\""
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 1454050456,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "neT1 Ac\"c\"Ou\"NT\"S",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "neT1 AccOuNTS"
+    ],
+    [
+     "FilePathTransformer",
+     "neT1 AccOuNTS"
+    ],
+    [
+     "QuoteInsertion",
+     "neT1 Ac\"c\"Ou\"NT\"S"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 1571493789,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "nET1 aCc\"oUn\"Ts",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "nET1 aCcoUnTs"
+    ],
+    [
+     "FilePathTransformer",
+     "nET1 aCcoUnTs"
+    ],
+    [
+     "QuoteInsertion",
+     "nET1 aCc\"oUn\"Ts"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 1370162361,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NEt1 A\"Cco\"UnTS",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NEt1 ACcoUnTS"
+    ],
+    [
+     "FilePathTransformer",
+     "NEt1 ACcoUnTS"
+    ],
+    [
+     "QuoteInsertion",
+     "NEt1 A\"Cco\"UnTS"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 1437125742,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "nEt1 a\"c\"C\"OUn\"Ts",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "nEt1 acCOUnTs"
+    ],
+    [
+     "FilePathTransformer",
+     "nEt1 acCOUnTs"
+    ],
+    [
+     "QuoteInsertion",
+     "nEt1 a\"c\"C\"OUn\"Ts"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 1470680980,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "nEt1 Acc\"Ou\"nTs",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "nEt1 AccOunTs"
+    ],
+    [
+     "FilePathTransformer",
+     "nEt1 AccOunTs"
+    ],
+    [
+     "QuoteInsertion",
+     "nEt1 Acc\"Ou\"nTs"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 1487458599,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NET1 Acc\"Ou\"nt\"s\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NET1 AccOunts"
+    ],
+    [
+     "FilePathTransformer",
+     "NET1 AccOunts"
+    ],
+    [
+     "QuoteInsertion",
+     "NET1 Acc\"Ou\"nt\"s\""
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 3316660355,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "Net1 a\"cCou\"Nt\"S\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "Net1 acCouNtS"
+    ],
+    [
+     "FilePathTransformer",
+     "Net1 acCouNtS"
+    ],
+    [
+     "QuoteInsertion",
+     "Net1 a\"cCou\"Nt\"S\""
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 3299882736,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "neT1 aC\"Co\"uNTs",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "neT1 aCCouNTs"
+    ],
+    [
+     "FilePathTransformer",
+     "neT1 aCCouNTs"
+    ],
+    [
+     "QuoteInsertion",
+     "neT1 aC\"Co\"uNTs"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 3350215593,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "Net1 a\"CCou\"NtS",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "Net1 aCCouNtS"
+    ],
+    [
+     "FilePathTransformer",
+     "Net1 aCCouNtS"
+    ],
+    [
+     "QuoteInsertion",
+     "Net1 a\"CCou\"NtS"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 3383770831,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "Net1 ACcoUnTs",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "Net1 ACcoUnTs"
+    ],
+    [
+     "FilePathTransformer",
+     "Net1 ACcoUnTs"
+    ],
+    [
+     "QuoteInsertion",
+     "Net1 ACcoUnTs"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 3366993212,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "neT1 ACCoUnTs",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "neT1 ACCoUnTs"
+    ],
+    [
+     "FilePathTransformer",
+     "neT1 ACCoUnTs"
+    ],
+    [
+     "QuoteInsertion",
+     "neT1 ACCoUnTs"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 3752731354,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "neT1 A\"C\"c\"O\"UN\"T\"s",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "neT1 ACcOUNTs"
+    ],
+    [
+     "FilePathTransformer",
+     "neT1 ACcOUNTs"
+    ],
+    [
+     "QuoteInsertion",
+     "neT1 A\"C\"c\"O\"UN\"T\"s"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 3702398497,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "nET1 Ac\"co\"unts",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "nET1 Accounts"
+    ],
+    [
+     "FilePathTransformer",
+     "nET1 Accounts"
+    ],
+    [
+     "QuoteInsertion",
+     "nET1 Ac\"co\"unts"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 3785447949,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "nEt1 AC\"c\"o\"UNTs\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "nEt1 ACcoUNTs"
+    ],
+    [
+     "FilePathTransformer",
+     "nEt1 ACcoUNTs"
+    ],
+    [
+     "QuoteInsertion",
+     "nEt1 AC\"c\"o\"UNTs\""
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 3768670330,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NET1 A\"C\"cou\"NtS\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NET1 ACcouNtS"
+    ],
+    [
+     "FilePathTransformer",
+     "NET1 ACcouNtS"
+    ],
+    [
+     "QuoteInsertion",
+     "NET1 A\"C\"cou\"NtS\""
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 3751892711,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "neT1 ac\"C\"ounts",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "neT1 acCounts"
+    ],
+    [
+     "FilePathTransformer",
+     "neT1 acCounts"
+    ],
+    [
+     "QuoteInsertion",
+     "neT1 ac\"C\"ounts"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 3718337473,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "Net1 A\"C\"C\"oU\"NtS",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "Net1 ACCoUNtS"
+    ],
+    [
+     "FilePathTransformer",
+     "Net1 ACCoUNtS"
+    ],
+    [
+     "QuoteInsertion",
+     "Net1 A\"C\"C\"oU\"NtS"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 3701559854,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "Net1 a\"CCO\"un\"t\"s",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "Net1 aCCOunts"
+    ],
+    [
+     "FilePathTransformer",
+     "Net1 aCCOunts"
+    ],
+    [
+     "QuoteInsertion",
+     "Net1 a\"CCO\"un\"t\"s"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 3668004616,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "Net1 aC\"cO\"u\"nTS\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "Net1 aCcOunTS"
+    ],
+    [
+     "FilePathTransformer",
+     "Net1 aCcOunTS"
+    ],
+    [
+     "QuoteInsertion",
+     "Net1 aC\"cO\"u\"nTS\""
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 3634449378,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "nEt1 A\"c\"C\"OUnT\"s",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "nEt1 AcCOUnTs"
+    ],
+    [
+     "FilePathTransformer",
+     "nEt1 AcCOUnTs"
+    ],
+    [
+     "QuoteInsertion",
+     "nEt1 A\"c\"C\"OUnT\"s"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 3684635140,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "Net1 ac\"c\"O\"un\"TS",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "Net1 accOunTS"
+    ],
+    [
+     "FilePathTransformer",
+     "Net1 accOunTS"
+    ],
+    [
+     "QuoteInsertion",
+     "Net1 ac\"c\"O\"un\"TS"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 3701412759,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NET1 ac\"C\"o\"Unt\"S",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NET1 acCoUntS"
+    ],
+    [
+     "FilePathTransformer",
+     "NET1 acCoUntS"
+    ],
+    [
+     "QuoteInsertion",
+     "NET1 ac\"C\"o\"Unt\"S"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 3634302283,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NET1 A\"cCO\"Unt\"S\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NET1 AcCOUntS"
+    ],
+    [
+     "FilePathTransformer",
+     "NET1 AcCOUntS"
+    ],
+    [
+     "QuoteInsertion",
+     "NET1 A\"cCO\"Unt\"S\""
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 3651079902,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "neT1 AC\"c\"o\"u\"ntS",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "neT1 ACcountS"
+    ],
+    [
+     "FilePathTransformer",
+     "neT1 ACcountS"
+    ],
+    [
+     "QuoteInsertion",
+     "neT1 AC\"c\"o\"u\"ntS"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 3550414188,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "Net1 ac\"Co\"u\"nt\"S",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "Net1 acCountS"
+    ],
+    [
+     "FilePathTransformer",
+     "Net1 acCountS"
+    ],
+    [
+     "QuoteInsertion",
+     "Net1 ac\"Co\"u\"nt\"S"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 2494678612,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NEt1 ACc\"O\"UN\"ts\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NEt1 ACcOUNts"
+    ],
+    [
+     "FilePathTransformer",
+     "NEt1 ACcOUNts"
+    ],
+    [
+     "QuoteInsertion",
+     "NEt1 ACc\"O\"UN\"ts\""
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 2528233850,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NEt1 Ac\"c\"o\"uN\"ts",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NEt1 AccouNts"
+    ],
+    [
+     "FilePathTransformer",
+     "NEt1 AccouNts"
+    ],
+    [
+     "QuoteInsertion",
+     "NEt1 Ac\"c\"o\"uN\"ts"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 2545011469,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "nEt1 Ac\"Co\"UN\"T\"S",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "nEt1 AcCoUNTS"
+    ],
+    [
+     "FilePathTransformer",
+     "nEt1 AcCoUNTS"
+    ],
+    [
+     "QuoteInsertion",
+     "nEt1 Ac\"Co\"UN\"T\"S"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 2360457660,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "nET1 ACc\"O\"unt\"S\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "nET1 ACcOuntS"
+    ],
+    [
+     "FilePathTransformer",
+     "nET1 ACcOuntS"
+    ],
+    [
+     "QuoteInsertion",
+     "nET1 ACc\"O\"unt\"S\""
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 2561936183,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "neT1 Ac\"coU\"nTs",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "neT1 AccoUnTs"
+    ],
+    [
+     "FilePathTransformer",
+     "neT1 AccoUnTs"
+    ],
+    [
+     "QuoteInsertion",
+     "neT1 Ac\"coU\"nTs"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 2528380945,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "nET1 aC\"CO\"uNTS",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "nET1 aCCOuNTS"
+    ],
+    [
+     "FilePathTransformer",
+     "nET1 aCCOuNTS"
+    ],
+    [
+     "QuoteInsertion",
+     "nET1 aC\"CO\"uNTS"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 2494825707,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "neT1 A\"C\"C\"oU\"N\"TS\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "neT1 ACCoUNTS"
+    ],
+    [
+     "FilePathTransformer",
+     "neT1 ACCoUNTS"
+    ],
+    [
+     "QuoteInsertion",
+     "neT1 A\"C\"C\"oU\"N\"TS\""
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 79098834,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "Net1 a\"CC\"o\"UNt\"s",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "Net1 aCCoUNts"
+    ],
+    [
+     "FilePathTransformer",
+     "Net1 aCCoUNts"
+    ],
+    [
+     "QuoteInsertion",
+     "Net1 a\"CC\"o\"UNt\"s"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 45543596,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NEt1 A\"c\"c\"o\"U\"nts\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NEt1 AccoUnts"
+    ],
+    [
+     "FilePathTransformer",
+     "NEt1 AccoUnts"
+    ],
+    [
+     "QuoteInsertion",
+     "NEt1 A\"c\"c\"o\"U\"nts\""
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 62321215,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NET1 AcCo\"u\"n\"tS\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NET1 AcCountS"
+    ],
+    [
+     "FilePathTransformer",
+     "NET1 AcCountS"
+    ],
+    [
+     "QuoteInsertion",
+     "NET1 AcCo\"u\"n\"tS\""
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 146209310,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NeT1 Ac\"COu\"n\"TS\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NeT1 AcCOunTS"
+    ],
+    [
+     "FilePathTransformer",
+     "NeT1 AcCOunTS"
+    ],
+    [
+     "QuoteInsertion",
+     "NeT1 Ac\"COu\"n\"TS\""
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 162986929,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "Net1 A\"C\"C\"O\"u\"n\"T\"S\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "Net1 ACCOunTS"
+    ],
+    [
+     "FilePathTransformer",
+     "Net1 ACCOunTS"
+    ],
+    [
+     "QuoteInsertion",
+     "Net1 A\"C\"C\"O\"u\"n\"T\"S\""
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 112801167,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "Net1 acc\"O\"uN\"TS\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "Net1 accOuNTS"
+    ],
+    [
+     "FilePathTransformer",
+     "Net1 accOuNTS"
+    ],
+    [
+     "QuoteInsertion",
+     "Net1 acc\"O\"uN\"TS\""
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 146356405,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NEt1 acc\"o\"U\"N\"TS",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NEt1 accoUNTS"
+    ],
+    [
+     "FilePathTransformer",
+     "NEt1 accoUNTS"
+    ],
+    [
+     "QuoteInsertion",
+     "NEt1 acc\"o\"U\"N\"TS"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 28913072,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "Net1 a\"C\"C\"ou\"ntS",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "Net1 aCCountS"
+    ],
+    [
+     "FilePathTransformer",
+     "Net1 aCCountS"
+    ],
+    [
+     "QuoteInsertion",
+     "Net1 a\"C\"C\"ou\"ntS"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 79245929,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NET1 A\"c\"CouNts",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NET1 AcCouNts"
+    ],
+    [
+     "FilePathTransformer",
+     "NET1 AcCouNts"
+    ],
+    [
+     "QuoteInsertion",
+     "NET1 A\"c\"CouNts"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 247022119,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "Net1 aC\"CO\"u\"N\"tS",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "Net1 aCCOuNtS"
+    ],
+    [
+     "FilePathTransformer",
+     "Net1 aCCOuNtS"
+    ],
+    [
+     "QuoteInsertion",
+     "Net1 aC\"CO\"u\"N\"tS"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 230244500,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NeT1 a\"C\"Co\"U\"Nts",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NeT1 aCCoUNts"
+    ],
+    [
+     "FilePathTransformer",
+     "NeT1 aCCoUNts"
+    ],
+    [
+     "QuoteInsertion",
+     "NeT1 a\"C\"Co\"U\"Nts"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 4238859440,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NEt1 A\"CC\"ouN\"T\"s",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NEt1 ACCouNTs"
+    ],
+    [
+     "FilePathTransformer",
+     "NEt1 ACCouNTs"
+    ],
+    [
+     "QuoteInsertion",
+     "NEt1 A\"CC\"ouN\"T\"s"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 4272414678,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NEt1 a\"c\"CO\"U\"n\"T\"s",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NEt1 acCOUnTs"
+    ],
+    [
+     "FilePathTransformer",
+     "NEt1 acCOUnTs"
+    ],
+    [
+     "QuoteInsertion",
+     "NEt1 a\"c\"CO\"U\"n\"T\"s"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 61335477,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NeT1 acCo\"uNT\"S",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NeT1 acCouNTS"
+    ],
+    [
+     "FilePathTransformer",
+     "NeT1 acCouNTS"
+    ],
+    [
+     "QuoteInsertion",
+     "NeT1 acCo\"uNT\"S"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 78113096,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "neT1 aCcOUNTs",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "neT1 aCcOUNTs"
+    ],
+    [
+     "FilePathTransformer",
+     "neT1 aCcOUNTs"
+    ],
+    [
+     "QuoteInsertion",
+     "neT1 aCcOUNTs"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 94890715,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NeT1 a\"C\"cOUN\"t\"S",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NeT1 aCcOUNtS"
+    ],
+    [
+     "FilePathTransformer",
+     "NeT1 aCcOUNtS"
+    ],
+    [
+     "QuoteInsertion",
+     "NeT1 a\"C\"cOUN\"t\"S"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 44704953,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "Net1 AC\"C\"o\"u\"NtS",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "Net1 ACCouNtS"
+    ],
+    [
+     "FilePathTransformer",
+     "Net1 ACCouNtS"
+    ],
+    [
+     "QuoteInsertion",
+     "Net1 AC\"C\"o\"u\"NtS"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 27927334,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "nEt1 AC\"CoUNTS\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "nEt1 ACCoUNTS"
+    ],
+    [
+     "FilePathTransformer",
+     "nEt1 ACCoUNTS"
+    ],
+    [
+     "QuoteInsertion",
+     "nEt1 AC\"CoUNTS\""
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 11149715,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NET1 acC\"Ou\"Nts",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NET1 acCOuNts"
+    ],
+    [
+     "FilePathTransformer",
+     "NET1 acCOuNts"
+    ],
+    [
+     "QuoteInsertion",
+     "NET1 acC\"Ou\"Nts"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 4289339392,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "nEt1 ACco\"U\"nT\"s\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "nEt1 ACcoUnTs"
+    ],
+    [
+     "FilePathTransformer",
+     "nEt1 ACcoUnTs"
+    ],
+    [
+     "QuoteInsertion",
+     "nEt1 ACco\"U\"nT\"s\""
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 95037810,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "nEt1 a\"C\"C\"O\"u\"N\"T\"s\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "nEt1 aCCOuNTs"
+    ],
+    [
+     "FilePathTransformer",
+     "nEt1 aCCOuNTs"
+    ],
+    [
+     "QuoteInsertion",
+     "nEt1 a\"C\"C\"O\"u\"N\"T\"s\""
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 78260191,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "nET1 acc\"O\"uNTS",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "nET1 accOuNTS"
+    ],
+    [
+     "FilePathTransformer",
+     "nET1 accOuNTS"
+    ],
+    [
+     "QuoteInsertion",
+     "nET1 acc\"O\"uNTS"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 178925905,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "nEt1 a\"CC\"Ou\"ntS\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "nEt1 aCCOuntS"
+    ],
+    [
+     "FilePathTransformer",
+     "nEt1 aCCOuntS"
+    ],
+    [
+     "QuoteInsertion",
+     "nEt1 a\"CC\"Ou\"ntS\""
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 2225942518,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "neT1 a\"c\"C\"O\"Unts",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "neT1 acCOUnts"
+    ],
+    [
+     "FilePathTransformer",
+     "neT1 acCOUnts"
+    ],
+    [
+     "QuoteInsertion",
+     "neT1 a\"c\"C\"O\"Unts"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 2192387280,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NEt1 a\"C\"coUnTs",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NEt1 aCcoUnTs"
+    ],
+    [
+     "FilePathTransformer",
+     "NEt1 aCcoUnTs"
+    ],
+    [
+     "QuoteInsertion",
+     "NEt1 a\"C\"coUnTs"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 2444051565,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "Net1 A\"c\"c\"o\"u\"nTs\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "Net1 AccounTs"
+    ],
+    [
+     "FilePathTransformer",
+     "Net1 AccounTs"
+    ],
+    [
+     "QuoteInsertion",
+     "Net1 A\"c\"c\"o\"u\"nTs\""
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 2460976279,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "nET1 A\"cC\"o\"Unt\"S",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "nET1 AcCoUntS"
+    ],
+    [
+     "FilePathTransformer",
+     "nET1 AcCoUntS"
+    ],
+    [
+     "QuoteInsertion",
+     "nET1 A\"cC\"o\"Unt\"S"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 2242867232,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "neT1 a\"c\"c\"Ou\"n\"t\"s",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "neT1 accOunts"
+    ],
+    [
+     "FilePathTransformer",
+     "neT1 accOunts"
+    ],
+    [
+     "QuoteInsertion",
+     "neT1 a\"c\"c\"Ou\"n\"t\"s"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 80084572,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NeT1 Ac\"cOUNTs\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NeT1 AccOUNTs"
+    ],
+    [
+     "FilePathTransformer",
+     "NeT1 AccOUNTs"
+    ],
+    [
+     "QuoteInsertion",
+     "NeT1 Ac\"cOUNTs\""
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 96862191,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NET1 A\"cCOU\"Nts",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NET1 AcCOUNts"
+    ],
+    [
+     "FilePathTransformer",
+     "NET1 AcCOUNts"
+    ],
+    [
+     "QuoteInsertion",
+     "NET1 A\"cCOU\"Nts"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 147342143,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "nEt1 aCc\"OuNT\"S",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "nEt1 aCcOuNTS"
+    ],
+    [
+     "FilePathTransformer",
+     "nEt1 aCcOuNTS"
+    ],
+    [
+     "QuoteInsertion",
+     "nEt1 aCc\"OuNT\"S"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 130564524,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "neT1 A\"cco\"UNtS",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "neT1 AccoUNtS"
+    ],
+    [
+     "FilePathTransformer",
+     "neT1 AccoUNtS"
+    ],
+    [
+     "QuoteInsertion",
+     "neT1 A\"cco\"UNtS"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 113786905,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "nET1 aCcOU\"NTS\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "nET1 aCcOUNTS"
+    ],
+    [
+     "FilePathTransformer",
+     "nET1 aCcOUNTS"
+    ],
+    [
+     "QuoteInsertion",
+     "nET1 aCcOU\"NTS\""
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 80231667,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "Net1 A\"c\"coU\"n\"T\"s\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "Net1 AccoUnTs"
+    ],
+    [
+     "FilePathTransformer",
+     "Net1 AccoUnTs"
+    ],
+    [
+     "QuoteInsertion",
+     "Net1 A\"c\"coU\"n\"T\"s\""
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 63454048,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NeT1 AcC\"o\"uNTs",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NeT1 AcCouNTs"
+    ],
+    [
+     "FilePathTransformer",
+     "NeT1 AcCouNTs"
+    ],
+    [
+     "QuoteInsertion",
+     "NeT1 AcC\"o\"uNTs"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 315118333,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NET1 ACC\"ou\"nTS",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NET1 ACCounTS"
+    ],
+    [
+     "FilePathTransformer",
+     "NET1 ACCounTS"
+    ],
+    [
+     "QuoteInsertion",
+     "NET1 ACC\"ou\"nTS"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 4081646111,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "neT1 A\"C\"c\"O\"U\"n\"TS",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "neT1 ACcOUnTS"
+    ],
+    [
+     "FilePathTransformer",
+     "neT1 ACcOUnTS"
+    ],
+    [
+     "QuoteInsertion",
+     "neT1 A\"C\"c\"O\"U\"n\"TS"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 4098423730,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "nET1 aCC\"OU\"NTs",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "nET1 aCCOUNTs"
+    ],
+    [
+     "FilePathTransformer",
+     "nET1 aCCOUNTs"
+    ],
+    [
+     "QuoteInsertion",
+     "nET1 aCC\"OU\"NTs"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 4014535635,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "nET1 A\"c\"coU\"N\"t\"S\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "nET1 AccoUNtS"
+    ],
+    [
+     "FilePathTransformer",
+     "nET1 AccoUNtS"
+    ],
+    [
+     "QuoteInsertion",
+     "nET1 A\"c\"coU\"N\"t\"S\""
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 4048090873,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NeT1 a\"cCOU\"nTs",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NeT1 acCOUnTs"
+    ],
+    [
+     "FilePathTransformer",
+     "NeT1 acCOUnTs"
+    ],
+    [
+     "QuoteInsertion",
+     "NeT1 a\"cCOU\"nTs"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 3947278064,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "nET1 a\"cc\"O\"u\"n\"t\"s",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "nET1 accOunts"
+    ],
+    [
+     "FilePathTransformer",
+     "nET1 accOunts"
+    ],
+    [
+     "QuoteInsertion",
+     "nET1 a\"cc\"O\"u\"n\"t\"s"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 3964055683,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "Net1 a\"cC\"O\"U\"n\"t\"s",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "Net1 acCOUnts"
+    ],
+    [
+     "FilePathTransformer",
+     "Net1 acCOUnts"
+    ],
+    [
+     "QuoteInsertion",
+     "Net1 a\"cC\"O\"U\"n\"t\"s"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 4031166159,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "Net1 A\"C\"C\"ountS\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "Net1 ACCountS"
+    ],
+    [
+     "FilePathTransformer",
+     "Net1 ACCountS"
+    ],
+    [
+     "QuoteInsertion",
+     "Net1 A\"C\"C\"ountS\""
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 4115054254,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "nET1 a\"CCou\"nTs",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "nET1 aCCounTs"
+    ],
+    [
+     "FilePathTransformer",
+     "nET1 aCCounTs"
+    ],
+    [
+     "QuoteInsertion",
+     "nET1 a\"CCou\"nTs"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 4131831873,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NeT1 ac\"co\"uNTs",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NeT1 accouNTs"
+    ],
+    [
+     "FilePathTransformer",
+     "NeT1 accouNTs"
+    ],
+    [
+     "QuoteInsertion",
+     "NeT1 ac\"co\"uNTs"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 121937005,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NEt1 aC\"cO\"u\"nt\"S",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NEt1 aCcOuntS"
+    ],
+    [
+     "FilePathTransformer",
+     "NEt1 aCcOuntS"
+    ],
+    [
+     "QuoteInsertion",
+     "NEt1 aC\"cO\"u\"nt\"S"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 105159386,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NEt1 A\"C\"c\"o\"UNtS",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NEt1 ACcoUNtS"
+    ],
+    [
+     "FilePathTransformer",
+     "NEt1 ACcoUNtS"
+    ],
+    [
+     "QuoteInsertion",
+     "NEt1 A\"C\"c\"o\"UNtS"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 54826529,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NeT1 ACCO\"UN\"T\"S\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NeT1 ACCOUNTS"
+    ],
+    [
+     "FilePathTransformer",
+     "NeT1 ACCOUNTS"
+    ],
+    [
+     "QuoteInsertion",
+     "NeT1 ACCO\"UN\"T\"S\""
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 21271291,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "nET1 aCC\"o\"U\"nT\"s",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "nET1 aCCoUnTs"
+    ],
+    [
+     "FilePathTransformer",
+     "nET1 aCCoUnTs"
+    ],
+    [
+     "QuoteInsertion",
+     "nET1 aCC\"o\"U\"nT\"s"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 4265905730,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "nET1 Acc\"OU\"nT\"S\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "nET1 AccOUnTS"
+    ],
+    [
+     "FilePathTransformer",
+     "nET1 AccOUnTS"
+    ],
+    [
+     "QuoteInsertion",
+     "nET1 Acc\"OU\"nT\"S\""
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 2185333879,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NEt1 Ac\"C\"OU\"nTS\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NEt1 AcCOUnTS"
+    ],
+    [
+     "FilePathTransformer",
+     "NEt1 AcCOUnTS"
+    ],
+    [
+     "QuoteInsertion",
+     "NEt1 Ac\"C\"OU\"nTS\""
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 2218889117,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NET1 aC\"cOU\"NTs",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NET1 aCcOUNTs"
+    ],
+    [
+     "FilePathTransformer",
+     "NET1 aCcOUNTs"
+    ],
+    [
+     "QuoteInsertion",
+     "NET1 aC\"cOU\"NTs"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 2118223403,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "Net1 A\"CC\"oUnts",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "Net1 ACCoUnts"
+    ],
+    [
+     "FilePathTransformer",
+     "Net1 ACCoUnts"
+    ],
+    [
+     "QuoteInsertion",
+     "Net1 A\"CC\"oUnts"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 2135001022,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "nEt1 AC\"coU\"Nts",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "nEt1 ACcoUNts"
+    ],
+    [
+     "FilePathTransformer",
+     "nEt1 ACcoUNts"
+    ],
+    [
+     "QuoteInsertion",
+     "nEt1 AC\"coU\"Nts"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 2151778641,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NeT1 A\"CC\"OunTs",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NeT1 ACCOunTs"
+    ],
+    [
+     "FilePathTransformer",
+     "NeT1 ACCOunTs"
+    ],
+    [
+     "QuoteInsertion",
+     "NeT1 A\"CC\"OunTs"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 2051112927,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "nEt1 acco\"uN\"ts",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "nEt1 accouNts"
+    ],
+    [
+     "FilePathTransformer",
+     "nEt1 accouNts"
+    ],
+    [
+     "QuoteInsertion",
+     "nEt1 acco\"uN\"ts"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 2067743451,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "nET1 AC\"COUn\"TS",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "nET1 ACCOUnTS"
+    ],
+    [
+     "FilePathTransformer",
+     "nET1 ACCOUnTS"
+    ],
+    [
+     "QuoteInsertion",
+     "nET1 AC\"COUn\"TS"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 2084521070,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NeT1 a\"C\"Cou\"n\"Ts",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NeT1 aCCounTs"
+    ],
+    [
+     "FilePathTransformer",
+     "NeT1 aCCounTs"
+    ],
+    [
+     "QuoteInsertion",
+     "NeT1 a\"C\"Cou\"n\"Ts"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 2134853927,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "nEt1 a\"C\"C\"O\"u\"nT\"s",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "nEt1 aCCOunTs"
+    ],
+    [
+     "FilePathTransformer",
+     "nEt1 aCCOunTs"
+    ],
+    [
+     "QuoteInsertion",
+     "nEt1 a\"C\"C\"O\"u\"nT\"s"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 2168409165,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "nEt1 A\"C\"COUNTS",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "nEt1 ACCOUNTS"
+    ],
+    [
+     "FilePathTransformer",
+     "nEt1 ACCOUNTS"
+    ],
+    [
+     "QuoteInsertion",
+     "nEt1 A\"C\"COUNTS"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 1916744880,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "neT1 accO\"u\"n\"t\"S",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "neT1 accOuntS"
+    ],
+    [
+     "FilePathTransformer",
+     "neT1 accOuntS"
+    ],
+    [
+     "QuoteInsertion",
+     "neT1 accO\"u\"n\"t\"S"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 1950153023,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "nET1 aC\"C\"ou\"Nts\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "nET1 aCCouNts"
+    ],
+    [
+     "FilePathTransformer",
+     "nET1 aCCouNts"
+    ],
+    [
+     "QuoteInsertion",
+     "nET1 aC\"C\"ou\"Nts\""
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 1916597785,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NeT1 A\"cCO\"un\"T\"s",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NeT1 AcCOunTs"
+    ],
+    [
+     "FilePathTransformer",
+     "NeT1 AcCOunTs"
+    ],
+    [
+     "QuoteInsertion",
+     "NeT1 A\"cCO\"un\"T\"s"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 1866264928,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NEt1 Ac\"cOU\"Nts",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NEt1 AccOUNts"
+    ],
+    [
+     "FilePathTransformer",
+     "NEt1 AccOUNts"
+    ],
+    [
+     "QuoteInsertion",
+     "NEt1 Ac\"cOU\"Nts"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 2117929213,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "nET1 a\"C\"coun\"tS\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "nET1 aCcountS"
+    ],
+    [
+     "FilePathTransformer",
+     "nET1 aCcountS"
+    ],
+    [
+     "QuoteInsertion",
+     "nET1 a\"C\"coun\"tS\""
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 1832562595,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "Net1 A\"c\"C\"OuNT\"S",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "Net1 AcCOuNTS"
+    ],
+    [
+     "FilePathTransformer",
+     "Net1 AcCOuNTS"
+    ],
+    [
+     "QuoteInsertion",
+     "Net1 A\"c\"C\"OuNT\"S"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 1815784976,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NeT1 ac\"co\"uN\"T\"S",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NeT1 accouNTS"
+    ],
+    [
+     "FilePathTransformer",
+     "NeT1 accouNTS"
+    ],
+    [
+     "QuoteInsertion",
+     "NeT1 ac\"co\"uN\"T\"S"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 1899673071,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NET1 A\"c\"c\"o\"UNts",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NET1 AccoUNts"
+    ],
+    [
+     "FilePathTransformer",
+     "NET1 AccoUNts"
+    ],
+    [
+     "QuoteInsertion",
+     "NET1 A\"c\"c\"o\"UNts"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 1882895452,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "nEt1 AC\"C\"o\"u\"n\"tS\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "nEt1 ACCountS"
+    ],
+    [
+     "FilePathTransformer",
+     "nEt1 ACCountS"
+    ],
+    [
+     "QuoteInsertion",
+     "nEt1 AC\"C\"o\"u\"n\"tS\""
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 2000338785,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "neT1 a\"Cc\"O\"un\"ts",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "neT1 aCcOunts"
+    ],
+    [
+     "FilePathTransformer",
+     "neT1 aCcOunts"
+    ],
+    [
+     "QuoteInsertion",
+     "neT1 a\"Cc\"O\"un\"ts"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 4063735659,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "Net1 acC\"oUNt\"s",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "Net1 acCoUNts"
+    ],
+    [
+     "FilePathTransformer",
+     "Net1 acCoUNts"
+    ],
+    [
+     "QuoteInsertion",
+     "Net1 acC\"oUNt\"s"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 2203935879,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NeT1 AC\"c\"OU\"N\"ts",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NeT1 ACcOUNts"
+    ],
+    [
+     "FilePathTransformer",
+     "NeT1 ACcOUNts"
+    ],
+    [
+     "QuoteInsertion",
+     "NeT1 AC\"c\"OU\"N\"ts"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 2187158260,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NEt1 Acco\"u\"nTS",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NEt1 AccounTS"
+    ],
+    [
+     "FilePathTransformer",
+     "NEt1 AccounTS"
+    ],
+    [
+     "QuoteInsertion",
+     "NEt1 Acco\"u\"nTS"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 2069714927,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NeT1 AcC\"O\"UntS",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NeT1 AcCOUntS"
+    ],
+    [
+     "FilePathTransformer",
+     "NeT1 AcCOUntS"
+    ],
+    [
+     "QuoteInsertion",
+     "NeT1 AcC\"O\"UntS"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 2052937308,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NeT1 a\"Cc\"Ou\"NT\"S",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NeT1 aCcOuNTS"
+    ],
+    [
+     "FilePathTransformer",
+     "NeT1 aCcOuNTS"
+    ],
+    [
+     "QuoteInsertion",
+     "NeT1 a\"Cc\"Ou\"NT\"S"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 4250555134,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NET1 A\"cCOU\"nTS",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NET1 AcCOUnTS"
+    ],
+    [
+     "FilePathTransformer",
+     "NET1 AcCOUnTS"
+    ],
+    [
+     "QuoteInsertion",
+     "NET1 A\"cCOU\"nTS"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 4267332753,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "neT1 AccoU\"N\"T\"S\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "neT1 AccoUNTS"
+    ],
+    [
+     "FilePathTransformer",
+     "neT1 AccoUNTS"
+    ],
+    [
+     "QuoteInsertion",
+     "neT1 AccoU\"N\"T\"S\""
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 5920695,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NEt1 A\"c\"c\"Ounts\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NEt1 AccOunts"
+    ],
+    [
+     "FilePathTransformer",
+     "NEt1 AccOunts"
+    ],
+    [
+     "QuoteInsertion",
+     "NEt1 A\"c\"c\"Ounts\""
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 4133111801,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "nET1 ACcoUn\"Ts\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "nET1 ACcoUnTs"
+    ],
+    [
+     "FilePathTransformer",
+     "nET1 ACcoUnTs"
+    ],
+    [
+     "QuoteInsertion",
+     "nET1 ACcoUn\"Ts\""
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 915726398,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "nEt1 A\"CC\"Ou\"nT\"s",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "nEt1 ACCOunTs"
+    ],
+    [
+     "FilePathTransformer",
+     "nEt1 ACCOunTs"
+    ],
+    [
+     "QuoteInsertion",
+     "nEt1 A\"CC\"Ou\"nT\"s"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 882171160,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "nET1 ACCOu\"NTS\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "nET1 ACCOuNTS"
+    ],
+    [
+     "FilePathTransformer",
+     "nET1 ACCOuNTS"
+    ],
+    [
+     "QuoteInsertion",
+     "nET1 ACCOu\"NTS\""
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 781505446,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "nEt1 AcC\"O\"U\"nt\"S",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "nEt1 AcCOUntS"
+    ],
+    [
+     "FilePathTransformer",
+     "nEt1 AcCOUntS"
+    ],
+    [
+     "QuoteInsertion",
+     "nEt1 AcC\"O\"U\"nt\"S"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 3164074439,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NEt1 a\"C\"cOU\"N\"Ts",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NEt1 aCcOUNTs"
+    ],
+    [
+     "FilePathTransformer",
+     "NEt1 aCcOUNTs"
+    ],
+    [
+     "QuoteInsertion",
+     "NEt1 a\"C\"cOU\"N\"Ts"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 3013075868,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "nET1 aCCo\"U\"nT\"S\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "nET1 aCCoUnTS"
+    ],
+    [
+     "FilePathTransformer",
+     "nET1 aCCoUnTS"
+    ],
+    [
+     "QuoteInsertion",
+     "nET1 aCCo\"U\"nT\"S\""
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 764433637,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NEt1 ac\"COu\"NTS",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NEt1 acCOuNTS"
+    ],
+    [
+     "FilePathTransformer",
+     "NEt1 acCOuNTS"
+    ],
+    [
+     "QuoteInsertion",
+     "NEt1 ac\"COu\"NTS"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 663767923,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "nEt1 ACco\"uN\"T\"s\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "nEt1 ACcouNTs"
+    ],
+    [
+     "FilePathTransformer",
+     "nEt1 ACcouNTs"
+    ],
+    [
+     "QuoteInsertion",
+     "nEt1 ACco\"uN\"T\"s\""
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 848321732,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NEt1 AcC\"O\"U\"Nt\"s",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NEt1 AcCOUNts"
+    ],
+    [
+     "FilePathTransformer",
+     "NEt1 AcCOUNts"
+    ],
+    [
+     "QuoteInsertion",
+     "NEt1 AcC\"O\"U\"Nt\"s"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 865099351,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "Net1 a\"C\"COUN\"T\"s",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "Net1 aCCOUNTs"
+    ],
+    [
+     "FilePathTransformer",
+     "Net1 aCCOUNTs"
+    ],
+    [
+     "QuoteInsertion",
+     "Net1 a\"C\"COUN\"T\"s"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 798135970,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "Net1 a\"c\"C\"OUN\"T\"S\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "Net1 acCOUNTS"
+    ],
+    [
+     "FilePathTransformer",
+     "Net1 acCOUNTS"
+    ],
+    [
+     "QuoteInsertion",
+     "Net1 a\"c\"C\"OUN\"T\"S\""
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 3213568653,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "nEt1 a\"c\"C\"o\"uNTS",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "nEt1 acCouNTS"
+    ],
+    [
+     "FilePathTransformer",
+     "nEt1 acCouNTS"
+    ],
+    [
+     "QuoteInsertion",
+     "nEt1 a\"c\"C\"o\"uNTS"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 3163235796,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NET1 ac\"CoUn\"TS",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NET1 acCoUnTS"
+    ],
+    [
+     "FilePathTransformer",
+     "NET1 acCoUnTS"
+    ],
+    [
+     "QuoteInsertion",
+     "NET1 ac\"CoUn\"TS"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 3129680558,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "neT1 AcC\"o\"u\"nTS\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "neT1 AcCounTS"
+    ],
+    [
+     "FilePathTransformer",
+     "neT1 AcCounTS"
+    ],
+    [
+     "QuoteInsertion",
+     "neT1 AcC\"o\"u\"nTS\""
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 3079347701,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NEt1 ACcOUntS",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NEt1 ACcOUntS"
+    ],
+    [
+     "FilePathTransformer",
+     "NEt1 ACcOUntS"
+    ],
+    [
+     "QuoteInsertion",
+     "NEt1 ACcOUntS"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 613287971,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "nET1 a\"C\"counts",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "nET1 aCcounts"
+    ],
+    [
+     "FilePathTransformer",
+     "nET1 aCcounts"
+    ],
+    [
+     "QuoteInsertion",
+     "nET1 a\"C\"counts"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 646843209,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "nET1 acc\"oun\"tS",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "nET1 accountS"
+    ],
+    [
+     "FilePathTransformer",
+     "nET1 accountS"
+    ],
+    [
+     "QuoteInsertion",
+     "nET1 acc\"oun\"tS"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 680398447,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "Net1 a\"Cc\"O\"U\"N\"t\"s",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "Net1 aCcOUNts"
+    ],
+    [
+     "FilePathTransformer",
+     "Net1 aCcOUNts"
+    ],
+    [
+     "QuoteInsertion",
+     "Net1 a\"Cc\"O\"U\"N\"t\"s"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 663620828,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "nEt1 A\"C\"c\"ou\"NTS",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "nEt1 ACcouNTS"
+    ],
+    [
+     "FilePathTransformer",
+     "nEt1 ACcouNTS"
+    ],
+    [
+     "QuoteInsertion",
+     "nEt1 A\"C\"c\"ou\"NTS"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 713953685,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NeT1 a\"cc\"o\"U\"N\"TS\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NeT1 accoUNTS"
+    ],
+    [
+     "FilePathTransformer",
+     "NeT1 accoUNTS"
+    ],
+    [
+     "QuoteInsertion",
+     "NeT1 a\"cc\"o\"U\"N\"TS\""
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 697176066,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "nET1 aC\"c\"o\"Un\"T\"S\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "nET1 aCcoUnTS"
+    ],
+    [
+     "FilePathTransformer",
+     "nET1 aCcoUnTS"
+    ],
+    [
+     "QuoteInsertion",
+     "nET1 aC\"c\"o\"Un\"T\"S\""
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 747508923,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "Net1 A\"c\"CounTS",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "Net1 AcCounTS"
+    ],
+    [
+     "FilePathTransformer",
+     "Net1 AcCounTS"
+    ],
+    [
+     "QuoteInsertion",
+     "Net1 A\"c\"CounTS"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 3062275892,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "nET1 ACC\"o\"un\"ts\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "nET1 ACCounts"
+    ],
+    [
+     "FilePathTransformer",
+     "nET1 ACCounts"
+    ],
+    [
+     "QuoteInsertion",
+     "nET1 ACC\"o\"un\"ts\""
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 3112608749,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "nET1 Ac\"cou\"nTs",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "nET1 AccounTs"
+    ],
+    [
+     "FilePathTransformer",
+     "nET1 AccounTs"
+    ],
+    [
+     "QuoteInsertion",
+     "nET1 Ac\"cou\"nTs"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 2860944464,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NEt1 AcCO\"UN\"ts",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NEt1 AcCOUNts"
+    ],
+    [
+     "FilePathTransformer",
+     "NEt1 AcCOUNts"
+    ],
+    [
+     "QuoteInsertion",
+     "NEt1 AcCO\"UN\"ts"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 3129533463,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "neT1 aCcOUnTs",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "neT1 aCcOUnTs"
+    ],
+    [
+     "FilePathTransformer",
+     "neT1 aCcOUnTs"
+    ],
+    [
+     "QuoteInsertion",
+     "neT1 aCcOUnTs"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 3112755844,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "nET1 aC\"COu\"Nt\"s\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "nET1 aCCOuNts"
+    ],
+    [
+     "FilePathTransformer",
+     "nET1 aCCOuNts"
+    ],
+    [
+     "QuoteInsertion",
+     "nET1 aC\"COu\"Nt\"s\""
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 729892661,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NEt1 aCc\"Oun\"t\"S\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NEt1 aCcOuntS"
+    ],
+    [
+     "FilePathTransformer",
+     "NEt1 aCcOuntS"
+    ],
+    [
+     "QuoteInsertion",
+     "NEt1 aCc\"Oun\"t\"S\""
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 679559804,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NEt1 a\"c\"c\"O\"Un\"T\"S",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NEt1 accOUnTS"
+    ],
+    [
+     "FilePathTransformer",
+     "NEt1 accOUnTS"
+    ],
+    [
+     "QuoteInsertion",
+     "NEt1 a\"c\"c\"O\"Un\"T\"S"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 696337423,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NeT1 accO\"u\"n\"ts\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NeT1 accOunts"
+    ],
+    [
+     "FilePathTransformer",
+     "NeT1 accOunts"
+    ],
+    [
+     "QuoteInsertion",
+     "NeT1 accO\"u\"n\"ts\""
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 780225518,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NEt1 ACC\"o\"UNT\"S\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NEt1 ACCoUNTS"
+    ],
+    [
+     "FilePathTransformer",
+     "NEt1 ACCoUNTS"
+    ],
+    [
+     "QuoteInsertion",
+     "NEt1 ACC\"o\"UNT\"S\""
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 797003137,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "Net1 a\"Cc\"o\"un\"Ts",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "Net1 aCcounTs"
+    ],
+    [
+     "FilePathTransformer",
+     "Net1 aCcounTs"
+    ],
+    [
+     "QuoteInsertion",
+     "Net1 a\"Cc\"o\"un\"Ts"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 730039756,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "Net1 AC\"cO\"Unts",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "Net1 ACcOUnts"
+    ],
+    [
+     "FilePathTransformer",
+     "Net1 ACcOUnts"
+    ],
+    [
+     "QuoteInsertion",
+     "Net1 AC\"cO\"Unts"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 780372613,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "NET1 acc\"O\"U\"N\"tS",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "NET1 accOUNtS"
+    ],
+    [
+     "FilePathTransformer",
+     "NET1 accOUNtS"
+    ],
+    [
+     "QuoteInsertion",
+     "NET1 acc\"O\"U\"N\"tS"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 662929280,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "nET1 aCCoU\"N\"ts",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "nET1 aCCoUNts"
+    ],
+    [
+     "FilePathTransformer",
+     "nET1 aCCoUNts"
+    ],
+    [
+     "QuoteInsertion",
+     "nET1 aCCoU\"N\"ts"
+    ]
+   ]
+  },
+  {
+   "tool": "net",
+   "scenario": "all",
+   "id": "H-net",
+   "seed": 696484518,
+   "input": "net accounts",
+   "original": "net accounts",
+   "variant": "neT1 a\"CC\"o\"UN\"Ts",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Sed",
+     "net1 accounts"
+    ],
+    [
+     "Shorthands",
+     "net1 accounts"
+    ],
+    [
+     "RandomCase",
+     "neT1 aCCoUNTs"
+    ],
+    [
+     "FilePathTransformer",
+     "neT1 aCCoUNTs"
+    ],
+    [
+     "QuoteInsertion",
+     "neT1 a\"CC\"o\"UN\"Ts"
+    ]
+   ]
+  }
+ ],
+ "failures": [],
+ "n_failures": 0
+}
