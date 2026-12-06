@@ -13,8 +13,10 @@ summaries are committed.
 | ArgFuscator | `aeca415` |
 | AMIDES | `f39c808` |
 
-**Compute:** one container with 4 cores and 15 GB. Each worker is limited by `RLIMIT_AS` to
-5 GiB.
+**Compute:** one container with 4 cores and 15 GB. Each worker is limited by `RLIMIT_AS`:
+3 GiB in E0 (`exp_universal.py`, `MEMORY_LIMIT`) and 5 GiB in the certification and repair
+experiments (`exp_certify.py`, `MEMORY`). (Corrected 2026-12-06 after AI review 1, W2.7: this
+line had said 5 GiB for all.)
 
 ## E0: OMEGA universal pipeline (finishing the earlier campaign)
 

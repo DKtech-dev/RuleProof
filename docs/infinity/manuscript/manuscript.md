@@ -135,8 +135,8 @@ for our setting, together with the folklore consequence for certificate size.
 
 **Relation to our earlier work.** The rule semantics, the compiler and the extracted-checker
 method for satisfiability certificates come from the open-source RuleProof tool and from our
-earlier manuscript, which is under review elsewhere [cited as under review, anonymised if the
-venue requires]. That manuscript addresses a different question, the semantic effect of edits
+earlier manuscript, which is under review at *Computers & Security* (manuscript
+COSE-D-26-07858) [the author discloses it to the editor, anonymised if the venue requires]. That manuscript addresses a different question, the semantic effect of edits
 to Sigma rules, and claims none of the results of this paper. This paper claims none of its
 contributions. §2.1 restates the semantics so that this paper can be read on its own. The two
 texts share no passage outside the reference lists (an internal shingle comparison). The
@@ -146,8 +146,9 @@ sees (§6.7).
 
 **Scope.** Every guarantee is relative to the modelled attacker (ArgFuscator's ten modifiers
 on 71 Windows profiles, as captured by τ⁺) and to command lines over the Basic Multilingual
-Plane. That τ⁺ contains the real generator is validated by testing and replay, not proved, and
-the generator was never executed (§7). Execution equivalence is ArgFuscator's claim, not ours.
+Plane. That τ⁺ contains the real generator (T25) is an empirical claim, not a theorem. It is
+tested with the generator's own code as the oracle (E12) [RESULT PENDING], and the generator's
+outputs were run on Windows for harmless commands (E9). Execution equivalence is ArgFuscator's claim, not ours.
 Tool substitution and procedure-level re-realisation are not covered: robustness against
 ArgFuscator does not imply robustness against SPECTRA-style attacks.
 
@@ -248,7 +249,14 @@ profile uses.
 semantics of ArgFuscator. Differential tests compare the chain with a per-command model, itself
 compared in both directions with an exhaustive enumeration of a literal transliteration of each
 modifier on small commands, and every counterexample is replayed by an independent
-re-implementation. The generator was never executed (§7).
+re-implementation. Those artefacts were all written in this project, so their agreement cannot
+exclude a shared misreading. E12 therefore uses ArgFuscator's own code at the pinned commit as
+the oracle, on about 10⁶ outputs from harmless and synthetic commands. The generator is never
+run on attack commands. Smoke runs already found outputs outside τ⁺ in two narrow classes:
+Sed's case-insensitive index on characters with multi-character upper case, and the UI
+renderer's spacing after a token whose final value character is followed by an insertion. They
+also showed that a user who drags the modifiers into a non-default order leaves the model
+(L30) [E12 RESULT PENDING].
 
 ### 2.4 Domains
 
@@ -904,15 +912,18 @@ of the certified objects.
 
 The threats to validity are:
 
-- the generator model (transliterated, never executed);
+- the generator model: a transliteration, checked against the real generator in E12
+  [RESULT PENDING];
 - attacker scope: an earlier version of τ⁺ admitted only command lines whose first token is
   the executable's own basename, which ArgFuscator does not require. The independent v3
   cross-check found 1,987 replay-confirmed contradictions, all on other first tokens. With the
   first token unrestricted (E10), 19 of 257 trimmed-domain ROBUST verdicts (7.4%) became
   EVADABLE and 1 UNDETERMINED (memory limit), all from 4 of the 62 rules with a ROBUST unit.
   These are counts over all ROBUST units, not a sample; because units cluster by rule, the
-  rule-level count is given beside the unit-level one rather than a binomial interval; All
-  headline verdicts and certificates are reported under the unrestricted scope (L28);
+  rule-level count is given beside the unit-level one rather than a binomial interval. ROBUST
+  verdicts and their certificates are reported under the unrestricted scope (ii) (L28). The E0
+  tables of EVADABLE, UNDETERMINED and TIMEOUT units, the hardening (E11 re-checks P3 under
+  scope (ii)) and the least repairs of E2 are under scope (i) unless a table says otherwise;
 - case semantics: RandomCase uses JavaScript's multi-character upper-casing, whose execution
   equivalence on Windows is doubtful; verdicts that depend on it are generator-relative (L25,
   E5);
@@ -965,14 +976,17 @@ The registered experiments are E0–E3 (artifact: `EXPERIMENT_REGISTRY.md`).
   avoidable expansion, and sizes. The run is restricted to small instances (§8 scope), and the
   results so far are on the two fltmc rules:
   - every attempted least repair was VERIFIED (5,876 to 12,432 states, 6 to 19 s to check);
-  - OMEGA's hardened rule always over-expanded relative to the least repair;
+  - OMEGA's hardened rule equalled the least repair in 2 of the 9 compared groups (2 groups were
+    already robust for τ⁺), and contained it in 7 of 9;
   - where OMEGA had claimed P3, its hardened rule contained the least repair;
   - where OMEGA had reported P3 false, it missed words of the least repair in 2 of 3 groups,
     as expected.
 
   [PENDING: final E2 counts, certify_summary.json → least.]
-- **E3.** One-shot versus iterated attacker. Every attempt so far exceeded the closure budget
-  (100,000 product configurations per stage), so E3 is undecided on every attempted instance.
+- **E3.** One-shot versus iterated attacker, on the same 12 least repairs:
+  - 2 were decided not closed under τ⁺, one of them with a VERIFIED evadable certificate;
+  - 8 exceeded the closure budget (100,000 product configurations per stage);
+  - 2 are undecided: 30 sampled words were all inside.
   [PENDING: final.]
 
 ## 9. Related work
