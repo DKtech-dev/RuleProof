@@ -28,8 +28,8 @@ Coordinator-owned. One owner per workstream. "Write paths" are the only paths ou
 | WS-C1 | E2 shards C1 and C2 | private repo branch: `agents/C/e2/` | As WS-B4 | All 70 + 70 units recorded |
 | WS-C2 | E2 merge (with the coordinator), E2-ext (time-outs re-run with a larger registered budget, on one machine), E3 tallies, H4/H5 analysis | `experiments/infinity/` (new wrappers only), `coordination/agents/C/` | Merged E2 records, a merge report, E2-ext records, an analysis | Merge report without problems; every time-out either re-decided or reported as a time-out at both budgets |
 | WS-C3 | E2-ii (least repairs under scope (ii)) on a registered subset | as WS-C2 | Wrapper (least mode, scope ii), registration, records | Registered before running; each unit recorded |
-| WS-C4 | ρ false positives (E6-A1 with `--least`, after the E2 merge) and E5 (case-semantics sensitivity) | as WS-C2 | Records and results | Registered analysis followed; deviations reported |
-| WS-C5 | E2 checker-error investigation (A's record line 95: a group with checker exit −6) | `coordination/agents/C/` | Root cause with a reproduction | Cause established, or the outcome kept as an unexplained checker error |
+| WS-C4 | ρ false positives (E6-A1 with `--least`, after the E2 merge; A runs it instead if the merge is done before 2026-12-08 18:00 UTC, since the OpTC data is on A's machine) and E5 (case-semantics sensitivity) | as WS-C2 | Records and results | Registered analysis followed; deviations reported |
+| WS-C5 | E2 checker-error investigation (A's records on lines 95 and 106: groups with `CHECKER_ERROR`, exit −9 and exit −6 out of memory) | `coordination/agents/C/` | Root cause with a reproduction | Cause established, or the outcome kept as an unexplained checker error |
 | WS-C6 | Final integration from the handover: registries, manuscript numbers, artifact, final gates | everything the coordinator owns | Publication gate report (SCIENTIFIC_GATES.md) | Every gate PASS, or FAIL stated |
 
 ## Account D (until 2026-12-13; clean room until unblinding)

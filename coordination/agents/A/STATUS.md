@@ -23,4 +23,4 @@ URGENT: none
 | Compute measured | Intel Xeon @ 2.30 GHz, 4 cores, 15 GB RAM, 51 GB free disk; load about 4 from the running jobs |
 | Expiry | 2026-12-10 |
 | Next actions | Record E11/E6 results; WS-A2 converter and E7; manuscript v1 and traceability; handover to C by 2026-12-09 12:00 UTC |
-| Last updated | 2026-12-06 14:20 UTC |
+| Last updated | 2026-12-06 14:23 UTC |

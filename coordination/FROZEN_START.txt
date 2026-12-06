@@ -1,0 +1,6 @@
+FROZEN_START = ca9d24a1ca50dee82f6d99c1df7158eb24a02155
+branch       = claude/upbeat-keller-8uhpow (DKtech-dev/ruleproof)
+contents     = coordination infrastructure v1, E2 shard wrapper/plan generator/merge script, D's
+               blinded list; all code and docs as of A's last commit before the multi-account phase.
+Every account creates its branch from this commit. Later commits on the integration branch add
+prompts and coordinator messages; read them with `git show origin/claude/upbeat-keller-8uhpow:<path>`.
