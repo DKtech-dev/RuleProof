@@ -612,6 +612,22 @@ evaluated on OpTC data.
 - **Status.** Complete. Scope (ii) is the paper's primary attacker scope. Next: re-certify
   scope (ii) (E1-ii).
 
+## E10-X: cross-check of scope-(ii) ROBUST verdicts (registered before the fresh-seed run)
+
+- **(a) Re-reading the existing v3 cross-check (no new samples).** Its records were restricted
+  to the 470 units (237 trimmed, 233 all) that E10 found STILL_ROBUST:
+  - 441 units checked, 29 check timeouts (300 s);
+  - 715,350 matched commands and 7,785,365 forward generator outputs;
+  - **0 contradictions**.
+
+  All 1,987 earlier contradictions lie in the 5 units E10 made non-ROBUST: 1,978 in renamed
+  schtasks (UNDETERMINED, both domains) and 9 in 3 FLIPPED units.
+- **(b) Fresh-seed run.** `experiments/infinity/crosscheck_scope2.py` runs the unchanged
+  cross-check on the same 470 units, with every seed salted (`s2`), so every sample is new.
+  - Prediction: 0 contradictions.
+  - Any contradiction is a soundness defect of the scope-(ii) verdicts and is reported.
+  - Queued after audit A1, `--jobs 2`.
+
 ## Smoke tests already run (not part of the denominators)
 
 | Rule / tool | Classes | Chain | Certificate | Check |
