@@ -12,8 +12,8 @@ Last updated: 2026-12-06 15:02 UTC (A).
 |---|---|---|---|---|---|
 | A | active (coordinator) | claude/upbeat-keller-8uhpow | see git log | WS-A1–A4 | 2026-12-10 |
 | B | active | claude/dreamy-davinci-4iojxi | 4ed427f | WS-B4 shards B1, B2 running since 14:38:47 UTC; WS-B2 complete; WS-B1 audit written (3 challenges, all fixed) | 2026-12-10 |
-| C | active | claude/intelligent-carson-nck5dg | 82ec6fd | WS-C1 shards C1, C2 running since 14:46:22 UTC; WS-C5 static analysis | 2026-12-13 |
-| D | not yet activated | — | — | WS-D1–D4 | 2026-12-13 |
+| C | active | claude/intelligent-carson-nck5dg | 27ffe3b | WS-C1 shards running; E2-ext (R-C-1), E2-ii (R-C-2, part (a) running, amendment A1 disclosed) and E5 (R-C-3) registered; WS-C5 static analysis | 2026-12-13 |
+| D | active since 15:01 UTC | claude/busy-fermi-o7yy00 (+ private DKtech-dev/ruleproof-cleanroom-d) | b1072c2 | WS-D1 started; exposure: none reported | 2026-12-13 |
 
 ## Running computations
 
@@ -47,4 +47,4 @@ F1 disclosure, and any submission. See docs/infinity/HUMAN_VALIDATION_REQUIRED.m
 | A | Intel Xeon @ 2.30 GHz | 4 | 15 GB | 51 GB | reference (recorded under a load of about 4) |
 | B | Intel Xeon | 4 | 15 GB | 58 GB | 124.5 s / 33.1 s, same outcomes as A, under a lighter load than A's |
 | C | Intel Xeon @ 2.30 GHz | 4 | 15 GB | 59 GB | 128.0 s / 34.9 s, same outcomes and sizes as A, at a load of 0.2–0.95 (machine speed and load are confounded) |
-| D | — | — | — | — | not applicable |
+| D | Intel Xeon @ 2.10 GHz | 4 | 15 GB | 60 GB | not applicable |

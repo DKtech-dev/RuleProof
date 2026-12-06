@@ -21,7 +21,8 @@ starting at 00:00 UTC on that day.
 5. the next actions, in order, for the receiving account;
 6. for the coordinator handover, additionally: the integration queue, DASHBOARD.md current,
    the list of agent branches with their last reviewed commits, and the blinded key's location
-   and release status.
+   and release status. The coordinator who releases the key needs push access to
+   `DKtech-dev/ruleproof-cleanroom-d` (add-repository tool); A's session does not have it.
 
 ## Acceptance
 
