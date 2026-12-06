@@ -192,3 +192,80 @@ entry fixes the units, budget and analysis before the run. No E5 run has taken p
   is decided. This only changes which measures survive a memory or time failure.
 - **Premise on part (a)**, run at about 14:57 UTC, before this amendment was committed: 9 distinct (tool, profile) pairs; premise (1) true
   for 9 of 9; stages structurally identical for 9 of 9.
+
+### R-C-3 note (2026-12-06 17:01 UTC): E5 execution moved to A
+
+The registry's E5 entry now has an *Execution* clause (added by A, 2026-12-06 16:05 UTC): E5
+runs on A's host, with the same script, budget (240 s) and denominator as R-C-3. C has not run
+E5 and will not run it unless the coordinator asks. Then R-C-3 applies unchanged. Nothing about
+E5's units, budget or analysis is changed by this note.
+
+## R-C-4: E2-R, least repairs under scope (ii) on a uniform random sample (AI review 1, W2.5/W7)
+
+Registered 2026-12-06 17:01 UTC, before any E2-R run (no E2-R unit has been started). Assigned by the
+coordinator (INBOX 2026-12-06 15:45 UTC). AI review 1 is an AI review, not human peer review.
+
+- **Question.** Under attacker scope (ii), the paper's primary scope, for what share of the
+  EVADABLE units can E2's procedure build and certify the least repair within E2's budget, how
+  large are the repairs, and are they closed (E3)? E2 itself runs `--order small`, which the
+  review calls a biased selection. This run samples uniformly.
+- **Population (fixed now).** Trimmed domain, SigmaHQ `9688134`, ArgFuscator `aeca415`, v3
+  records (SHA-256 `a2c61b3a…2a75`):
+  - every v3 unit with verdict EVADABLE (457), and
+  - the 19 E10 flips (ROBUST under (i), EVADABLE_CONFIRMED under (ii)); flip list SHA-256
+    `313fae9f…8e52`, the same file as R-C-2 part (a).
+
+  Total **476 units**, file private `agents/C/e2r/population_v1.jsonl` (SHA-256
+  `019fee82ba93…59f6`). A scope-(i) EVADABLE unit is EVADABLE under (ii) because τ_i ⊆ τ_ii.
+  The premise was checked, before this registration, on all 61 (tool, profile) pairs of the
+  population with `e2ii_premise.py`: 61 of 61 true, other stages identical in 61 of 61.
+  **Outside the population:** 99 trimmed units that are UNDETERMINED (54), TIMEOUT (31) or
+  ERROR (14) under (i). Their scope-(ii) status is unknown. They are reported as a coverage
+  limit, not imputed.
+- **Sample.** Units run in ascending u(k) = sha256("E2-R/v1/" + json(key)) / 2^256, the order
+  of the population file. The units attempted before the stop are a uniform random sample
+  without replacement. The salt was fixed before any outcome was seen.
+- **Stop rule.** No unit is started after **2026-12-11 06:00 UTC** (`--stop-at`). A unit
+  already running finishes. If the whole population is done earlier, the run is a census of
+  the 476. The sample size n is whatever the prefix reaches; it is not chosen after seeing
+  outcomes.
+- **Settings.** `experiments/infinity/exp_certify_e2r.py run`, wrapping `exp_certify.main`
+  with E2's registered settings unchanged: `--mode least --domain trimmed --timeout 900
+  --closure --save-least`, 5 GiB memory. The only change is the attacker scope:
+  `certify.stage_sfts` is called with `tool=None`, so τ⁺, the least repair, the certificate,
+  the closure check and the hardened comparison are all scope (ii). The wrapper refuses any
+  other flag.
+- **Compute.** One process on C's host. It starts after the C1/C2 shards and the WS-C5
+  reproduction, beside the two E2-ext processes. The memory guard is extended to pause E2-R
+  (never E2-ext) below 3 GiB available. Pauses are logged. Their wall time counts against
+  nothing, because the budget is measured inside the worker. If more than 2 OOM kills occur, E2-R
+  is suspended until E2-ext finishes, and that is recorded.
+- **Measures, per unit and group, by stratum (v3 EVADABLE / E10 flip).**
+  - Units: completed, timeout, MemoryError, worker died, other.
+  - Groups: VERIFIED least, CHECKER_ERROR (with exit status, resource or not), INFEASIBLE,
+    SOLVER_UNKNOWN, no outcome.
+  - Least-repair sizes (states) of VERIFIED groups: min, quartiles, max.
+  - E3, with `e2_tallies.py` categories: undecided is never counted as closed.
+  - Hardened comparison, reported as "v3 hardening (built for scope (i)) vs scope-(ii) least"
+    and never pooled with E2's H4/H5.
+- **Analysis.**
+  - The primary share is units with every group VERIFIED least among units attempted, with a
+    95% Clopper–Pearson interval. The target population is the 476 units of this snapshot;
+    sampling is without replacement, so CP is conservative.
+  - Groups are clustered within units and units within rules. Rule-level counts (distinct
+    rules attempted / with some VERIFIED unit) are given alongside, and no interval is given
+    at group level.
+  - Time-outs are inconclusive for the budget, never failures of the method and never
+    successes.
+  - No claim reaches beyond this population, budget and machine.
+- **Relation to R-C-2 part (b).**
+  - Part (b) is drawn from units whose scope-(i) least repair E2 VERIFIED. That conditions on
+    E2's success, so it is not a uniform sample of EVADABLE units. It answers a different
+    question: ρ_i ⊆ ρ_ii, group by group.
+  - E2-R answers repairability under (ii). Units in both are run separately and never pooled.
+    E2-R records are not used for P-ii-1, and part-(b) records are not in E2-R's
+    denominators.
+  - Part (b) runs after E2-ext finishes.
+- **Expectation (qualitative, not a hypothesis test).** Scope-(ii) images are at least as large
+  as scope (i), so the VERIFIED share is expected to be at most E2's on comparable units. Any
+  CHECKER_ERROR is investigated as in WS-C5.
