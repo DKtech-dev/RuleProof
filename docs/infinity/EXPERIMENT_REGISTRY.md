@@ -37,6 +37,29 @@ summaries are committed.
   trimmed). Where an old-bridge record under the current model exists (the two csc pairs), the
   verdicts are identical. The defect changed no verdict that could be compared.
 
+- **v3 universal decisions with ablations (scope (i); completed 2026-12-06 07:42 UTC).**
+  Verdicts per (rule, tool, profile):
+
+  | Attacker | Domain | ROBUST | EVADABLE | UNDETERMINED | TIMEOUT | ERROR |
+  |---|---|---|---|---|---|---|
+  | all 10 modifiers | trimmed | 257 | 457 | 54 | 31 | 14 |
+  | all 10 modifiers | all | 254 | 474 | 44 | 27 | 14 |
+  | six (adds FilePathTransformer, Sed to regular) | trimmed | 258 | 463 | 61 | 17 | 14 |
+  | six | all | 255 | 477 | 52 | 15 | 14 |
+  | regular (CharacterInsertion, OptionCharSubstitution, QuoteInsertion, RandomCase) | trimmed | 281 | 463 | 43 | 12 | 14 |
+  | regular | all | 270 | 483 | 34 | 12 | 14 |
+
+  - **Monotonicity check (post hoc).** The weaker attackers' modifiers are subsets of the full
+    attacker's. On units decided by both, no unit is ROBUST under the full attacker and EVADABLE
+    under a weaker one (0 violations in each comparison).
+  - **Full versus six.** All 1,438 units decided by both agree (511 ROBUST, 927 EVADABLE).
+    Shorthands, UrlTransformer, Regex and ReorderArgs changed no decided verdict. Their cost
+    shows only as more timeouts: 31 against 17.
+  - **Full versus regular.** 13 units are EVADABLE under the full attacker but ROBUST under the
+    regular one; their evasions need FilePathTransformer or Sed.
+  - All rows above are scope (i). E10 gives the effect of scope (ii) on the ROBUST verdicts of
+    the full attacker.
+
 ## E4: backend dialects of hardened rules (G17)
 
 - **Command.** `experiments/infinity/backend_check.py --records <universal_records.jsonl>`, in a
