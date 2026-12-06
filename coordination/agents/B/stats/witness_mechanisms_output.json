@@ -1,0 +1,123 @@
+{
+ "all": {
+  "evadable_units": 474,
+  "rules": 310,
+  "trace": {
+   "ok": 474
+  },
+  "recorded_mechanisms_match_rederived": 474,
+  "mechanism_set": {
+   "QuoteInsertion": 186,
+   "(none)": 111,
+   "Sed": 43,
+   "RandomCase": 41,
+   "OptionCharSubstitution": 32,
+   "CharacterInsertion+RandomCase": 13,
+   "Shorthands": 8,
+   "OptionCharSubstitution+Sed": 7,
+   "OptionCharSubstitution+QuoteInsertion": 7,
+   "FilePathTransformer": 6,
+   "UrlTransformer": 5,
+   "QuoteInsertion+RandomCase": 3,
+   "Regex": 3,
+   "RandomCase+Sed": 2,
+   "CharacterInsertion": 2,
+   "FilePathTransformer+Sed": 1,
+   "OptionCharSubstitution+RandomCase+Sed": 1,
+   "CharacterInsertion+OptionCharSubstitution+RandomCase": 1,
+   "OptionCharSubstitution+RandomCase": 1,
+   "OptionCharSubstitution+Regex": 1
+  },
+  "mechanism_set_size": {
+   "0": 111,
+   "1": 326,
+   "2": 35,
+   "3": 2
+  },
+  "units_using_modifier": {
+   "QuoteInsertion": 196,
+   "RandomCase": 62,
+   "Sed": 54,
+   "OptionCharSubstitution": 50,
+   "CharacterInsertion": 16,
+   "Shorthands": 8,
+   "FilePathTransformer": 7,
+   "UrlTransformer": 5,
+   "Regex": 4
+  },
+  "rules_with_a_single_modifier_witness": 241,
+  "random_case_steps_inconsistent": 0,
+  "witness_uses_multichar_flip": {
+   "units": 23,
+   "rules": 3
+  },
+  "witness_without_multichar_flip": {
+   "units": 451,
+   "rules": 307
+  },
+  "rules_all_of_whose_evadable_witnesses_use_multichar_flip": 3,
+  "zero_modifier_witnesses_whitespace_only": 111,
+  "explain_seconds_max": 3.23
+ },
+ "trimmed": {
+  "evadable_units": 457,
+  "rules": 306,
+  "trace": {
+   "ok": 457
+  },
+  "recorded_mechanisms_match_rederived": 457,
+  "mechanism_set": {
+   "QuoteInsertion": 220,
+   "RandomCase": 62,
+   "Sed": 55,
+   "OptionCharSubstitution": 36,
+   "(none)": 19,
+   "CharacterInsertion+RandomCase": 14,
+   "Shorthands": 8,
+   "OptionCharSubstitution+Sed": 7,
+   "OptionCharSubstitution+QuoteInsertion": 7,
+   "FilePathTransformer": 6,
+   "UrlTransformer": 5,
+   "CharacterInsertion": 4,
+   "QuoteInsertion+RandomCase": 3,
+   "Regex": 3,
+   "RandomCase+Sed": 2,
+   "OptionCharSubstitution+Shorthands": 1,
+   "FilePathTransformer+Sed": 1,
+   "OptionCharSubstitution+RandomCase+Sed": 1,
+   "CharacterInsertion+OptionCharSubstitution+RandomCase": 1,
+   "OptionCharSubstitution+RandomCase": 1,
+   "OptionCharSubstitution+Regex": 1
+  },
+  "mechanism_set_size": {
+   "0": 19,
+   "1": 399,
+   "2": 37,
+   "3": 2
+  },
+  "units_using_modifier": {
+   "QuoteInsertion": 230,
+   "RandomCase": 84,
+   "Sed": 66,
+   "OptionCharSubstitution": 55,
+   "CharacterInsertion": 19,
+   "Shorthands": 9,
+   "FilePathTransformer": 7,
+   "UrlTransformer": 5,
+   "Regex": 4
+  },
+  "rules_with_a_single_modifier_witness": 276,
+  "random_case_steps_inconsistent": 0,
+  "witness_uses_multichar_flip": {
+   "units": 27,
+   "rules": 4
+  },
+  "witness_without_multichar_flip": {
+   "units": 430,
+   "rules": 303
+  },
+  "rules_all_of_whose_evadable_witnesses_use_multichar_flip": 3,
+  "zero_modifier_witnesses_whitespace_only": 19,
+  "explain_seconds_max": 3.21
+ }
+}
