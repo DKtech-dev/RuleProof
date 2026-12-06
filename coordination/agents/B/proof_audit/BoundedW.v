@@ -16,7 +16,7 @@
     used (see the Print Assumptions output kept next to this file). *)
 
 From Coq Require Import List Arith Lia.
-From RuleProof Require Import Glob NoLeast.
+From RuleProof Require Import Glob CaseFold NoLeast.
 Import ListNotations.
 
 Section BoundedW.
@@ -334,26 +334,88 @@ Proof.
   rewrite list_sum_app in *. simpl. lia.
 Qed.
 
-Theorem bounded_lower_bound : forall (f : pb C) (N K : nat),
-  (forall w, length w <= N -> (psem C f w <-> R C x y car w)) ->
-  2 * K + 3 <= N ->
-  list_sum (seq 2 (S K)) <= size C f.
+(** The bound needs only the two families of words: x ^k y in the language and x ^k z ^k y
+    outside it, for every k <= K. *)
+Lemma lb_core : forall (g : pb C) (K : nat),
+  (forall k, k <= K -> psem C g (wk k)) ->
+  (forall k, k <= K -> ~ psem C g (wk' k)) ->
+  list_sum (seq 2 (S K)) <= size C g.
 Proof.
-  intros f N K Hagree HK.
-  assert (Hneed : forall k, k <= K -> In (k + 2) (seglens f)).
+  intros g K Hin Hout.
+  assert (Hneed : forall k, k <= K -> In (k + 2) (seglens g)).
   { intros k Hk.
-    destruct (in_dec Nat.eq_dec (k + 2) (seglens f)) as [Hi|Hn]; [exact Hi|exfalso].
-    assert (Hw : psem C f (wk k)).
-    { apply Hagree; [|apply R_wk]. unfold wk. simpl. rewrite app_length, repeat_length. simpl. lia. }
-    pose proof (f_gap f k Hw Hn) as Hw'.
-    apply (not_R_wk' k). apply Hagree; [|exact Hw'].
-    unfold wk'. simpl. rewrite app_length, repeat_length. simpl.
-    rewrite app_length, repeat_length. simpl. lia. }
+    destruct (in_dec Nat.eq_dec (k + 2) (seglens g)) as [Hi|Hn]; [exact Hi|exfalso].
+    exact (Hout k Hk (f_gap g k (Hin k Hk) Hn)). }
   eapply Nat.le_trans; [|apply seglens_size].
   apply sum_incl; [apply seq_NoDup|].
   intros j Hj. apply in_seq in Hj.
   replace j with ((j - 2) + 2) by lia. apply Hneed. lia.
 Qed.
+
+Lemma len_wk : forall k, length (wk k) = k + 2.
+Proof. intros k. unfold wk. simpl. rewrite app_length, repeat_length. simpl. lia. Qed.
+
+Lemma len_wk' : forall k, length (wk' k) = 2 * k + 3.
+Proof.
+  intros k. unfold wk'. simpl. rewrite app_length, repeat_length. simpl.
+  rewrite app_length, repeat_length. simpl. lia.
+Qed.
+
+Theorem bounded_lower_bound : forall (f : pb C) (N K : nat),
+  (forall w, length w <= N -> (psem C f w <-> R C x y car w)) ->
+  2 * K + 3 <= N ->
+  list_sum (seq 2 (S K)) <= size C f.
+Proof.
+  intros f N K Hagree HK. apply lb_core.
+  - intros k Hk. apply Hagree; [rewrite len_wk; lia|apply R_wk].
+  - intros k Hk Hw. apply (not_R_wk' k). apply Hagree; [rewrite len_wk'; lia|exact Hw].
+Qed.
+
+(** ** Sigma's default case-insensitive matching (NoLeast.v section "case-insensitive")
+
+    Patterns are matched through a per-code-point fold [fold] that fixes x, y, ^ and z.  The
+    case-insensitive rule language's least repair is [Rci] = {w | fold w in R}; [psemi] is the
+    case-insensitive semantics of a formula.  The same bound holds. *)
+
+Section CI.
+Variable fold : C -> C.
+Hypothesis fx : fold x = x.
+Hypothesis fy : fold y = y.
+Hypothesis fc : fold car = car.
+Hypothesis fz : fold z = z.
+
+Lemma fold_repeat : forall n, fold_str C fold (repeat car n) = repeat car n.
+Proof. induction n as [|n IH]; [reflexivity|]. unfold fold_str in *. simpl. rewrite fc, IH. reflexivity. Qed.
+
+Lemma fold_wk : forall k, fold_str C fold (wk k) = wk k.
+Proof.
+  intros k. unfold wk, fold_str. simpl. rewrite fx, map_app.
+  change (map fold (repeat car k)) with (fold_str C fold (repeat car k)). rewrite fold_repeat.
+  simpl. rewrite fy. reflexivity.
+Qed.
+
+Lemma fold_wk' : forall k, fold_str C fold (wk' k) = wk' k.
+Proof.
+  intros k. unfold wk', fold_str. simpl. rewrite fx, map_app.
+  change (map fold (repeat car k)) with (fold_str C fold (repeat car k)). rewrite fold_repeat.
+  simpl. rewrite fz, map_app.
+  change (map fold (repeat car k)) with (fold_str C fold (repeat car k)). rewrite fold_repeat.
+  simpl. rewrite fy. reflexivity.
+Qed.
+
+Theorem bounded_lower_bound_ci : forall (f : pb C) (N K : nat),
+  (forall w, length w <= N -> (psemi C fold f w <-> Rci C x y car fold w)) ->
+  2 * K + 3 <= N ->
+  list_sum (seq 2 (S K)) <= size C f.
+Proof.
+  intros f N K Hagree HK. rewrite <- (size_foldf C fold f). apply lb_core.
+  - intros k Hk. rewrite <- fold_wk. apply psemi_iff.
+    apply Hagree; [rewrite len_wk; lia|]. unfold Rci. rewrite fold_wk. apply R_wk.
+  - intros k Hk Hw. rewrite <- fold_wk' in Hw. apply psemi_iff in Hw.
+    apply (not_R_wk' k). rewrite <- fold_wk'.
+    apply Hagree; [rewrite len_wk'; lia|exact Hw].
+Qed.
+End CI.
 
 (** The sum in closed form: 2 * (2 + ... + (K+2)) = (K+1)(K+4). *)
 Lemma sum_seq2 : forall K, 2 * list_sum (seq 2 K) = K * (K + 3).
@@ -369,3 +431,4 @@ End BoundedW.
 
 Print Assumptions bounded_lower_bound.
 Print Assumptions sum_seq_closed.
+Print Assumptions bounded_lower_bound_ci.

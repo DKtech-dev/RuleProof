@@ -162,3 +162,6 @@ Append-only. Challenge records use the fields of COORDINATION.md section 8 (ID C
   The KNS addendum in `prior_art/SEARCH_LOG.md` is headed 17:10 UTC; it was written at 17:07 UTC
   (commit 4271ba4). Some manifest rows said 17:05Z for files committed at 16:59 UTC (ab33a9b);
   they are corrected in place.
+- CH-B-8 update (2026-12-06 17:16 UTC): the lower bound is now also mechanised under case-insensitive
+  matching (`BoundedW.bounded_lower_bound_ci`, axiom-free). It is stated with `NoLeast.v`'s
+  `psemi` and `Rci`, and assumes only that the fold fixes x, y, ^ and z.

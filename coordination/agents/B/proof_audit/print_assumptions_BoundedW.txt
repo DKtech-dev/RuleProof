@@ -9,6 +9,23 @@ bounded_lower_bound
        forall (f : pb C) (N K : nat),
        (forall w : list C, length w <= N -> psem C f w <-> R C x y car w) ->
        2 * K + 3 <= N -> List.list_sum (List.seq 2 (S K)) <= size C f
+bounded_lower_bound_ci
+     : forall (C : Type) (x y car z : C),
+       x <> y ->
+       x <> car ->
+       x <> z ->
+       y <> car ->
+       y <> z ->
+       z <> car ->
+       forall fold : C -> C,
+       fold x = x ->
+       fold y = y ->
+       fold car = car ->
+       fold z = z ->
+       forall (f : pb C) (N K : nat),
+       (forall w : list C,
+        length w <= N -> psemi C fold f w <-> Rci C x y car fold w) ->
+       2 * K + 3 <= N -> List.list_sum (List.seq 2 (S K)) <= size C f
 sum_seq_closed
      : forall K : nat, 2 * List.list_sum (List.seq 2 (S K)) = S K * (K + 4)
 f_gap
@@ -33,6 +50,26 @@ exists (u v : list C) (n : nat),
      : forall C : Type, C -> C -> C -> list C -> Prop
 
 Arguments R C%type_scope x y car w%list_scope
+Rci =
+fun (C : Type) (x y car : C) (fold : C -> C) =>
+let fs := fold_str C fold in fun w : list C => R C x y car (fs w)
+     : forall C : Type, C -> C -> C -> (C -> C) -> list C -> Prop
+
+Arguments Rci C%type_scope x y car fold%function_scope w%list_scope
+psemi =
+fun (C : Type) (fold : C -> C) =>
+fix psemi (f : pb C) (w : list C) {struct f} : Prop :=
+  match f with
+  | PTrue _ => True
+  | PFalse _ => False
+  | PAt _ p => cimatch C (ceqf C fold) p w
+  | PAnd _ a b => psemi a w /\ psemi b w
+  | POr _ a b => psemi a w \/ psemi b w
+  end
+     : forall C : Type, (C -> C) -> pb C -> list C -> Prop
+
+Arguments psemi C%type_scope fold%function_scope f w%list_scope
+Closed under the global context
 Closed under the global context
 Closed under the global context
 Closed under the global context

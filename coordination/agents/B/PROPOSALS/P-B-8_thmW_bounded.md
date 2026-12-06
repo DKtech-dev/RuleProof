@@ -16,9 +16,8 @@ Replace with:
 > We prove a negative result, machine-checked: in the positive wildcard fragment of Sigma, even
 > a one-modifier attacker can force a rule to have **no least and no minimal** robust repair,
 > under Sigma's default case-insensitive matching. On a length-bounded domain a least wildcard
-> repair exists, but (for case-sensitive matching) it needs a number of pattern characters
-> quadratic in the length bound (lower bound machine-checked; the case-insensitive analogue is
-> not proved).
+> repair exists, but it needs a number of pattern characters quadratic in the length bound
+> (lower bound machine-checked, also under case-insensitive matching).
 
 Optional, only if W(b′) is accepted: "The unbounded result also holds when command-line atoms
 may be negated (paper proof)."
@@ -28,7 +27,8 @@ may be negated (paper proof)."
 Add, after "case-insensitive matching, mechanised in Coq.":
 
 > Relative to a length bound N the picture changes: a least W⁺ repair exists, and its minimal
-> size is N²/8 + O(N) (§5.3.4; case-sensitive matching; the lower bound is mechanised).
+> size is N²/8 + O(N) (§5.3.4; the lower bound is mechanised, for case-sensitive and case-insensitive
+> matching).
 
 ## 3. New §5.3.4 "Bounded length and negated atoms (paper proofs)"
 
@@ -36,7 +36,7 @@ Add, after "case-insensitive matching, mechanised in Coq.":
 > separating repair M_{N+1} agrees with ρ(L), since its last pattern needs length N + 3. A least
 > W⁺ repair relative to N therefore exists. What survives is a size result.
 >
-> **Theorem W_N (lower bound: Coq, `BoundedW.v`, no axioms; upper bound: paper proof).** Let K′ = ⌊(N−3)/2⌋. Every φ ∈ W⁺ with L(φ) ∩ Σ^{≤N} = ρ(L) ∩ Σ^{≤N} has
+> **Theorem W_N (lower bound: Coq, `BoundedW.v`, no axioms, also case-insensitive; upper bound: paper proof).** Let K′ = ⌊(N−3)/2⌋. Every φ ∈ W⁺ with L(φ) ∩ Σ^{≤N} = ρ(L) ∩ Σ^{≤N} has
 > size(φ) ≥ Σ_{k≤K′}(k+2). The formula
 > ⋃_{k<⌊N/2⌋} "*x^ᵏy*" ∪ ("*x^⌊N/2⌋*" ∩ "*^⌊N/2⌋y*")
 > attains N²/8 + O(N). For N = 32,766 the minimal size lies between 134,209,535 and

@@ -15,7 +15,7 @@ Account B is an AI session; it is not an independent human peer reviewer. The st
 | WS-B2 prior art | COMPLETE | `prior_art/` (blind search, verdicts, comparison; KNS Props 7.1/7.2 quoted with pages) | see `git log` |
 | WS-B3 statistics | COMPLETE except the E2 rows of R33 (wait for the E2 merge) | `stats/RECOMPUTATION.md`, `SELECTION_BIAS_R33.md`, `R38_REGISTRATION_TIMES.md`, `WITNESS_MECHANISMS.md`; CH-B-4…7 accepted (CH-B-5 recounted independently by A) | see `git log` |
 | WS-B4 E2 shards B1, B2 | INCOMPLETE (running) | section 2 | — |
-| WS-B5 Theorem W (W4) | COMPLETE pending coordinator review | `proof_audit/THEOREM_W_BOUNDED.md`; lower bound mechanised in `proof_audit/BoundedW.v` (axiom-free); CH-B-8; P-B-8 | see `git log` |
+| WS-B5 Theorem W (W4) | COMPLETE pending coordinator review | `proof_audit/THEOREM_W_BOUNDED.md`; lower bound mechanised in `proof_audit/BoundedW.v` (axiom-free; case-sensitive and case-insensitive); CH-B-8; P-B-8 | see `git log` |
 
 ## 2. Running computations
 

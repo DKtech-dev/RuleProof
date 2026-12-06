@@ -64,8 +64,10 @@ not tight; the true order is quadratic.
 | 1,000 | 125,249 | 127,756 | 125,000 |
 | 32,766 | 134,209,535 | 134,291,457 | 134,201,344.5 |
 
-Theorem W_N is for case-sensitive matching, like the main statement of Theorem W. The
-case-insensitive analogue is plausible, because a per-code-point fold preserves segment lengths, but it is not proved.
+The lower bound also holds under Sigma's default case-insensitive matching. This is
+`BoundedW.bounded_lower_bound_ci`, axiom-free. It is stated with `NoLeast.v`'s `psemi` and `Rci`,
+and assumes only that the fold fixes x, y, ^ and z; `NoLeast.v`'s extra hypothesis `fc_only`
+is not needed. The upper bound U_N is argued for case-sensitive matching only.
 The exact minimum is not determined, only bracketed. On Windows-length command lines, a W⁺
 formula that is a least repair has about 1.34 × 10⁸ pattern characters.
 
@@ -165,7 +167,7 @@ is open here.
 3. **Not shown.** That this matters on SigmaHQ. The bounded size result for BW has a gap of Ω(√N) against O(N²).
 
 Mechanisation:
-- **Done.** The gap lemma and LB(N) are in `BoundedW.v`, which is axiom-free. The Coq statement is:
+- **Done.** The gap lemma and LB(N) are in `BoundedW.v`, which is axiom-free, for both the case-sensitive and the case-insensitive semantics (`bounded_lower_bound`, `bounded_lower_bound_ci`). The Coq statement is:
   `forall f N K, (forall w, length w <= N -> (psem f w <-> R w)) -> 2K+3 <= N -> list_sum (seq 2 (S K)) <= size f`.
   `sum_seq_closed` gives the closed form 2·Σ = (K+1)(K+4).
 - **Not done.** U_N soundness, and the subword lemma for W(b′). If the owner wants `BoundedW.v` in `formal/theories`, it compiles unchanged there; it needs only `Glob` and `NoLeast`.
