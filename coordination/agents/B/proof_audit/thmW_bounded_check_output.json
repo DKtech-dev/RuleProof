@@ -1,0 +1,136 @@
+{
+ "upper_bound_exhaustive": {
+  "2": {
+   "K": 1,
+   "agrees_on_Sigma_le_N": true,
+   "size": 12,
+   "K_minus_1_counterexample": "yx"
+  },
+  "3": {
+   "K": 1,
+   "agrees_on_Sigma_le_N": true,
+   "size": 12,
+   "K_minus_1_counterexample": "yx"
+  },
+  "4": {
+   "K": 2,
+   "agrees_on_Sigma_le_N": true,
+   "size": 19,
+   "K_minus_1_counterexample": "^yx^"
+  },
+  "5": {
+   "K": 2,
+   "agrees_on_Sigma_le_N": true,
+   "size": 19,
+   "K_minus_1_counterexample": "^yx^"
+  },
+  "6": {
+   "K": 3,
+   "agrees_on_Sigma_le_N": true,
+   "size": 27,
+   "K_minus_1_counterexample": "^^yx^^"
+  },
+  "7": {
+   "K": 3,
+   "agrees_on_Sigma_le_N": true,
+   "size": 27,
+   "K_minus_1_counterexample": "^^yx^^"
+  },
+  "8": {
+   "K": 4,
+   "agrees_on_Sigma_le_N": true,
+   "size": 36,
+   "K_minus_1_counterexample": "^^^yx^^^"
+  },
+  "9": {
+   "K": 4,
+   "agrees_on_Sigma_le_N": true,
+   "size": 36,
+   "K_minus_1_counterexample": "^^^yx^^^"
+  },
+  "10": {
+   "K": 5,
+   "agrees_on_Sigma_le_N": true,
+   "size": 46,
+   "K_minus_1_counterexample": "^^^^yx^^^^"
+  }
+ },
+ "lemma_random": {
+  "maxseg4_maxk4": {
+   "formulas": 200000,
+   "hypothesis_holds": 12604,
+   "violations": 0
+  },
+  "maxseg7_maxk5": {
+   "formulas": 200000,
+   "hypothesis_holds": 6844,
+   "violations": 0
+  }
+ },
+ "bounds": {
+  "10": {
+   "LB": 14,
+   "UB": 46,
+   "N2_over_8": 12.5
+  },
+  "100": {
+   "LB": 1274,
+   "UB": 1531,
+   "N2_over_8": 1250.0
+  },
+  "1000": {
+   "LB": 125249,
+   "UB": 127756,
+   "N2_over_8": 125000.0
+  },
+  "32766": {
+   "LB": 134209535,
+   "UB": 134291457,
+   "N2_over_8": 134201344.5
+  }
+ },
+ "boolean_closure_indistinguishable": {
+  "1": {
+   "m": 2,
+   "len_u": 17,
+   "len_v": 11,
+   "patterns": 7,
+   "distinguishing": 0
+  },
+  "2": {
+   "m": 3,
+   "len_u": 35,
+   "len_v": 27,
+   "patterns": 43,
+   "distinguishing": 0
+  },
+  "3": {
+   "m": 4,
+   "len_u": 59,
+   "len_v": 49,
+   "patterns": 259,
+   "distinguishing": 0
+  },
+  "4": {
+   "m": 5,
+   "len_u": 89,
+   "len_v": 77,
+   "patterns": 1555,
+   "distinguishing": 0
+  },
+  "5": {
+   "m": 6,
+   "len_u": 125,
+   "len_v": 111,
+   "patterns": 9331,
+   "distinguishing": 0
+  },
+  "6": {
+   "m": 7,
+   "len_u": 167,
+   "len_v": 151,
+   "patterns": 55987,
+   "distinguishing": 0
+  }
+ }
+}

@@ -25,8 +25,8 @@
 | public:claude/dreamy-davinci-4iojxi:coordination/agents/B/PROPOSALS/P-B-3_T23_wording.md | `7800b0fefd4a03c11e385796e64797f8331d30f274b2bfe29eca753e7a9fb022` | written by B | 2026-12-06T14:59Z | WS-B1 |
 | public:claude/dreamy-davinci-4iojxi:coordination/agents/B/PROPOSALS/P-B-4_T20_scope.md | `1610cbed603b799c00d8efb4762ae33ee92733a8ee3c37dafbf0164d74357adf` | written by B | 2026-12-06T14:59Z | WS-B1 |
 | private:claude/dreamy-davinci-4iojxi:agents/B/e2/CAL/least_records.jsonl | `cab0f809504e778f330f35f28e4856b3e9f140e2d41517209745602c89ff75c0` | exp_certify_shard.py --shard CAL | 2026-12-06 | WS-B4 |
-| private:claude/dreamy-davinci-4iojxi:agents/B/e2/B1/least_records.jsonl (snapshot, 5/71 units; file grows) | `1b6851262e756a36ce35923521444ba8bd9eefdf8c3beeeb0f262fabaf2381d7` | exp_certify_shard.py --shard B1 | 2026-12-06T14:59Z | WS-B4 |
-| private:claude/dreamy-davinci-4iojxi:agents/B/e2/B2/least_records.jsonl (snapshot, 3/71 units; file grows) | `6fd9bfbe82575a8e1c8735eaf11f70e5ec1bfcc1793559b64913849194fa7e6e` | exp_certify_shard.py --shard B2 | 2026-12-06T14:59Z | WS-B4 |
+| private:claude/dreamy-davinci-4iojxi:agents/B/e2/B1/least_records.jsonl (snapshot, 26/71 units; file grows) | `10ca47ab54a8dd12e7b0485179f9459233dcacce729a6375403010cd5839e9a5` | exp_certify_shard.py --shard B1 | 2026-12-06T17:05Z | WS-B4 |
+| private:claude/dreamy-davinci-4iojxi:agents/B/e2/B2/least_records.jsonl (snapshot, 13/71 units; file grows) | `6908e493b1956cfa73f0129eb188deb80a3f37ee3d11113f413450c33b9726ad` | exp_certify_shard.py --shard B2 | 2026-12-06T17:05Z | WS-B4 |
 | public:claude/dreamy-davinci-4iojxi:coordination/agents/B/stats/r33_features.py | `827eccaab1166ace63fc3e81ef9f0c2309c9eb353a37ef651169d37c6689bd20` | script by B | 2026-12-06T15:09Z | WS-B3 |
 | public:claude/dreamy-davinci-4iojxi:coordination/agents/B/stats/r33_tables.py | `f72917403e3de5ef82cdbaf47acebb67dd8f0b69aa58adcb225bcb03918d6684` | script by B | 2026-12-06T15:09Z | WS-B3 |
 | public:claude/dreamy-davinci-4iojxi:coordination/agents/B/stats/r38_registration_times.py | `02dba700a7ae6b36b86b1aa692e822e97e68d4e9becf7ef3125701d38b9e63c4` | script by B | 2026-12-06T15:09Z | WS-B3 |
@@ -41,3 +41,7 @@
 | public:claude/dreamy-davinci-4iojxi:coordination/agents/B/PROPOSALS/P-B-6_census_intervals.md | `93f659a2efe4df559501900ac801d0e6bd7e8d92d1857f0a35f62d69e14f61bb` | written by B | 2026-12-06T15:09Z | WS-B3 |
 | public:claude/dreamy-davinci-4iojxi:coordination/agents/B/PROPOSALS/P-B-7_trivial_robust.md | `e9c72d5429ef8ac97e0936d41367711aa024c568364eed951216787c5d425534` | written by B | 2026-12-06T15:09Z | WS-B3 |
 | private:claude/dreamy-davinci-4iojxi:agents/B/stats/rule_features.jsonl | `a523135542d5d79463548741ff2a58a143865f9509a49905e6ec99bd7c6ed29d` | python3 r33_features.py <repo> <sigma>/rules/windows/process_creation <v3 records> out | 2026-12-06T15:09Z | WS-B3 |
+| public:claude/dreamy-davinci-4iojxi:coordination/agents/B/proof_audit/THEOREM_W_BOUNDED.md | `e3a009da6a92d7765f98bbcc172d6bfb9afe3c0a70f1120b7c1c9aa852bad3a1` | written by B (paper proofs, not mechanised) | 2026-12-06T17:05Z | WS-B5 |
+| public:claude/dreamy-davinci-4iojxi:coordination/agents/B/proof_audit/thmW_bounded_check.py | `c202e1e4deba5503e06795f7419033981f501d52949802de2eac1992462376b6` | script by B | 2026-12-06T17:05Z | WS-B5 |
+| public:claude/dreamy-davinci-4iojxi:coordination/agents/B/proof_audit/thmW_bounded_check_output.json | `cdc34315d3ea6cc9ba16af294271051773de4122b98d495edfa2e983b4cf7198` | `python3 thmW_bounded_check.py` | 2026-12-06T17:05Z | WS-B5 |
+| public:claude/dreamy-davinci-4iojxi:coordination/agents/B/PROPOSALS/P-B-8_thmW_bounded.md | `d120f751a6a490f466e24589261e9ad301a4705778a76c41054268d0dd21f23e` | written by B | 2026-12-06T17:05Z | WS-B5 |

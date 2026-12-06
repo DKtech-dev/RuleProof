@@ -122,3 +122,18 @@ Append-only. Challenge records use the fields of COORDINATION.md section 8 (ID C
 - Affected: abstract and §8 (E1, E1-ii, E10 headline counts), EXPERIMENT_REGISTRY.md E1/E1c/
   E1-ii/E10, LIMITATIONS_REGISTER (new row), REJECTION_RISK_REGISTER R33.
 - Proposed correction: `PROPOSALS/P-B-7_trivial_robust.md`.
+
+## CH-B-8 — Theorem W relative to a length bound; extension to negated atoms (WS-B5, W4 of AI review 1)
+
+- Finding:
+  - **(a) Bounded domain.** On Σ^{≤N}, a least W⁺ repair exists: M_{N+1} and a smaller formula U_N agree with ρ(L). So the §5.3.3 sentence "a search for the best wildcard-only repair has no end point" is true only for unbounded command lines. What holds on a bounded domain is a size result. Every W⁺ formula that agrees with ρ(L) on Σ^{≤N} has size at least Σ_{k≤⌊(N−3)/2⌋}(k+2), and U_N has size N²/8 + O(N). The gap the review left open (linear vs O(N²)) is therefore closed up to lower-order terms. For N = 32,766 the minimum lies in [134,209,535; 134,291,457].
+  - **(b) Negated atoms.** ρ(L) is not in the Boolean closure BW of wildcard languages. So parts (c) and (d) of Theorem W extend to Sigma conditions with negated command-line atoms. This supports the abstract's phrase "the fragment without regular expressions" once accepted.
+  - **Bounded BW.** Only an Ω(√N) size bound against O(N²); open.
+  - **Status.** Paper proofs by B, checked on small instances, not mechanised.
+- Severity: minor. The theorem as stated is correct; the review's W4 already flagged the scope. This finding supplies the corrected statement.
+- Evidence: `proof_audit/THEOREM_W_BOUNDED.md`; `proof_audit/thmW_bounded_check.py` and its output. The checks are:
+  - an exhaustive check of U_N for N ≤ 10;
+  - 400,000 random W⁺ formulas, 0 violations of the gap lemma;
+  - all patterns of size ≤ n, for n ≤ 6, give 0 distinguishing patterns for the BW witnesses.
+- Affected: manuscript abstract ¶3, §1 C2, §5.3.3, L15.
+- Proposed correction: `PROPOSALS/P-B-8_thmW_bounded.md`.
