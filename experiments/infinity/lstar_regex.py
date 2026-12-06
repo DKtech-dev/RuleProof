@@ -181,6 +181,10 @@ def eliminate(mt, mf, start, civs):
     for q in range(n):
         if mf[q]:
             E[q][F] = _alt(E[q].get(F), "")
+    return _eliminate_gnfa(E, n, S, F)
+
+
+def _eliminate_gnfa(E, n, S, F):
     pred = defaultdict(set)
     for p in list(E):
         for q in E[p]:
@@ -210,13 +214,95 @@ def eliminate(mt, mf, start, civs):
     return E[S].get(F)
 
 
-def to_regex(rep):
-    """Returns (regex or None for the empty language, stats). Raises TooLarge."""
+def nfa_eps_free(rep):
+    """The class NFA without epsilon edges, trimmed to useful states, as (trans, fin, start)
+    in the shape `eliminate` takes, except that trans[p] maps a target to a class set and
+    there may be several initial states (merged through a fresh start state)."""
+    states = set(rep.init) | set(rep.fin) | set(rep.lab) | set(rep.eps)
+    for q in list(rep.lab):
+        states |= {q2 for _, q2 in rep.lab[q]}
+    E = defaultdict(lambda: defaultdict(set))
+    fin = set()
+    for p in states:
+        cl = rep._close({p})
+        if cl & rep.fin:
+            fin.add(p)
+        for q in cl:
+            for ivs, q2 in rep.lab.get(q, ()):
+                for lo, hi in ivs:
+                    E[p][q2].update(range(lo, hi + 1))
+    init = set(rep.init)
+    fwd, stack = set(init), list(init)
+    while stack:
+        p = stack.pop()
+        for q in E[p]:
+            if q not in fwd:
+                fwd.add(q)
+                stack.append(q)
+    rev = defaultdict(set)
+    for p in fwd:
+        for q in E[p]:
+            rev[q].add(p)
+    useful, stack = fin & fwd, list(fin & fwd)
+    while stack:
+        q = stack.pop()
+        for p in rev[q]:
+            if p not in useful:
+                useful.add(p)
+                stack.append(p)
+    ids = {q: i for i, q in enumerate(sorted(useful))}
+    trans = [dict() for _ in ids]
+    for p in useful:
+        for q, cs in E[p].items():
+            if q in useful:
+                trans[ids[p]][ids[q]] = cs
+    return trans, [q in fin for q in sorted(useful)], [ids[q] for q in init if q in useful]
+
+
+def eliminate_nfa(trans, fin, starts, civs):
+    """State elimination on an epsilon-free class NFA (several initial states allowed)."""
+    if not starts:
+        return None
+    mt = []
+    # reuse `eliminate` by giving it per-target class sets as single pseudo-classes:
+    n = len(trans)
+    S, F = n, n + 1
+    E = defaultdict(dict)
+    for p, t in enumerate(trans):
+        for q, cs in t.items():
+            E[p][q] = charset(cs, civs)
+    for s0 in starts:
+        E[S][s0] = _alt(E[S].get(s0), "")
+    for q in range(n):
+        if fin[q]:
+            E[q][F] = _alt(E[q].get(F), "")
+    return _eliminate_gnfa(E, n, S, F)
+
+
+def to_regex(rep, dfa_cap=20_000):
+    """Returns (regex or None for the empty language, stats). Raises TooLarge.
+    Tries the minimal DFA first (often much smaller); if determinisation exceeds `dfa_cap`
+    states, eliminates states on the epsilon-free class NFA (the registered E7 method)."""
+    global MAX_DFA
     civs = class_intervals(rep)
-    trans, fin = determinise(rep, len(civs))
-    mt, mf, start = minimise(trans, fin)
-    r = eliminate(mt, mf, start, civs)
-    return r, {"dfa_states": len(trans), "min_states": len(mt), "classes": len(civs),
+    old, MAX_DFA = MAX_DFA, dfa_cap
+    try:
+        trans, fin = determinise(rep, len(civs))
+        mt, mf, start = minimise(trans, fin)
+        r = eliminate(mt, mf, start, civs)
+        return r, {"path": "min-dfa", "dfa_states": len(trans), "min_states": len(mt),
+                   "classes": len(civs), "regex_chars": None if r is None else len(r)}
+    except TooLarge as e:
+        if not str(e).startswith("dfa>"):
+            raise
+    finally:
+        MAX_DFA = old
+    trans, fin, starts = nfa_eps_free(rep)
+    try:
+        r = eliminate_nfa(trans, fin, starts, civs)
+    except TooLarge as e:
+        raise TooLarge(f"{e} (nfa path, {len(trans)} useful epsilon-free states)")
+    return r, {"path": "nfa", "nfa_states": len(trans), "classes": len(civs),
                "regex_chars": None if r is None else len(r)}
 
 
@@ -233,14 +319,15 @@ def validate(rep, r, n=300, seed=0, maxlen=60):
     rx = re.compile(python_pattern(r)) if r is not None else None
     rng = random.Random(seed)
     civs = class_intervals(rep)
-    trans, fin = determinise(rep, len(civs))
+    trans, fin, starts = nfa_eps_free(rep)
     words = []
-    for _ in range(n):                                 # walks through the DFA
-        q, w = 0, []
+    for _ in range(n if starts else 0):                # walks through the epsilon-free NFA
+        q, w = rng.choice(starts), []
         for _ in range(rng.randint(0, maxlen)):
             if not trans[q]:
                 break
-            c, q = rng.choice(list(trans[q].items()))
+            q, cs = rng.choice(list(trans[q].items()))
+            c = rng.choice(sorted(cs))
             lo, hi = rng.choice(civs[c])
             w.append(chr(rng.randint(lo, min(hi, 0xFFFF)) if lo <= 0xFFFF else lo))
         words.append("".join(w))
@@ -278,5 +365,6 @@ if __name__ == "__main__":
             st.update(checked=chk, mismatches=len(bad))
         except TooLarge as e:
             st = {"too_large": str(e)}
+        st.update(outcome=rep.outcome, tool=rep.tool, profile=rep.profile, group=rep.group)
         st.update(file=fn.rsplit("/", 1)[1], seconds=round(time.time() - t0, 1))
         print(json.dumps(st), flush=True)

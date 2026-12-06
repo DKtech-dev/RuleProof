@@ -513,6 +513,37 @@ evaluated on OpTC data.
   none on the OpTC or evasion events. 210 s.
 - **Status.** Registered. The full run waits for all OpTC days.
 
+**E7 amendment A1: ρ to regex, method and caps (registered 2026-12-06, before the batch run).**
+- *Converter.* `experiments/infinity/lstar_regex.py`.
+  1. It first tries determinisation and minimisation, capped at 20,000 DFA states, because a
+     minimal DFA often gives a much shorter regex.
+  2. If determinisation passes that cap, it eliminates states on the ε-free class NFA. This is
+     the method registered above.
+  3. In both cases the next state removed is the one with the smallest (in-degree × out-degree),
+     and the regex is capped at 2,000,000 characters.
+- *Caps.* A result over a cap is reported as TOO_LARGE, with the stage and the size reached. It
+  is never truncated or approximated.
+- *Validation.* Sampling: 300 NFA walks, 300 random words and 300 one-character mutations,
+  comparing `re.fullmatch` with the saved repair's own simulation. This is evidence, not
+  equivalence.
+- *Units.* Every saved E2 least repair (one per assignment group) with outcome VERIFIED, at the
+  time of the run. The rest of E2 follows after the merge. Each repair gets 300 s.
+- *Measures.* For each repair:
+  - success, or TOO_LARGE (and at which stage);
+  - regex length, and the DFA, minimal-DFA or NFA size;
+  - validation mismatches.
+
+  A group whose command-line condition is `true` gives the universal language; these are
+  counted separately.
+- *Prediction.* Most least repairs are too large to deploy as a single regex. A 2 MB cap is far
+  above what real back-ends accept.
+- *Pre-registration tests (not in any denominator).*
+  - Two such groups gave the universal regex, with 892 sampled words and 0 mismatches.
+  - A third group passed 200,000 DFA states, and its NFA elimination passed 2 MB with 314
+    states left.
+- *Scheduling.* The batch starts after E11 finishes, so that it does not add load to A's E2
+  run, whose time-outs depend on the load.
+
 ## E8: independent binding check (L21; registered 2026-12-05 14:10 UTC, before any run)
 
 - **Question.** Is each certified automaton the language of the rule it names (rule binding)?
