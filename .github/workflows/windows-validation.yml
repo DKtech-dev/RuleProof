@@ -1,0 +1,115 @@
+# E9: Windows semantic validation (author decision D1, coordination/DECISIONS.md).
+# Runs ONLY when experiments/infinity/windows_validation/RUN_REQUEST changes on the
+# integration branch. Harmless commands only (harmless_commands.json); ArgFuscator's generator
+# (GPL-3, cloned at the pinned commit, never committed) runs only on those harmless commands.
+# Results are pushed to the branch claude/upbeat-keller-8uhpow-winval, run-<id>-<attempt>/.
+name: windows-validation (E9)
+
+on:
+  push:
+    branches: [claude/upbeat-keller-8uhpow]
+    paths: [experiments/infinity/windows_validation/RUN_REQUEST]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: windows-validation
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: windows-latest
+    timeout-minutes: 300
+    defaults:
+      run:
+        working-directory: experiments/infinity/windows_validation
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Record environment
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path out | Out-Null
+          $env = [ordered]@{
+            run_id = "${{ github.run_id }}"; attempt = "${{ github.run_attempt }}"; commit = "${{ github.sha }}"
+            os = (Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version, BuildNumber, OSArchitecture)
+            culture = (Get-Culture).Name; ansi_codepage = [System.Text.Encoding]::Default.CodePage
+            runner_image = "$env:ImageOS $env:ImageVersion"; started_utc = (Get-Date).ToUniversalTime().ToString("o")
+          }
+          $env | ConvertTo-Json -Depth 4 | Set-Content out/environment.json -Encoding UTF8
+
+      - name: Regenerate variants from pinned ArgFuscator (determinism check)
+        id: regen
+        continue-on-error: true
+        shell: bash
+        run: |
+          git clone -q https://github.com/wietze/ArgFuscator.net "$RUNNER_TEMP/af"
+          git -C "$RUNNER_TEMP/af" checkout -q aeca415b04f40246232bb3c37798f54664c5c940
+          npm i -g typescript@6.0.2 > /dev/null
+          export NODE="$(which node)" TSC="$(npm root -g)/typescript/bin/tsc"
+          bash gen_variants/build_bundle.sh "$RUNNER_TEMP/af/src" "$RUNNER_TEMP/argfuscator_bundle.js"
+          mkdir -p "$RUNNER_TEMP/regen"
+          node gen_variants/run_harness.js --bundle "$RUNNER_TEMP/argfuscator_bundle.js" \
+            --models "$RUNNER_TEMP/af/models" --harmless harmless_commands.json --out "$RUNNER_TEMP/regen" --n 20
+          a=$(sha256sum gen_variants/variants.jsonl | cut -d' ' -f1); b=$(sha256sum "$RUNNER_TEMP/regen/variants.jsonl" | cut -d' ' -f1)
+          echo "{\"committed_sha256\": \"$a\", \"regenerated_sha256\": \"$b\", \"identical\": $([ "$a" = "$b" ] && echo true || echo false)}" > out/regen_check.json
+          cat out/regen_check.json
+
+      - uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Build argv_echo
+        continue-on-error: true
+        shell: cmd
+        run: argv_echo\build.cmd
+
+      - name: (a) Generator variants on real Windows (all 4,320; harmless only)
+        continue-on-error: true
+        shell: powershell
+        run: .\run_validation.ps1 -IUnderstandIsolated -MaxPerScenario 0 -TimeoutSec 15 -OutDir out
+
+      - name: (b) L25 case-mapping tests
+        continue-on-error: true
+        shell: powershell
+        run: .\case_mapping\case_tests.ps1 -IUnderstandIsolated -OutDir out
+
+      - name: (c) argv tokenisation (documented cases + every variant)
+        continue-on-error: true
+        shell: bash
+        run: python argv_echo/argv_check.py --exe argv_echo/argv_echo.exe --variants gen_variants/variants.jsonl --out out/argv_results.json
+
+      - name: Analyse
+        continue-on-error: true
+        shell: bash
+        run: python analyze.py out/results.csv --out out/analysis.json
+
+      - name: Push results to claude/upbeat-keller-8uhpow-winval
+        if: always()
+        shell: bash
+        env:
+          STEPS_JSON: ${{ toJSON(steps) }}
+        run: |
+          R="run-${{ github.run_id }}-${{ github.run_attempt }}"
+          cp -r out "$RUNNER_TEMP/$R"
+          printf '%s' "$STEPS_JSON" > "$RUNNER_TEMP/$R/step_outcomes.json"
+          cd "$GITHUB_WORKSPACE"
+          git config user.name "$(git log -1 --format=%an)"; git config user.email "$(git log -1 --format=%ae)"
+          B=claude/upbeat-keller-8uhpow-winval
+          if git ls-remote --exit-code origin "refs/heads/$B" > /dev/null; then
+            git fetch -q origin "$B" && git checkout -q -B "$B" FETCH_HEAD
+          else
+            git checkout -q --orphan "$B" && git rm -rq --cached . && git clean -fdxq -e out
+          fi
+          mkdir -p winval && cp -r "$RUNNER_TEMP/$R" "winval/$R"
+          git add "winval/$R" && git commit -qm "E9 Windows validation results $R (GitHub-hosted windows-latest)"
+          for i in 1 2 3; do git push -q origin "$B" && break; sleep 10; git pull -q --rebase origin "$B"; done

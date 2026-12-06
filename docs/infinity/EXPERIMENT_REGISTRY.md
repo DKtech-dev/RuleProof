@@ -614,6 +614,39 @@ evaluated on OpTC data.
   Sandbox, or the inactive GitHub Actions workflow, which needs approval). No Windows result
   exists yet.
 
+**E9 amendment A1: where and how it runs (registered 2026-12-06, before any Windows run; author decision D1).**
+- *Where.* A GitHub-hosted `windows-latest` runner on the public repository
+  (`.github/workflows/windows-validation.yml`). The workflow is triggered only by a change to
+  `experiments/infinity/windows_validation/RUN_REQUEST` on the integration branch. Results go
+  to the branch `claude/upbeat-keller-8uhpow-winval`.
+- *Isolation.* A hosted runner is not an isolated VM. Only `harmless_commands.json`
+  invocations are run, as the package's safety design requires.
+- *Coverage, nothing sampled.*
+  - (a) All 4,320 committed variants (`-MaxPerScenario 0`), 15 s per process, including the
+    two tools flagged admin-required (read-only `bcdedit`/`fltmc` enumerations; the runner is
+    an administrator). Admin-only tools are not skipped.
+  - (b) The L25 case-mapping tests.
+  - (c) The 11 documented argv cases.
+  - (c+) *Added measure.* Every variant and every original, with the program name replaced by
+    `argv_echo.exe`, is passed verbatim to CreateProcessW. Each line records whether
+    CommandLineToArgvW, the CRT and the reference splitter agree on argv[1:].
+- *Determinism check, also added.* The workflow clones ArgFuscator.net at `aeca415`, rebuilds
+  the bundle with TypeScript 6.0.2 and regenerates the variants. It then records whether
+  their SHA-256 equals the committed `variants.jsonl`.
+- *Analysis.* As registered: `analyze.py`, with Clopper–Pearson intervals per tool and
+  modifier.
+  - Every non-equivalence is reported with its category; none is excluded.
+  - A failed step is reported as failed: steps continue on error, and the step outcomes are
+    saved with the results.
+- *Predictions (unchanged).*
+  - RandomCase on `value`/`path` tokens changes behaviour for case-sensitive consumers.
+  - For (c+), the reference splitter, CommandLineToArgvW and the CRT agree on almost all
+    lines. Any disagreement is reported individually.
+- *Limits stated in advance.*
+  - One Windows image (the runner's Windows Server version), not Windows 10/11 client builds.
+  - This validates the generator variants of harmless instantiations. It does not cover the
+    whole support of τ_p, nor attack commands.
+
 ## E10: first-token sensitivity of ROBUST verdicts (finding R6-1; registered 2026-12-05 22:24 UTC (commit 512cec6), before the full run)
 
 - **Trigger.** The v3 cross-check (independent, sampled) found 1,987 contradictions of ROBUST
