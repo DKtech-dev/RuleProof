@@ -38,27 +38,95 @@ summaries are committed.
   verdicts are identical. The defect changed no verdict that could be compared.
 
 - **v3 universal decisions with ablations (scope (i); completed 2026-12-06 07:42 UTC).**
-  Verdicts per (rule, tool, profile):
+  Corrected 2026-12-06 after a denominator audit (A1, below). The first version of this table,
+  committed at 07:4x, reported profile-level counts without their denominator, and stated a
+  cross-domain sum (1,438) as if it were one cohort.
 
-  | Attacker | Domain | ROBUST | EVADABLE | UNDETERMINED | TIMEOUT | ERROR |
+  **Cohort and units.**
+  - 768 (rule, tool) pairs. Each pair has one record per run, and each run has 768 unique
+    records: no duplicates, no retries left in the file, no missing verdicts.
+  - 744 pairs have one profile, 3 have two and 21 have three. That gives 813
+    (rule, tool, profile) units per domain, in each of the three runs.
+  - Every unit has exactly one verdict per domain: ROBUST, EVADABLE, UNDETERMINED, TIMEOUT
+    (240 s per unit) or ERROR.
+  - Each row of table (a) sums to 813. Its ROBUST + EVADABLE + UNDETERMINED is 768, 782 or 787
+    only because TIMEOUT differs between attackers. That the full-attacker sum equals 768 is a
+    coincidence.
+
+  **(a) Profile-level verdicts, denominator 813 units per domain.**
+
+  | Attacker | Domain | ROBUST | EVADABLE | UNDET. | TIMEOUT | ERROR | Total |
+  |---|---|---|---|---|---|---|---|
+  | all 10 modifiers | trimmed | 257 | 457 | 54 | 31 | 14 | 813 |
+  | all 10 modifiers | all | 254 | 474 | 44 | 27 | 14 | 813 |
+  | six | trimmed | 258 | 463 | 61 | 17 | 14 | 813 |
+  | six | all | 255 | 477 | 52 | 15 | 14 | 813 |
+  | regular | trimmed | 281 | 463 | 43 | 12 | 14 | 813 |
+  | regular | all | 270 | 483 | 34 | 12 | 14 | 813 |
+
+  "Six" is CharacterInsertion, FilePathTransformer, OptionCharSubstitution, QuoteInsertion,
+  RandomCase and Sed. "Regular" is CharacterInsertion, OptionCharSubstitution, QuoteInsertion
+  and RandomCase (the summaries' `modifiers` fields).
+
+  **(b) Pair-level verdicts, denominator 768 pairs per domain.** A pair is EVADABLE if any of
+  its profiles is; ROBUST if all are; INCOMPLETE if none is EVADABLE and one is TIMEOUT or
+  ERROR; UNDETERMINED otherwise (`exp_universal.py`).
+
+  | Attacker | Domain | ROBUST | EVADABLE | UNDET. | INCOMPLETE | Total |
   |---|---|---|---|---|---|---|
-  | all 10 modifiers | trimmed | 257 | 457 | 54 | 31 | 14 |
-  | all 10 modifiers | all | 254 | 474 | 44 | 27 | 14 |
-  | six (adds FilePathTransformer, Sed to regular) | trimmed | 258 | 463 | 61 | 17 | 14 |
-  | six | all | 255 | 477 | 52 | 15 | 14 |
-  | regular (CharacterInsertion, OptionCharSubstitution, QuoteInsertion, RandomCase) | trimmed | 281 | 463 | 43 | 12 | 14 |
-  | regular | all | 270 | 483 | 34 | 12 | 14 |
+  | all 10 | trimmed | 245 | 439 | 44 | 40 | 768 |
+  | all 10 | all | 242 | 453 | 38 | 35 | 768 |
+  | six | trimmed | 246 | 445 | 50 | 27 | 768 |
+  | six | all | 243 | 456 | 43 | 26 | 768 |
+  | regular | trimmed | 269 | 444 | 32 | 23 | 768 |
+  | regular | all | 258 | 461 | 26 | 23 | 768 |
 
-  - **Monotonicity check (post hoc).** The weaker attackers' modifiers are subsets of the full
-    attacker's. On units decided by both, no unit is ROBUST under the full attacker and EVADABLE
-    under a weaker one (0 violations in each comparison).
-  - **Full versus six.** All 1,438 units decided by both agree (511 ROBUST, 927 EVADABLE).
-    Shorthands, UrlTransformer, Regex and ReorderArgs changed no decided verdict. Their cost
-    shows only as more timeouts: 31 against 17.
-  - **Full versus regular.** 13 units are EVADABLE under the full attacker but ROBUST under the
-    regular one; their evasions need FilePathTransformer or Sed.
-  - All rows above are scope (i). E10 gives the effect of scope (ii) on the ROBUST verdicts of
-    the full attacker.
+  The summaries' top-level `timeouts: 0` and `errors: 0` count whole-pair worker failures,
+  not unit verdicts. None occurred.
+
+  **ERROR units.** The same 14 units in each domain, identical in all three runs:
+  - 7 are MemoryError at the 3 GiB per-worker limit, in schtasks, powershell (2) and curl (4)
+    units;
+  - 7 are ValueError: 5 recorded as "ValueError: null" (regsvr32, cscript, powershell, wscript
+    units) and 2 as "ValueError: unsup", truncated in the record (the arp and ping units of the
+    obfuscated-IP rule).
+
+  **(c) Paired comparison of the same units: the full attacker against a weaker one.** A unit
+  is jointly decided if both runs gave ROBUST or EVADABLE.
+
+  | Weaker attacker | Domain | Units | Jointly decided | R→R | E→E | E(full)→R(weaker) | R(full)→E(weaker) |
+  |---|---|---|---|---|---|---|---|
+  | six | trimmed | 813 | 712 | 257 | 455 | 0 | 0 |
+  | six | all | 813 | 726 | 254 | 472 | 0 | 0 |
+  | regular | trimmed | 813 | 711 | 257 | 445 | 9 | 0 |
+  | regular | all | 813 | 725 | 254 | 467 | 4 | 0 |
+
+  - The earlier "1,438 jointly decided units" was 712 + 726 summed over both domains. It is not
+    a subset of the 768 pairs. Likewise "13" was 9 trimmed + 4 all.
+  - **Monotonicity (post hoc).** The weaker attackers' modifiers are subsets of the full
+    attacker's, so R(full)→E(weaker) must be 0. It is 0 in all four comparisons.
+  - **Full against six.** Every jointly decided unit agrees. Shorthands, UrlTransformer, Regex
+    and ReorderArgs changed no decided verdict. They do add timeouts (31 against 17, trimmed).
+  - **Full against regular.** 9 trimmed and 4 all-domain units are EVADABLE under the full
+    attacker but ROBUST under the regular one. Their evasions need FilePathTransformer or Sed.
+  - Units not jointly decided (trimmed, against six): 53 UNDET./UNDET., 17 TIMEOUT/TIMEOUT,
+    14 ERROR/ERROR, 7 TIMEOUT/EVADABLE, 6 TIMEOUT/UNDET., 2 EVADABLE/UNDET., 1 UNDET./EVADABLE,
+    1 TIMEOUT/ROBUST (total 101 = 813 − 712). The other comparisons are in the audit output.
+
+  **Provenance.**
+  - The records carry no code version (the frozen `exp_universal.py` does not write one).
+  - From the logs:
+    - The full run started at 08:36:06 UTC. The container was reclaimed around 14:07–14:22,
+      and the run resumed at 16:21:51 with `resume_universal.py`. That resume kept 564
+      completed pairs and recomputed the in-flight ones.
+    - The six run started at 22:45:54 and the regular run at 04:12:26.
+  - Every repository module the decision imports is byte-identical at d9ade17, at ca4e553 (the
+    HEAD at resume) and at the current HEAD (`git diff` empty).
+  - One gap: d9ade17, which contains the R2-3 fix to `sfa.py`, is timestamped 08:36:54, 48 s
+    after the full run started. Audit A1 tests this empirically by re-deciding every ROBUST unit
+    with HEAD.
+  - All rows above are scope (i). E10 gives the effect of scope (ii) on the full attacker's
+    ROBUST verdicts.
 
 ## E4: backend dialects of hardened rules (G17)
 
