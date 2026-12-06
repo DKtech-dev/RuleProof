@@ -203,3 +203,4 @@ The scratch directory is `/tmp/claude-0/s/366504135271/scratchpad`.
   written in experiments/infinity (OMEGA code stays frozen).
 
 - **E1-ii launched (22:41 UTC).** Scope (ii) certification of the 257 trimmed units in out/e1ii. Queued after it (queue_e1ii.sh): export, then the binder, then PCC 2 (e1ii_chars). Cross-check under scope (ii) to follow once the cores free up.
+- **E1-ii complete (~04:05 UTC).** Scope (ii): 237 CERTIFIED (= every E10 STILL_ROBUST unit), 18 EVADABLE_CONFIRMED, 2 timeouts; full agreement with E10. Export, binder and PCC 2 (scope ii) now running from queue_e1ii.sh.

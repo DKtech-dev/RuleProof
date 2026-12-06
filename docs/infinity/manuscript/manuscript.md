@@ -932,7 +932,10 @@ The registered experiments are E0–E3 (artifact: `EXPERIMENT_REGISTRY.md`).
   - all: 233 still ROBUST, 20 EVADABLE, 1 UNDETERMINED.
 
   Each of the four units the cross-check contradicted is now non-ROBUST.
-  [PENDING: E1-ii certificates under scope (ii), `out/e1ii`.]
+  Certified under scope (ii) (E1-ii): all 237 units that stayed ROBUST, 238 groups VERIFIED
+  by the extracted checker. 18 of the 19 flips were confirmed by exact counterexamples; one
+  flip and the UNDETERMINED unit timed out at 900 s. The two independent paths never
+  disagree. [PENDING: PCC 2 under scope (ii).]
 - **E2.** Least repairs and the comparison with OMEGA's hardening: containment (must hold),
   avoidable expansion, and sizes. The run is restricted to small instances (§8 scope), and the
   results so far are on the two fltmc rules:

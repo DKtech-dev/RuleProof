@@ -550,4 +550,23 @@ The first two least-mode smoke tasks (addinutil and powershell rules) timed out 
   - Control (tasklist p0, an E10 flip): EVADABLE_CONFIRMED in 2.6 s.
   - The tool-free TypeOK automaton has 7 states, against 48 under scope (i).
 - **Later.** PCC 2 (`--chars`) for scope (ii), then export and the binder.
+- **Result (completed 2026-12-06 ~04:05 UTC, code 2f32d6ae8f95, 257 units).**
+
+  | E1-ii verdict | E10 STILL_ROBUST | E10 FLIPPED_EVADABLE | E10 UNDETERMINED |
+  |---|---|---|---|
+  | CERTIFIED | 237 | 0 | 0 |
+  | EVADABLE_CONFIRMED (exact counterexample) | 0 | 18 | 0 |
+  | timeout (900 s) | 0 | 1 (powershell p0) | 1 (renamed schtasks p0) |
+
+  - E1-ii and E10 agree on every unit that both decided. They are two code paths: OMEGA's
+    universal decision, and the certificate producer with the Coq-extracted checker.
+  - Certified: 237 of 237 E10-STILL_ROBUST units, 95% CP [98.5, 100]%. As a share of all 257
+    scope-(i) ROBUST units: 92.2%, CP [88.2, 95.2]%.
+  - The certified units have 238 groups, all VERIFIED robust (PCC 1).
+  - Pair wall-clock: median 37 s, max 791 s.
+  - Certificates: median 2.7 MB, max 52.0 MB.
+  - Checking: median 26.1 s, max 296 s.
+  - The prediction holds.
+- **Status.** PCC 1 complete. Queued: export and binder (`certs_export_e1ii_p1`), then PCC 2
+  (`e1ii_chars`).
 
