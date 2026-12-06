@@ -1,0 +1,53 @@
+{
+ "inputs_tokenise_failed": 0,
+ "outputs_read": 3000,
+ "generator_errors": 0,
+ "originals": 1,
+ "counts": {
+  "originals_in_domain": 1,
+  "outputs": 3000,
+  "unchanged": 888,
+  "over_ii=True": 3000,
+  "in_domain:over_ii=True": 3000,
+  "over_i=True": 3000,
+  "in_domain:over_i=True": 3000,
+  "exact=True": 3000,
+  "in_domain:exact=True": 3000
+ },
+ "seconds": 405.7,
+ "by_tool_scenario": {
+  "cscript::FilePathTransformer": {
+   "over_ii=True": 500,
+   "over_i=True": 500,
+   "exact=True": 500
+  },
+  "cscript::QuoteInsertion": {
+   "over_ii=True": 500,
+   "over_i=True": 500,
+   "exact=True": 500
+  },
+  "cscript::RandomCase": {
+   "over_ii=True": 500,
+   "over_i=True": 500,
+   "exact=True": 500
+  },
+  "cscript::Regex": {
+   "over_ii=True": 500,
+   "over_i=True": 500,
+   "exact=True": 500
+  },
+  "cscript::Sed": {
+   "over_ii=True": 500,
+   "over_i=True": 500,
+   "exact=True": 500
+  },
+  "cscript::all": {
+   "over_ii=True": 500,
+   "over_i=True": 500,
+   "exact=True": 500
+  }
+ },
+ "misses": [],
+ "failures": [],
+ "n_failures": 0
+}
