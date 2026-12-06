@@ -53,3 +53,4 @@
 | public:claude/dreamy-davinci-4iojxi:coordination/agents/B/proof_audit/BoundedW.v | `e92972134eb11d43a0bbe6acf66307f520c8e95713710a464879c70cc13fcea6` | written by B; `coqc -R theories RuleProof theories/BoundedW.v` (Coq 8.18.0, single file, FROZEN_START theories) | 2026-12-06T17:14Z | WS-B5 |
 | public:claude/dreamy-davinci-4iojxi:coordination/agents/B/proof_audit/BoundedWPrint.v | `ad7e09f5de1bd43598c1aeb1df39daaf13016e274572c5e08039623e41418710` | written by B | 2026-12-06T17:14Z | WS-B5 |
 | public:claude/dreamy-davinci-4iojxi:coordination/agents/B/proof_audit/print_assumptions_BoundedW.txt | `66eeb9edc47057043e83c12735d09147a6abe2d7cb8cde278509498f782d8389` | `coqc -R theories RuleProof theories/BoundedWPrint.v` | 2026-12-06T17:14Z | WS-B5 |
+| public:claude/dreamy-davinci-4iojxi:coordination/agents/B/HANDOVER_B.md | `957bf7f8d9e645168ec2dad4b01f7cfaa570181602fe280e4702acd934bbfb07` | written by B (DRAFT) | 2026-12-06T17:15Z | all |
