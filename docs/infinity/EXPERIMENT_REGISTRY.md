@@ -87,11 +87,14 @@ line had said 5 GiB for all.)
   not unit verdicts. None occurred.
 
   **ERROR units.** The same 14 units in each domain, identical in all three runs:
-  - 7 are MemoryError at the 3 GiB per-worker limit, in schtasks, powershell (2) and curl (4)
+  - 6 are MemoryError at the 3 GiB per-worker limit: powershell (2), schtasks (1) and curl (3)
     units;
-  - 7 are ValueError: 5 recorded as "ValueError: null" (regsvr32, cscript, powershell, wscript
-    units) and 2 as "ValueError: unsup", truncated in the record (the arp and ping units of the
-    obfuscated-IP rule).
+  - 8 are ValueError: 6 recorded as "ValueError: null" (regsvr32 3, cscript, powershell,
+    wscript) and 2 as "ValueError: unsup", truncated in the record (the arp and ping units of
+    the obfuscated-IP rule).
+  - (Corrected 2026-12-06, challenge CH-B-5. A recounted all three runs and got exactly B's
+    numbers; the earlier text said 7 and 7. The total of 14 and the identity across runs were
+    right.)
 
   **(c) Paired comparison of the same units: the full attacker against a weaker one.** A unit
   is jointly decided if both runs gave ROBUST or EVADABLE.
