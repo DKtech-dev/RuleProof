@@ -1,0 +1,43 @@
+{
+ "inputs_tokenise_failed": 0,
+ "outputs_read": 2000,
+ "generator_errors": 0,
+ "originals": 1,
+ "counts": {
+  "originals_in_domain": 1,
+  "outputs": 2000,
+  "unchanged": 325,
+  "over_ii=True": 2000,
+  "in_domain:over_ii=True": 2000,
+  "over_i=True": 2000,
+  "in_domain:over_i=True": 2000,
+  "exact=True": 2000,
+  "in_domain:exact=True": 2000
+ },
+ "seconds": 19.1,
+ "by_tool_scenario": {
+  "tasklist::OptionCharSubstitution": {
+   "over_ii=True": 500,
+   "over_i=True": 500,
+   "exact=True": 500
+  },
+  "tasklist::QuoteInsertion": {
+   "over_ii=True": 500,
+   "over_i=True": 500,
+   "exact=True": 500
+  },
+  "tasklist::RandomCase": {
+   "over_ii=True": 500,
+   "over_i=True": 500,
+   "exact=True": 500
+  },
+  "tasklist::all": {
+   "over_ii=True": 500,
+   "over_i=True": 500,
+   "exact=True": 500
+  }
+ },
+ "misses": [],
+ "failures": [],
+ "n_failures": 0
+}
