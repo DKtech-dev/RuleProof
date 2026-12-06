@@ -718,6 +718,37 @@ run 1's numbers stand as the registered result.
 - Any explanation of the 230 non-equivalences drawn from these diagnostics is reported as a
   post-hoc analysis, next to the registered counts.
 
+**E9 run 2: result** (run 47666915428, commit `302690c`, the same image;
+`winval/run-47666915428-1/`).
+- *Reproduction.* All registered counts are identical to run 1: 4,220 run, 3,990 equivalent,
+  216 output_differs, 10 both_differ, 4 variant_timeout, wmic absent. Every step succeeded.
+  The regenerated variants equal the committed file (LF SHA-256 `8564f35d…`, `identical: true`).
+  Every original's output was stable across two runs (4,220 of 4,220 `baseline_stable`).
+- *(b2) Ligature argv test: prediction confirmed.*
+  - `net stop` and `net start` in ASCII or upper case are understood: message 2185, exit 2.
+  - With U+FB05 or U+FB06 in place of `st`, net.exe gives a syntax error (exit 1).
+  - The nonsense control also gives a syntax error.
+  - So for this program a JavaScript multi-character case mapping does not stand for the ASCII
+    letters. Witnesses that need such a flip are generator artefacts (L25). This includes the
+    finding of the 2026-12-05 disclosure assessment.
+- *Post-hoc classification of the 230 non-equivalences* (amendment A3;
+  `posthoc/classify_nonequiv.py`, written after both runs were seen). It is judged on the
+  first 240 characters of output, so it is approximate:
+  - 99 ECHO_CASE: the outputs differ only in letter case; the program echoes the
+    case-changed argument (taskkill, icacls, extrac32);
+  - 101 ECHO_PATH: equal once the echoed fixture path and column padding are normalised
+    (certutil, expand, xcopy, icacls);
+  - 30 BEHAVIOUR:
+    - reg 4: CharacterInsertion inside the `query` sub-command is rejected;
+    - extrac32 9: QuoteInsertion makes `/"d"`, rejected as an invalid switch, and 3 timeouts;
+    - expand 4: a Sed rewrite turns listing into extraction;
+    - certreq 1 timeout;
+    - icacls 12, where the 240-character prefix may have cut an echo.
+  - Bounds: strict equivalence is 3,990 of 4,220 (94.5%). Counting echo-only differences as
+    equivalent gives at most 4,190 of 4,220 (99.3%). At least 18 variants (reg, extrac32,
+    expand) are behaviourally different. ArgFuscator's execution-equivalence claim (L05) fails
+    for these (tool, modifier) cells.
+
 ## E10: first-token sensitivity of ROBUST verdicts (finding R6-1; registered 2026-12-05 22:24 UTC (commit 512cec6), before the full run)
 
 - **Trigger.** The v3 cross-check (independent, sampled) found 1,987 contradictions of ROBUST
