@@ -39,7 +39,7 @@ summaries are committed.
 
 - **v3 universal decisions with ablations (scope (i); completed 2026-12-06 07:42 UTC).**
   Corrected 2026-12-06 after a denominator audit (A1, below). The first version of this table,
-  committed at 07:4x, reported profile-level counts without their denominator, and stated a
+  committed at 07:43 UTC (d78bb26), reported profile-level counts without their denominator, and stated a
   cross-domain sum (1,438) as if it were one cohort.
 
   **Cohort and units.**
