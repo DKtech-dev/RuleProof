@@ -980,3 +980,30 @@ The first two least-mode smoke tasks (addinutil and powershell rules) timed out 
   not edited in place; the fix is registered as an amendment). The affected units are
   re-decided on the corrected model, and E12 is re-run on it. Until then, the manuscript
   states T25 as falsified, with the measured rate.
+
+**E12 amendment A1** (registered 2026-12-06, before any result of run 1 was seen; run 1 was
+already queued).
+- *Defect in the driver.* Run 1's driver applied the modifiers of scenario `all` in the model
+  file's order. The web UI applies the checked options in document order. That order is the
+  registration order of the modifier classes, alphabetical in the bundle, and it is the order
+  RuleProof's model assumes (`CANONICAL_ORDER`; loading a profile does not reorder the
+  options). Re-running the smoke inputs with the UI's order removed both harmless misses. Both
+  had been in the powershell `all` scenario.
+- *New scope fact, to be disclosed.* The UI makes the options draggable (`slist`), so a user
+  can apply the modifiers in any order. τ_p as RuleProof defines it is the default-order
+  generator. A user who reorders the modifiers is outside the attacker model (new limitation
+  L30).
+- *Change.*
+  - `all` now follows the UI's default order.
+  - A new scenario, `all_model_order` (the model file's order, which a user can reach by
+    dragging), measures order sensitivity and is reported apart from the primary measure.
+  - Single-modifier scenarios are unchanged.
+- *Run 2 is the primary run.* Run 1 is kept and reported as superseded. Its single-modifier
+  scenarios are order-independent and must agree with run 2's.
+- *Smoke results with the corrected driver (disclosed).* 20 synthetic inputs, 1,320 outputs.
+  The in-domain misses under the UI's order fall in two narrow classes:
+  - (a) Sed on characters with special case mappings (cmstp: U+FB06 rewritten to U+02E2);
+  - (b) CharacterInsertion after a token that ends in a value character (`key:` gets a
+    character appended after the `:`, so the UI's renderer then inserts a separating space;
+    reg).
+  The other in-domain misses are in `all_model_order`.

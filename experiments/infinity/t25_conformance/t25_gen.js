@@ -12,7 +12,7 @@
  * copied verbatim. Outputs are strings only: nothing is executed.
  *
  *   node t25_gen.js --bundle B.js --models MODELS --inputs inputs.jsonl --out DIR --n 20 \
- *        [--seed-salt S] [--shard K/M]
+ *        [--seed-salt S] [--shard K/M] [--trace] [--only-ui-all]
  */
 'use strict';
 const fs = require('fs');
@@ -185,6 +185,7 @@ function applyModifier(name, settings, tokens, argObjs) {
 
 // ---- main (E12) ------------------------------------------------------------
 const TRACE = process.argv.indexOf('--trace') >= 0;
+const ONLY_ALL = process.argv.indexOf('--only-ui-all') >= 0;
 const SHARD = arg('shard', '0/1').split('/').map(Number);
 const outPath = path.join(OUTDIR, `outputs_${SHARD[0]}_of_${SHARD[1]}.jsonl`);
 fs.mkdirSync(OUTDIR, { recursive: true });
@@ -203,7 +204,14 @@ lines.forEach((line, li) => {
   const prof = ps[pidx >= 0 ? pidx : 0];
   const mods = prof.parameters.modifiers;
   const modNames = Object.keys(mods);
-  const scenarios = [['all', modNames]].concat(modNames.map(m => [m, [m]]));
+  // The web UI applies the checked options in document order, which is the registration order
+  // of the modifier classes (Modifier.GetAllModifiers(), alphabetical in the bundle), not the
+  // model file's order. 'all' follows the UI's default order; 'all_model_order' (the model
+  // file's order, reachable by dragging the options) is a sensitivity scenario.
+  const uiOrder = Object.keys(IMPL).filter(m => modNames.indexOf(m) >= 0)
+                    .concat(modNames.filter(m => !(m in IMPL)));
+  let scenarios = [['all', uiOrder], ['all_model_order', modNames]].concat(modNames.map(m => [m, [m]]));
+  if (ONLY_ALL) scenarios = scenarios.slice(0, 1);
   let base;
   try {
     base = Modifier.CommandTokenise(inp.command, buildArguments(prof.parameters.arguments), null);
