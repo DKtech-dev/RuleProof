@@ -1,0 +1,3936 @@
+{
+ "inputs_tokenise_failed": 0,
+ "outputs_read": 2500,
+ "generator_errors": 0,
+ "originals": 1,
+ "counts": {
+  "originals_in_domain": 1,
+  "outputs": 2500,
+  "unchanged": 718,
+  "over_ii=True": 2386,
+  "in_domain:over_ii=True": 2386,
+  "over_i=True": 2386,
+  "in_domain:over_i=True": 2386,
+  "exact=True": 2386,
+  "in_domain:exact=True": 2386,
+  "over_ii=False": 114,
+  "in_domain:over_ii=False": 114,
+  "over_i=False": 114,
+  "in_domain:over_i=False": 114,
+  "exact=False": 114,
+  "in_domain:exact=False": 114,
+  "miss_modelled": 114,
+  "miss_modelled_in_domain": 114
+ },
+ "seconds": 27.6,
+ "by_tool_scenario": {
+  "cmdkey::CharacterInsertion": {
+   "over_ii=True": 500,
+   "over_i=True": 500,
+   "exact=True": 500
+  },
+  "cmdkey::OptionCharSubstitution": {
+   "over_ii=True": 500,
+   "over_i=True": 500,
+   "exact=True": 500
+  },
+  "cmdkey::RandomCase": {
+   "over_ii=True": 500,
+   "over_i=True": 500,
+   "exact=True": 500
+  },
+  "cmdkey::Shorthands": {
+   "over_ii=True": 500,
+   "over_i=True": 500,
+   "exact=True": 500
+  },
+  "cmdkey::all": {
+   "over_ii=True": 386,
+   "over_i=True": 386,
+   "exact=True": 386,
+   "over_ii=False": 114,
+   "over_i=False": 114,
+   "exact=False": 114
+  }
+ },
+ "misses": [
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 711884405,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "CmDKey -lips:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "CmDKey /liST:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "CmDKey /lis:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "CmDKey /lips:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "CmDKey -lips:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 678329167,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "cMdkEY /liTY6sR:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "cMdkEY /lIsT:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "cMdkEY /lis:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "cMdkEY /liTY6sR:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "cMdkEY /liTY6sR:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 2548501960,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "CMdkeY /li4sN:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "CMdkeY /lIsT:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "CMdkeY /lis:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "CMdkeY /li4sN:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "CMdkeY /li4sN:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 2598834817,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "CmdKeY -liOHQus:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "CmdKeY /lisT:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "CmdKeY /lis:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "CmdKeY /liOHQus:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "CmdKeY -liOHQus:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 2615612436,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "CMDkey -lisj:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "CMDkey /List:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "CMDkey /lis:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "CMDkey /lisj:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "CMDkey -lisj:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 2665945293,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "CMdKey -liu:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "CMdKey /lIst:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "CMdKey /li:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "CMdKey /liu:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "CMdKey -liu:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 2431058627,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "CMDkEY /libFls:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "CMDkEY /list:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "CMDkEY /lis:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "CMDkEY /libFls:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "CMDkEY /libFls:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 2497874913,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "cmDkEy -li9c:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "cmDkEy /LISt:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "cmDkEy /li:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "cmDkEy /li9c:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "cmDkEy -li9c:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 216957372,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "cMdkeY /lisQ:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "cMdkeY /LIsT:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "cMdkeY /lis:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "cMdkeY /lisQ:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "cMdkeY /lisQ:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 200326848,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "CMdkey /lisP:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "CMdkey /list:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "CMdkey /lis:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "CMdkey /lisP:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "CMdkey /lisP:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 418435895,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "CMdkEy /li0U:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "CMdkEy /lIst:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "CMdkEy /li:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "CMdkEy /li0U:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "CMdkEy /li0U:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 2716425245,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "CmDKEY -liA:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "CmDKEY /liSt:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "CmDKEY /li:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "CmDKEY /liA:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "CmDKEY -liA:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 2615759531,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "cmDKeY /liQBs:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "cmDKeY /LIST:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "cmDKeY /li:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "cmDKeY /liQBs:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "cmDKeY /liQBs:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 619473133,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "CMDkey /lic:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "CMDkey /lIST:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "CMDkey /li:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "CMDkey /lic:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "CMDkey /lic:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 552362657,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "cMdKey -lis5:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "cMdKey /LiST:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "cMdKey /lis:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "cMdKey /lis5:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "cMdKey -lis5:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 535585038,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "CmdKEy -liqs2:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "CmdKEy /lIsT:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "CmdKEy /lis:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "CmdKEy /liqs2:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "CmdKEy -liqs2:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 518807419,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "cMdkEY -li3:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "cMdkEY /LISt:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "cMdkEY /li:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "cMdkEY /li3:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "cMdkEY -li3:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 468474562,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "cmdkEy -lizs:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "cmdkEy /LiSt:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "cmdkEy /lis:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "cmdkEy /lizs:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "cmdkEy -lizs:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 2700633364,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "Cmdkey /liNs:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "Cmdkey /liSt:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "Cmdkey /lis:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "Cmdkey /liNs:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "Cmdkey /liNs:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 184240777,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "cMDKEy -lisDFCf1S:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "cMDKEy /lIst:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "cMDKEy /lis:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "cMDKEy /lisDFCf1S:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "cMDKEy -lisDFCf1S:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 167463158,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "cMdKeY -lis9:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "cMdKeY /list:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "cMdKeY /lis:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "cMdKeY /lis9:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "cMdKeY -lis9:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 268128872,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "CmdKEy /lisd:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "CmdKEy /LISt:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "CmdKEy /lis:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "CmdKEy /lisd:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "CmdKEy /lisd:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 381499609,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "CMdkeY /li45dsfC:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "CMdkeY /LIST:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "CMdkeY /lis:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "CMdkeY /li45dsfC:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "CMdkeY /li45dsfC:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 465240609,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "CMDKeY -liROs:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "CMDKeY /LIst:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "CMDKeY /lis:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "CMDKeY /liROs:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "CMDKeY -liROs:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 2327997603,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "CmdkEy -liV:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "CmdkEy /liST:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "CmdkEy /li:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "CmdkEy /liV:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "CmdkEy -liV:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 2395108079,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "cmdkeY /li6s:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "cmdkeY /List:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "cmdkeY /lis:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "cmdkeY /li6s:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "cmdkeY /li6s:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 2411885698,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "CmdkeY -liu5C:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "CmdkeY /lIst:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "CmdkeY /li:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "CmdkeY /liu5C:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "CmdkeY -liu5C:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 616533370,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "cMdKEy -li1sifG:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "cMdKEy /lIst:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "cMdKEy /lis:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "cMdKEy /li1sifG:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "cMdKEy -li1sifG:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 599755751,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "CMDKeY /liROs:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "CMDKeY /LisT:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "CMDKeY /lis:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "CMDKeY /liROs:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "CMDKeY /liROs:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 2445588031,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "cmdKeY -li2s:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "cmdKeY /list:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "cmdKeY /lis:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "cmdKeY /li2s:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "cmdKeY -li2s:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 2361699936,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "CmDkeY /liiQ:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "CmDkeY /lIST:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "CmDkeY /li:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "CmDkeY /liiQ:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "CmDkeY /liiQ:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 2395255174,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "CMdKeY /li9mC:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "CMdKeY /liSt:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "CMdKeY /li:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "CMdKeY /li9mC:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "CMdKeY /li9mC:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 2579808983,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "cmDKEY /lie:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "cmDKEY /lIst:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "cmDKEY /li:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "cmDKEY /lie:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "cmDKEY /lie:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 600594394,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "cmdKey -lip0:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "cmdKey /LIsT:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "cmdKey /li:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "cmdKey /lip0:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "cmdKey -lip0:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 550261537,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "cmDkEy -lisbX:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "cmDkEy /LIST:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "cmDkEy /lis:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "cmDkEy /lisbX:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "cmDkEy -lisbX:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 449595823,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "Cmdkey -lisfm:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "Cmdkey /LiSt:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "Cmdkey /lis:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "Cmdkey /lisfm:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "Cmdkey -lisfm:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 2714324125,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "CmDKEy -lisCw:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "CmDKEy /LISt:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "CmDKEy /lis:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "CmDKEy /lisCw:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "CmDKEy -lisCw:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 212443491,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "cMDKeY -liXe:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "cMDKeY /lisT:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "cMDKeY /li:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "cMDKeY /liXe:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "cMDKeY -liXe:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 380219681,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "cmDKEy /liLsV:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "cmDKEy /lIST:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "cmDKEy /lis:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "cmDKEy /liLsV:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "cmDKEy /liLsV:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 2359728460,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "cMdKey -liWs3aO:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "cMdKey /LIST:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "cMdKey /lis:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "cMdKey /liWs3aO:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "cMdKey -liWs3aO:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 2410061317,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "CmDkEY -liUucE:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "CmDkEY /LiSt:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "CmDkEY /li:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "CmDkEY /liUucE:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "CmDkEY -liUucE:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 3334084783,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "cMDKEy -lisU0:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "cMDKEy /lIst:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "cMDKEy /lis:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "cMDKEy /lisU0:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "cMDKEy -lisU0:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 3334231878,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "CmDkEY -litsN:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "CmDkEY /LiST:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "CmDkEY /lis:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "CmDkEY /litsN:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "CmDkEY -litsN:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 3418119973,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "CmDkey -liyw:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "CmDkey /lisT:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "CmDkey /li:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "CmDkey /liyw:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "CmDkey -liyw:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 3401342354,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "CMDkey -liet6:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "CMDkey /lIST:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "CMDkey /li:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "CMDkey /liet6:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "CMDkey -liet6:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 3468599925,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "cmdkey -li0:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "cmdkey /lISt:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "cmdkey /li:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "cmdkey /li0:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "cmdkey -li0:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 3602820877,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "cMdKeY /lic:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "cMdKeY /list:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "cMdKeY /li:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "cMdKeY /lic:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "cMdKeY /lic:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 3552635115,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "cMdKEy -liF:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "cMdKEy /LIst:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "cMdKEy /li:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "cMdKEy /liF:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "cMdKEy -liF:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 3619745591,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "cmdkEy -liV6s:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "cmdkEy /LIsT:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "cmdkEy /lis:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "cmdkEy /liV6s:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "cmdkEy -liV6s:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 3653300829,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "CmDKey /lij9:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "CmDKey /LIst:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "CmDKey /li:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "CmDKey /lij9:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "CmDKey /lij9:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 1489238241,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "cMDKey /liHxGy:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "cMDKey /LisT:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "cMDKey /li:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "cMDKey /liHxGy:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "cMDKey /liHxGy:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 1371794908,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "CMdKey -liG:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "CMdKey /LiSt:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "CMdKey /li:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "CMdKey /liG:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "CMdKey -liG:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 1187535289,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "cMDKEY /liP:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "cMDKEY /lIsT:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "cMDKEY /li:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "cMDKEY /liP:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "cMDKEY /liP:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 1137202432,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "cmDKEY /li87:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "cmDKEY /LiSt:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "cmDKEY /li:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "cmDKEY /li87:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "cmDKEY /li87:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 1153980051,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "CmdkEy /liDs:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "CmdkEy /lIst:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "CmdkEy /lis:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "CmdkEy /liDs:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "CmdkEy /liDs:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 1321756241,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "cMDKey /lis1G:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "cMDKey /List:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "cMDKey /lis:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "cMDKey /lis1G:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "cMDKey /lis1G:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 3368772854,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "cmDkeY -lim:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "cmDkeY /lIst:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "cmDkeY /li:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "cmDkeY /lim:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "cmDkeY -lim:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 3553326663,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "cmdKEy -lih4t:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "cmdKEy /LiSt:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "cmdKEy /li:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "cmdKEy /lih4t:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "cmdKEy -lih4t:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 3536549044,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "CmdkeY /liVnMslF:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "CmdkeY /LiSt:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "CmdkeY /lis:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "CmdkeY /liVnMslF:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "CmdkeY /liVnMslF:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 3519918520,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "CmdKEy /liF:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "CmdKEy /List:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "CmdKEy /li:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "CmdKEy /liF:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "CmdKEy /liF:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 3536696139,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "CmdkEY /liW:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "CmdkEY /List:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "CmdkEY /li:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "CmdkEY /liW:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "CmdkEY /liW:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 3671064186,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "cMDKEY -liHs:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "cMDKEY /lISt:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "cMDKEY /lis:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "cMDKEY /liHs:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "cMDKEY -liHs:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 3486510377,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "CMDKeY /lisp:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "CMDKeY /lIst:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "CMDKeY /lis:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "CMDKeY /lisp:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "CMDKeY /lisp:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 1133424289,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "cmDkEY -liMA:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "cmDkEY /LiSt:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "cmDkEY /li:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "cmDkEY /liMA:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "cmDkEY -liMA:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 1200534765,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "CmDkEy -liscD:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "CmDkEy /LIST:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "CmDkEy /lis:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "CmDkEy /liscD:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "CmDkEy -liscD:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 3045822592,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "cmDKEY -lis9:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "cmDKEY /LiSt:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "cmDKEY /lis:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "cmDKEY /lis9:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "cmDKEY -lis9:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 3012120259,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "cmDKey -lid:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "cmDKey /liSt:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "cmDKey /li:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "cmDKey /lid:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "cmDKey -lid:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 3029736521,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "CMdkEY /lirs:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "CMdkEY /LiST:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "CMdkEY /lis:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "CMdkEY /lirs:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "CMdkEY /lirs:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 2996181283,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "CMDKEy -liuJL:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "CMDKEy /LIst:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "CMDKEy /li:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "CMDKEy /liuJL:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "CMDKEy -liuJL:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 1301494669,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "CMDKEy -lil:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "CMDKEy /liSt:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "CMDKEy /li:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "CMDKEy /lil:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "CMDKEy -lil:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 1150496098,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "cmdkEy /lil:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "cmdkEy /LIst:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "cmdkEy /li:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "cmdkEy /lil:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "cmdkEy /lil:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 1083238527,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "cMdKEy -liGqsY:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "cMdKEy /List:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "cMdKEy /lis:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "cMdKEy /liGqsY:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "cMdKEy -liGqsY:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 866262313,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "cmDkEy -lisO:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "cmDkEy /LiSt:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "cmDkEy /lis:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "cmDkEy /lisO:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "cmDkEy -lisO:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 849484694,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "CmdkEY -li3Fsj:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "CmdkEY /List:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "CmdkEY /lis:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "CmdkEY /li3Fsj:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "CmdkEY -li3Fsj:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 883039932,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "cMdkey -lit:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "cMdkey /lisT:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "cMdkey /li:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "cMdkey /lit:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "cMdkey -lit:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 916595170,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "cmDkEy -liNs:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "cmDkEy /LIst:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "cmDkEy /lis:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "cmDkEy /liNs:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "cmDkEy -liNs:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 966928027,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "cMDkEY -liA:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "cMDkEY /LIst:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "cMDkEY /li:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "cMDkEY /liA:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "cMDkEY -liA:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 1268778074,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "CMDKeY /lifW5:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "CMDKeY /LiST:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "CMDKeY /li:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "CMDKeY /lifW5:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "CMDKeY /lifW5:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 1285555693,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "CMDkEy -lisLc:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "CMDkEy /LIst:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "CMDkEy /lis:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "CMDkEy /lisLc:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "CMDkEy -lisLc:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 1201667598,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "cMDkEy -liAJ9qs:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "cMDkEy /lIst:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "cMDkEy /lis:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "cMDkEy /liAJ9qs:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "cMDkEy -liAJ9qs:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 1184889979,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "CmDkey -liq84:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "CmDkey /LIST:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "CmDkey /li:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "CmDkey /liq84:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "CmDkey -liq84:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 3614529798,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "CMdkeY -li1scWI:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "CMdkeY /lisT:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "CMdkeY /lis:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "CMdkeY /li1scWI:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "CMdkeY -li1scWI:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 3631307417,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "CMdKey /li7s:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "CMdKey /list:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "CMdKey /lis:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "CMdKey /li7s:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "CMdKey /li7s:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 3815861226,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "CMDkEY -lism:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "CMDkEY /lIST:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "CMDkEY /lis:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "CMDkEY /lism:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "CMDkEY -lism:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 3782453083,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "CmDkEy /liUVs:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "CmDkEy /LiSt:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "CmDkEy /lis:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "CmDkEy /liUVs:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "CmDkEy /liUVs:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 3866341178,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "cmDkey /liaso:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "cmDkey /LisT:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "cmDkey /lis:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "cmDkey /liaso:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "cmDkey /liaso:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 1349257043,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "cMDKey -lisY:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "cMDKey /lISt:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "cMDKey /lis:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "cMDKey /lisY:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "cMDKey -lisY:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 1366034662,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "cMdkey -lisl:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "cMdkey /LiST:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "cMdkey /lis:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "cMdkey /lisl:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "cMdkey -lisl:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 1433145138,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "cMDkEY /lismY:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "cMDkEY /list:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "cMDkEY /lis:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "cMDkEY /lismY:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "cMDkEY /lismY:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 1449922757,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "cmDkey -li9:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "cmDkey /LIst:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "cmDkey /li:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "cmDkey /li9:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "cmDkey -li9:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 1466700376,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "cMDKeY /lit:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "cMDKeY /LIst:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "cMDKeY /li:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "cMDKeY /lit:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "cMDKeY /lit:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 1483477995,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "CmdKeY /lis1s:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "CmdKeY /list:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "CmdKeY /lis:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "CmdKeY /lis1s:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "CmdKeY /lis1s:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 3547272227,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "cmdkeY /li8s:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "cmdkeY /LIst:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "cmdkeY /lis:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "cmdkeY /li8s:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "cmdkeY /li8s:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 3530494608,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "CMDKey /liCsU8:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "CMDKey /lIsT:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "CMDKey /lis:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "CMDKey /liCsU8:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "CMDKey /liCsU8:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 3698270798,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "cmdkeY /liNRk:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "cmdkeY /lISt:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "cmdkeY /li:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "cmdkeY /liNRk:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "cmdkeY /liNRk:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 1417353257,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "CMdkeY /lipsO:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "CMdkeY /lIst:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "CMdkeY /lis:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "CMdkeY /lipsO:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "CMdkeY /lipsO:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 1383798019,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "CMdkEY -lisn:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "CMdkEY /List:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "CMdkEY /lis:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "CMdkEY /lisn:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "CMdkEY -lisn:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 1434130876,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "CmdkEY /li6jY:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "CmdkEY /list:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "CmdkEY /li:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "CmdkEY /li6jY:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "CmdkEY /li6jY:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 1417500352,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "cmdkEY /lisP9y:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "cmdkEY /list:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "cmdkEY /lis:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "cmdkEY /lisP9y:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "cmdkEY /lisP9y:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 1467833209,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "CMdKey -li2s:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "CMdKey /LIsT:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "CMdKey /lis:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "CMdKey /li2s:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "CMdKey -li2s:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 1635609399,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "cMdkeY -lib:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "cMdkeY /LiST:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "cMdkeY /li:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "cMdkeY /lib:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "cMdkeY -lib:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 1618831780,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "cMDkeY /lipi:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "cMDkeY /List:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "cMDkeY /li:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "cMDkeY /lipi:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "cMDkeY /lipi:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 3900043511,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "CMdKEY -li7H0s:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "CMdKEY /lisT:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "CMdKEY /lis:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "CMdKEY /li7H0s:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "CMdKEY -li7H0s:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 3933598749,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "cmDkey -libs:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "cmDkey /LiSt:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "cmDkey /lis:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "cmDkey /libs:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "cmDkey -libs:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 1819869018,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "cmDKEy -lin3cs:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "cmDKEy /LIst:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "cmDKEy /lis:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "cmDKEy /lin3cs:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "cmDKEy -lin3cs:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 1719203304,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "cMdkey /liPsm:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "cMdkey /List:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "cMdkey /lis:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "cMdkey /liPsm:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "cMdkey /liPsm:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 3917806868,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "cMDkeY /liCp8:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "cMDkeY /LIST:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "cMDkeY /li:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "cMDkeY /liCp8:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "cMDkeY /liCp8:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 3850696392,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "CMdkeY /lin:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "CMdkeY /list:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "CMdkeY /li:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "CMdkeY /lin:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "CMdkeY /lin:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 3867474011,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "CmDKEY /liizs:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "CmDKEY /LIsT:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "CmDKEY /lis:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "CmDKEY /liizs:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "CmDKEY /liizs:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 1367859043,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "cmdKeY /lins:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "cmdKeY /lIsT:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "cmdKeY /lis:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "cmdKeY /lins:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "cmdKeY /lins:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 1384636662,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "CmdKEY /liRvs:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "CmdKEY /liSt:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "CmdKEY /lis:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "CmdKEY /liRvs:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "CmdKEY /liRvs:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 1418191900,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "CMdKEy -liMU:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "CMdKEy /LiSt:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "CMdKEy /li:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "CMdKEy /liMU:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "CMdKEy -liMU:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 1468524757,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "cmDKEY -lilwWs8BRld:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "cmDKEY /lIsT:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "cmDKEY /lis:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "cmDKEY /lilwWs8BRld:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "cmDKEY -lilwWs8BRld:RuleProofFixtureNonexistent"
+    ]
+   ]
+  },
+  {
+   "tool": "cmdkey",
+   "scenario": "all",
+   "id": "H-cmdkey",
+   "seed": 1451747138,
+   "input": "cmdkey /list:RuleProofFixtureNonexistent",
+   "original": "cmdkey /list:RuleProofFixtureNonexistent",
+   "variant": "cMdKEY /li2A:RuleProofFixtureNonexistent",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "cMdKEY /List:RuleProofFixtureNonexistent"
+    ],
+    [
+     "Shorthands",
+     "cMdKEY /li:RuleProofFixtureNonexistent"
+    ],
+    [
+     "CharacterInsertion",
+     "cMdKEY /li2A:RuleProofFixtureNonexistent"
+    ],
+    [
+     "OptionCharSubstitution",
+     "cMdKEY /li2A:RuleProofFixtureNonexistent"
+    ]
+   ]
+  }
+ ],
+ "failures": [],
+ "n_failures": 0
+}
