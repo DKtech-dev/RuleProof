@@ -1,0 +1,1 @@
+{"outputs_read": 4000, "originals": 1, "counts": {"originals_in_domain": 1, "outputs": 4000, "unchanged": 3013, "over_ii=True": 4000, "in_domain:over_ii=True": 4000, "over_i=True": 4000, "in_domain:over_i=True": 4000, "exact=True": 4000, "in_domain:exact=True": 4000}, "seconds": 17.9, "n_failures": 0}

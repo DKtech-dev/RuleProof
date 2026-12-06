@@ -1,0 +1,1792 @@
+{
+ "inputs_tokenise_failed": 0,
+ "outputs_read": 3500,
+ "generator_errors": 0,
+ "originals": 1,
+ "counts": {
+  "originals_in_domain": 1,
+  "outputs": 3500,
+  "unchanged": 1502,
+  "over_ii=True": 3459,
+  "in_domain:over_ii=True": 3459,
+  "over_i=True": 3459,
+  "in_domain:over_i=True": 3459,
+  "exact=True": 3459,
+  "in_domain:exact=True": 3459,
+  "over_ii=False": 41,
+  "in_domain:over_ii=False": 41,
+  "over_i=False": 41,
+  "in_domain:over_i=False": 41,
+  "exact=False": 41,
+  "in_domain:exact=False": 41,
+  "miss_modelled": 41,
+  "miss_modelled_in_domain": 41
+ },
+ "seconds": 72.8,
+ "by_tool_scenario": {
+  "netstat::CharacterInsertion": {
+   "over_ii=True": 500,
+   "over_i=True": 500,
+   "exact=True": 500
+  },
+  "netstat::OptionCharSubstitution": {
+   "over_ii=True": 500,
+   "over_i=True": 500,
+   "exact=True": 500
+  },
+  "netstat::QuoteInsertion": {
+   "over_ii=True": 500,
+   "over_i=True": 500,
+   "exact=True": 500
+  },
+  "netstat::RandomCase": {
+   "over_ii=True": 500,
+   "over_i=True": 500,
+   "exact=True": 500
+  },
+  "netstat::Regex": {
+   "over_ii=True": 500,
+   "over_i=True": 500,
+   "exact=True": 500
+  },
+  "netstat::Sed": {
+   "over_ii=True": 500,
+   "over_i=True": 500,
+   "exact=True": 500
+  },
+  "netstat::all": {
+   "over_ii=True": 459,
+   "over_i=True": 459,
+   "exact=True": 459,
+   "over_ii=False": 41,
+   "over_i=False": 41,
+   "exact=False": 41
+  }
+ },
+ "misses": [
+  {
+   "tool": "netstat",
+   "scenario": "all",
+   "id": "H-netstat",
+   "seed": 376684706,
+   "input": "netstat -an",
+   "original": "netstat -an",
+   "variant": "nEtSTaT -\"aNN\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "nEtSTaT -aN"
+    ],
+    [
+     "CharacterInsertion",
+     "nEtSTaT -aN"
+    ],
+    [
+     "OptionCharSubstitution",
+     "nEtSTaT -aN"
+    ],
+    [
+     "Regex",
+     "nEtSTaT -aNN"
+    ],
+    [
+     "Sed",
+     "nEtSTaT -aNN"
+    ],
+    [
+     "QuoteInsertion",
+     "nEtSTaT -\"aNN\""
+    ]
+   ]
+  },
+  {
+   "tool": "netstat",
+   "scenario": "all",
+   "id": "H-netstat",
+   "seed": 4281731150,
+   "input": "netstat -an",
+   "original": "netstat -an",
+   "variant": "NeTSTaT -\"ann\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "NeTSTaT -an"
+    ],
+    [
+     "CharacterInsertion",
+     "NeTSTaT -an"
+    ],
+    [
+     "OptionCharSubstitution",
+     "NeTSTaT -an"
+    ],
+    [
+     "Regex",
+     "NeTSTaT -ann"
+    ],
+    [
+     "Sed",
+     "NeTSTaT -ann"
+    ],
+    [
+     "QuoteInsertion",
+     "NeTSTaT -\"ann\""
+    ]
+   ]
+  },
+  {
+   "tool": "netstat",
+   "scenario": "all",
+   "id": "H-netstat",
+   "seed": 4214620674,
+   "input": "netstat -an",
+   "original": "netstat -an",
+   "variant": "neTSTat -\"AN\"N",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "neTSTat -AN"
+    ],
+    [
+     "CharacterInsertion",
+     "neTSTat -AN"
+    ],
+    [
+     "OptionCharSubstitution",
+     "neTSTat -AN"
+    ],
+    [
+     "Regex",
+     "neTSTat -ANN"
+    ],
+    [
+     "Sed",
+     "neTSTat -ANN"
+    ],
+    [
+     "QuoteInsertion",
+     "neTSTat -\"AN\"N"
+    ]
+   ]
+  },
+  {
+   "tool": "netstat",
+   "scenario": "all",
+   "id": "H-netstat",
+   "seed": 4080546817,
+   "input": "netstat -an",
+   "original": "netstat -an",
+   "variant": "NEtsTAt \uff0dA\"N\"N",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "NEtsTAt -AN"
+    ],
+    [
+     "CharacterInsertion",
+     "NEtsTAt -AN"
+    ],
+    [
+     "OptionCharSubstitution",
+     "NEtsTAt \uff0dAN"
+    ],
+    [
+     "Regex",
+     "NEtsTAt \uff0dANN"
+    ],
+    [
+     "Sed",
+     "NEtsTAt \uff0dANN"
+    ],
+    [
+     "QuoteInsertion",
+     "NEtsTAt \uff0dA\"N\"N"
+    ]
+   ]
+  },
+  {
+   "tool": "netstat",
+   "scenario": "all",
+   "id": "H-netstat",
+   "seed": 3947311603,
+   "input": "netstat -an",
+   "original": "netstat -an",
+   "variant": "nEtsTaT -\"A\u2115N\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "nEtsTaT -AN"
+    ],
+    [
+     "CharacterInsertion",
+     "nEtsTaT -AN"
+    ],
+    [
+     "OptionCharSubstitution",
+     "nEtsTaT -AN"
+    ],
+    [
+     "Regex",
+     "nEtsTaT -ANN"
+    ],
+    [
+     "Sed",
+     "nEtsTaT -A\u2115N"
+    ],
+    [
+     "QuoteInsertion",
+     "nEtsTaT -\"A\u2115N\""
+    ]
+   ]
+  },
+  {
+   "tool": "netstat",
+   "scenario": "all",
+   "id": "H-netstat",
+   "seed": 4081679650,
+   "input": "netstat -an",
+   "original": "netstat -an",
+   "variant": "nEtsTaT -\u03b1n\"n\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "nEtsTaT -an"
+    ],
+    [
+     "CharacterInsertion",
+     "nEtsTaT -an"
+    ],
+    [
+     "OptionCharSubstitution",
+     "nEtsTaT -an"
+    ],
+    [
+     "Regex",
+     "nEtsTaT -ann"
+    ],
+    [
+     "Sed",
+     "nEtsTaT -\u03b1nn"
+    ],
+    [
+     "QuoteInsertion",
+     "nEtsTaT -\u03b1n\"n\""
+    ]
+   ]
+  },
+  {
+   "tool": "netstat",
+   "scenario": "all",
+   "id": "H-netstat",
+   "seed": 3997791555,
+   "input": "netstat -an",
+   "original": "netstat -an",
+   "variant": "nETsTaT -\"a\u2115N\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "nETsTaT -aN"
+    ],
+    [
+     "CharacterInsertion",
+     "nETsTaT -aN"
+    ],
+    [
+     "OptionCharSubstitution",
+     "nETsTaT -aN"
+    ],
+    [
+     "Regex",
+     "nETsTaT -aNN"
+    ],
+    [
+     "Sed",
+     "nETsTaT -a\u2115N"
+    ],
+    [
+     "QuoteInsertion",
+     "nETsTaT -\"a\u2115N\""
+    ]
+   ]
+  },
+  {
+   "tool": "netstat",
+   "scenario": "all",
+   "id": "H-netstat",
+   "seed": 3206242106,
+   "input": "netstat -an",
+   "original": "netstat -an",
+   "variant": "neTSTaT -A\"N\"N",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "neTSTaT -AN"
+    ],
+    [
+     "CharacterInsertion",
+     "neTSTaT -AN"
+    ],
+    [
+     "OptionCharSubstitution",
+     "neTSTaT -AN"
+    ],
+    [
+     "Regex",
+     "neTSTaT -ANN"
+    ],
+    [
+     "Sed",
+     "neTSTaT -ANN"
+    ],
+    [
+     "QuoteInsertion",
+     "neTSTaT -A\"N\"N"
+    ]
+   ]
+  },
+  {
+   "tool": "netstat",
+   "scenario": "all",
+   "id": "H-netstat",
+   "seed": 3038465916,
+   "input": "netstat -an",
+   "original": "netstat -an",
+   "variant": "NETsTaT -\"a\uff2eN\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "NETsTaT -aN"
+    ],
+    [
+     "CharacterInsertion",
+     "NETsTaT -aN"
+    ],
+    [
+     "OptionCharSubstitution",
+     "NETsTaT -aN"
+    ],
+    [
+     "Regex",
+     "NETsTaT -aNN"
+    ],
+    [
+     "Sed",
+     "NETsTaT -a\uff2eN"
+    ],
+    [
+     "QuoteInsertion",
+     "NETsTaT -\"a\uff2eN\""
+    ]
+   ]
+  },
+  {
+   "tool": "netstat",
+   "scenario": "all",
+   "id": "H-netstat",
+   "seed": 3105429297,
+   "input": "netstat -an",
+   "original": "netstat -an",
+   "variant": "nETSTat -\"a\u0143N\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "nETSTat -aN"
+    ],
+    [
+     "CharacterInsertion",
+     "nETSTat -aN"
+    ],
+    [
+     "OptionCharSubstitution",
+     "nETSTat -aN"
+    ],
+    [
+     "Regex",
+     "nETSTat -aNN"
+    ],
+    [
+     "Sed",
+     "nETSTat -a\u0143N"
+    ],
+    [
+     "QuoteInsertion",
+     "nETSTat -\"a\u0143N\""
+    ]
+   ]
+  },
+  {
+   "tool": "netstat",
+   "scenario": "all",
+   "id": "H-netstat",
+   "seed": 2937506012,
+   "input": "netstat -an",
+   "original": "netstat -an",
+   "variant": "NetsTAT \u2044\uff41N\"N\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "NetsTAT -aN"
+    ],
+    [
+     "CharacterInsertion",
+     "NetsTAT -aN"
+    ],
+    [
+     "OptionCharSubstitution",
+     "NetsTAT \u2044aN"
+    ],
+    [
+     "Regex",
+     "NetsTAT \u2044aNN"
+    ],
+    [
+     "Sed",
+     "NetsTAT \u2044\uff41NN"
+    ],
+    [
+     "QuoteInsertion",
+     "NetsTAT \u2044\uff41N\"N\""
+    ]
+   ]
+  },
+  {
+   "tool": "netstat",
+   "scenario": "all",
+   "id": "H-netstat",
+   "seed": 672380352,
+   "input": "netstat -an",
+   "original": "netstat -an",
+   "variant": "NEtsTat -\uff21n\"n\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "NEtsTat -An"
+    ],
+    [
+     "CharacterInsertion",
+     "NEtsTat -An"
+    ],
+    [
+     "OptionCharSubstitution",
+     "NEtsTat -An"
+    ],
+    [
+     "Regex",
+     "NEtsTat -Ann"
+    ],
+    [
+     "Sed",
+     "NEtsTat -\uff21nn"
+    ],
+    [
+     "QuoteInsertion",
+     "NEtsTat -\uff21n\"n\""
+    ]
+   ]
+  },
+  {
+   "tool": "netstat",
+   "scenario": "all",
+   "id": "H-netstat",
+   "seed": 621900400,
+   "input": "netstat -an",
+   "original": "netstat -an",
+   "variant": "NeTsTaT -AN\"N\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "NeTsTaT -AN"
+    ],
+    [
+     "CharacterInsertion",
+     "NeTsTaT -AN"
+    ],
+    [
+     "OptionCharSubstitution",
+     "NeTsTaT -AN"
+    ],
+    [
+     "Regex",
+     "NeTsTaT -ANN"
+    ],
+    [
+     "Sed",
+     "NeTsTaT -ANN"
+    ],
+    [
+     "QuoteInsertion",
+     "NeTsTaT -AN\"N\""
+    ]
+   ]
+  },
+  {
+   "tool": "netstat",
+   "scenario": "all",
+   "id": "H-netstat",
+   "seed": 1041193780,
+   "input": "netstat -an",
+   "original": "netstat -an",
+   "variant": "NeTstaT \uff0dA\"N\"N",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "NeTstaT -AN"
+    ],
+    [
+     "CharacterInsertion",
+     "NeTstaT -AN"
+    ],
+    [
+     "OptionCharSubstitution",
+     "NeTstaT \uff0dAN"
+    ],
+    [
+     "Regex",
+     "NeTstaT \uff0dANN"
+    ],
+    [
+     "Sed",
+     "NeTstaT \uff0dANN"
+    ],
+    [
+     "QuoteInsertion",
+     "NeTstaT \uff0dA\"N\"N"
+    ]
+   ]
+  },
+  {
+   "tool": "netstat",
+   "scenario": "all",
+   "id": "H-netstat",
+   "seed": 990860923,
+   "input": "netstat -an",
+   "original": "netstat -an",
+   "variant": "nETsTaT -a\"nn\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "nETsTaT -an"
+    ],
+    [
+     "CharacterInsertion",
+     "nETsTaT -an"
+    ],
+    [
+     "OptionCharSubstitution",
+     "nETsTaT -an"
+    ],
+    [
+     "Regex",
+     "nETsTaT -ann"
+    ],
+    [
+     "Sed",
+     "nETsTaT -ann"
+    ],
+    [
+     "QuoteInsertion",
+     "nETsTaT -a\"nn\""
+    ]
+   ]
+  },
+  {
+   "tool": "netstat",
+   "scenario": "all",
+   "id": "H-netstat",
+   "seed": 3071035416,
+   "input": "netstat -an",
+   "original": "netstat -an",
+   "variant": "NetStat -\"AN\"N",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "NetStat -AN"
+    ],
+    [
+     "CharacterInsertion",
+     "NetStat -AN"
+    ],
+    [
+     "OptionCharSubstitution",
+     "NetStat -AN"
+    ],
+    [
+     "Regex",
+     "NetStat -ANN"
+    ],
+    [
+     "Sed",
+     "NetStat -ANN"
+    ],
+    [
+     "QuoteInsertion",
+     "NetStat -\"AN\"N"
+    ]
+   ]
+  },
+  {
+   "tool": "netstat",
+   "scenario": "all",
+   "id": "H-netstat",
+   "seed": 3054110702,
+   "input": "netstat -an",
+   "original": "netstat -an",
+   "variant": "nETSTAt \uff0dA\"NN\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "nETSTAt -AN"
+    ],
+    [
+     "CharacterInsertion",
+     "nETSTAt -AN"
+    ],
+    [
+     "OptionCharSubstitution",
+     "nETSTAt \uff0dAN"
+    ],
+    [
+     "Regex",
+     "nETSTAt \uff0dANN"
+    ],
+    [
+     "Sed",
+     "nETSTAt \uff0dANN"
+    ],
+    [
+     "QuoteInsertion",
+     "nETSTAt \uff0dA\"NN\""
+    ]
+   ]
+  },
+  {
+   "tool": "netstat",
+   "scenario": "all",
+   "id": "H-netstat",
+   "seed": 2919742655,
+   "input": "netstat -an",
+   "original": "netstat -an",
+   "variant": "netstAT \uff0d\uff21N\"N\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "netstAT -AN"
+    ],
+    [
+     "CharacterInsertion",
+     "netstAT -AN"
+    ],
+    [
+     "OptionCharSubstitution",
+     "netstAT \uff0dAN"
+    ],
+    [
+     "Regex",
+     "netstAT \uff0dANN"
+    ],
+    [
+     "Sed",
+     "netstAT \uff0d\uff21NN"
+    ],
+    [
+     "QuoteInsertion",
+     "netstAT \uff0d\uff21N\"N\""
+    ]
+   ]
+  },
+  {
+   "tool": "netstat",
+   "scenario": "all",
+   "id": "H-netstat",
+   "seed": 2606999423,
+   "input": "netstat -an",
+   "original": "netstat -an",
+   "variant": "NetSTAt \u2044AN\"N\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "NetSTAt -AN"
+    ],
+    [
+     "CharacterInsertion",
+     "NetSTAt -AN"
+    ],
+    [
+     "OptionCharSubstitution",
+     "NetSTAt \u2044AN"
+    ],
+    [
+     "Regex",
+     "NetSTAt \u2044ANN"
+    ],
+    [
+     "Sed",
+     "NetSTAt \u2044ANN"
+    ],
+    [
+     "QuoteInsertion",
+     "NetSTAt \u2044AN\"N\""
+    ]
+   ]
+  },
+  {
+   "tool": "netstat",
+   "scenario": "all",
+   "id": "H-netstat",
+   "seed": 2539888947,
+   "input": "netstat -an",
+   "original": "netstat -an",
+   "variant": "NETSTat /\"a\u0143N\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "NETSTat -aN"
+    ],
+    [
+     "CharacterInsertion",
+     "NETSTat -aN"
+    ],
+    [
+     "OptionCharSubstitution",
+     "NETSTat /aN"
+    ],
+    [
+     "Regex",
+     "NETSTat /aNN"
+    ],
+    [
+     "Sed",
+     "NETSTat /a\u0143N"
+    ],
+    [
+     "QuoteInsertion",
+     "NETSTat /\"a\u0143N\""
+    ]
+   ]
+  },
+  {
+   "tool": "netstat",
+   "scenario": "all",
+   "id": "H-netstat",
+   "seed": 2825255565,
+   "input": "netstat -an",
+   "original": "netstat -an",
+   "variant": "neTStAT \uff0d\u03b1n\"n\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "neTStAT -an"
+    ],
+    [
+     "CharacterInsertion",
+     "neTStAT -an"
+    ],
+    [
+     "OptionCharSubstitution",
+     "neTStAT \uff0dan"
+    ],
+    [
+     "Regex",
+     "neTStAT \uff0dann"
+    ],
+    [
+     "Sed",
+     "neTStAT \uff0d\u03b1nn"
+    ],
+    [
+     "QuoteInsertion",
+     "neTStAT \uff0d\u03b1n\"n\""
+    ]
+   ]
+  },
+  {
+   "tool": "netstat",
+   "scenario": "all",
+   "id": "H-netstat",
+   "seed": 291393811,
+   "input": "netstat -an",
+   "original": "netstat -an",
+   "variant": "nEtSTAT -\"a\uff4en\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "nEtSTAT -an"
+    ],
+    [
+     "CharacterInsertion",
+     "nEtSTAT -an"
+    ],
+    [
+     "OptionCharSubstitution",
+     "nEtSTAT -an"
+    ],
+    [
+     "Regex",
+     "nEtSTAT -ann"
+    ],
+    [
+     "Sed",
+     "nEtSTAT -a\uff4en"
+    ],
+    [
+     "QuoteInsertion",
+     "nEtSTAT -\"a\uff4en\""
+    ]
+   ]
+  },
+  {
+   "tool": "netstat",
+   "scenario": "all",
+   "id": "H-netstat",
+   "seed": 408837144,
+   "input": "netstat -an",
+   "original": "netstat -an",
+   "variant": "neTSTAt -A\"n\"n",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "neTSTAt -An"
+    ],
+    [
+     "CharacterInsertion",
+     "neTSTAt -An"
+    ],
+    [
+     "OptionCharSubstitution",
+     "neTSTAt -An"
+    ],
+    [
+     "Regex",
+     "neTSTAt -Ann"
+    ],
+    [
+     "Sed",
+     "neTSTAt -Ann"
+    ],
+    [
+     "QuoteInsertion",
+     "neTSTAt -A\"n\"n"
+    ]
+   ]
+  },
+  {
+   "tool": "netstat",
+   "scenario": "all",
+   "id": "H-netstat",
+   "seed": 2489408995,
+   "input": "netstat -an",
+   "original": "netstat -an",
+   "variant": "neTStat \uff0fAN\"N\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "neTStat -AN"
+    ],
+    [
+     "CharacterInsertion",
+     "neTStat -AN"
+    ],
+    [
+     "OptionCharSubstitution",
+     "neTStat /AN"
+    ],
+    [
+     "Regex",
+     "neTStat /ANN"
+    ],
+    [
+     "Sed",
+     "neTStat \uff0fANN"
+    ],
+    [
+     "QuoteInsertion",
+     "neTStat \uff0fAN\"N\""
+    ]
+   ]
+  },
+  {
+   "tool": "netstat",
+   "scenario": "all",
+   "id": "H-netstat",
+   "seed": 2825402660,
+   "input": "netstat -an",
+   "original": "netstat -an",
+   "variant": "nETstAT -\uff41N\"N\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "nETstAT -aN"
+    ],
+    [
+     "CharacterInsertion",
+     "nETstAT -aN"
+    ],
+    [
+     "OptionCharSubstitution",
+     "nETstAT -aN"
+    ],
+    [
+     "Regex",
+     "nETstAT -aNN"
+    ],
+    [
+     "Sed",
+     "nETstAT -\uff41NN"
+    ],
+    [
+     "QuoteInsertion",
+     "nETstAT -\uff41N\"N\""
+    ]
+   ]
+  },
+  {
+   "tool": "netstat",
+   "scenario": "all",
+   "id": "H-netstat",
+   "seed": 444216763,
+   "input": "netstat -an",
+   "original": "netstat -an",
+   "variant": "NEtStat -a\"n\"n",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "NEtStat -an"
+    ],
+    [
+     "CharacterInsertion",
+     "NEtStat -an"
+    ],
+    [
+     "OptionCharSubstitution",
+     "NEtStat -an"
+    ],
+    [
+     "Regex",
+     "NEtStat -ann"
+    ],
+    [
+     "Sed",
+     "NEtStat -ann"
+    ],
+    [
+     "QuoteInsertion",
+     "NEtStat -a\"n\"n"
+    ]
+   ]
+  },
+  {
+   "tool": "netstat",
+   "scenario": "all",
+   "id": "H-netstat",
+   "seed": 402328196,
+   "input": "netstat -an",
+   "original": "netstat -an",
+   "variant": "NetStAt -a\"n\"n",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "NetStAt -an"
+    ],
+    [
+     "CharacterInsertion",
+     "NetStAt -an"
+    ],
+    [
+     "OptionCharSubstitution",
+     "NetStAt -an"
+    ],
+    [
+     "Regex",
+     "NetStAt -ann"
+    ],
+    [
+     "Sed",
+     "NetStAt -ann"
+    ],
+    [
+     "QuoteInsertion",
+     "NetStAt -a\"n\"n"
+    ]
+   ]
+  },
+  {
+   "tool": "netstat",
+   "scenario": "all",
+   "id": "H-netstat",
+   "seed": 351995339,
+   "input": "netstat -an",
+   "original": "netstat -an",
+   "variant": "netsTat \u2015A\"n\"n",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "netsTat -An"
+    ],
+    [
+     "CharacterInsertion",
+     "netsTat -An"
+    ],
+    [
+     "OptionCharSubstitution",
+     "netsTat \u2015An"
+    ],
+    [
+     "Regex",
+     "netsTat \u2015Ann"
+    ],
+    [
+     "Sed",
+     "netsTat \u2015Ann"
+    ],
+    [
+     "QuoteInsertion",
+     "netsTat \u2015A\"n\"n"
+    ]
+   ]
+  },
+  {
+   "tool": "netstat",
+   "scenario": "all",
+   "id": "H-netstat",
+   "seed": 335070625,
+   "input": "netstat -an",
+   "original": "netstat -an",
+   "variant": "NeTstat -\uff41N\"N\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "NeTstat -AN"
+    ],
+    [
+     "CharacterInsertion",
+     "NeTstat -AN"
+    ],
+    [
+     "OptionCharSubstitution",
+     "NeTstat -AN"
+    ],
+    [
+     "Regex",
+     "NeTstat -ANN"
+    ],
+    [
+     "Sed",
+     "NeTstat -\uff41NN"
+    ],
+    [
+     "QuoteInsertion",
+     "NeTstat -\uff41N\"N\""
+    ]
+   ]
+  },
+  {
+   "tool": "netstat",
+   "scenario": "all",
+   "id": "H-netstat",
+   "seed": 234404911,
+   "input": "netstat -an",
+   "original": "netstat -an",
+   "variant": "netstat \u2015\u03b1N\"N\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "netstat -AN"
+    ],
+    [
+     "CharacterInsertion",
+     "netstat -AN"
+    ],
+    [
+     "OptionCharSubstitution",
+     "netstat \u2015AN"
+    ],
+    [
+     "Regex",
+     "netstat \u2015ANN"
+    ],
+    [
+     "Sed",
+     "netstat \u2015\u03b1NN"
+    ],
+    [
+     "QuoteInsertion",
+     "netstat \u2015\u03b1N\"N\""
+    ]
+   ]
+  },
+  {
+   "tool": "netstat",
+   "scenario": "all",
+   "id": "H-netstat",
+   "seed": 33367673,
+   "input": "netstat -an",
+   "original": "netstat -an",
+   "variant": "NetsTat -an\"n\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "NetsTat -an"
+    ],
+    [
+     "CharacterInsertion",
+     "NetsTat -an"
+    ],
+    [
+     "OptionCharSubstitution",
+     "NetsTat -an"
+    ],
+    [
+     "Regex",
+     "NetsTat -ann"
+    ],
+    [
+     "Sed",
+     "NetsTat -ann"
+    ],
+    [
+     "QuoteInsertion",
+     "NetsTat -an\"n\""
+    ]
+   ]
+  },
+  {
+   "tool": "netstat",
+   "scenario": "all",
+   "id": "H-netstat",
+   "seed": 50145292,
+   "input": "netstat -an",
+   "original": "netstat -an",
+   "variant": "netSTAT -\"aN\"N",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "netSTAT -aN"
+    ],
+    [
+     "CharacterInsertion",
+     "netSTAT -aN"
+    ],
+    [
+     "OptionCharSubstitution",
+     "netSTAT -aN"
+    ],
+    [
+     "Regex",
+     "netSTAT -aNN"
+    ],
+    [
+     "Sed",
+     "netSTAT -aNN"
+    ],
+    [
+     "QuoteInsertion",
+     "netSTAT -\"aN\"N"
+    ]
+   ]
+  },
+  {
+   "tool": "netstat",
+   "scenario": "all",
+   "id": "H-netstat",
+   "seed": 2180064262,
+   "input": "netstat -an",
+   "original": "netstat -an",
+   "variant": "NEtstAt \u2012a\"n\"n",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "NEtstAt -an"
+    ],
+    [
+     "CharacterInsertion",
+     "NEtstAt -an"
+    ],
+    [
+     "OptionCharSubstitution",
+     "NEtstAt \u2012an"
+    ],
+    [
+     "Regex",
+     "NEtstAt \u2012ann"
+    ],
+    [
+     "Sed",
+     "NEtstAt \u2012ann"
+    ],
+    [
+     "QuoteInsertion",
+     "NEtstAt \u2012a\"n\"n"
+    ]
+   ]
+  },
+  {
+   "tool": "netstat",
+   "scenario": "all",
+   "id": "H-netstat",
+   "seed": 2263952357,
+   "input": "netstat -an",
+   "original": "netstat -an",
+   "variant": "NeTsTAT \u2012A\"N\"N",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "NeTsTAT -AN"
+    ],
+    [
+     "CharacterInsertion",
+     "NeTsTAT -AN"
+    ],
+    [
+     "OptionCharSubstitution",
+     "NeTsTAT \u2012AN"
+    ],
+    [
+     "Regex",
+     "NeTsTAT \u2012ANN"
+    ],
+    [
+     "Sed",
+     "NeTsTAT \u2012ANN"
+    ],
+    [
+     "QuoteInsertion",
+     "NeTsTAT \u2012A\"N\"N"
+    ]
+   ]
+  },
+  {
+   "tool": "netstat",
+   "scenario": "all",
+   "id": "H-netstat",
+   "seed": 2247027643,
+   "input": "netstat -an",
+   "original": "netstat -an",
+   "variant": "netStat -\uff21n\"n\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "netStat -An"
+    ],
+    [
+     "CharacterInsertion",
+     "netStat -An"
+    ],
+    [
+     "OptionCharSubstitution",
+     "netStat -An"
+    ],
+    [
+     "Regex",
+     "netStat -Ann"
+    ],
+    [
+     "Sed",
+     "netStat -\uff21nn"
+    ],
+    [
+     "QuoteInsertion",
+     "netStat -\uff21n\"n\""
+    ]
+   ]
+  },
+  {
+   "tool": "netstat",
+   "scenario": "all",
+   "id": "H-netstat",
+   "seed": 2448653261,
+   "input": "netstat -an",
+   "original": "netstat -an",
+   "variant": "NetsTaT -AN\"N\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "NetsTaT -AN"
+    ],
+    [
+     "CharacterInsertion",
+     "NetsTaT -AN"
+    ],
+    [
+     "OptionCharSubstitution",
+     "NetsTaT -AN"
+    ],
+    [
+     "Regex",
+     "NetsTaT -ANN"
+    ],
+    [
+     "Sed",
+     "NetsTaT -ANN"
+    ],
+    [
+     "QuoteInsertion",
+     "NetsTaT -AN\"N\""
+    ]
+   ]
+  },
+  {
+   "tool": "netstat",
+   "scenario": "all",
+   "id": "H-netstat",
+   "seed": 2477994264,
+   "input": "netstat -an",
+   "original": "netstat -an",
+   "variant": "neTstaT -\"a\uff4en\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "neTstaT -an"
+    ],
+    [
+     "CharacterInsertion",
+     "neTstaT -an"
+    ],
+    [
+     "OptionCharSubstitution",
+     "neTstaT -an"
+    ],
+    [
+     "Regex",
+     "neTstaT -ann"
+    ],
+    [
+     "Sed",
+     "neTstaT -a\uff4en"
+    ],
+    [
+     "QuoteInsertion",
+     "neTstaT -\"a\uff4en\""
+    ]
+   ]
+  },
+  {
+   "tool": "netstat",
+   "scenario": "all",
+   "id": "H-netstat",
+   "seed": 2578659978,
+   "input": "netstat -an",
+   "original": "netstat -an",
+   "variant": "nEtSTAT -A\"N\"N",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "nEtSTAT -AN"
+    ],
+    [
+     "CharacterInsertion",
+     "nEtSTAT -AN"
+    ],
+    [
+     "OptionCharSubstitution",
+     "nEtSTAT -AN"
+    ],
+    [
+     "Regex",
+     "nEtSTAT -ANN"
+    ],
+    [
+     "Sed",
+     "nEtSTAT -ANN"
+    ],
+    [
+     "QuoteInsertion",
+     "nEtSTAT -A\"N\"N"
+    ]
+   ]
+  },
+  {
+   "tool": "netstat",
+   "scenario": "all",
+   "id": "H-netstat",
+   "seed": 2327687241,
+   "input": "netstat -an",
+   "original": "netstat -an",
+   "variant": "NEtsTaT -\"A\uff2eN\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "NEtsTaT -AN"
+    ],
+    [
+     "CharacterInsertion",
+     "NEtsTaT -AN"
+    ],
+    [
+     "OptionCharSubstitution",
+     "NEtsTaT -AN"
+    ],
+    [
+     "Regex",
+     "NEtsTaT -ANN"
+    ],
+    [
+     "Sed",
+     "NEtsTaT -A\uff2eN"
+    ],
+    [
+     "QuoteInsertion",
+     "NEtsTaT -\"A\uff2eN\""
+    ]
+   ]
+  },
+  {
+   "tool": "netstat",
+   "scenario": "all",
+   "id": "H-netstat",
+   "seed": 2478685812,
+   "input": "netstat -an",
+   "original": "netstat -an",
+   "variant": "NETStAT -\uff41N\"N\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "NETStAT -AN"
+    ],
+    [
+     "CharacterInsertion",
+     "NETStAT -AN"
+    ],
+    [
+     "OptionCharSubstitution",
+     "NETStAT -AN"
+    ],
+    [
+     "Regex",
+     "NETStAT -ANN"
+    ],
+    [
+     "Sed",
+     "NETStAT -\uff41NN"
+    ],
+    [
+     "QuoteInsertion",
+     "NETStAT -\uff41N\"N\""
+    ]
+   ]
+  },
+  {
+   "tool": "netstat",
+   "scenario": "all",
+   "id": "H-netstat",
+   "seed": 2579498621,
+   "input": "netstat -an",
+   "original": "netstat -an",
+   "variant": "NETSTaT -\"a\uff2eN\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "RandomCase",
+     "NETSTaT -aN"
+    ],
+    [
+     "CharacterInsertion",
+     "NETSTaT -aN"
+    ],
+    [
+     "OptionCharSubstitution",
+     "NETSTaT -aN"
+    ],
+    [
+     "Regex",
+     "NETSTaT -aNN"
+    ],
+    [
+     "Sed",
+     "NETSTaT -a\uff2eN"
+    ],
+    [
+     "QuoteInsertion",
+     "NETSTaT -\"a\uff2eN\""
+    ]
+   ]
+  }
+ ],
+ "failures": [],
+ "n_failures": 0
+}

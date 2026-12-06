@@ -1,0 +1,63 @@
+{
+ "inputs_tokenise_failed": 0,
+ "outputs_read": 4000,
+ "generator_errors": 0,
+ "originals": 1,
+ "counts": {
+  "originals_in_domain": 1,
+  "outputs": 4000,
+  "unchanged": 3013,
+  "over_ii=True": 4000,
+  "in_domain:over_ii=True": 4000,
+  "over_i=True": 4000,
+  "in_domain:over_i=True": 4000,
+  "exact=True": 4000,
+  "in_domain:exact=True": 4000
+ },
+ "seconds": 17.9,
+ "by_tool_scenario": {
+  "certreq::CharacterInsertion": {
+   "over_ii=True": 500,
+   "over_i=True": 500,
+   "exact=True": 500
+  },
+  "certreq::FilePathTransformer": {
+   "over_ii=True": 500,
+   "over_i=True": 500,
+   "exact=True": 500
+  },
+  "certreq::OptionCharSubstitution": {
+   "over_ii=True": 500,
+   "over_i=True": 500,
+   "exact=True": 500
+  },
+  "certreq::QuoteInsertion": {
+   "over_ii=True": 500,
+   "over_i=True": 500,
+   "exact=True": 500
+  },
+  "certreq::RandomCase": {
+   "over_ii=True": 500,
+   "over_i=True": 500,
+   "exact=True": 500
+  },
+  "certreq::Sed": {
+   "over_ii=True": 500,
+   "over_i=True": 500,
+   "exact=True": 500
+  },
+  "certreq::UrlTransformer": {
+   "over_ii=True": 500,
+   "over_i=True": 500,
+   "exact=True": 500
+  },
+  "certreq::all": {
+   "over_ii=True": 500,
+   "over_i=True": 500,
+   "exact=True": 500
+  }
+ },
+ "misses": [],
+ "failures": [],
+ "n_failures": 0
+}
