@@ -98,3 +98,10 @@ paper is **not** verified here.
    adversary (Hamsa, S&P 2006). Whether §9 cites them is checked in the comparison phase.
 4. KNS 2016 Prop. 7.1 is PSPACE-completeness **for NFAs**; for DFAs the same problem is
    NL-complete (Prop. 7.2). Any restatement must keep the input representation.
+
+## Addendum 2026-12-06 17:10 UTC: KNS Props. 7.1 and 7.2, quoted with pages (for the coordinator, INBOX 15:02)
+
+- **Source.** arXiv:1406.0690v4 [cs.FL], dated 1 Dec 2015. Re-downloaded from arxiv.org/pdf/1406.0690v4 in this session; PDF SHA-256 `5fffa614…0b95ab`, 28 pages. Text extracted with `pdftotext`. The journal version (TCS 610:91–107, 2016) has different page numbers, which I have not opened.
+- **Prop. 7.1, page 21 of the arXiv PDF.** "Deciding whether L(A) is upward-closed or downward-closed is PSPACE-complete when A is an NFA, even in the 2-letter alphabet case."
+- **Prop. 7.2, page 22 of the arXiv PDF.** "Deciding whether L(A) is upward-closed or downward-closed is NL-complete when A is a DFA, even in the 2-letter alphabet case."
+- **Citation.** When citing, give the arXiv page numbers with the arXiv version, or check the TCS pages before giving them with the journal version.
