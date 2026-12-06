@@ -62,3 +62,10 @@ listed with its failure.
   - 475 archive members;
   - 1,593,733,864 eCAR events, of which 2,009,665 PROCESS CREATE, 1,427 without a command line;
   - 71,510 distinct events.
+- 2019-09-21:
+  - 123,844,270,080 bytes; **MD5 ok**; 4 reconnects;
+  - 475 archive members;
+  - 2,161,911,394 eCAR events, of which 2,900,006 PROCESS CREATE;
+  - the count without a command line is absent from the extraction summary (the key is
+    missing, probably because the count is zero; not verified);
+  - 136,070 distinct events.
