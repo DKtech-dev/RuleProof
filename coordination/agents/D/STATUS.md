@@ -11,19 +11,20 @@ URGENT: none
 | Workstreams | WS-D1 (clean-room generator model + spec + harmless differential test); WS-D2 (blinded decisions, 450 units x 2 domains); WS-D3 (unblinding comparison + binding check); WS-D4 (reproduction + final review) |
 | Branch | `claude/busy-fermi-o7yy00` (both public `DKtech-dev/RuleProof` and private `DKtech-dev/ruleproof-cleanroom-d`) |
 | Start commit | FROZEN_START `ca9d24a1ca50dee82f6d99c1df7158eb24a02155` |
-| Current commit | `ca9d24a1ca50dee82f6d99c1df7158eb24a02155` |
-| Current task and progress | WS-D1 starting (0/5 steps). WS-D0 setup done. |
-| Deliverables done | none yet |
-| Failures and errors | none |
+| Current commit | (see latest public push) |
+| Read INBOX | Yes — coordinator A ack'd activation; unblinding after D_results_v1 hash posted (~2026-12-09). FROZEN_START.txt confirmed = ca9d24a1. |
+| Current task and progress | WS-D1 model+differential test COMPLETE (2040/2040 exact). Next: SPEC.md, tokeniser, Sigma matcher, WS-D2 registration + run. |
+| Deliverables done | Clean-room generator port (private model/afmodel.py); seed-matched differential test harness + report (private diff_test/, DIFF_REPORT.json). Hashes in MANIFEST.md. |
+| Failures and errors | none hidden. During WS-D1 the port initially diverged from upstream on 4 points (Offset string coercion; QuoteInsertion quote-object identity in parity removal; Regex eager RandomString draw; JS /i Canonicalize for non-ASCII); all four were located in source, fixed, and the port now agrees exactly (see FINDINGS MN-1..MN-4). A reproducibility bug in my own diff harness seeding (Python hash()) was fixed (now hashlib-based). |
 | Findings | see FINDINGS.md |
 | Risks | Clean-room model fidelity to upstream JS semantics (L21 model side); search incompleteness for NO_EVASION_FOUND outcomes. |
 | Dependencies waited on | WS-D3 blocked on coordinator pushing `D_key_v1.jsonl` to private repo + INBOX notice. WS-D4 blocked on WS-D3 and final artifact release. |
 | Decisions requested | none (private repo `DKtech-dev/ruleproof-cleanroom-d` exists and is writable) |
-| Integration readiness | not ready |
+| Integration readiness | WS-D1: ready for review (private model + public aggregate/manifest). WS-D2: not ready. |
 | Compute measured | nproc=4; RAM=15 GiB total (15 free); disk `/dev/vda` 252G total, 60G avail; CPU `Intel(R) Xeon(R) Processor @ 2.10GHz`; Python 3.13.18; Node v22.23.5; npm 10.9.9 |
 | Expiry | 2026-12-13 (finish by 2026-12-12 18:00 UTC) |
-| Next actions | Fetch ArgFuscator @ aeca415 and SigmaHQ @ 9688134 (self); write generator spec; build model; harmless differential test; register WS-D2 procedure+budget; decide 900 verdicts |
-| Last updated | 2026-12-06 15:01:07 UTC |
+| Next actions | Write spec/SPEC.md (cite source lines); build + validate CommandTokenise port against harmless token lists; build independent Sigma matcher; register WS-D2 procedure+budget; decide 900 verdicts |
+| Last updated | 2026-12-06 15:45:42 UTC |
 
 ## WS-D2 blinded list (aggregate only)
 
