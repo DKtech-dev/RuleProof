@@ -585,6 +585,28 @@ evaluated on OpTC data.
 - *Scheduling.* The batch starts after E11 finishes, so that it does not add load to A's E2
   run, whose time-outs depend on the load.
 
+**E7-A1 result** (batch 2026-12-06 15:54–17:09 UTC, code `9e783fd45d4e`; records private, SHA-256
+prefix `8a2fe4cfcf242d5e`; aggregates only).
+- *Units.* The 122 VERIFIED least repairs saved by A's E2 run when the batch started: 122
+  assignment groups from 25 (tool, profile) units.
+- *Outcomes:*
+  - **5 universal**: the group's command-line condition is `true`, so the minimal DFA has 1 state
+    and the regex is trivial. Counted separately, as registered. Validation found 0 mismatches
+    in 4,481 sampled words.
+  - **115 TOO_LARGE.** In every one, determinisation passed the 20,000-state cap. State
+    elimination on the ε-free NFA then passed the 2,000,000-character cap, with 314 to 3,609
+    states still to eliminate (NFAs of 1,302 to 7,675 useful states).
+  - **2 errors**: 1 time-out at 300 s and 1 killed by the memory limit (exit 137). Not counted
+    as either outcome.
+  - **0 non-universal least repairs** were converted to a single regex within the caps.
+- *Prediction met*, more strongly than stated. No non-trivial least repair in this set is
+  deployable as one regular expression under the caps. ρ is deployable only as an automaton
+  matcher (`least_match.py`, which decides membership in L(H) directly), or after a
+  non-optimal size-bounded approximation, which loses the least-repair guarantee.
+- *Scope.* These are the repairs of positions 0–121 of A's E2 shard, in the plan's
+  small-first order. Larger instances are not expected to convert more easily, but that
+  is not measured. The remaining E2 repairs are converted after the merge.
+
 ## E8: independent binding check (L21; registered 2026-12-05 14:10 UTC, before any run)
 
 - **Question.** Is each certified automaton the language of the rule it names (rule binding)?

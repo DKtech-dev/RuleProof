@@ -1070,8 +1070,15 @@ The all-domain row and the two weaker attackers are in the registry (E0, L29 str
   - 1,813 of 1,814 regexes are validated;
   - RE2 and PCRE2 agree with the reference on all 537,256 samples each.
   Lucene converts 9 rules, because pySigma's Lucene translator rejects `\x` in classes.
-- **Execution in a back-end (E7).** [PENDING: E7-A1, ρ compiled to regular expressions by L*
-  with caps; running.]
+- **Least repairs as regular expressions (E7-A1).** None of the non-trivial least repairs could
+  be written as one regular expression within the caps: 20,000 DFA states, then 2,000,000
+  characters by state elimination.
+  - Of the 122 VERIFIED repairs converted, 5 are universal (trivial), 115 exceed the caps and 2
+    hit resource errors.
+  - A least repair is exact but is not a Sigma rule a back-end can run. It needs an automaton
+    matcher, or an approximation that gives up minimality. This is a practical cost of
+    optimality, and the case for OMEGA-style hardened rules, which do deploy (E4).
+  - [PENDING: E7 execution of B0 and H in pySigma's SQLite back-end; the remaining E2 repairs.]
 - **Baselines and false positives (E6, E6-A1).** [PENDING: decisions for B1–B3 and H over 1,418
   units, and OpTC benign false positives; running.]
 
