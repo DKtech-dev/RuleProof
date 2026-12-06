@@ -654,6 +654,30 @@ evaluated on OpTC data.
     independent seed sets, no scope-(ii) ROBUST verdict is contradicted. This is evidence, not
     proof: the cross-check samples.
 
+## E11: hardening P1/P3 under attacker scope (ii) (registered before the full run)
+
+- **Question.** OMEGA proved P3 for its hardened rules under scope (i): every generator output
+  of an event the original rule matches is matched by the hardened rule, provided the first
+  token is the tool's basename. Which of those proofs still hold when the first token is
+  arbitrary?
+- **Method.** `experiments/infinity/exp_harden_scope2.py` re-runs `obf_repair.harden`
+  unchanged, with `GlobalModel.of(profile, None)`. Units: every v3 record whose hardening ran
+  without a time-out or error (389 records). Time limit: the pipeline's,
+  2 × 240 s × profiles. Patch check: under the patch, `GlobalModel.of(p, "tasklist")` has a
+  7-state TypeOK automaton, the same as scope (ii); scope (i) has 48.
+- **Measures.**
+  - Emitted YAML identical to v3 (synthesis must not depend on the scope).
+  - P1.
+  - P3 under scope (ii) against v3's P3: True→True, True→False (counterexample kind
+    filter-entry or residual), True→None, and the other cells.
+- **Prediction.**
+  - YAML identical everywhere.
+  - Most P3=True proofs hold: the widened patterns tolerate the modifiers wherever they occur.
+  - P3 fails where an exclusion (filter) depends on the first token.
+- **Consequence.** Repair claims and any SigmaHQ contribution (approval A) use the scope-(ii)
+  P3.
+- **Smoke test (not in the denominator).** The first 3 records: YAML identical, P3 True→True.
+
 ## Smoke tests already run (not part of the denominators)
 
 | Rule / tool | Classes | Chain | Certificate | Check |
