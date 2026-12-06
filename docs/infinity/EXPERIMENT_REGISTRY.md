@@ -689,5 +689,17 @@ The first two least-mode smoke tasks (addinutil and powershell rules) timed out 
     language equals the rule's own L_v, rebuilt from the YAML at character level, together with
     the assignment cubes.
   - Model binding (τ's image rebuilt independently) is still not covered (L21, part 2).
-- **Status.** PCC 1, export and rule binding complete. PCC 2 (`e1ii_chars`) running.
+- **PCC 2 under scope (ii) (completed 2026-12-06 ~09:50 UTC, code 52fc7791ba68, 257 units).**
+  - 237 CERTIFIED, all 238 groups VERIFIED robust_c by the extracted checker. They are exactly
+    the E10-STILL_ROBUST units and exactly the PCC 1 CERTIFIED units.
+  - **19 of 19** E10 flips EVADABLE_CONFIRMED. The powershell unit that timed out at PCC 1 was
+    confirmed here.
+  - 1 MemoryError: renamed schtasks, which was UNDETERMINED in E10 and timed out at PCC 1.
+  - No disagreement with E10 or with PCC 1.
+  - Pair wall-clock: median 13 s, max 265 s.
+  - Certificates: median 2.7 MB, max 52.0 MB.
+  - Checking: median 9.4 s, max 106 s. This is faster than E1c's 29.6 s under scope (i), which
+    ran with more concurrent jobs. Timings are wall-clock on a shared 4-core machine, so the two
+    are not a controlled comparison.
+- **Status.** Complete: PCC 1, PCC 2, export and rule binding for scope (ii).
 

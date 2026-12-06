@@ -935,7 +935,8 @@ The registered experiments are E0–E3 (artifact: `EXPERIMENT_REGISTRY.md`).
   Certified under scope (ii) (E1-ii): all 237 units that stayed ROBUST, 238 groups VERIFIED
   by the extracted checker. 18 of the 19 flips were confirmed by exact counterexamples; one
   flip and the UNDETERMINED unit timed out at 900 s. The two independent paths never
-  disagree. [PENDING: PCC 2 under scope (ii).]
+  disagree. At character level (PCC 2) the same 237 units are certified (238 groups) and
+  all 19 flips are confirmed. The renamed-schtasks unit exhausts memory.
 - **E2.** Least repairs and the comparison with OMEGA's hardening: containment (must hold),
   avoidable expansion, and sizes. The run is restricted to small instances (§8 scope), and the
   results so far are on the two fltmc rules:
