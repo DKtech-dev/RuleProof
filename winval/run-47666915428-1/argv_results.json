@@ -1,0 +1,36 @@
+{
+ "documented_cases": {
+  "total": 11,
+  "argv_w_ok": 10,
+  "argv_crt_ok": 11,
+  "failures": [
+   {
+    "commandline": "argv_echo.exe \"a\"\"b\" c",
+    "got_w": [
+     "argv_echo.exe",
+     "a\"b c"
+    ],
+    "got_crt": [
+     "argv_echo.exe",
+     "a\"b",
+     "c"
+    ],
+    "expected": [
+     "argv_echo.exe",
+     "a\"b",
+     "c"
+    ]
+   }
+  ]
+ },
+ "variants": {
+  "lines": 4361,
+  "originals": 41,
+  "w_eq_crt": 4361,
+  "w_eq_ref": 4361,
+  "crt_eq_ref": 4361,
+  "all_three_agree": 4361,
+  "errors": 0,
+  "disagreements": []
+ }
+}

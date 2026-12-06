@@ -1,0 +1,15 @@
+{
+  "run_id": "47666915428",
+  "attempt": "1",
+  "commit": "302690cd44ae952b354a1e2dfe5293b83c1933cd",
+  "os": {
+    "Caption": "Microsoft Windows Server 2025 Datacenter",
+    "Version": "10.0.26100",
+    "BuildNumber": "26100",
+    "OSArchitecture": "64-bit"
+  },
+  "culture": "en-US",
+  "ansi_codepage": 65001,
+  "runner_image": "win25-vs2026 20261129.326.1",
+  "started_utc": "2026-12-06T15:27:56.0034775Z"
+}

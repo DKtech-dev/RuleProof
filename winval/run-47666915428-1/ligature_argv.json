@@ -1,0 +1,54 @@
+﻿{
+    "net_exe":  "C:\\Windows\\System32\\net.exe",
+    "service":  "RuleProofNoSuchSvc7f3c9a1e",
+    "cases":  {
+                  "stop_ascii":  {
+                                     "args_codepoints":  "U+0073 U+0074 U+006F U+0070 U+0020 U+0052 U+0075 U+006C U+0065 U+0050 U+0072 U+006F U+006F U+0066 U+004E U+006F U+0053 U+0075 U+0063 U+0068 U+0053 U+0076 U+0063 U+0037 U+0066 U+0033 U+0063 U+0039 U+0061 U+0031 U+0065",
+                                     "exit":  2,
+                                     "class":  "SUBCOMMAND_UNDERSTOOD",
+                                     "output_head":  "The service name is invalid. |  | More help is available by typing NET HELPMSG 2185."
+                                 },
+                  "stop_upper":  {
+                                     "args_codepoints":  "U+0053 U+0054 U+004F U+0050 U+0020 U+0052 U+0075 U+006C U+0065 U+0050 U+0072 U+006F U+006F U+0066 U+004E U+006F U+0053 U+0075 U+0063 U+0068 U+0053 U+0076 U+0063 U+0037 U+0066 U+0033 U+0063 U+0039 U+0061 U+0031 U+0065",
+                                     "exit":  2,
+                                     "class":  "SUBCOMMAND_UNDERSTOOD",
+                                     "output_head":  "The service name is invalid. |  | More help is available by typing NET HELPMSG 2185."
+                                 },
+                  "stop_lig_FB05":  {
+                                        "args_codepoints":  "U+FB05 U+006F U+0070 U+0020 U+0052 U+0075 U+006C U+0065 U+0050 U+0072 U+006F U+006F U+0066 U+004E U+006F U+0053 U+0075 U+0063 U+0068 U+0053 U+0076 U+0063 U+0037 U+0066 U+0033 U+0063 U+0039 U+0061 U+0031 U+0065",
+                                        "exit":  1,
+                                        "class":  "SYNTAX_ERROR",
+                                        "output_head":  "The syntax of this command is: |  | NET"
+                                    },
+                  "stop_lig_FB06":  {
+                                        "args_codepoints":  "U+FB06 U+006F U+0070 U+0020 U+0052 U+0075 U+006C U+0065 U+0050 U+0072 U+006F U+006F U+0066 U+004E U+006F U+0053 U+0075 U+0063 U+0068 U+0053 U+0076 U+0063 U+0037 U+0066 U+0033 U+0063 U+0039 U+0061 U+0031 U+0065",
+                                        "exit":  1,
+                                        "class":  "SYNTAX_ERROR",
+                                        "output_head":  "The syntax of this command is: |  | NET"
+                                    },
+                  "start_ascii":  {
+                                      "args_codepoints":  "U+0073 U+0074 U+0061 U+0072 U+0074 U+0020 U+0052 U+0075 U+006C U+0065 U+0050 U+0072 U+006F U+006F U+0066 U+004E U+006F U+0053 U+0075 U+0063 U+0068 U+0053 U+0076 U+0063 U+0037 U+0066 U+0033 U+0063 U+0039 U+0061 U+0031 U+0065",
+                                      "exit":  2,
+                                      "class":  "SUBCOMMAND_UNDERSTOOD",
+                                      "output_head":  "The service name is invalid. |  | More help is available by typing NET HELPMSG 2185."
+                                  },
+                  "start_lig_FB05":  {
+                                         "args_codepoints":  "U+FB05 U+0061 U+0072 U+0074 U+0020 U+0052 U+0075 U+006C U+0065 U+0050 U+0072 U+006F U+006F U+0066 U+004E U+006F U+0053 U+0075 U+0063 U+0068 U+0053 U+0076 U+0063 U+0037 U+0066 U+0033 U+0063 U+0039 U+0061 U+0031 U+0065",
+                                         "exit":  1,
+                                         "class":  "SYNTAX_ERROR",
+                                         "output_head":  "The syntax of this command is: |  | NET"
+                                     },
+                  "start_lig_FB06":  {
+                                         "args_codepoints":  "U+FB06 U+0061 U+0072 U+0074 U+0020 U+0052 U+0075 U+006C U+0065 U+0050 U+0072 U+006F U+006F U+0066 U+004E U+006F U+0053 U+0075 U+0063 U+0068 U+0053 U+0076 U+0063 U+0037 U+0066 U+0033 U+0063 U+0039 U+0061 U+0031 U+0065",
+                                         "exit":  1,
+                                         "class":  "SYNTAX_ERROR",
+                                         "output_head":  "The syntax of this command is: |  | NET"
+                                     },
+                  "nonsense_ctrl":  {
+                                        "args_codepoints":  "U+007A U+007A U+006F U+0070 U+0020 U+0052 U+0075 U+006C U+0065 U+0050 U+0072 U+006F U+006F U+0066 U+004E U+006F U+0053 U+0075 U+0063 U+0068 U+0053 U+0076 U+0063 U+0037 U+0066 U+0033 U+0063 U+0039 U+0061 U+0031 U+0065",
+                                        "exit":  1,
+                                        "class":  "SYNTAX_ERROR",
+                                        "output_head":  "The syntax of this command is: |  | NET"
+                                    }
+              }
+}

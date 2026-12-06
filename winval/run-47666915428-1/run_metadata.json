@@ -1,0 +1,15 @@
+﻿{
+    "generated":  "2026-12-06T15:28:19.1346021+00:00",
+    "os_caption":  "Microsoft Windows Server 2025 Datacenter",
+    "os_version":  "10.0.26100",
+    "os_build":  "26100",
+    "os_architecture":  "64-bit",
+    "culture":  "en-US",
+    "ui_culture":  "en-US",
+    "ansi_codepage":  "1252",
+    "console_output_encoding":  "utf-8",
+    "powershell":  "5.1.26100.33822",
+    "timeout_sec":  15,
+    "max_per_scenario":  0,
+    "n_results":  4221
+}

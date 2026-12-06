@@ -1,0 +1,2081 @@
+{
+  "source": "out/results.csv",
+  "synthetic": false,
+  "confidence": "95% Clopper-Pearson (exact)",
+  "per_tool_modifier": {
+    "arp::CharacterInsertion": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "arp::OptionCharSubstitution": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "arp::QuoteInsertion": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "arp::RandomCase": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "arp::Regex": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "arp::Sed": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "arp::UrlTransformer": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "arp::all": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "auditpol::FilePathTransformer": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "auditpol::OptionCharSubstitution": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "auditpol::QuoteInsertion": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "auditpol::RandomCase": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "auditpol::all": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "bcdedit::FilePathTransformer": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "bcdedit::OptionCharSubstitution": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "bcdedit::QuoteInsertion": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "bcdedit::RandomCase": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "bcdedit::UrlTransformer": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "bcdedit::all": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "bitsadmin::FilePathTransformer": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "bitsadmin::QuoteInsertion": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "bitsadmin::RandomCase": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "bitsadmin::UrlTransformer": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "bitsadmin::all": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "certreq::CharacterInsertion": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "certreq::FilePathTransformer": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "certreq::OptionCharSubstitution": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "certreq::QuoteInsertion": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "certreq::RandomCase": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "certreq::Sed": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "certreq::UrlTransformer": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "certreq::all": {
+      "n": 20,
+      "equivalent": 19,
+      "non_equivalent": 1,
+      "equivalence_rate": 0.95,
+      "ci95_low": 0.7512672372279723,
+      "ci95_high": 0.9987349105020502,
+      "non_equiv_by_category": {
+        "variant_timeout": 1
+      }
+    },
+    "certutil::CharacterInsertion": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "certutil::FilePathTransformer": {
+      "n": 20,
+      "equivalent": 3,
+      "non_equivalent": 17,
+      "equivalence_rate": 0.15,
+      "ci95_low": 0.03207093718546361,
+      "ci95_high": 0.37892682654531373,
+      "non_equiv_by_category": {
+        "output_differs": 17
+      }
+    },
+    "certutil::OptionCharSubstitution": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "certutil::QuoteInsertion": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "certutil::RandomCase": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "certutil::Sed": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "certutil::all": {
+      "n": 20,
+      "equivalent": 3,
+      "non_equivalent": 17,
+      "equivalence_rate": 0.15,
+      "ci95_low": 0.03207093718546361,
+      "ci95_high": 0.37892682654531373,
+      "non_equiv_by_category": {
+        "output_differs": 17
+      }
+    },
+    "cipher::FilePathTransformer": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "cipher::QuoteInsertion": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "cipher::RandomCase": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "cipher::all": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "cmdkey::CharacterInsertion": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "cmdkey::OptionCharSubstitution": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "cmdkey::RandomCase": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "cmdkey::Shorthands": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "cmdkey::all": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "cscript::FilePathTransformer": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "cscript::QuoteInsertion": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "cscript::RandomCase": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "cscript::Regex": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "cscript::Sed": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "cscript::all": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "curl::FilePathTransformer": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "curl::QuoteInsertion": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "curl::RandomCase": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "curl::UrlTransformer": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "curl::all": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "dism::CharacterInsertion": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "dism::FilePathTransformer": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "dism::OptionCharSubstitution": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "dism::QuoteInsertion": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "dism::RandomCase": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "dism::all": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "driverquery::OptionCharSubstitution": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "driverquery::QuoteInsertion": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "driverquery::RandomCase": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "driverquery::all": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "expand::CharacterInsertion": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "expand::FilePathTransformer": {
+      "n": 20,
+      "equivalent": 3,
+      "non_equivalent": 17,
+      "equivalence_rate": 0.15,
+      "ci95_low": 0.03207093718546361,
+      "ci95_high": 0.37892682654531373,
+      "non_equiv_by_category": {
+        "output_differs": 17
+      }
+    },
+    "expand::OptionCharSubstitution": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "expand::QuoteInsertion": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "expand::RandomCase": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "expand::Sed": {
+      "n": 20,
+      "equivalent": 17,
+      "non_equivalent": 3,
+      "equivalence_rate": 0.85,
+      "ci95_low": 0.6210731734546859,
+      "ci95_high": 0.9679290628145363,
+      "non_equiv_by_category": {
+        "output_differs": 3
+      }
+    },
+    "expand::all": {
+      "n": 20,
+      "equivalent": 6,
+      "non_equivalent": 14,
+      "equivalence_rate": 0.3,
+      "ci95_low": 0.11893159040572768,
+      "ci95_high": 0.5427891822762891,
+      "non_equiv_by_category": {
+        "output_differs": 14
+      }
+    },
+    "extrac32::FilePathTransformer": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "extrac32::OptionCharSubstitution": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "extrac32::QuoteInsertion": {
+      "n": 20,
+      "equivalent": 16,
+      "non_equivalent": 4,
+      "equivalence_rate": 0.8,
+      "ci95_low": 0.5633859970033317,
+      "ci95_high": 0.9426660029499672,
+      "non_equiv_by_category": {
+        "both_differ": 4
+      }
+    },
+    "extrac32::RandomCase": {
+      "n": 20,
+      "equivalent": 0,
+      "non_equivalent": 20,
+      "equivalence_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.1684334709830852,
+      "non_equiv_by_category": {
+        "output_differs": 20
+      }
+    },
+    "extrac32::Sed": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "extrac32::all": {
+      "n": 20,
+      "equivalent": 0,
+      "non_equivalent": 20,
+      "equivalence_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.1684334709830852,
+      "non_equiv_by_category": {
+        "output_differs": 15,
+        "variant_timeout": 3,
+        "both_differ": 2
+      }
+    },
+    "findstr::FilePathTransformer": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "findstr::OptionCharSubstitution": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "findstr::QuoteInsertion": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "findstr::RandomCase": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "findstr::Sed": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "findstr::all": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "fltmc::QuoteInsertion": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "fltmc::RandomCase": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "fltmc::all": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "forfiles::FilePathTransformer": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "forfiles::OptionCharSubstitution": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "forfiles::QuoteInsertion": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "forfiles::RandomCase": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "forfiles::all": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "fsutil::FilePathTransformer": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "fsutil::QuoteInsertion": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "fsutil::RandomCase": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "fsutil::all": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "icacls::FilePathTransformer": {
+      "n": 20,
+      "equivalent": 4,
+      "non_equivalent": 16,
+      "equivalence_rate": 0.2,
+      "ci95_low": 0.05733399705003274,
+      "ci95_high": 0.4366140029966684,
+      "non_equiv_by_category": {
+        "output_differs": 16
+      }
+    },
+    "icacls::QuoteInsertion": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "icacls::RandomCase": {
+      "n": 20,
+      "equivalent": 0,
+      "non_equivalent": 20,
+      "equivalence_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.1684334709830852,
+      "non_equiv_by_category": {
+        "output_differs": 20
+      }
+    },
+    "icacls::all": {
+      "n": 20,
+      "equivalent": 0,
+      "non_equivalent": 20,
+      "equivalence_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.1684334709830852,
+      "non_equiv_by_category": {
+        "output_differs": 20
+      }
+    },
+    "net::FilePathTransformer": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "net::QuoteInsertion": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "net::RandomCase": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "net::Sed": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "net::Shorthands": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "net::all": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "netsh::QuoteInsertion": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "netsh::RandomCase": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "netsh::Shorthands": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "netsh::all": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "netstat::CharacterInsertion": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "netstat::OptionCharSubstitution": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "netstat::QuoteInsertion": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "netstat::RandomCase": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "netstat::Regex": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "netstat::Sed": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "netstat::all": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "nltest::OptionCharSubstitution": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "nltest::QuoteInsertion": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "nltest::RandomCase": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "nltest::Sed": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "nltest::all": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "nslookup::CharacterInsertion": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "nslookup::OptionCharSubstitution": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "nslookup::QuoteInsertion": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "nslookup::RandomCase": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "nslookup::Shorthands": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "nslookup::all": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "ping::CharacterInsertion": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "ping::OptionCharSubstitution": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "ping::QuoteInsertion": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "ping::RandomCase": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "ping::Regex": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "ping::UrlTransformer": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "ping::all": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "pnputil::FilePathTransformer": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "pnputil::OptionCharSubstitution": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "pnputil::QuoteInsertion": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "pnputil::RandomCase": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "pnputil::all": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "powershell::FilePathTransformer": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "powershell::OptionCharSubstitution": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "powershell::QuoteInsertion": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "powershell::RandomCase": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "powershell::Regex": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "powershell::ReorderArgs": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "powershell::Sed": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "powershell::Shorthands": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "powershell::all": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "query::OptionCharSubstitution": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "query::QuoteInsertion": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "query::RandomCase": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "query::all": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "reg::CharacterInsertion": {
+      "n": 20,
+      "equivalent": 18,
+      "non_equivalent": 2,
+      "equivalence_rate": 0.9,
+      "ci95_low": 0.6830172859809178,
+      "ci95_high": 0.9876514728297052,
+      "non_equiv_by_category": {
+        "both_differ": 2
+      }
+    },
+    "reg::FilePathTransformer": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "reg::OptionCharSubstitution": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "reg::QuoteInsertion": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "reg::RandomCase": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "reg::Sed": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "reg::all": {
+      "n": 20,
+      "equivalent": 18,
+      "non_equivalent": 2,
+      "equivalence_rate": 0.9,
+      "ci95_low": 0.6830172859809178,
+      "ci95_high": 0.9876514728297052,
+      "non_equiv_by_category": {
+        "both_differ": 2
+      }
+    },
+    "regedit::CharacterInsertion": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "regedit::FilePathTransformer": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "regedit::OptionCharSubstitution": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "regedit::QuoteInsertion": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "regedit::RandomCase": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "regedit::all": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "route::OptionCharSubstitution": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "route::QuoteInsertion": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "route::RandomCase": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "route::Sed": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "route::all": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "sc::QuoteInsertion": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "sc::RandomCase": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "sc::all": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "schtasks::OptionCharSubstitution": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "schtasks::QuoteInsertion": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "schtasks::RandomCase": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "schtasks::UrlTransformer": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "schtasks::all": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "secedit::FilePathTransformer": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "secedit::QuoteInsertion": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "secedit::RandomCase": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "secedit::all": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "taskkill::OptionCharSubstitution": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "taskkill::QuoteInsertion": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "taskkill::RandomCase": {
+      "n": 20,
+      "equivalent": 0,
+      "non_equivalent": 20,
+      "equivalence_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.1684334709830852,
+      "non_equiv_by_category": {
+        "output_differs": 20
+      }
+    },
+    "taskkill::all": {
+      "n": 20,
+      "equivalent": 0,
+      "non_equivalent": 20,
+      "equivalence_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.1684334709830852,
+      "non_equiv_by_category": {
+        "output_differs": 20
+      }
+    },
+    "tasklist::OptionCharSubstitution": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "tasklist::QuoteInsertion": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "tasklist::RandomCase": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "tasklist::all": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "w32tm::OptionCharSubstitution": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "w32tm::QuoteInsertion": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "w32tm::RandomCase": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "w32tm::all": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "wevtutil::OptionCharSubstitution": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "wevtutil::QuoteInsertion": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "wevtutil::RandomCase": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "wevtutil::all": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "whoami::OptionCharSubstitution": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "whoami::QuoteInsertion": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "whoami::RandomCase": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "whoami::all": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "wmic::(resolve)": {
+      "n": 1,
+      "equivalent": 0,
+      "non_equivalent": 1,
+      "equivalence_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.9749999999999999,
+      "non_equiv_by_category": {
+        "exe_not_found": 1
+      }
+    },
+    "xcopy::FilePathTransformer": {
+      "n": 20,
+      "equivalent": 13,
+      "non_equivalent": 7,
+      "equivalence_rate": 0.65,
+      "ci95_low": 0.40781146546717184,
+      "ci95_high": 0.8460907952154588,
+      "non_equiv_by_category": {
+        "output_differs": 7
+      }
+    },
+    "xcopy::QuoteInsertion": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "xcopy::RandomCase": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "xcopy::all": {
+      "n": 20,
+      "equivalent": 10,
+      "non_equivalent": 10,
+      "equivalence_rate": 0.5,
+      "ci95_low": 0.2719578495607917,
+      "ci95_high": 0.7280421504392083,
+      "non_equiv_by_category": {
+        "output_differs": 10
+      }
+    }
+  },
+  "per_modifier_overall": {
+    "(resolve)": {
+      "n": 1,
+      "equivalent": 0,
+      "non_equivalent": 1,
+      "equivalence_rate": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.9749999999999999,
+      "non_equiv_by_category": {
+        "exe_not_found": 1
+      }
+    },
+    "CharacterInsertion": {
+      "n": 220,
+      "equivalent": 218,
+      "non_equivalent": 2,
+      "equivalence_rate": 0.990909090909091,
+      "ci95_low": 0.9675481529569767,
+      "ci95_high": 0.9988971463688123,
+      "non_equiv_by_category": {
+        "both_differ": 2
+      }
+    },
+    "FilePathTransformer": {
+      "n": 440,
+      "equivalent": 383,
+      "non_equivalent": 57,
+      "equivalence_rate": 0.8704545454545455,
+      "ci95_low": 0.8354363379332237,
+      "ci95_high": 0.9003869394885045,
+      "non_equiv_by_category": {
+        "output_differs": 57
+      }
+    },
+    "OptionCharSubstitution": {
+      "n": 560,
+      "equivalent": 560,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.9934343638593874,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "QuoteInsertion": {
+      "n": 780,
+      "equivalent": 776,
+      "non_equivalent": 4,
+      "equivalence_rate": 0.9948717948717949,
+      "ci95_low": 0.9869222126110324,
+      "ci95_high": 0.9986010222029913,
+      "non_equiv_by_category": {
+        "both_differ": 4
+      }
+    },
+    "RandomCase": {
+      "n": 800,
+      "equivalent": 740,
+      "non_equivalent": 60,
+      "equivalence_rate": 0.925,
+      "ci95_low": 0.9045116399036313,
+      "ci95_high": 0.9422822075574908,
+      "non_equiv_by_category": {
+        "output_differs": 60
+      }
+    },
+    "Regex": {
+      "n": 100,
+      "equivalent": 100,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.9637833073548239,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "ReorderArgs": {
+      "n": 20,
+      "equivalent": 20,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.8315665290169147,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "Sed": {
+      "n": 260,
+      "equivalent": 257,
+      "non_equivalent": 3,
+      "equivalence_rate": 0.9884615384615385,
+      "ci95_low": 0.9666519040481729,
+      "ci95_high": 0.9976141415345348,
+      "non_equiv_by_category": {
+        "output_differs": 3
+      }
+    },
+    "Shorthands": {
+      "n": 100,
+      "equivalent": 100,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.9637833073548239,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "UrlTransformer": {
+      "n": 140,
+      "equivalent": 140,
+      "non_equivalent": 0,
+      "equivalence_rate": 1.0,
+      "ci95_low": 0.9739949706487079,
+      "ci95_high": 1.0,
+      "non_equiv_by_category": {}
+    },
+    "all": {
+      "n": 800,
+      "equivalent": 696,
+      "non_equivalent": 104,
+      "equivalence_rate": 0.87,
+      "ci95_low": 0.8447024830685728,
+      "ci95_high": 0.8925315394826594,
+      "non_equiv_by_category": {
+        "output_differs": 96,
+        "both_differ": 4,
+        "variant_timeout": 4
+      }
+    }
+  }
+}

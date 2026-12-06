@@ -1,0 +1,37 @@
+{
+  "regen": {
+    "outputs": {},
+    "outcome": "success",
+    "conclusion": "success"
+  },
+  "build": {
+    "outputs": {},
+    "outcome": "success",
+    "conclusion": "success"
+  },
+  "variants": {
+    "outputs": {},
+    "outcome": "success",
+    "conclusion": "success"
+  },
+  "casemap": {
+    "outputs": {},
+    "outcome": "success",
+    "conclusion": "success"
+  },
+  "ligature": {
+    "outputs": {},
+    "outcome": "success",
+    "conclusion": "success"
+  },
+  "argv": {
+    "outputs": {},
+    "outcome": "success",
+    "conclusion": "success"
+  },
+  "analyse": {
+    "outputs": {},
+    "outcome": "success",
+    "conclusion": "success"
+  }
+}
