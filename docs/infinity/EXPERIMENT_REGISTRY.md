@@ -123,8 +123,16 @@ summaries are committed.
   - Every repository module the decision imports is byte-identical at d9ade17, at ca4e553 (the
     HEAD at resume) and at the current HEAD (`git diff` empty).
   - One gap: d9ade17, which contains the R2-3 fix to `sfa.py`, is timestamped 08:36:54, 48 s
-    after the full run started. Audit A1 tests this empirically by re-deciding every ROBUST unit
-    with HEAD.
+    after the full run started.
+  - **Audit A1 (completed 2026-12-06 ~08:15 UTC; `experiments/infinity/audit_e0_redecide.py`;
+    code 2d7c25ab6053, clean).** Every ROBUST unit of the full run (511: 257 trimmed, 254 all)
+    was re-decided with HEAD under scope (i) and the same 240 s budget.
+    - **511 of 511 reproduced as ROBUST.** No other verdict, no timeout, no error.
+    - Median 0.01 s, max 197 s.
+    - So the recorded ROBUST verdicts do not depend on whether the R2-3 fix was in the working
+      tree at 08:36:06.
+    - EVADABLE verdicts were not re-decided: each was confirmed by replaying its witness
+      through the generator model (457 of 457 CONFIRMED, trimmed).
   - All rows above are scope (i). E10 gives the effect of scope (ii) on the full attacker's
     ROBUST verdicts.
 
