@@ -1,0 +1,78 @@
+# E12 (T25 conformance): the real ArgFuscator generator (pinned commit) on harmless and
+# synthetic command strings; every output is checked for membership in RuleProof's models.
+# Strings only: nothing is executed. Triggered only by a change to the RUN_REQUEST file.
+name: t25-conformance (E12)
+
+on:
+  push:
+    branches: [claude/upbeat-keller-8uhpow]
+    paths: [experiments/infinity/t25_conformance/RUN_REQUEST]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: t25-conformance
+  cancel-in-progress: false
+
+jobs:
+  conformance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Prepare (ArgFuscator aeca415, bundle, inputs)
+        run: |
+          pip install -q "PyYAML>=6,<7"
+          git clone -q https://github.com/wietze/ArgFuscator.net "$RUNNER_TEMP/af"
+          git -C "$RUNNER_TEMP/af" checkout -q aeca415b04f40246232bb3c37798f54664c5c940
+          npm i -g typescript@6.0.2 > /dev/null
+          export NODE="$(which node)" TSC="$(npm root -g)/typescript/bin/tsc"
+          bash experiments/infinity/windows_validation/gen_variants/build_bundle.sh "$RUNNER_TEMP/af/src" "$RUNNER_TEMP/bundle.js"
+          D=experiments/infinity/t25_conformance
+          python $D/make_inputs.py --models "$RUNNER_TEMP/af/models" --harmless experiments/infinity/windows_validation/harmless_commands.json --k 250 --seed 12 --out "$RUNNER_TEMP/inputs.jsonl"
+          grep '"set": "H"' "$RUNNER_TEMP/inputs.jsonl" > "$RUNNER_TEMP/in_H.jsonl"
+          grep '"set": "S"' "$RUNNER_TEMP/inputs.jsonl" > "$RUNNER_TEMP/in_S.jsonl"
+          sha256sum "$RUNNER_TEMP/inputs.jsonl" "$RUNNER_TEMP/bundle.js" | sed "s#$RUNNER_TEMP/##" > inputs_sha256.txt
+      - name: Generate and check (4 processes)
+        run: |
+          D=experiments/infinity/t25_conformance; K=${{ matrix.shard }}; mkdir -p out
+          for j in 0 1 2 3; do
+            ( s=$((K*4+j))
+              node $D/t25_gen.js --bundle "$RUNNER_TEMP/bundle.js" --models "$RUNNER_TEMP/af/models" --inputs "$RUNNER_TEMP/in_H.jsonl" --out "$RUNNER_TEMP/gH" --n 500 --shard $s/80 --trace > out/gen_H_$j.json
+              node $D/t25_gen.js --bundle "$RUNNER_TEMP/bundle.js" --models "$RUNNER_TEMP/af/models" --inputs "$RUNNER_TEMP/in_S.jsonl" --out "$RUNNER_TEMP/gS" --n 10 --shard $s/80 --trace > out/gen_S_$j.json
+              python $D/check_membership.py --models "$RUNNER_TEMP/af/models" --outputs "$RUNNER_TEMP/gH/outputs_${s}_of_80.jsonl" --out out/res_H_$j.json --memory-gib 3 --max-misses 300 > out/log_H_$j.txt 2>&1
+              python $D/check_membership.py --models "$RUNNER_TEMP/af/models" --outputs "$RUNNER_TEMP/gS/outputs_${s}_of_80.jsonl" --out out/res_S_$j.json --memory-gib 3 --max-misses 300 > out/log_S_$j.txt 2>&1
+            ) &
+          done
+          wait
+          cp inputs_sha256.txt out/
+      - name: Push results to claude/upbeat-keller-8uhpow-t25
+        if: always()
+        run: |
+          R="t25/run-${{ github.run_id }}-${{ github.run_attempt }}/shard-${{ matrix.shard }}"
+          cp -r out "$RUNNER_TEMP/res"
+          git config user.name "$(git log -1 --format=%an)"; git config user.email "$(git log -1 --format=%ae)"
+          B=claude/upbeat-keller-8uhpow-t25
+          for i in 1 2 3 4 5 6; do
+            if git ls-remote --exit-code origin "refs/heads/$B" > /dev/null; then
+              git fetch -q origin "$B" && git checkout -q -f -B "$B" FETCH_HEAD
+            else
+              git checkout -q -f --orphan "$B" && git rm -rqf --cached . > /dev/null && git clean -fdxq
+            fi
+            mkdir -p "$R" && cp -r "$RUNNER_TEMP/res/." "$R/"
+            git add "$R" && git commit -qm "E12 results $R" && git push -q origin "$B" && break
+            sleep $((RANDOM % 20 + 5))
+          done

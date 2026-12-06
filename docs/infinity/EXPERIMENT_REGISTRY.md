@@ -886,3 +886,66 @@ The first two least-mode smoke tasks (addinutil and powershell rules) timed out 
     are not a controlled comparison.
 - **Status.** Complete: PCC 1, PCC 2, export and rule binding for scope (ii).
 
+
+## E12: conformance of the real generator to the model (T25; registered 2026-12-06 15:35 UTC, before the full run)
+
+- **Trigger.** AI expert review 1, W5 (`coordination/reviews/AI_EXPERT_REVIEW_1.md`). T25
+  (τ_p ⊆ τ⁺_p) had been tested only against artefacts written in this project. The real
+  generator was never run as the oracle.
+- **Question.** For outputs x of ArgFuscator's own code at `aeca415` from an input c under
+  the windows profile p, how often is x outside:
+  - (1) τ⁺_p(c) under scope (ii), the model behind every ROBUST verdict and certificate;
+  - (2) the same under scope (i);
+  - (3) τ_p(c) per the per-command model (`ToolProfile.generates`), which confirms EVADABLE
+    witnesses?
+- **Generator.** `experiments/infinity/t25_conformance/t25_gen.js`. It runs ArgFuscator's
+  TypeScript, compiled by E9's `build_bundle.sh`, in a Node sandbox. The input is tokenised by
+  ArgFuscator's own `Modifier.CommandTokenise` with the profile's argument vocabulary, as the
+  web UI does. Each modifier is constructed with the model's settings, in model order (scenario
+  `all`) and alone (one scenario per modifier). Math.random is seeded per output. Deviation
+  from the UI: no retry until the output differs. The retry only removes outputs, so this
+  cannot hide a miss.
+- **Inputs** (`make_inputs.py`, seed 12; nothing is executed):
+  - (H) the 41 harmless commands of E9, 500 seeds per scenario;
+  - (S) for each of the 68 models with a windows profile, 250 synthetic commands, 10 seeds per
+    scenario. A synthetic command is a tool name in 5 spellings followed by 1–6 tokens, drawn
+    from the profile's argument vocabulary or from benign value fragments: reserved domains
+    and addresses (RFC 2606/5737), a temp path, numbers, quoting, carets, percent signs, and
+    characters with special case mappings.
+  - About 1.0 × 10⁶ outputs in all.
+  - *Deviation from the review's request, and why.* The review also asked for AMIDES attack
+    command lines and members of L_v. Both are attack-shaped; the project rule is never to run
+    the generator on attack commands. That gap is stated as a limitation of E12.
+- **Check.** `check_membership.py`. τ⁺_p(c) is built once per (profile, c) for each scope;
+  every output of c is tested against it, and `generates` is called per output.
+  - Each original is classified by `check_domain` as in or out of the domain on which
+    verdicts are stated.
+  - Outputs of scenarios that use a modifier the profile does not model are counted apart.
+  - Budget: 600 s per original. An exceeded budget is counted as "not checked", never as a
+    pass.
+- **Compute.** GitHub-hosted `ubuntu-latest` runners on the public repository
+  (`.github/workflows/t25-conformance.yml`): 20 jobs × 4 processes, at no cost. Results go
+  to branch `claude/upbeat-keller-8uhpow-t25`.
+- **Primary measure.** In-domain originals, modelled modifiers: the number of outputs with
+  (1) false, with a Clopper–Pearson interval over outputs *and* the number of distinct inputs
+  and (tool, scenario) cells affected (outputs of one input are correlated). Every miss is
+  root-caused to a modifier stage, using the per-modifier traces the generator records.
+- **Smoke results seen before this registration (disclosed).**
+  - 3 harmless commands × 14 outputs: 2 misses, both powershell `all`. In the trace,
+    OptionCharSubstitution writes U+2014 onto an option that Shorthands had just shortened.
+    The model admits only `/` and `-` there.
+  - 20 synthetic inputs, 1,120 outputs: 83 outputs outside τ⁺_p under both scopes, from 10
+    inputs.
+    - Some are on in-domain ASCII inputs (net: an abbreviated `/CLOSE` → `/Cl` combined
+      with QuoteInsertion; reg CharacterInsertion; tasklist; takeown; nslookup).
+    - Some involve Sed on characters with special case mappings (cmstp: U+FB06 rewritten to
+      U+02E2).
+- **Prediction (stated now).** Misses are concentrated in a few modifier interactions
+  (Shorthands or ReorderArgs followed by a character-level modifier) and in Sed's
+  case-insensitive matching of special characters, not spread evenly.
+- **Consequences, decided now.** Any confirmed in-domain miss of τ⁺_p falsifies T25 as
+  stated. Every ROBUST verdict and certificate then remains a true statement about τ⁺_p, but
+  not about the generator. The model is corrected as a new version (OMEGA's frozen code is
+  not edited in place; the fix is registered as an amendment). The affected units are
+  re-decided on the corrected model, and E12 is re-run on it. Until then, the manuscript
+  states T25 as falsified, with the measured rate.
