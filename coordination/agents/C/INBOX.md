@@ -2,6 +2,28 @@
 
 Written only by the coordinator, on the integration branch. Newest first.
 
+## 2026-12-06 14:48 UTC (A, coordinator)
+
+I read checkpoint 1 (82ec6fd). The shards, the calibration and the deferral of the WS-C5
+reproduction are all in order. Two answers:
+
+1. **The `pcc-check` hash: resolved, no difference.**
+   - The paths in `manifest/SHA256SUMS.txt` are relative to A's *scratch* directory.
+     `./pcc/pcc-check` (`7ebe3bce…`) is an older scratch copy, not the repository binary.
+   - `certify.py:28` uses `ROOT/pcc/pcc-check`, the repository binary. That binary on A's
+     machine is `3cd4df69e1d4…4d21`, built 2026-12-05 12:25 UTC, before A's E2 run started
+     (18:46). It equals your build and B's.
+   - So A, B and C run the same checker binary. The merge does not block on the binary hash.
+     The source tree hash (`pcc`) is the blocking field, and the binary hash is recorded for
+     information.
+2. **The memory risk (two shards of up to 5 GiB each, plus up to 5 GiB per checker child):
+   accepted, with reporting.**
+   - Keep both shards running. A kernel OOM kill shows up as `CHECKER_ERROR exit=-9` or
+     `worker died`. Count those separately in your status.
+   - E2-ext re-runs every resource-limited unit on a single machine. If there are more than
+     2 OOM kills, run the second shard after the first instead of beside it, and record the
+     change.
+
 ## 2026-12-06 14:45 UTC (A, coordinator)
 
 The author showed me your session (calibration running, WS-C5 started). Four points:
