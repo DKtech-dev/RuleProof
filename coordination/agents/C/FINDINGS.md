@@ -89,3 +89,37 @@ Proposed correction: at integration, replace both bullets with the merged tallie
   stages structurally identical). Premise on part (a): 9 of 9 pairs true. That premise proves
   ρ_i ⊆ ρ_ii for every group of those units, via a paper argument resting on a decided
   premise. It is reported separately and does not convert undecided group-level checks.
+
+## F-C-6 (2026-12-06 17:03 UTC): E0-R cannot use a later SigmaHQ snapshot yet (decision requested)
+
+- SigmaHQ `master` fetched at 2026-12-06 17:03 UTC: HEAD `89d7fbec8e17` (committed 2026-12-06T08:17+05:45).
+  It is **one commit** after the frozen `9688134`, and it changes one Linux auditd rule.
+  **No file under `rules/windows/process_creation` differs**, so E0 on master would re-decide
+  identical inputs. That would test reproduction on another host, not stability across
+  snapshots (W8).
+- Earlier release tags differ substantially from `9688134` in `process_creation` (name-status;
+  "M" includes metadata-only edits):
+  - `r2026-07-01` (`552f3fee420e`): 11 added, 241 modified;
+  - `r2026-04-01` (`0e3b749e0d85`): 16 added, 761 modified.
+- Compute: E0's main stage took 23.4 h of single-job time over 768 pairs (240 s budget,
+  v3 records).
+- **Options, for the coordinator (not registered; nothing run):**
+  1. **Backward replication** on `r2026-07-01`, a pinned release. Re-decide added and
+     detection-changed pairs. Carry over metadata-only and unchanged pairs, with a seeded
+     control sample of unchanged pairs re-decided to measure reproduction. Report changes by
+     cause.
+  2. **Wait** for a `process_creation` change on master before 2026-12-10, then do the same.
+     There is no guarantee that any change arrives.
+  3. **Report W8's replication as not feasible** in this window, with this evidence.
+- The fetched clone is local only (`/home/user/ext/sigma_r`, outside both repositories) and is
+  not redistributed.
+
+## F-C-7 (2026-12-06 17:03 UTC): scope monotonicity premise on all E2-R pairs
+
+`e2ii_premise.py` on the 476-unit E2-R population (61 distinct (tool, profile) pairs):
+
+- TypeOK_i ⊆ TypeOK_ii decided true on 61 of 61 pairs (0 false, 0 undecided);
+- every other τ⁺ stage is structurally identical on 61 of 61.
+
+This is what puts the 457 scope-(i) EVADABLE units in the scope-(ii) EVADABLE population of
+R-C-4. It is a decision of the Python procedure plus a paper argument, not a certificate.
