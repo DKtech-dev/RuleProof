@@ -153,7 +153,18 @@ pipeline (3 groups, all VERIFIED robust_c) is not part of the denominators.
   Checking time within a small factor of PCC 1.
 - **What a PASS shows.** For those pairs, items 2 and 3 of FORMAL_CONTRACT §3.5 are discharged
   by the verified checker. The character stages and the flip table remain the model's claim.
-- **Status.** Registered; runs after E1 on v3.
+- **Result (completed 2026-12-06 00:44 UTC, code 9073340ecb86; scope (i)).**
+  - 257 of 257 pairs CERTIFIED (95% CP [98.6, 100]%). All 278 groups VERIFIED robust_c by the
+    extracted checker, with both conditions checked inside it.
+  - No disagreement with E1.
+  - Pair wall-clock: median 46 s, max 548 s.
+  - Certificates: median 3.3 MB, max 57.8 MB, about the size of PCC 1 (ratio median 1.01,
+    max 1.11).
+  - Checking: median 29.6 s, max 291 s, about 3 times PCC 1 (ratio median 3.05, max 9.41).
+    The prediction holds.
+  - Scope note (R6-1): these certificates are for scope (i). PCC 2 for scope (ii) is queued
+    (E1-ii, `--chars`).
+- **Status.** Complete.
 
 ## E2: least repairs of EVADABLE pairs
 
