@@ -26,10 +26,13 @@ repair of a language L under an attacker τ is L ∪ τ(L). We prove in Coq that
 that it is also least against an attacker who re-applies the generator exactly when it is
 closed. That condition is decidable per rule.
 
-We prove a negative result, machine-checked: in the fragment Sigma offers without regular
-expressions, positive Boolean combinations of wildcard patterns, even a one-modifier attacker
-can force a rule to have **no least and no minimal** robust repair. This holds under Sigma's
-default case-insensitive matching.
+We prove a negative result, machine-checked: in the positive wildcard fragment of Sigma
+(positive Boolean combinations of wildcard patterns), even a one-modifier attacker can force a
+rule to have **no least and no minimal** robust repair. This holds under Sigma's default
+case-insensitive matching. On a length-bounded domain a least wildcard repair exists, but it
+needs a number of pattern characters quadratic in the bound: about 1.34 × 10⁸ for Windows
+command lines. Both bounds are machine-checked, and the lower bound holds under
+case-insensitive matching too.
 
 A ROBUST verdict or a least repair is accepted only with a proof-carrying certificate. The
 certificate is checked by a checker extracted from Coq, so its trusted base is small and stated
@@ -112,6 +115,9 @@ extracted from Coq (§6).
      best approximations, closure under arbitrary intersections (a Moore family; Cousot and
      Cousot, 1992) [VERIFY]. Part (d) follows from (c). Since `|re` expresses every least repair,
      the practical consequence is only that wildcard-only repairs cannot be optimal.
+     Relative to a length bound N the picture changes. A least W⁺ repair exists, and its least
+     size is N²/8 + O(N) (Theorem W_N, §5.3.4). Both bounds are mechanised, and the lower bound
+     holds under case-insensitive matching too.
 3. **Proof-carrying results** (§6): certificates for chains of symbolic transducers over
    character classes, with exact image certificates (a functional bisimulation with a certified
    dead set) that make least repair (P5), not only robustness, checkable. The checker is
@@ -613,11 +619,55 @@ Part (b) is an instance of this theory, proved here directly. The contribution i
 consequence for repair: (c) and (d) follow from (b), from M_w ∈ W⁺, and from W⁺ not being
 closed under *infinite* intersections. A rule restricted to W⁺ cannot be repaired optimally even
 against one insertion modifier: every W⁺ repair over-expands, and every one can be strictly
-improved within W⁺, so a search for the best wildcard-only repair has no end point.
+improved within W⁺, so a search for the best wildcard-only repair has no end point. That
+consequence is for unbounded words. On Windows' bounded command lines a least W⁺ repair exists,
+and what survives is its size (§5.3.4).
 
-The limits (L15): one rule shape and one modifier; no statement about how often this matters on
-SigmaHQ, or about fragments with negated command-line atoms. Being about the exact
-caret-insertion relation, the theorem does not depend on the fidelity of τ⁺.
+The limits (L15): one rule shape and one modifier, and no statement about how often this matters
+on SigmaHQ. Negated command-line atoms are treated in §5.3.4, by a paper proof only. Being about
+the exact caret-insertion relation, the theorem does not depend on the fidelity of τ⁺.
+
+#### 5.3.4 Bounded length and negated atoms
+
+Windows bounds the command line to N = 32,766 UTF-16 code units (`CreateProcessW`) [VERIFY].
+Relative to D_N = Σ^{≤N}, call S a robust repair if L ∩ D_N ⊆ S and S ∩ D_N is closed under
+every caret insertion that stays in D_N.
+
+*ρ(L) ∩ D_N is the least such repair* (paper argument). Insertion only lengthens words.
+Deleting the carets of one factor x^ᵏy of u ∈ ρ(L) ∩ D_N gives w ∈ L with |w| ≤ |u| ≤ N, and u
+arises from w by insertions inside D_N. The separating repair M_{N+1} of §5.3.1 already agrees
+with ρ(L) on D_N, so a least W⁺ repair relative to N exists. What survives is a size result.
+
+**Theorem W_N (Coq, `BoundedW.v`, no axioms).** Let K′ = ⌊(N−3)/2⌋ and K = ⌊N/2⌋.
+- (a) Every φ ∈ W⁺ that agrees with ρ(L) on D_N has size(φ) ≥ Σ_{k≤K′}(k+2) =
+  (K′+1)(K′+4)/2. This also holds under case-insensitive matching through any fold that fixes
+  x, y, ^ and z (`bounded_lower_bound_ci`).
+- (b) The formula U_N = ⋃_{k<K} "\*x^ᵏy\*" ∪ ("\*x^K\*" ∩ "\*^K y\*") agrees with ρ(L) on
+  D_N, and its size is Σ_{k<K}(k+4) + 2(K+3) (case-sensitive).
+- Both bounds are N²/8 + O(N). For N = 32,766 the least size lies between 134,209,535 and
+  134,291,457 pattern characters.
+
+*Proof idea.*
+- **Gap lemma (`f_gap`).** Suppose w_k = x^ᵏy satisfies φ, and no pattern of φ has a star-free
+  segment of length k + 2. Then each pattern leaves some gap of w_k under a star.
+- Inserting ^{k−t}z^t at gap t gives the same word x^ᵏz^ᵏy for every pattern, so φ also accepts
+  that non-member, of length 2k + 3.
+- Hence each k ≤ K′ needs a segment of length exactly k + 2.
+
+The theorem and both bounds are machine-checked. The statement that ρ(L) ∩ D_N is the least
+repair relative to N is the paper argument above.
+
+**Negated atoms (paper proof; small instances checked).** Let BW be the Boolean closure of the
+wildcard languages. BW is what one field expresses without `|re` when command-line atoms may
+be negated.
+- ρ(L) ∉ BW, so parts (c) and (d) of Theorem W hold for BW as well. Their proofs use only
+  M_w ∈ BW, closure under finite ∩, and ρ(L) ∉ BW.
+- *Idea.* Take the words (xzy)ⁿxy and (xzy)ⁿ and put a caret run of length n + 1 around every
+  letter. The two results have the same scattered subwords of length ≤ n. So no pattern of size
+  ≤ n separates them, yet only the first is in ρ(L).
+- Every pattern of size ≤ 6 was checked exhaustively for n ≤ 6: none separates the two words.
+- Relative to N, the argument gives only an Ω(√N) size bound for BW. Whether negation can make a
+  bounded least repair smaller than quadratic is open.
 
 ### 5.4 Complexity (paper proofs)
 
