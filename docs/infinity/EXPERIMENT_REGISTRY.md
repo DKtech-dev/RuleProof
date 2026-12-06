@@ -141,6 +141,27 @@ line had said 5 GiB for all.)
   - All rows above are scope (i). E10 gives the effect of scope (ii) on the full attacker's
     ROBUST verdicts.
 
+- **L29 stratification of table (a)** (post hoc, after CH-B-7; `experiments/infinity/stratify_l29.py`).
+  - A rule "has a CommandLine atom" if a detection key names the CommandLine field, or if a
+    selection is a keyword list.
+  - 406 rules: 351 with such an atom (581 units), 55 without (232 units).
+  - In every run and both domains, all 232 units without an atom are ROBUST, and no other verdict
+    occurs among them. These verdicts are trivial: the command-line language is Σ*.
+  - Units with a CommandLine atom (denominator 581):
+
+  | Attacker | Domain | ROBUST | EVADABLE | UNDET. | TIMEOUT | ERROR |
+  |---|---|---|---|---|---|---|
+  | all 10 | trimmed | 25 | 457 | 54 | 31 | 14 |
+  | all 10 | all | 22 | 474 | 44 | 27 | 14 |
+  | six | trimmed | 26 | 463 | 61 | 17 | 14 |
+  | six | all | 23 | 477 | 52 | 15 | 14 |
+  | regular | trimmed | 49 | 463 | 43 | 12 | 14 |
+  | regular | all | 38 | 483 | 34 | 12 | 14 |
+
+  - This matches A's independent CH-B-7 recount (232 + 25 ROBUST, trimmed, full attacker).
+  - Units are clustered: 581 units come from 351 rules. The manuscript reports these counts, not
+    rates with intervals (CH-B-6).
+
 ## E4: backend dialects of hardened rules (G17)
 
 - **Command.** `experiments/infinity/backend_check.py --records <universal_records.jsonl>`, in a
