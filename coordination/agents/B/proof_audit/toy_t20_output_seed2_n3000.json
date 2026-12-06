@@ -1,0 +1,13 @@
+{
+ "instances": 3000,
+ "robust_true": 2210,
+ "robust_true_verified": 2210,
+ "robust_false": 790,
+ "robust_false_rejected": 790,
+ "least_verified": 3000,
+ "stage_bruteforce_mismatch": 0,
+ "nonempty_image_le_NB": 2752,
+ "robust_true_nonempty_image": 1962,
+ "decision_bruteforce_conflict": 0,
+ "anomalies": []
+}

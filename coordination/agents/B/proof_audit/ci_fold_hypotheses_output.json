@@ -1,0 +1,14 @@
+{
+ "python": "3.13.18",
+ "unicode": "15.1.0",
+ "fixed": {
+  "a": true,
+  "b": true,
+  "^": true,
+  "0": true
+ },
+ "code_points_folding_to_caret": [
+  "0x5e"
+ ],
+ "hypotheses_hold": true
+}

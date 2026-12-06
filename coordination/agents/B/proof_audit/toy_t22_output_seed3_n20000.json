@@ -1,0 +1,10 @@
+{
+ "instances": 20000,
+ "eps_in_L": 10192,
+ "universal": 979,
+ "robust": 979,
+ "mismatch": 0,
+ "eps_not_in_L": 9808,
+ "eps_not_in_L_robust": 1975,
+ "examples": []
+}

@@ -1,0 +1,176 @@
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+universal_reduction_iff
+     : forall (S O A : Type) (sem : A -> O -> S -> bool) (target : A -> bool),
+       (forall (a : A) (o : O) (s s' : S),
+        target a = false -> sem a o s = sem a o s') ->
+       forall (tau : S -> S -> Prop) (f : form A),
+       Robust.robust S O A sem tau f <->
+       (forall (o : O) (s : S),
+        eval S O A sem f o s = true ->
+        incl S
+          (image S tau (L_of S O A sem target f (val_of S O A sem o s) o))
+          (L_of S O A sem target f (val_of S O A sem o s) o))
+least_repair
+     : forall (tau : word -> word -> Prop) (L : word -> Prop),
+       (forall w : word, L w -> rho tau L w) /\
+       (forall u : word, rimg tau L u -> rho tau L u) /\
+       (forall H : word -> Prop,
+        (forall w : word, L w -> H w) ->
+        (forall u : word, rimg tau L u -> H u) ->
+        forall u : word, rho tau L u -> H u)
+one_shot_iff
+     : forall (tau : word -> word -> Prop) (L : word -> Prop),
+       (forall u : word, cl tau L u <-> rho tau L u) <->
+       closed tau (rho tau L)
+iterated_robust_iff
+     : forall (tau : word -> word -> Prop) (L : word -> Prop),
+       (forall u : word, cl tau L u -> L u) <-> closed tau L
+stage_ok
+     : forall (A : nfa) (T : sft) (B : nfa) (mul : list (nat * (nat * nat)))
+         (dead : list (nat * nat)),
+       check_stage A T B mul dead = true ->
+       forall u : word, lang B u <-> img T (lang A) u
+incl_ok
+     : forall (Sa Tb : nfa) (inv : list (nat * list nat)),
+       check_incl Sa Tb inv = true -> forall w : word, lang Sa w -> lang Tb w
+least_ok
+     : forall (A H : nfa) (sts : list stage)
+         (inv1 inv3 inv5 : list (nat * list nat)),
+       check_least A H sts inv1 inv3 inv5 = true ->
+       (forall u : word,
+        lang H u <-> lang A u \/ chain_img (List.map st_t sts) (lang A) u) /\
+       (forall H' : word -> Prop,
+        (forall w : word, lang A w -> H' w) ->
+        (forall u : word, chain_img (List.map st_t sts) (lang A) u -> H' u) ->
+        forall u : word, lang H u -> H' u)
+evadable_ok
+     : forall (A : nfa) (c x : word) (l : list wstage) (Qs : list (list nat)),
+       check_evadable A c x l Qs = true ->
+       lang A c /\
+       chain_img (wts l) (lang A) x /\
+       ~ lang A x /\
+       ~ (forall u : word, chain_img (wts l) (lang A) u -> lang A u)
+W_overshoots
+     : forall (C : Type) (x y car z : C),
+       x <> y ->
+       x <> car ->
+       x <> z ->
+       y <> car ->
+       y <> z ->
+       z <> car ->
+       forall f : pb C,
+       (forall w : list C, R C x y car w -> psem C f w) ->
+       exists w : list C, psem C f w /\ ~ R C x y car w
+no_least_W
+     : forall (C : Type) (x y car z : C),
+       x <> y ->
+       x <> car ->
+       x <> z ->
+       y <> car ->
+       y <> z ->
+       z <> car ->
+       ~
+       (exists f : pb C,
+          repair C x y car (psem C f) /\
+          (forall g : pb C,
+           repair C x y car (psem C g) ->
+           forall w : list C, psem C f w -> psem C g w))
+no_minimal_W
+     : forall (C : Type) (x y car z : C),
+       x <> y ->
+       x <> car ->
+       x <> z ->
+       y <> car ->
+       y <> z ->
+       z <> car ->
+       ~
+       (exists f : pb C,
+          repair C x y car (psem C f) /\
+          (forall g : pb C,
+           repair C x y car (psem C g) ->
+           (forall w : list C, psem C g w -> psem C f w) ->
+           forall w : list C, psem C f w -> psem C g w))
+reflects_img
+     : forall (C : Type) (cls : C -> nat) (ncls : nat),
+       (forall k : nat, k < ncls -> exists c : C, cls c = k) ->
+       forall (T : csft C) (L : list C -> Prop) (M : word -> Prop),
+       wf C cls ncls T ->
+       reflects C cls L M -> reflects C cls (cimg C T L) (img (alpha C T) M)
+robust_c_ok
+     : forall (segs : list (nat * nat)) (ncls : nat) 
+         (tbl : list (nat * nat)) (gt : list (iv * iv)) 
+         (ot : list odat) (kt : list (option nat * nat)) 
+         (A : nfa) (css : list cstage) (inv : list (nat * list nat)),
+       check_robust_c segs ncls tbl gt ot kt A css inv = true ->
+       forall u : list nat,
+       cchain nat (List.map (to_csft tbl gt ot kt) css)
+         (clang nat (cls segs) A) u -> clang nat (cls segs) A u
+least_c_ok
+     : forall (segs : list (nat * nat)) (ncls : nat) 
+         (tbl : list (nat * nat)) (gt : list (iv * iv)) 
+         (ot : list odat) (kt : list (option nat * nat)) 
+         (A H : nfa) (css : list cstage)
+         (inv1 inv3 inv5 : list (nat * list nat)),
+       check_least_c segs ncls tbl gt ot kt A H css inv1 inv3 inv5 = true ->
+       (forall u : list nat,
+        clang nat (cls segs) H u <->
+        clang nat (cls segs) A u \/
+        cchain nat (List.map (to_csft tbl gt ot kt) css)
+          (clang nat (cls segs) A) u) /\
+       (forall H' : list nat -> Prop,
+        (forall w : list nat, clang nat (cls segs) A w -> H' w) ->
+        (forall u : list nat,
+         cchain nat (List.map (to_csft tbl gt ot kt) css)
+           (clang nat (cls segs) A) u -> H' u) ->
+        forall u : list nat, clang nat (cls segs) H u -> H' u)

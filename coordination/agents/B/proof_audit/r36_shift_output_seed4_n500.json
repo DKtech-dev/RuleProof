@@ -1,0 +1,12 @@
+{
+ "instances": 500,
+ "same_verdict": 1000,
+ "different_verdict": 0,
+ "malformed_at_2^40": 500,
+ "not_malformed_at_2^40": 0,
+ "verdicts": {
+  "robust:1->1": 137,
+  "least:0->0": 500,
+  "robust:0->0": 363
+ }
+}

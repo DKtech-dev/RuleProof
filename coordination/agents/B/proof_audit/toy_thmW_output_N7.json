@@ -1,0 +1,12 @@
+{
+ "N": 7,
+ "words": 21845,
+ "formulas": 3783,
+ "free_violations": 0,
+ "overshoot_applicable": 425,
+ "overshoot_failures": 0,
+ "examples": [],
+ "part_a_mismatches": 0,
+ "Mw_checked": 75,
+ "Mw_failures": 0
+}
