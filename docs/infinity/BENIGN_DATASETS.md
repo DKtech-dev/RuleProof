@@ -69,3 +69,11 @@ listed with its failure.
   - the count without a command line is absent from the extraction summary (the key is
     missing, probably because the count is zero; not verified);
   - 136,070 distinct events.
+- 2019-09-22:
+  - 124,306,227,200 bytes; **MD5 ok**; 4 reconnects;
+  - 475 archive members;
+  - 2,151,389,080 eCAR events, of which 2,915,550 PROCESS CREATE;
+  - the count without a command line is absent from the extraction summary (not verified);
+  - 139,000 distinct events.
+
+All seven days (2019-09-16 to 2019-09-22) are extracted, each matching the published MD5.
