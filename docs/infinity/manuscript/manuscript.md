@@ -941,53 +941,139 @@ The threats to validity are:
 
 ## 8. Evaluation
 
-The registered experiments are E0–E3 (artifact: `EXPERIMENT_REGISTRY.md`).
+The registered experiments, their predictions, budgets and amendments are listed in
+`EXPERIMENT_REGISTRY.md`, which takes precedence over this section. Two reporting rules hold
+throughout:
+- Units are (rule, tool, profile) triples. They cluster by rule, so each count is given with its
+  rule-level count, and no interval treats the units of a census as independent trials (CH-B-6).
+- Every count separates trivial verdicts, from rules with no `CommandLine` atom, from the others
+  (L29).
 
-- **E0.** OMEGA universal decision over 768 (rule, tool) pairs × profiles × domains
-  [PENDING: experiments/robustness/data/universal_summary_all.json], with ablations
-  [PENDING: universal_summary_six.json, universal_summary_regular.json] and cross-check
-  [PENDING: crosscheck_summary.json].
-- **E1.** Certification of ROBUST verdicts. On the 148 ROBUST (trimmed) verdicts of the
-  pre-fix records, all completed within 900 s and 5 GiB per pair:
-  - 133 CERTIFIED, with 160 assignment groups, each VERIFIED by the extracted checker
-    (certificates median 3.1 MB, max 17.1 MB; checking median 11.3 s, max 128.5 s);
-  - 15 had exact counterexamples (one rule; the defect of §6).
+The evaluation answers five research questions:
+- **RQ1.** How robust is the SigmaHQ `process_creation` corpus against the generator?
+- **RQ2.** Can the verdicts be trusted?
+- **RQ3.** Does the generator model match the real generator and Windows?
+- **RQ4.** What do least repairs and the iterated attacker change?
+- **RQ5.** What do repairs cost when deployed?
 
-  [PENDING: E1 on the v3 records, `out/cert_v3`.]
-- **E10 (attacker scope).** Every v3 ROBUST unit re-decided with the first token
-  unrestricted:
-  - trimmed: 237 still ROBUST, 19 EVADABLE, 1 UNDETERMINED;
-  - all: 233 still ROBUST, 20 EVADABLE, 1 UNDETERMINED.
+### 8.1 RQ1: robustness of the corpus (E0, E10)
 
-  Each of the four units the cross-check contradicted is now non-ROBUST.
-  Certified under scope (ii) (E1-ii): all 237 units that stayed ROBUST, 238 groups VERIFIED
-  by the extracted checker. 18 of the 19 flips were confirmed by exact counterexamples; one
-  flip and the UNDETERMINED unit timed out at 900 s. The two independent paths never
-  disagree. At character level (PCC 2) the same 237 units are certified (238 groups) and
-  all 19 flips are confirmed. The renamed-schtasks unit exhausts memory.
-  *Most of these ROBUST verdicts are trivial.* Of the 237 units certified under scope (ii), 232
-  come from 55 rules with no `CommandLine` atom (they constrain the image, parent image,
-  original file name or hashes). For such a rule the command-line language of every
-  assignment is Σ*, so robustness against any command-line rewriting holds trivially and the
-  certificate checks a one-state automaton. The non-trivial certified cases are 5 units from 3
-  rules. All EVADABLE, UNDETERMINED, TIMEOUT and ERROR verdicts come from rules with a
-  `CommandLine` atom (L29).
-- **E2.** Least repairs and the comparison with OMEGA's hardening: containment (must hold),
-  avoidable expansion, and sizes. The run is restricted to small instances (§8 scope), and the
-  results so far are on the two fltmc rules:
-  - every attempted least repair was VERIFIED (5,876 to 12,432 states, 6 to 19 s to check);
-  - OMEGA's hardened rule equalled the least repair in 2 of the 9 compared groups (2 groups were
-    already robust for τ⁺), and contained it in 7 of 9;
-  - where OMEGA had claimed P3, its hardened rule contained the least repair;
-  - where OMEGA had reported P3 false, it missed words of the least repair in 2 of 3 groups,
-    as expected.
+*Cohort.*
+- 768 (rule, tool) pairs from 406 rules that mention a tool ArgFuscator models.
+- 813 (rule, tool, profile) units per domain.
+- 240 s per unit, scope (i) (first token fixed).
 
-  [PENDING: final E2 counts, certify_summary.json → least.]
-- **E3.** One-shot versus iterated attacker, on the same 12 least repairs:
-  - 2 were decided not closed under τ⁺, one of them with a VERIFIED evadable certificate;
-  - 8 exceeded the closure budget (100,000 product configurations per stage);
-  - 2 are undecided: 30 sampled words were all inside.
-  [PENDING: final.]
+**Table 8.1.** Full attacker (10 modifiers), trimmed domain, profile level.
+
+| Stratum | Rules | Units | ROBUST | EVADABLE | UNDET. | TIMEOUT | ERROR |
+|---|---|---|---|---|---|---|---|
+| no `CommandLine` atom | 55 | 232 | 232 | 0 | 0 | 0 | 0 |
+| `CommandLine` atom | 351 | 581 | 25 | 457 | 54 | 31 | 14 |
+| total | 406 | 813 | 257 | 457 | 54 | 31 | 14 |
+
+The all-domain row and the two weaker attackers are in the registry (E0, L29 stratification).
+
+*Findings.*
+- **Non-trivial rules are overwhelmingly evadable.** Among the 581 units that constrain the
+  command line, 457 are EVADABLE and 25 are ROBUST. Every EVADABLE verdict carries a witness that
+  replays through the generator model: 457 of 457 CONFIRMED.
+- **Robust non-trivial rules are rare.**
+  - Releasing the first token (scope (ii), E10) flips 19 of the 257 ROBUST units to EVADABLE.
+    The 19 flips come from 4 of 62 rules; 1 unit is UNDETERMINED.
+  - Of the 237 units that stay ROBUST, 232 are trivial. The non-trivial certified cases are 5
+    units from 3 rules.
+- **Attacker ablation.** The six-modifier attacker gives the same verdict on every jointly
+  decided unit (712 trimmed). The four-modifier "regular" attacker misses 9 trimmed evasions,
+  which need FilePathTransformer or Sed. No unit is ROBUST under the full attacker and
+  EVADABLE under a weaker one. Monotonicity therefore holds, as it must.
+- **Unknowns.** 99 of the 581 non-trivial units (54 UNDET., 31 TIMEOUT, 14 ERROR) are undecided.
+  They are reported as such, never as robust or evadable.
+
+### 8.2 RQ2: trust in the verdicts (E1, E1c, E1-ii, E8, A1, E10-X)
+
+- **Certification of every ROBUST verdict.**
+  - Scope (i), class level (E1): 257 of 257 units CERTIFIED. That is 278 groups, each VERIFIED
+    by the Coq-extracted checker, with a median of 16.1 s per unit.
+  - Scope (i), character level (E1c): the same 257 units and 278 groups. The checker itself
+    checks the conditions of Proposition A, so the Python re-checks leave the trusted base.
+    Checking costs about 3 times as much (median ratio 3.05).
+  - Scope (ii) (E1-ii): all 237 units E10 left ROBUST are CERTIFIED (238 groups). 18 of the 19
+    flips have exact counterexamples. Two units timed out at 900 s.
+  - These are censuses, not samples: every ROBUST verdict was submitted.
+- **Two code paths agree.** OMEGA's universal decision and the certificate producer with the
+  extracted checker never disagree on a unit both decided (E1-ii against E10).
+- **Rule binding (E8).** An independent clean-room binder confirms that each certificate is about
+  its rule: 278 of 278 bound (scope (i), PCC 2) and 238 of 238 (scope (ii)). Model binding is
+  not built (L21).
+- **Reproduction.**
+  - All 511 ROBUST units of E0 were re-decided at HEAD: 511 reproduced (audit A1).
+  - Certificate production is deterministic: 278 of 278 regenerated certificates are
+    byte-identical.
+  - Reproduction is not evidence of correctness. Certification and binding carry that weight.
+- **A negative result that the method caught.** On the records produced before the R2-3 fix,
+  E1 found 15 ROBUST verdicts with exact counterexamples. The cause was an unsound gadget for
+  multi-character case flips. It was fixed, and E0 was re-run from the start (§6.7).
+
+### 8.3 RQ3: fidelity of the model (E12, E9, E5)
+
+- **Real generator as oracle (E12).**
+  - Inputs: 41 harmless commands, and 68 models × 250 synthetic commands. Each is tokenised by
+    ArgFuscator's own `CommandTokenise`.
+  - ArgFuscator's own TypeScript (commit `aeca415`) generates variants: 500 per input for the
+    harmless commands and 10 per input for the synthetic ones. It runs every modifier alone and
+    all modifiers in the UI's order.
+  - Each output is tested for membership in τ⁺ (scope (ii)) and in the exact per-command
+    closure.
+  - [RESULT PENDING: E12 runs 2 and 3. The registered measure is the number of in-domain outputs
+    outside τ⁺, with distinct inputs and cells, each miss root-caused.]
+  - The smoke data already show two in-domain defects of model v3. The renderer decides the
+    separator from a token's final last character. Sed's case-insensitive index is misaligned
+    after characters whose upper case expands. Model v4 (respacing; domain D4 without those
+    102 characters) is checked in run 3. Its result is secondary evidence, because v4 was
+    designed from the smoke data.
+  - Modifier order: the UI lets a user drag-reorder the modifiers. τ is the default-order
+    generator, and reordered use is outside the model (L30).
+- **Windows semantics (E9).** On GitHub-hosted Windows Server 2025, 4,220 generator variants of
+  harmless commands were executed beside their originals (two identical runs):
+  - 3,990 are strictly output-equivalent (94.5%).
+  - A post-hoc classification of the 230 others: 99 differ only in echoed case and 101 only in
+    echoed paths or spacing. At least 30 are behavioural failures, for example reg with
+    CharacterInsertion, extrac32 with QuoteInsertion and expand with Sed.
+  - So τ over-approximates what Windows executes. EVADABLE witnesses are generator evasions,
+    not necessarily working attacks (L25).
+  - net.exe rejects `stop` spelled with the ligatures U+FB05 and U+FB06. JavaScript case mappings
+    to several characters are therefore not Windows case variants.
+- **Case semantics (E5).** [PENDING: registered and queued. Non-ROBUST units are re-decided
+  with the multi-character case mappings removed.]
+
+### 8.4 RQ4: least repairs and the iterated attacker (E2, E3, E11)
+
+- **Hardening under scope (ii) (E11).** 389 records re-run with the first token released:
+  - The emitted YAML is identical in all 379 emitted records.
+  - P3 (the hardened rule is robust): 274 stay true (223 rules) and 0 become false. 99 stay
+    false (89 by filter entry, 10 residual). 1 undecided record becomes true, and 15 stay
+    undecided.
+- **Least repairs (E2).** [PENDING: 457-position run, sharded across four accounts. The final
+  counts and the containment comparison come from `merge_e2_shards.py`.] Interim, on the two
+  fltmc rules:
+  - every least repair attempted was VERIFIED;
+  - OMEGA's hardened rule equalled the least repair in 2 of 9 compared groups and contained it
+    in 7 of 9.
+- **Iterated attacker (E3).** [PENDING: final.] Interim, on 12 least repairs: 2 decided not
+  closed under τ⁺, 8 over the closure budget, 2 undecided.
+
+### 8.5 RQ5: deployment cost (E4, E7, E6)
+
+- **Back-end dialects (E4).** As emitted, pySigma loads 7 of 258 hardened rules: RE2 rejects
+  `\u`. After portable translation:
+  - 257 of 258 rules convert with the Splunk, Kusto and SQLite back-ends;
+  - 1,813 of 1,814 regexes are validated;
+  - RE2 and PCRE2 agree with the reference on all 537,256 samples each.
+  Lucene converts 9 rules, because pySigma's Lucene translator rejects `\x` in classes.
+- **Execution in a back-end (E7).** [PENDING: E7-A1, ρ compiled to regular expressions by L*
+  with caps; running.]
+- **Baselines and false positives (E6, E6-A1).** [PENDING: decisions for B1–B3 and H over 1,418
+  units, and OpTC benign false positives; running.]
 
 ## 9. Related work
 

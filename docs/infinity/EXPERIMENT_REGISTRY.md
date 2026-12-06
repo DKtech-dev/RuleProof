@@ -252,7 +252,8 @@ producing PCC 1 certificates.
 
 - **Result on v3 (complete, 2026-12-05 18:56 UTC).**
   - **Every** ROBUST (rule, tool, profile) verdict of v3 E0 was certified: 257 of 257 records
-    (Clopper–Pearson 95%: 98.6–100%), covering 278 of 278 assignment groups, each VERIFIED
+    (a census of every ROBUST unit; the interval first given here, Clopper–Pearson 98.6–100%, is
+    withdrawn per CH-B-6), covering 278 of 278 assignment groups, each VERIFIED
     robust by `pcc-check`.
   - No COUNTEREXAMPLE, NOT_CERTIFIED, UNSOUND? or error.
   - Wall-clock per record: median 16.1 s, maximum 327 s (900 s budget).
@@ -376,6 +377,18 @@ pipeline (3 groups, all VERIFIED robust_c) is not part of the denominators.
 - **Prediction.** Few verdicts change. Those that do are EVADABLE → ROBUST or UNDETERMINED on
   rules whose filters contain letters reachable by a multi-character upper-casing.
 - **Status.** Registered 2026-12-05; not yet run.
+- **Execution (added 2026-12-06 16:05 UTC, before any E5 result).**
+  - Runs on A's host, queued behind A's E2 shard. It starts when that process stops at its
+    plan boundary.
+  - Command: `exp_case_sensitivity.py --records <v3 universal_records.jsonl> --jobs 1
+    --timeout 240`, the same 240 s budget as E0.
+  - Denominator: the v3 full-attacker records, non-ROBUST units only, as the script documents
+    (removing behaviours cannot break ROBUST).
+  - Outputs are private (unit level). Only aggregate transition counts are published, stratified
+    by L29.
+  - Relation to E12 amendment A2: domain D4 removes commands that *contain* a character with a
+    multi-character upper case. E5 keeps such commands but makes those characters caseless. The
+    two measures are reported separately.
 
 ## E6: research baselines (G23)
 
