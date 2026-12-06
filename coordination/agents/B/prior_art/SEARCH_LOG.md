@@ -105,3 +105,6 @@ paper is **not** verified here.
 - **Prop. 7.1, page 21 of the arXiv PDF.** "Deciding whether L(A) is upward-closed or downward-closed is PSPACE-complete when A is an NFA, even in the 2-letter alphabet case."
 - **Prop. 7.2, page 22 of the arXiv PDF.** "Deciding whether L(A) is upward-closed or downward-closed is NL-complete when A is a DFA, even in the 2-letter alphabet case."
 - **Citation.** When citing, give the arXiv page numbers with the arXiv version, or check the TCS pages before giving them with the journal version.
+
+Correction (2026-12-06 17:14 UTC): the addendum above is headed "17:10 UTC". It was written and committed
+at 17:07 UTC (commit 4271ba4).

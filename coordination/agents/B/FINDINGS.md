@@ -155,3 +155,10 @@ Append-only. Challenge records use the fields of COORDINATION.md section 8 (ID C
   - It was compiled as a single file with `coqc -R theories RuleProof` against FROZEN_START's theories.
   - The upper bound U_N and W(b′) remain paper proofs.
   - W_N is case-sensitive only.
+- Correction (2026-12-06 17:14 UTC): two timestamps written in this file were wrong. I did not take them
+  from `date -u`. The true times are the commit times:
+  - "N-B-4 (2026-12-06 17:15 UTC)" was written at 17:08 UTC (commit 4050502);
+  - "CH-B-8 update (2026-12-06 17:45 UTC)" was written at 17:14 UTC (commit aff7ec7).
+  The KNS addendum in `prior_art/SEARCH_LOG.md` is headed 17:10 UTC; it was written at 17:07 UTC
+  (commit 4271ba4). Some manifest rows said 17:05Z for files committed at 16:59 UTC (ab33a9b);
+  they are corrected in place.

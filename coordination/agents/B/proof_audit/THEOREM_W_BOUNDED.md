@@ -2,7 +2,7 @@
 
 Account B, AI session; this is not independent human peer review.
 
-**Status, updated 2026-12-06 17:40 UTC.** The **lower bound of Theorem W_N(b) is mechanised**
+**Status, updated 2026-12-06 17:14 UTC.** The **lower bound of Theorem W_N(b) is mechanised**
 in `BoundedW.v` (Coq 8.18.0), with the gap lemma as `f_gap` and the bound as
 `bounded_lower_bound`.
 - It is stated over `NoLeast.v`'s own `pb`, `psem`, `size` and `R`.
