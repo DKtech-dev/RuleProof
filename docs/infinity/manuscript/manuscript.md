@@ -36,14 +36,24 @@ case-insensitive matching too.
 
 A ROBUST verdict or a least repair is accepted only with a proof-carrying certificate. The
 certificate is checked by a checker extracted from Coq, so its trusted base is small and stated
-explicitly. Verdicts are stated for an attacker who may also rename the invoked binary (an
-arbitrary first token). An earlier restriction to the binary's own name was caught by our
-independent cross-check and changed 7.4% (19 of 257) of the ROBUST verdicts. On SigmaHQ's
-process-creation rules,
-we tried to certify the 148 ROBUST verdicts that the earlier decision procedure produced before
-a defect was found. 133 were certified. The other 15 had exact counterexamples, and these
-exposed a soundness defect in that procedure, since fixed. [PENDING: E1 on the re-run (v3)
-records; least repairs certified / attempted; hardened-vs-least comparison].
+explicitly.
+
+On the 406 SigmaHQ process-creation rules that mention a modelled tool (813 rule, tool and
+profile units):
+- 457 of the 581 units whose rules constrain the command line are evadable. Each evasion is
+  confirmed by replaying its witness through the model, and is a generator evasion, not a
+  tested attack.
+- 25 of those 581 units are robust. Once the attacker may also rename the invoked binary, only
+  5 units, from 3 rules, remain certified robust. That restriction to the binary's own name was
+  caught by our cross-check.
+- The other robust verdicts come from rules that never look at the command line, and are
+  trivial.
+- Every ROBUST verdict was certified: 257 of 257 units.
+- On records produced before a defect was fixed, the certifier refused 15 verdicts with exact
+  counterexamples. They exposed a soundness defect in the earlier decision procedure.
+- Least repairs are certified, but none of the non-trivial ones we tried fits in a deployable
+  regular expression. [PENDING: final E2 counts; hardened-vs-least comparison; conformance of
+  the real generator (E12).]
 
 ## 1. Introduction
 
