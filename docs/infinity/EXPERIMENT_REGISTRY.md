@@ -1120,3 +1120,27 @@ E12 was seen).
   - The re-decision is registered separately before it runs.
 - *Run 3 is triggered* once run 2 is running: a new pending run in the same concurrency group
   would cancel a pending one.
+
+**E12 run 1: result (secondary; driver defect of amendment A1)** (Actions run 47667834990, commit
+`ef02142`, 20 of 20 jobs succeeded; raw outputs on `claude/upbeat-keller-8uhpow-t25`,
+`t25/run-47667834990-1/`; aggregated by `t25_conformance/aggregate.py`).
+- Run 1's scenario `all` used the model file's order, so it is the out-of-scope `all_model_order`
+  of later runs (L30). Its single-modifier scenarios use the same driver as run 2 and are valid.
+- *Harmless (H).* 108,000 outputs; 0 generator errors; 0 tokenisation failures; 0 unchecked.
+  - Single modifiers: 87,500 of 87,500 inside τ⁺ (scope (ii)).
+  - `all` in model order: 1,775 of 20,500 outside τ⁺, from 8 inputs. This is out of scope (L30).
+- *Synthetic (S).* 897,500 outputs; 0 generator errors; 0 unchecked.
+  - Single modifiers: 717,859 inside and 9,641 outside, both domains. The per-scenario counters
+    do not split by domain.
+  - In-domain totals over all scenarios: 843,928 inside, 31,102 outside.
+- *Causes, from the recorded misses.* Each file records only its first 300 misses, and all 80 S
+  files hit that cap, so this is a prefix sample, not a census.
+  - In-domain single-modifier misses: 4,432 have a D4-excluded (expanding) character in the
+    input (600 inputs, 13 cells). The other 584 (111 inputs, 7 cells) are all the renderer
+    spacing defect, inspected by hand: CharacterInsertion after a value character (`:` or
+    `=`) in reg, ipconfig, certutil and certreq, and Sed replacing `:` with a non-value
+    homoglyph in makecab, nltest and route. In both cases the UI inserts a separator that
+    model v3 omits.
+  - No third cause appears in the sample.
+- *Reading.* The two v3 defects of amendment A2 recur at scale, and no other cause was seen.
+  Run 2 (primary, UI order) and run 3 (v4) follow.
