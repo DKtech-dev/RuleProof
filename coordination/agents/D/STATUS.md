@@ -1,26 +1,45 @@
 # Account D status
 
-Written only by account D, on its own branch (A: the integration branch). Fields:
-COORDINATION.md section 4. Times are from `date -u`.
+Written only by account D, on its own branch. Fields: COORDINATION.md section 4.
+Times are from `date -u`.
 
 URGENT: none
 
 | Field | Value |
 |---|---|
 | Account | D |
-| Workstreams | see WORKSTREAMS.md |
-| Branch | (record at activation) |
-| Start commit | FROZEN_START (coordination/FROZEN_START.txt) |
-| Current commit | |
-| Current task and progress | not activated |
-| Deliverables done | |
-| Failures and errors | |
+| Workstreams | WS-D1 (clean-room generator model + spec + harmless differential test); WS-D2 (blinded decisions, 450 units x 2 domains); WS-D3 (unblinding comparison + binding check); WS-D4 (reproduction + final review) |
+| Branch | `claude/busy-fermi-o7yy00` (both public `DKtech-dev/RuleProof` and private `DKtech-dev/ruleproof-cleanroom-d`) |
+| Start commit | FROZEN_START `ca9d24a1ca50dee82f6d99c1df7158eb24a02155` |
+| Current commit | `ca9d24a1ca50dee82f6d99c1df7158eb24a02155` |
+| Current task and progress | WS-D1 starting (0/5 steps). WS-D0 setup done. |
+| Deliverables done | none yet |
+| Failures and errors | none |
 | Findings | see FINDINGS.md |
-| Risks | |
-| Dependencies waited on | |
-| Decisions requested | |
+| Risks | Clean-room model fidelity to upstream JS semantics (L21 model side); search incompleteness for NO_EVASION_FOUND outcomes. |
+| Dependencies waited on | WS-D3 blocked on coordinator pushing `D_key_v1.jsonl` to private repo + INBOX notice. WS-D4 blocked on WS-D3 and final artifact release. |
+| Decisions requested | none (private repo `DKtech-dev/ruleproof-cleanroom-d` exists and is writable) |
 | Integration readiness | not ready |
-| Compute measured | |
-| Expiry | 2026-12-13 |
-| Next actions | |
-| Last updated | |
+| Compute measured | nproc=4; RAM=15 GiB total (15 free); disk `/dev/vda` 252G total, 60G avail; CPU `Intel(R) Xeon(R) Processor @ 2.10GHz`; Python 3.13.18; Node v22.23.5; npm 10.9.9 |
+| Expiry | 2026-12-13 (finish by 2026-12-12 18:00 UTC) |
+| Next actions | Fetch ArgFuscator @ aeca415 and SigmaHQ @ 9688134 (self); write generator spec; build model; harmless differential test; register WS-D2 procedure+budget; decide 900 verdicts |
+| Last updated | 2026-12-06 15:01:07 UTC |
+
+## WS-D2 blinded list (aggregate only)
+
+- `coordination/blinded/D_units_v1.jsonl`: 450 entries, uids D001..D450, each decided in both
+  domains (`trimmed`, `all`) => 900 decisions.
+- 54 distinct ArgFuscator tools; profile indices present: 0 (x412), 1 (x14), 2 (x12), 3 (x12);
+  200 distinct SigmaHQ rule files.
+
+## Exposure
+
+None. I set up the public repo on my branch at FROZEN_START via `git checkout -B` + fetch of
+the integration branch and the frozen commit (as §4 requires). I have read only the files §5
+permits: `coordination/COORDINATION.md`, `coordination/blinded/README.md`,
+`coordination/blinded/D_units_v1.jsonl`, and `coordination/agents/D/{STATUS,INBOX}.md`. The
+files `coordination/FROZEN_START.txt` and `coordination/prompts/` do not exist at FROZEN_START;
+I did not need them (I hold the frozen commit id and my own prompt directly). I have not read
+`docs/`, `src/`, `experiments/` (other than, later, the single permitted
+`experiments/infinity/windows_validation/harmless_commands.json`), `coordination/agents/{A,B,C}`,
+or any other restricted path.
