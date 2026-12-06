@@ -1,0 +1,5875 @@
+{
+ "inputs_tokenise_failed": 0,
+ "outputs_read": 2000,
+ "generator_errors": 0,
+ "originals": 1,
+ "counts": {
+  "originals_in_domain": 1,
+  "outputs": 2000,
+  "unchanged": 240,
+  "over_ii=False": 194,
+  "in_domain:over_ii=False": 194,
+  "over_i=False": 194,
+  "in_domain:over_i=False": 194,
+  "exact=False": 194,
+  "in_domain:exact=False": 194,
+  "miss_modelled": 194,
+  "miss_modelled_in_domain": 194,
+  "over_ii=True": 1806,
+  "in_domain:over_ii=True": 1806,
+  "over_i=True": 1806,
+  "in_domain:over_i=True": 1806,
+  "exact=True": 1806,
+  "in_domain:exact=True": 1806
+ },
+ "seconds": 156.9,
+ "by_tool_scenario": {
+  "netsh::QuoteInsertion": {
+   "over_ii=True": 500,
+   "over_i=True": 500,
+   "exact=True": 500
+  },
+  "netsh::RandomCase": {
+   "over_ii=True": 500,
+   "over_i=True": 500,
+   "exact=True": 500
+  },
+  "netsh::Shorthands": {
+   "over_ii=True": 500,
+   "over_i=True": 500,
+   "exact=True": 500
+  },
+  "netsh::all": {
+   "over_ii=False": 194,
+   "over_i=False": 194,
+   "exact=False": 194,
+   "over_ii=True": 306,
+   "over_i=True": 306,
+   "exact=True": 306
+  }
+ },
+ "misses": [
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 1568833113,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "netsh I\"N\"tE\"rf\"aC\"e\" Ipv4 sH G\"loB\"al",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"n\"te\"rf\"ac\"e\" ipv4 sh g\"lob\"al"
+    ],
+    [
+     "RandomCase",
+     "netsh I\"N\"tE\"rf\"aC\"e\" Ipv4 sH G\"loB\"al"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 1686276446,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NeTsh IN\"tE\"R\"fac\"E I\"pv4\" sH gL\"O\"B\"A\"l",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh in\"te\"r\"fac\"e i\"pv4\" sh gl\"o\"b\"a\"l"
+    ],
+    [
+     "RandomCase",
+     "NeTsh IN\"tE\"R\"fac\"E I\"pv4\" sH gL\"O\"B\"A\"l"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 2557130965,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NetSh i\"NtErfA\"CE iP\"V\"4 sh\"o\" g\"Lo\"BAl",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"nterfa\"ce ip\"v\"4 sh\"o\" g\"lo\"bal"
+    ],
+    [
+     "RandomCase",
+     "NetSh i\"NtErfA\"CE iP\"V\"4 sh\"o\" g\"Lo\"BAl"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 2490020489,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "netsh In\"t\"ER\"FA\"ce i\"pv\"4 SH G\"l\"O\"b\"AL",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh in\"t\"er\"fa\"ce i\"pv\"4 sh g\"l\"o\"b\"al"
+    ],
+    [
+     "RandomCase",
+     "netsh In\"t\"ER\"FA\"ce i\"pv\"4 SH G\"l\"O\"b\"AL"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 275227686,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NETsh I\"Nt\"Er\"f\"aCe IP\"v\"4 s\"H\" GloBal",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"nt\"er\"f\"ace ip\"v\"4 s\"h\" global"
+    ],
+    [
+     "RandomCase",
+     "NETsh I\"Nt\"Er\"f\"aCe IP\"v\"4 s\"H\" GloBal"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 241672448,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "netSh in\"T\"er\"F\"A\"ce\" i\"pV\"4 sH G\"L\"Ob\"a\"L",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh in\"t\"er\"f\"a\"ce\" i\"pv\"4 sh g\"l\"ob\"a\"l"
+    ],
+    [
+     "RandomCase",
+     "netSh in\"T\"er\"F\"A\"ce\" i\"pV\"4 sH G\"L\"Ob\"a\"L"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 308782924,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "nEtsh iN\"tER\"F\"aC\"E Ipv4 SH gL\"Ob\"al",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh in\"ter\"f\"ac\"e ipv4 sh gl\"ob\"al"
+    ],
+    [
+     "RandomCase",
+     "nEtsh iN\"tER\"F\"aC\"E Ipv4 SH gL\"Ob\"al"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 426226257,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "nEtSh in\"t\"E\"rFA\"cE i\"P\"v\"4\" Sh gl\"O\"b\"A\"L",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh in\"t\"e\"rfa\"ce i\"p\"v\"4\" sh gl\"o\"b\"a\"l"
+    ],
+    [
+     "RandomCase",
+     "nEtSh in\"t\"E\"rFA\"cE i\"P\"v\"4\" Sh gl\"O\"b\"A\"L"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 409448638,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "nEtSH i\"NTErfAC\"e i\"Pv4\" shO gLoB\"a\"l",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"nterfac\"e i\"pv4\" sho glob\"a\"l"
+    ],
+    [
+     "RandomCase",
+     "nEtSH i\"NTErfAC\"e i\"Pv4\" shO gLoB\"a\"l"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 191192496,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "netsH I\"n\"Te\"R\"FacE IPv\"4\" s\"H\"O G\"L\"obaL",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"n\"te\"r\"face ipv\"4\" s\"h\"o g\"l\"obal"
+    ],
+    [
+     "RandomCase",
+     "netsH I\"n\"Te\"R\"FacE IPv\"4\" s\"H\"O G\"L\"obaL"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 207970115,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NetsH in\"Terf\"ace I\"P\"v4 S\"Ho\" G\"l\"ObaL",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh in\"terf\"ace i\"p\"v4 s\"ho\" g\"l\"obal"
+    ],
+    [
+     "RandomCase",
+     "NetsH in\"Terf\"ace I\"P\"v4 S\"Ho\" G\"l\"ObaL"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 241525353,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "nETSH I\"N\"T\"e\"R\"faCe\" i\"p\"V4 s\"H\" G\"L\"obAL",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"n\"t\"e\"r\"face\" i\"p\"v4 s\"h\" g\"l\"obal"
+    ],
+    [
+     "RandomCase",
+     "nETSH I\"N\"T\"e\"R\"faCe\" i\"p\"V4 s\"H\" G\"L\"obAL"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 342191067,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "nEtSH i\"NT\"erFACe ip\"V\"4 S\"H\" G\"LOb\"aL",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"nt\"erface ip\"v\"4 s\"h\" g\"lob\"al"
+    ],
+    [
+     "RandomCase",
+     "nEtSH i\"NT\"erFACe ip\"V\"4 S\"H\" G\"LOb\"aL"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 393656757,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NEtSh I\"nTe\"rFacE i\"pv\"4 Sh G\"l\"o\"BAl\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"nte\"rface i\"pv\"4 sh g\"l\"o\"bal\""
+    ],
+    [
+     "RandomCase",
+     "NEtSh I\"nTe\"rFacE i\"pv\"4 Sh G\"l\"o\"BAl\""
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 292991043,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NETsH Inte\"r\"f\"a\"CE i\"P\"V\"4\" s\"h\" Gl\"Ob\"Al",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh inte\"r\"f\"a\"ce i\"p\"v\"4\" s\"h\" gl\"ob\"al"
+    ],
+    [
+     "RandomCase",
+     "NETsH Inte\"r\"f\"a\"CE i\"P\"V\"4\" s\"h\" Gl\"Ob\"Al"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 276213424,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "netSH I\"Nt\"E\"rFaC\"E Ipv4 SH glo\"B\"Al",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"nt\"e\"rfac\"e ipv4 sh glo\"b\"al"
+    ],
+    [
+     "RandomCase",
+     "netSH I\"Nt\"E\"rFaC\"E Ipv4 SH glo\"B\"Al"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 309768662,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NETsh In\"tE\"RFa\"c\"E IP\"v\"4 sH Gl\"o\"b\"A\"L",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh in\"te\"rfa\"c\"e ip\"v\"4 sh gl\"o\"b\"a\"l"
+    ],
+    [
+     "RandomCase",
+     "NETsh In\"tE\"RFa\"c\"E IP\"v\"4 sH Gl\"o\"b\"A\"L"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 494322471,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "Netsh i\"N\"tE\"r\"fACe IPv\"4\" Sh GL\"o\"bAl",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"n\"te\"r\"face ipv\"4\" sh gl\"o\"bal"
+    ],
+    [
+     "RandomCase",
+     "Netsh i\"N\"tE\"r\"fACe IPv\"4\" Sh GL\"o\"bAl"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 259288710,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "Netsh intEr\"F\"A\"CE\" i\"P\"v4 SHO GL\"ob\"al",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh inter\"f\"a\"ce\" i\"p\"v4 sho gl\"ob\"al"
+    ],
+    [
+     "RandomCase",
+     "Netsh intEr\"F\"A\"CE\" i\"P\"v4 SHO GL\"ob\"al"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 276066329,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "neTsh In\"t\"erF\"a\"C\"e\" i\"Pv\"4 sHo g\"LoB\"aL",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh in\"t\"erf\"a\"c\"e\" i\"pv\"4 sho g\"lob\"al"
+    ],
+    [
+     "RandomCase",
+     "neTsh In\"t\"erF\"a\"C\"e\" i\"Pv\"4 sHo g\"LoB\"aL"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 326399186,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "neTSh I\"NT\"E\"R\"F\"A\"Ce i\"p\"V4 ShO GLObaL",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"nt\"e\"r\"f\"a\"ce i\"p\"v4 sho global"
+    ],
+    [
+     "RandomCase",
+     "neTSh I\"NT\"E\"R\"F\"A\"Ce i\"p\"V4 ShO GLObaL"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 343176805,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "neTSh In\"tE\"RfA\"C\"e I\"pV\"4 S\"Ho\" gLo\"bA\"L",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh in\"te\"rfa\"c\"e i\"pv\"4 s\"ho\" glo\"ba\"l"
+    ],
+    [
+     "RandomCase",
+     "neTSh In\"tE\"RfA\"C\"e I\"pV\"4 S\"Ho\" gLo\"bA\"L"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 292843948,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NETsH i\"n\"tE\"RFAC\"e IP\"V4\" Sh G\"l\"Ob\"a\"l",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"n\"te\"rfac\"e ip\"v4\" sh g\"l\"ob\"a\"l"
+    ],
+    [
+     "RandomCase",
+     "NETsH i\"n\"tE\"RFAC\"e IP\"V4\" Sh G\"l\"Ob\"a\"l"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 309621567,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NeTsH i\"Nt\"e\"r\"F\"ac\"E IPv4 s\"h\" g\"lOBal\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"nt\"e\"r\"f\"ac\"e ipv4 s\"h\" g\"lobal\""
+    ],
+    [
+     "RandomCase",
+     "NeTsH i\"Nt\"e\"r\"F\"ac\"E IPv4 s\"h\" g\"lOBal\""
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 2842791773,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NEtsH In\"t\"e\"r\"f\"A\"Ce Ip\"v\"4 sH\"o\" glo\"b\"a\"L\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh in\"t\"e\"r\"f\"a\"ce ip\"v\"4 sh\"o\" glo\"b\"a\"l\""
+    ],
+    [
+     "RandomCase",
+     "NEtsH In\"t\"e\"r\"f\"A\"Ce Ip\"v\"4 sH\"o\" glo\"b\"a\"L\""
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 2691793202,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "netSH i\"N\"tERfac\"e\" Ipv4 Sh G\"lOB\"AL",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"n\"terfac\"e\" ipv4 sh g\"lob\"al"
+    ],
+    [
+     "RandomCase",
+     "netSH i\"N\"tERfac\"e\" Ipv4 Sh G\"lOB\"AL"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 2775534202,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "nEtsh i\"n\"teRFACE IPV4 s\"h\" GlO\"b\"AL",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"n\"terface ipv4 s\"h\" glo\"b\"al"
+    ],
+    [
+     "RandomCase",
+     "nEtsh i\"n\"teRFACE IPV4 s\"h\" GlO\"b\"AL"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 2674868488,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "neTsh iNt\"eR\"f\"A\"C\"e\" IP\"v\"4 sh\"o\" g\"lob\"aL",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh int\"er\"f\"a\"c\"e\" ip\"v\"4 sh\"o\" g\"lob\"al"
+    ],
+    [
+     "RandomCase",
+     "neTsh iNt\"eR\"f\"A\"C\"e\" IP\"v\"4 sh\"o\" g\"lob\"aL"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 2374004179,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "netsh in\"Te\"R\"f\"ACe IP\"V\"4 sH\"O\" GlO\"b\"AL",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh in\"te\"r\"f\"ace ip\"v\"4 sh\"o\" glo\"b\"al"
+    ],
+    [
+     "RandomCase",
+     "netsh in\"Te\"R\"f\"ACe IP\"V\"4 sH\"O\" GlO\"b\"AL"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 2390781798,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "nEtSh I\"n\"t\"ERf\"ACe iPV4 SHo g\"lOBa\"L",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"n\"t\"erf\"ace ipv4 sho g\"loba\"l"
+    ],
+    [
+     "RandomCase",
+     "nEtSh I\"n\"t\"ERf\"ACe iPV4 SHo g\"lOBa\"L"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 2441114655,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NEtsh iN\"te\"r\"fA\"Ce Ipv4 SH gl\"o\"BaL",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh in\"te\"r\"fa\"ce ipv4 sh gl\"o\"bal"
+    ],
+    [
+     "RandomCase",
+     "NEtsh iN\"te\"r\"fA\"Ce Ipv4 SH gl\"o\"BaL"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 2491447512,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NETsH i\"N\"TE\"RF\"A\"c\"E IpV4 sHO gL\"O\"B\"aL\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"n\"te\"rf\"a\"c\"e ipv4 sho gl\"o\"b\"al\""
+    ],
+    [
+     "RandomCase",
+     "NETsH i\"N\"TE\"RF\"A\"c\"E IpV4 sHO gL\"O\"B\"aL\""
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 2793297559,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NeTSH I\"NtE\"rfaCE i\"PV\"4 Sh g\"L\"ObaL",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"nte\"rface i\"pv\"4 sh g\"l\"obal"
+    ],
+    [
+     "RandomCase",
+     "NeTSH I\"NtE\"rfaCE i\"PV\"4 Sh g\"L\"ObaL"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 2742964702,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "nEtsh iN\"TerfaCE\" iPV4 sh\"O\" G\"L\"ob\"Al\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh in\"terface\" ipv4 sh\"o\" g\"l\"ob\"al\""
+    ],
+    [
+     "RandomCase",
+     "nEtsh iN\"TerfaCE\" iPV4 sh\"O\" G\"L\"ob\"Al\""
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 2709409464,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "neTSh i\"nT\"E\"RfA\"cE IpV4 Sh g\"L\"o\"b\"a\"L\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"nt\"e\"rfa\"ce ipv4 sh g\"l\"o\"b\"a\"l\""
+    ],
+    [
+     "RandomCase",
+     "neTSh i\"nT\"E\"RfA\"cE IpV4 Sh g\"L\"o\"b\"a\"L\""
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 2692631845,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NetsH I\"nTER\"f\"a\"cE i\"p\"v4 S\"H\"O gLO\"b\"aL",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"nter\"f\"a\"ce i\"p\"v4 s\"h\"o glo\"b\"al"
+    ],
+    [
+     "RandomCase",
+     "NetsH I\"nTER\"f\"a\"cE i\"p\"v4 S\"H\"O gLO\"b\"aL"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 3472803958,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "neTSh i\"NtE\"rFaCE I\"p\"V\"4\" Sho GLo\"B\"aL",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"nte\"rface i\"p\"v\"4\" sho glo\"b\"al"
+    ],
+    [
+     "RandomCase",
+     "neTSh i\"NtE\"rFaCE I\"p\"V\"4\" Sho GLo\"B\"aL"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 3556692053,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NeTsH inT\"eR\"F\"aC\"e i\"pV4\" sHO GLObal",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh int\"er\"f\"ac\"e i\"pv4\" sho global"
+    ],
+    [
+     "RandomCase",
+     "NeTsH inT\"eR\"F\"aC\"e i\"pV4\" sHO GLObal"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 3523136815,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "netSh IN\"T\"Er\"fAC\"E I\"p\"v4 sH\"O\" glObA\"L\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh in\"t\"er\"fac\"e i\"p\"v4 sh\"o\" globa\"l\""
+    ],
+    [
+     "RandomCase",
+     "netSh IN\"T\"Er\"fAC\"E I\"p\"v4 sH\"O\" glObA\"L\""
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 3489728672,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NEtsh I\"nte\"r\"FAc\"e IPv4 sH Glo\"B\"AL",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"nte\"r\"fac\"e ipv4 sh glo\"b\"al"
+    ],
+    [
+     "RandomCase",
+     "NEtsh I\"nte\"r\"FAc\"e IPv4 sH Glo\"B\"AL"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 3707837719,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NEtSh In\"tE\"R\"Fa\"ce I\"Pv\"4 SH gLOBAL",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh in\"te\"r\"fa\"ce i\"pv\"4 sh global"
+    ],
+    [
+     "RandomCase",
+     "NEtSh In\"tE\"R\"Fa\"ce I\"Pv\"4 SH gLOBAL"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 3691060100,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NeTsH In\"tE\"rfAcE IPv4 ShO g\"Lo\"B\"AL\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh in\"te\"rface ipv4 sho g\"lo\"b\"al\""
+    ],
+    [
+     "RandomCase",
+     "NeTsH In\"tE\"rfAcE IPv4 ShO g\"Lo\"B\"AL\""
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 1593416440,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "neTsh I\"nte\"R\"f\"a\"c\"E i\"pv4\" Sh Gl\"oB\"Al",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"nte\"r\"f\"a\"c\"e i\"pv4\" sh gl\"ob\"al"
+    ],
+    [
+     "RandomCase",
+     "neTsh I\"nte\"R\"f\"a\"c\"E i\"pv4\" Sh Gl\"oB\"Al"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 1610194059,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "netsH inTER\"F\"aCe ipv4 sH g\"l\"ObAL",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh inter\"f\"ace ipv4 sh g\"l\"obal"
+    ],
+    [
+     "RandomCase",
+     "netsH inTER\"F\"aCe ipv4 sH g\"l\"ObAL"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 1643749297,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NetSh INT\"Er\"FAce IP\"v\"4 s\"H\"o gl\"ob\"a\"L\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh int\"er\"face ip\"v\"4 s\"h\"o gl\"ob\"a\"l\""
+    ],
+    [
+     "RandomCase",
+     "NetSh INT\"Er\"FAce IP\"v\"4 s\"H\"o gl\"ob\"a\"L\""
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 1526305964,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NetSH INT\"e\"rfa\"C\"e I\"Pv\"4 shO g\"L\"O\"B\"al",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh int\"e\"rfa\"c\"e i\"pv\"4 sho g\"l\"o\"b\"al"
+    ],
+    [
+     "RandomCase",
+     "NetSH INT\"e\"rfa\"C\"e I\"Pv\"4 shO g\"L\"O\"B\"al"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 1543083583,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NeTSH InT\"ER\"f\"aCe\" I\"p\"v4 sH GlOBa\"l\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh int\"er\"f\"ace\" i\"p\"v4 sh globa\"l\""
+    ],
+    [
+     "RandomCase",
+     "NeTSH InT\"ER\"f\"aCe\" I\"p\"v4 sH GlOBa\"l\""
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 1761339725,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "nETSH iN\"tE\"R\"fAC\"E iPv4 sH g\"L\"OBa\"L\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh in\"te\"r\"fac\"e ipv4 sh g\"l\"oba\"l\""
+    ],
+    [
+     "RandomCase",
+     "nETSH iN\"tE\"R\"fAC\"E iPv4 sH g\"L\"OBa\"L\""
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 1727784487,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "neTSh i\"n\"t\"e\"r\"fAc\"e i\"pV\"4 s\"h\" g\"Lo\"Bal",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"n\"t\"e\"r\"fac\"e i\"pv\"4 s\"h\" g\"lo\"bal"
+    ],
+    [
+     "RandomCase",
+     "neTSh i\"n\"t\"e\"r\"fAc\"e i\"pV\"4 s\"h\" g\"Lo\"Bal"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 1711006868,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NEtsH i\"NTE\"RfaCe IP\"V4\" sH G\"LO\"bal",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"nte\"rface ip\"v4\" sh g\"lo\"bal"
+    ],
+    [
+     "RandomCase",
+     "NEtsH i\"NTE\"RfaCe IP\"V4\" sH G\"LO\"bal"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 1677451630,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NeTsH in\"t\"e\"r\"F\"a\"cE Ip\"V\"4 sH GL\"O\"b\"A\"l",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh in\"t\"e\"r\"f\"a\"ce ip\"v\"4 sh gl\"o\"b\"a\"l"
+    ],
+    [
+     "RandomCase",
+     "NeTsH in\"t\"e\"r\"F\"a\"cE Ip\"V\"4 sH GL\"O\"b\"A\"l"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 1660674011,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "neTSH int\"ER\"f\"a\"Ce I\"p\"v4 ShO gLobal",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh int\"er\"f\"a\"ce i\"p\"v4 sho global"
+    ],
+    [
+     "RandomCase",
+     "neTSH int\"ER\"f\"a\"Ce I\"p\"v4 ShO gLobal"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 1610341154,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NeTsH I\"n\"teRfAce IpV4 S\"H\"O Gl\"OBA\"L",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"n\"terface ipv4 s\"h\"o gl\"oba\"l"
+    ],
+    [
+     "RandomCase",
+     "NeTsH I\"n\"teRfAce IpV4 S\"H\"O Gl\"OBA\"L"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 1559714107,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "netsH iNTe\"r\"f\"A\"ce IPv4 sH\"o\" Glo\"B\"AL",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh inte\"r\"f\"a\"ce ipv4 sh\"o\" glo\"b\"al"
+    ],
+    [
+     "RandomCase",
+     "netsH iNTe\"r\"f\"A\"ce IPv4 sH\"o\" Glo\"B\"AL"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 1593269345,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "netSH i\"n\"T\"E\"Rface I\"p\"V4 s\"h\" G\"lO\"B\"a\"l",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"n\"t\"e\"rface i\"p\"v4 s\"h\" g\"lo\"b\"a\"l"
+    ],
+    [
+     "RandomCase",
+     "netSH i\"n\"T\"E\"Rface I\"p\"V4 s\"h\" G\"lO\"B\"a\"l"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 1576491726,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NeTSh inTeR\"f\"A\"c\"E IpV4 ShO G\"lo\"b\"A\"l",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh inter\"f\"a\"c\"e ipv4 sho g\"lo\"b\"a\"l"
+    ],
+    [
+     "RandomCase",
+     "NeTSh inTeR\"f\"A\"c\"E IpV4 ShO G\"lo\"b\"A\"l"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 1626824583,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "nEtSh I\"NTeR\"FA\"c\"E iPV4 S\"H\"O gL\"oB\"A\"l\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"nter\"fa\"c\"e ipv4 s\"h\"o gl\"ob\"a\"l\""
+    ],
+    [
+     "RandomCase",
+     "nEtSh I\"NTeR\"FA\"c\"E iPV4 S\"H\"O gL\"oB\"A\"l\""
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 1408715536,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NetSH i\"N\"t\"er\"FAce i\"P\"V\"4\" SH GL\"oB\"al",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"n\"t\"er\"face i\"p\"v\"4\" sh gl\"ob\"al"
+    ],
+    [
+     "RandomCase",
+     "NetSH i\"N\"t\"er\"FAce i\"P\"V\"4\" SH GL\"oB\"al"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 3505373458,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NeTSH i\"nte\"r\"FACE\" I\"p\"V\"4\" shO G\"Lo\"bA\"L\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"nte\"r\"face\" i\"p\"v\"4\" sho g\"lo\"ba\"l\""
+    ],
+    [
+     "RandomCase",
+     "NeTSH i\"nte\"r\"FACE\" I\"p\"V\"4\" shO G\"Lo\"bA\"L\""
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 3522151077,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "nEtSH In\"T\"e\"r\"F\"A\"Ce IpV4 sH\"O\" G\"lobA\"L",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh in\"t\"e\"r\"f\"a\"ce ipv4 sh\"o\" g\"loba\"l"
+    ],
+    [
+     "RandomCase",
+     "nEtSH In\"T\"e\"r\"F\"A\"Ce IpV4 sH\"O\" G\"lobA\"L"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 3538928696,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "neTsH i\"nT\"E\"r\"Fa\"c\"e iP\"v4\" Sh GLobAL",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"nt\"e\"r\"fa\"c\"e ip\"v4\" sh global"
+    ],
+    [
+     "RandomCase",
+     "neTsH i\"nT\"E\"r\"Fa\"c\"e iP\"v4\" Sh GLobAL"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 3555706315,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NeTsh in\"Te\"RFACe ipv4 sHO gl\"o\"B\"al\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh in\"te\"rface ipv4 sho gl\"o\"b\"al\""
+    ],
+    [
+     "RandomCase",
+     "NeTsh in\"Te\"RFACe ipv4 sHO gl\"o\"B\"al\""
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 3505520553,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NETSh i\"ntE\"rfAce iPv\"4\" s\"H\"o Gl\"ob\"aL",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"nte\"rface ipv\"4\" s\"h\"o gl\"ob\"al"
+    ],
+    [
+     "RandomCase",
+     "NETSh i\"ntE\"rfAce iPv\"4\" s\"H\"o Gl\"ob\"aL"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 3488742934,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NeTsH iN\"te\"r\"f\"aC\"E\" ipV4 Sh G\"lO\"bAL",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh in\"te\"r\"f\"ac\"e\" ipv4 sh g\"lo\"bal"
+    ],
+    [
+     "RandomCase",
+     "NeTsH iN\"te\"r\"f\"aC\"E\" ipV4 Sh G\"lO\"bAL"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 3455187696,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "nETsh i\"N\"T\"E\"RFaCE I\"pV\"4 sh\"O\" gLo\"bA\"L",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"n\"t\"e\"rface i\"pv\"4 sh\"o\" glo\"ba\"l"
+    ],
+    [
+     "RandomCase",
+     "nETsh i\"N\"T\"E\"RFaCE I\"pV\"4 sh\"O\" gLo\"bA\"L"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 3572631029,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NETSh I\"N\"t\"ERF\"aC\"e\" iPv4 s\"H\"O Gl\"O\"baL",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"n\"t\"erf\"ac\"e\" ipv4 s\"h\"o gl\"o\"bal"
+    ],
+    [
+     "RandomCase",
+     "NETSh I\"N\"t\"ERF\"aC\"e\" iPv4 s\"H\"O Gl\"O\"baL"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 3555853410,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "netSh INT\"E\"RFaCE i\"p\"v4 s\"h\"O gLOBa\"L\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh int\"e\"rface i\"p\"v4 s\"h\"o globa\"l\""
+    ],
+    [
+     "RandomCase",
+     "netSh INT\"E\"RFaCE i\"p\"v4 s\"h\"O gLOBa\"L\""
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 3639741505,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "nEtsh i\"n\"TeRFAc\"E\" IP\"V4\" s\"h\"o g\"Lob\"aL",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"n\"terfac\"e\" ip\"v4\" s\"h\"o g\"lob\"al"
+    ],
+    [
+     "RandomCase",
+     "nEtsh i\"n\"TeRFAc\"E\" IP\"V4\" s\"h\"o g\"Lob\"aL"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 3622963886,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "nEtSH I\"Nt\"e\"R\"fAcE iPV4 Sh gLo\"BA\"L",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"nt\"e\"r\"face ipv4 sh glo\"ba\"l"
+    ],
+    [
+     "RandomCase",
+     "nEtSH I\"Nt\"e\"R\"fAcE iPV4 Sh gLo\"BA\"L"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 3742525790,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NETsH i\"N\"T\"ER\"fAce iPV4 S\"H\"O gL\"O\"bAL",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"n\"t\"er\"face ipv4 s\"h\"o gl\"o\"bal"
+    ],
+    [
+     "RandomCase",
+     "NETsH i\"N\"T\"ER\"fAce iPV4 S\"H\"O gL\"O\"bAL"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 3759303409,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "nETsH i\"nTe\"rF\"A\"CE i\"PV\"4 s\"h\"o G\"LO\"B\"aL\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"nte\"rf\"a\"ce i\"pv\"4 s\"h\"o g\"lo\"b\"al\""
+    ],
+    [
+     "RandomCase",
+     "nETsH i\"nTe\"rF\"A\"CE i\"PV\"4 s\"h\"o G\"LO\"B\"aL\""
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 3725748171,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NeTSH int\"ErfA\"c\"e\" iPv4 SH g\"l\"obAl",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh int\"erfa\"c\"e\" ipv4 sh g\"l\"obal"
+    ],
+    [
+     "RandomCase",
+     "NeTSH int\"ErfA\"c\"e\" iPv4 SH g\"l\"obAl"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 3625082457,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "nETsH Int\"Erface\" IpV4 s\"h\"o g\"L\"ob\"a\"L",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh int\"erface\" ipv4 s\"h\"o g\"l\"ob\"a\"l"
+    ],
+    [
+     "RandomCase",
+     "nETsH Int\"Erface\" IpV4 s\"h\"o g\"L\"ob\"a\"L"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 3809783361,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "Netsh i\"n\"T\"ER\"F\"a\"Ce iPv4 ShO g\"l\"O\"bA\"L",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"n\"t\"er\"f\"a\"ce ipv4 sho g\"l\"o\"ba\"l"
+    ],
+    [
+     "RandomCase",
+     "Netsh i\"n\"T\"ER\"F\"a\"Ce iPv4 ShO g\"l\"O\"bA\"L"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 3709117647,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NetSh i\"nT\"E\"rf\"aCE IPV4 shO g\"LOBa\"l",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"nt\"e\"rf\"ace ipv4 sho g\"loba\"l"
+    ],
+    [
+     "RandomCase",
+     "NetSh i\"nT\"E\"rf\"aCE IPV4 shO g\"LOBa\"l"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 4012480171,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NeTsh iN\"TeR\"F\"Ac\"E i\"pV4\" s\"h\" Gl\"o\"bAL",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh in\"ter\"f\"ac\"e i\"pv4\" s\"h\" gl\"o\"bal"
+    ],
+    [
+     "RandomCase",
+     "NeTsh iN\"TeR\"F\"Ac\"E i\"pV4\" s\"h\" Gl\"o\"bAL"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 4046035409,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "neTsH INtERfacE iPV\"4\" sH Glo\"bA\"l",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh interface ipv\"4\" sh glo\"ba\"l"
+    ],
+    [
+     "RandomCase",
+     "neTsH INtERfacE iPV\"4\" sH Glo\"bA\"l"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 4029257790,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NetsH I\"NT\"e\"R\"FACE ipV4 shO gl\"oB\"aL",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"nt\"e\"r\"face ipv4 sho gl\"ob\"al"
+    ],
+    [
+     "RandomCase",
+     "NetsH I\"NT\"e\"R\"FACE ipV4 shO gl\"oB\"aL"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 4062813028,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "nETSH I\"NteR\"f\"A\"CE IPV4 S\"h\"O g\"LOb\"aL",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"nter\"f\"a\"ce ipv4 s\"h\"o g\"lob\"al"
+    ],
+    [
+     "RandomCase",
+     "nETSH I\"NteR\"f\"A\"CE IPV4 S\"h\"O g\"LOb\"aL"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 4113145885,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "netsh iN\"TE\"rF\"A\"Ce i\"Pv\"4 Sh G\"l\"ObaL",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh in\"te\"rf\"a\"ce i\"pv\"4 sh g\"l\"obal"
+    ],
+    [
+     "RandomCase",
+     "netsh iN\"TE\"rF\"A\"Ce i\"Pv\"4 Sh G\"l\"ObaL"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 3861481600,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "nEtSh in\"T\"erfA\"cE\" I\"P\"v\"4\" sH GLoba\"L\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh in\"t\"erfa\"ce\" i\"p\"v\"4\" sh globa\"l\""
+    ],
+    [
+     "RandomCase",
+     "nEtSh in\"T\"erfA\"cE\" I\"P\"v\"4\" sH GLoba\"L\""
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 3878112124,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NETsH iNTErfAcE ip\"V\"4 sH G\"LoBA\"L",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh interface ip\"v\"4 sh g\"loba\"l"
+    ],
+    [
+     "RandomCase",
+     "NETsH iNTErfAcE ip\"V\"4 sH G\"LoBA\"L"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 3894889743,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NeTSH I\"NT\"erfa\"C\"e iP\"V\"4 sH G\"lo\"B\"A\"L",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"nt\"erfa\"c\"e ip\"v\"4 sh g\"lo\"b\"a\"l"
+    ],
+    [
+     "RandomCase",
+     "NeTSH I\"NT\"erfa\"C\"e iP\"V\"4 sH G\"lo\"B\"A\"L"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 4045888314,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NETsh i\"nt\"e\"RFA\"CE I\"Pv\"4 sH g\"l\"obal",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"nt\"e\"rfa\"ce i\"pv\"4 sh g\"l\"obal"
+    ],
+    [
+     "RandomCase",
+     "NETsh i\"nt\"e\"RFA\"CE I\"Pv\"4 sH g\"l\"obal"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 4062665933,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NEtSh I\"n\"TeRF\"A\"CE i\"P\"v4 s\"H\"o glOB\"AL\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"n\"terf\"a\"ce i\"p\"v4 s\"h\"o glob\"al\""
+    ],
+    [
+     "RandomCase",
+     "NEtSh I\"n\"TeRF\"A\"CE i\"P\"v4 s\"H\"o glOB\"AL\""
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 3810854553,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "nETsh inTe\"rF\"aCE ipV4 s\"H\" g\"lo\"b\"a\"l",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh inte\"rf\"ace ipv4 s\"h\" g\"lo\"b\"a\"l"
+    ],
+    [
+     "RandomCase",
+     "nETsh inTe\"rF\"aCE ipV4 s\"H\" g\"lo\"b\"a\"l"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 3710041744,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "neTsh in\"TeR\"F\"a\"CE i\"PV\"4 shO gL\"oBaL\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh in\"ter\"f\"a\"ce i\"pv\"4 sho gl\"obal\""
+    ],
+    [
+     "RandomCase",
+     "neTsh in\"TeR\"F\"a\"CE i\"PV\"4 shO gL\"oBaL\""
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 3743596982,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "nEtsh I\"NT\"ErfaCe I\"P\"V4 Sh gloBal",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"nt\"erface i\"p\"v4 sh global"
+    ],
+    [
+     "RandomCase",
+     "nEtsh I\"NT\"ErfaCe I\"P\"V4 Sh gloBal"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 3777152220,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "neTSh i\"N\"t\"eRFaC\"e IpV4 sH GlO\"BA\"L",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"n\"t\"erfac\"e ipv4 sh glo\"ba\"l"
+    ],
+    [
+     "RandomCase",
+     "neTSh i\"N\"t\"eRFaC\"e IpV4 sH GlO\"BA\"L"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 3793929839,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NeTSh I\"n\"TEr\"f\"A\"c\"e I\"Pv\"4 s\"h\" GlO\"ba\"L",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"n\"ter\"f\"a\"c\"e i\"pv\"4 s\"h\" glo\"ba\"l"
+    ],
+    [
+     "RandomCase",
+     "NeTSh I\"n\"TEr\"f\"A\"c\"e I\"Pv\"4 s\"h\" GlO\"ba\"L"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 3827485077,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "neTSH I\"NTE\"R\"fACE\" IPv\"4\" ShO Gl\"Ob\"Al",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"nte\"r\"face\" ipv\"4\" sho gl\"ob\"al"
+    ],
+    [
+     "RandomCase",
+     "neTSH I\"NTE\"R\"fACE\" IPv\"4\" ShO Gl\"Ob\"Al"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 3895728386,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "neTsH I\"NTE\"rF\"A\"Ce iPV4 shO g\"l\"ObAL",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"nte\"rf\"a\"ce ipv4 sho g\"l\"obal"
+    ],
+    [
+     "RandomCase",
+     "neTsH I\"NTE\"rF\"A\"Ce iPV4 shO g\"l\"ObAL"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 3845395529,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NeTSh i\"n\"t\"eRf\"ac\"e\" i\"pv\"4 ShO GloB\"a\"L",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"n\"t\"erf\"ac\"e\" i\"pv\"4 sho glob\"a\"l"
+    ],
+    [
+     "RandomCase",
+     "NeTSh i\"n\"t\"eRf\"ac\"e\" i\"pv\"4 ShO GloB\"a\"L"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 3828617910,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "netsh INTE\"R\"FaC\"E\" I\"P\"v4 sh\"O\" GLOBal",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh inte\"r\"fac\"e\" i\"p\"v4 sh\"o\" global"
+    ],
+    [
+     "RandomCase",
+     "netsh INTE\"R\"FaC\"E\" I\"P\"v4 sh\"O\" GLOBal"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 4013171719,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NeTsh iNt\"eRf\"AcE iPv\"4\" S\"ho\" G\"l\"O\"BaL\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh int\"erf\"ace ipv\"4\" s\"ho\" g\"l\"o\"bal\""
+    ],
+    [
+     "RandomCase",
+     "NeTsh iNt\"eRf\"AcE iPv\"4\" S\"ho\" G\"l\"O\"BaL\""
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 1630602726,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "neTSh I\"n\"T\"e\"R\"F\"a\"c\"e I\"pv\"4 SH\"o\" gL\"o\"bAl",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"n\"t\"e\"r\"f\"a\"c\"e i\"pv\"4 sh\"o\" gl\"o\"bal"
+    ],
+    [
+     "RandomCase",
+     "neTSh I\"n\"T\"e\"R\"F\"a\"c\"e I\"pv\"4 SH\"o\" gL\"o\"bAl"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 1647380345,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NeTsh i\"nte\"RF\"aC\"e I\"P\"V\"4\" Sh G\"l\"OBAL",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"nte\"rf\"ac\"e i\"p\"v\"4\" sh g\"l\"obal"
+    ],
+    [
+     "RandomCase",
+     "NeTsh i\"nte\"RF\"aC\"e I\"P\"V\"4\" Sh G\"l\"OBAL"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 1697713202,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NETsH IN\"T\"E\"RF\"A\"c\"E Ip\"V\"4 Sh GlOB\"A\"L",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh in\"t\"e\"rf\"a\"c\"e ip\"v\"4 sh glob\"a\"l"
+    ],
+    [
+     "RandomCase",
+     "NETsH IN\"T\"E\"RF\"A\"c\"E Ip\"V\"4 Sh GlOB\"A\"L"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 1664157964,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "nETSh I\"N\"T\"ERF\"a\"ce\" iPv4 SH G\"Lo\"BA\"l\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"n\"t\"erf\"a\"ce\" ipv4 sh g\"lo\"ba\"l\""
+    ],
+    [
+     "RandomCase",
+     "nETSh I\"N\"T\"ERF\"a\"ce\" iPv4 SH G\"Lo\"BA\"l\""
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 1680935583,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "netSH In\"TE\"rf\"a\"ce IPv4 S\"H\" g\"L\"o\"B\"al",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh in\"te\"rf\"a\"ce ipv4 s\"h\" g\"l\"o\"b\"al"
+    ],
+    [
+     "RandomCase",
+     "netSH In\"TE\"rf\"a\"ce IPv4 S\"H\" g\"L\"o\"B\"al"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 1781601297,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "Netsh i\"nTEr\"F\"A\"cE IpV4 shO glOB\"a\"l",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"nter\"f\"a\"ce ipv4 sho glob\"a\"l"
+    ],
+    [
+     "RandomCase",
+     "Netsh i\"nTEr\"F\"A\"cE IpV4 shO glOB\"a\"l"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 1999563249,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NEtSH I\"NTE\"rFACE ipV\"4\" s\"h\"O G\"l\"obAl",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"nte\"rface ipv\"4\" s\"h\"o g\"l\"obal"
+    ],
+    [
+     "RandomCase",
+     "NEtSH I\"NTE\"rFACE ipV\"4\" s\"h\"O G\"l\"obAl"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 1966008011,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "nEtsh in\"tE\"r\"f\"ace IpV\"4\" S\"H\"O gL\"ob\"A\"L\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh in\"te\"r\"f\"ace ipv\"4\" s\"h\"o gl\"ob\"a\"l\""
+    ],
+    [
+     "RandomCase",
+     "nEtsh in\"tE\"r\"f\"ace IpV\"4\" S\"H\"O gL\"ob\"A\"L\""
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 1932452773,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NeTSH int\"er\"F\"AC\"e ipV4 Sh g\"L\"OB\"Al\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh int\"er\"f\"ac\"e ipv4 sh g\"l\"ob\"al\""
+    ],
+    [
+     "RandomCase",
+     "NeTSH int\"er\"F\"AC\"e ipV4 Sh g\"L\"OB\"Al\""
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 1915675154,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NETSh inTE\"rf\"A\"c\"e IPV4 sHo gL\"O\"B\"a\"L",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh inte\"rf\"a\"c\"e ipv4 sho gl\"o\"b\"a\"l"
+    ],
+    [
+     "RandomCase",
+     "NETSh inTE\"rf\"A\"c\"e IPV4 sHo gL\"O\"B\"a\"L"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 1982638535,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "netsH i\"nteRFa\"cE Ip\"V4\" Sh G\"L\"o\"B\"al",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"nterfa\"ce ip\"v4\" sh g\"l\"o\"b\"al"
+    ],
+    [
+     "RandomCase",
+     "netsH i\"nteRFa\"cE Ip\"V4\" Sh G\"L\"o\"B\"al"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 1932305678,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NeTSh I\"ntE\"RFaCe I\"pv\"4 Sho G\"lO\"b\"A\"l",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"nte\"rface i\"pv\"4 sho g\"lo\"b\"a\"l"
+    ],
+    [
+     "RandomCase",
+     "NeTSh I\"ntE\"RFaCe I\"pv\"4 Sho G\"lO\"b\"A\"l"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 1631441369,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "nETsH iNTE\"r\"FaCe I\"Pv\"4 sH\"o\" Gl\"O\"BAL",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh inte\"r\"face i\"pv\"4 sh\"o\" gl\"o\"bal"
+    ],
+    [
+     "RandomCase",
+     "nETsH iNTE\"r\"FaCe I\"Pv\"4 sH\"o\" Gl\"O\"BAL"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 1614663750,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "nEtSH Int\"e\"R\"F\"A\"C\"E i\"PV4\" sH\"o\" GLO\"ba\"L",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh int\"e\"r\"f\"a\"c\"e i\"pv4\" sh\"o\" glo\"ba\"l"
+    ],
+    [
+     "RandomCase",
+     "nEtSH Int\"e\"R\"F\"A\"C\"E i\"PV4\" sH\"o\" GLO\"ba\"L"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 1648218988,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NEtSH IN\"T\"eRFACE iPv\"4\" sH G\"L\"Ob\"a\"L",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh in\"t\"erface ipv\"4\" sh g\"l\"ob\"a\"l"
+    ],
+    [
+     "RandomCase",
+     "NEtSH IN\"T\"eRFACE iPv\"4\" sH G\"L\"Ob\"a\"L"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 4198166813,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NeTsH In\"T\"eR\"FA\"CE iP\"v4\" S\"h\" g\"L\"o\"b\"al",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh in\"t\"er\"fa\"ce ip\"v4\" s\"h\" g\"l\"o\"b\"al"
+    ],
+    [
+     "RandomCase",
+     "NeTsH In\"T\"eR\"FA\"CE iP\"v4\" S\"h\" g\"L\"o\"b\"al"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 4114278718,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NeTSH iNTe\"rf\"A\"Ce\" I\"PV\"4 S\"H\" gL\"Ob\"Al",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh inte\"rf\"a\"ce\" i\"pv\"4 s\"h\" gl\"ob\"al"
+    ],
+    [
+     "RandomCase",
+     "NeTSH iNTe\"rf\"A\"Ce\" I\"PV\"4 S\"H\" gL\"Ob\"Al"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 4131056337,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NEtSH iNtER\"fAC\"e I\"Pv4\" S\"h\" G\"Lo\"B\"A\"L",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh inter\"fac\"e i\"pv4\" s\"h\" g\"lo\"b\"a\"l"
+    ],
+    [
+     "RandomCase",
+     "NEtSH iNtER\"fAC\"e I\"Pv4\" S\"h\" G\"Lo\"B\"A\"L"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 4097501099,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "nETSH i\"N\"t\"E\"Rf\"a\"cE i\"P\"V4 sH gl\"o\"b\"A\"L",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"n\"t\"e\"rf\"a\"ce i\"p\"v4 sh gl\"o\"b\"a\"l"
+    ],
+    [
+     "RandomCase",
+     "nETSH i\"N\"t\"E\"Rf\"a\"cE i\"P\"V4 sH gl\"o\"b\"A\"L"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 4047168242,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NEtsH i\"nter\"FA\"C\"e i\"pV\"4 S\"h\"O g\"l\"O\"B\"al",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"nter\"fa\"c\"e i\"pv\"4 s\"h\"o g\"l\"o\"b\"al"
+    ],
+    [
+     "RandomCase",
+     "NEtsH i\"nter\"FA\"C\"e i\"pV\"4 S\"h\"O g\"l\"O\"B\"al"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 1905406483,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NETSh i\"n\"T\"Er\"fACE I\"P\"V4 s\"h\" gloBal",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"n\"t\"er\"face i\"p\"v4 s\"h\" global"
+    ],
+    [
+     "RandomCase",
+     "NETSh i\"n\"T\"Er\"fACE I\"P\"V4 s\"h\" gloBal"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 1938961721,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "netsH In\"T\"Erf\"aCE\" IPv4 s\"H\" GLObaL",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh in\"t\"erf\"ace\" ipv4 s\"h\" global"
+    ],
+    [
+     "RandomCase",
+     "netsH In\"T\"Erf\"aCE\" IPv4 s\"H\" GLObaL"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 1989294578,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "nETSh I\"nT\"Er\"fa\"ce iPv4 ShO gLO\"BA\"L",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"nt\"er\"fa\"ce ipv4 sho glo\"ba\"l"
+    ],
+    [
+     "RandomCase",
+     "nETSh I\"nT\"Er\"fa\"ce iPv4 ShO gLO\"BA\"L"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 4136976905,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "nEtSH I\"N\"t\"e\"R\"FA\"c\"E\" iPV4 Sh Global",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"n\"t\"e\"r\"fa\"c\"e\" ipv4 sh global"
+    ],
+    [
+     "RandomCase",
+     "nEtSH I\"N\"t\"e\"R\"FA\"c\"E\" iPV4 Sh Global"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 4120199286,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "netSh i\"NTer\"fA\"c\"E ip\"v4\" s\"H\"o G\"LO\"baL",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"nter\"fa\"c\"e ip\"v4\" s\"h\"o g\"lo\"bal"
+    ],
+    [
+     "RandomCase",
+     "netSh i\"NTer\"fA\"c\"E ip\"v4\" s\"H\"o G\"LO\"baL"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 4103421667,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NEtSH I\"n\"tE\"RfA\"c\"e\" Ip\"V\"4 SH g\"l\"o\"ba\"L",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"n\"te\"rfa\"c\"e\" ip\"v\"4 sh g\"l\"o\"ba\"l"
+    ],
+    [
+     "RandomCase",
+     "NEtSH I\"n\"tE\"RfA\"c\"e\" Ip\"V\"4 SH g\"l\"o\"ba\"L"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 4086644048,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NetSH inTE\"R\"f\"ace\" Ipv4 SH G\"lObA\"l",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh inte\"r\"f\"ace\" ipv4 sh g\"loba\"l"
+    ],
+    [
+     "RandomCase",
+     "NetSH inTE\"R\"f\"ace\" Ipv4 SH G\"lObA\"l"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 4204087381,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NETsh IN\"TERF\"ACE iPv\"4\" sH GLO\"B\"aL",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh in\"terf\"ace ipv\"4\" sh glo\"b\"al"
+    ],
+    [
+     "RandomCase",
+     "NETsh IN\"TERF\"ACE iPv\"4\" sH GLO\"B\"aL"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 4187309762,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NETSh i\"N\"te\"rFac\"e IP\"v\"4 s\"H\" GL\"obAL\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"n\"te\"rfac\"e ip\"v\"4 s\"h\" gl\"obal\""
+    ],
+    [
+     "RandomCase",
+     "NETSh i\"N\"te\"rFac\"e IP\"v\"4 s\"H\" GL\"obAL\""
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 4170532143,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NEtsh InTE\"R\"f\"A\"CE I\"p\"v4 S\"H\" GL\"o\"Ba\"l\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh inte\"r\"f\"a\"ce i\"p\"v4 s\"h\" gl\"o\"ba\"l\""
+    ],
+    [
+     "RandomCase",
+     "NEtsh InTE\"R\"f\"A\"CE I\"p\"v4 S\"H\" GL\"o\"Ba\"l\""
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 4170679238,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "Netsh Int\"eR\"F\"a\"c\"E\" I\"pv\"4 s\"ho\" G\"LOb\"A\"L\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh int\"er\"f\"a\"c\"e\" i\"pv\"4 s\"ho\" g\"lob\"a\"l\""
+    ],
+    [
+     "RandomCase",
+     "Netsh Int\"eR\"F\"a\"c\"E\" I\"pv\"4 s\"ho\" G\"LOb\"A\"L\""
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 4153901619,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NeTSH i\"NT\"E\"R\"F\"a\"cE I\"p\"V\"4\" sH gLObAL",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"nt\"e\"r\"f\"a\"ce i\"p\"v\"4\" sh global"
+    ],
+    [
+     "RandomCase",
+     "NeTSH i\"NT\"E\"R\"F\"a\"cE I\"p\"V\"4\" sH gLObAL"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 77043370,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NEtSh i\"nt\"Er\"fa\"cE i\"pv\"4 s\"h\" gL\"o\"bAL",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"nt\"er\"fa\"ce i\"pv\"4 s\"h\" gl\"o\"bal"
+    ],
+    [
+     "RandomCase",
+     "NEtSh i\"nt\"Er\"fa\"cE i\"pv\"4 s\"h\" gL\"o\"bAL"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 43635227,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NETsh i\"N\"tER\"F\"aC\"e\" i\"p\"v4 sh\"O\" g\"LoB\"a\"l\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"n\"ter\"f\"ac\"e\" i\"p\"v4 sh\"o\" g\"lob\"a\"l\""
+    ],
+    [
+     "RandomCase",
+     "NETsh i\"N\"tER\"F\"aC\"e\" i\"p\"v4 sh\"O\" g\"LoB\"a\"l\""
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 60412846,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "netSH i\"n\"T\"e\"RF\"ac\"E I\"p\"V\"4\" sH gl\"OBaL\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"n\"t\"e\"rf\"ac\"e i\"p\"v\"4\" sh gl\"obal\""
+    ],
+    [
+     "RandomCase",
+     "netSH i\"n\"T\"e\"RF\"ac\"E I\"p\"V\"4\" sH gl\"OBaL\""
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 161225655,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "neTsH i\"nT\"eRfaCe IPV4 S\"h\" g\"l\"o\"baL\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"nt\"erface ipv4 s\"h\" g\"l\"o\"bal\""
+    ],
+    [
+     "RandomCase",
+     "neTsH i\"nT\"eRfaCe IPV4 S\"h\" g\"l\"o\"baL\""
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 10227084,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "nEtsH InT\"er\"f\"a\"cE Ipv4 Sh\"O\" GLo\"b\"al",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh int\"er\"f\"a\"ce ipv4 sh\"o\" glo\"b\"al"
+    ],
+    [
+     "RandomCase",
+     "nEtsH InT\"er\"f\"a\"cE Ipv4 Sh\"O\" GLo\"b\"al"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 2376018458,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "nEtsH IN\"t\"e\"rf\"A\"C\"E IP\"v\"4 SH\"O\" glObal",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh in\"t\"e\"rf\"a\"c\"e ip\"v\"4 sh\"o\" global"
+    ],
+    [
+     "RandomCase",
+     "nEtsH IN\"t\"e\"rf\"A\"C\"E IP\"v\"4 SH\"O\" glObal"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 2325685601,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "neTsH in\"Te\"r\"fA\"ce I\"pV\"4 Sh GLo\"b\"AL",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh in\"te\"r\"fa\"ce i\"pv\"4 sh glo\"b\"al"
+    ],
+    [
+     "RandomCase",
+     "neTsH in\"Te\"r\"fA\"ce I\"pV\"4 Sh GLo\"b\"AL"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 2292130363,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "nEtsh i\"Nte\"rFacE i\"pv\"4 shO G\"L\"Obal",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"nte\"rface i\"pv\"4 sho g\"l\"obal"
+    ],
+    [
+     "RandomCase",
+     "nEtsh i\"Nte\"rFacE i\"pv\"4 shO G\"L\"Obal"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 2275352744,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "nEtSh INTE\"R\"F\"a\"Ce I\"pv4\" Sho g\"L\"Ob\"A\"L",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh inte\"r\"f\"a\"ce i\"pv4\" sho g\"l\"ob\"a\"l"
+    ],
+    [
+     "RandomCase",
+     "nEtSh INTE\"R\"F\"a\"Ce I\"pv4\" Sho g\"L\"Ob\"A\"L"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 2258575125,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "nEtSh iNT\"E\"rf\"aC\"e I\"p\"V\"4\" s\"h\"O GLoBAL",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh int\"e\"rf\"ac\"e i\"p\"v\"4\" s\"h\"o global"
+    ],
+    [
+     "RandomCase",
+     "nEtSh iNT\"E\"rf\"aC\"e I\"p\"V\"4\" s\"h\"O GLoBAL"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 1923169840,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NEtsh iNte\"RF\"ACe IP\"v\"4 SH gl\"OB\"Al",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh inte\"rf\"ace ip\"v\"4 sh gl\"ob\"al"
+    ],
+    [
+     "RandomCase",
+     "NEtsh iNte\"RF\"ACe IP\"v\"4 SH gl\"OB\"Al"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 2023835554,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "neTSh IN\"tERFAcE\" i\"pv\"4 sH gl\"o\"baL",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh in\"terface\" i\"pv\"4 sh gl\"o\"bal"
+    ],
+    [
+     "RandomCase",
+     "neTSh IN\"tERFAcE\" i\"pv\"4 sH gl\"o\"baL"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 1990280316,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "nEtsh i\"n\"TE\"rfAc\"e i\"P\"V4 s\"H\" G\"Lo\"b\"aL\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"n\"te\"rfac\"e i\"p\"v4 s\"h\" g\"lo\"b\"al\""
+    ],
+    [
+     "RandomCase",
+     "nEtsh i\"n\"TE\"rfAc\"e i\"P\"V4 s\"H\" G\"Lo\"b\"aL\""
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 2007057935,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "netsH IN\"T\"e\"rfa\"cE i\"p\"V\"4\" ShO glob\"A\"l",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh in\"t\"e\"rfa\"ce i\"p\"v\"4\" sho glob\"a\"l"
+    ],
+    [
+     "RandomCase",
+     "netsH IN\"T\"e\"rfa\"cE i\"p\"V\"4\" ShO glob\"A\"l"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 2057537887,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "netsH Int\"E\"RFA\"C\"E iPV4 Sho g\"lO\"bAl",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh int\"e\"rfa\"c\"e ipv4 sho g\"lo\"bal"
+    ],
+    [
+     "RandomCase",
+     "netsH Int\"E\"RFA\"C\"E iPV4 Sho g\"lO\"bAl"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 2074315506,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "neTSH iN\"t\"e\"R\"f\"a\"ce Ipv4 Sh G\"L\"OBAl",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh in\"t\"e\"r\"f\"a\"ce ipv4 sh g\"l\"obal"
+    ],
+    [
+     "RandomCase",
+     "neTSH iN\"t\"e\"R\"f\"a\"ce Ipv4 Sh G\"L\"OBAl"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 1990427411,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "netSh In\"t\"erf\"A\"ce IpV4 SHo g\"L\"obaL",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh in\"t\"erf\"a\"ce ipv4 sho g\"l\"obal"
+    ],
+    [
+     "RandomCase",
+     "netSh In\"t\"erf\"A\"ce IpV4 SHo g\"L\"obaL"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 2007205030,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "neTSH INTer\"F\"A\"c\"e iPv4 s\"HO\" Gl\"Ob\"aL",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh inter\"f\"a\"c\"e ipv4 s\"ho\" gl\"ob\"al"
+    ],
+    [
+     "RandomCase",
+     "neTSH INTer\"F\"A\"c\"e iPv4 s\"HO\" Gl\"Ob\"aL"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 2191758839,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "Netsh I\"N\"T\"e\"rFAcE i\"P\"v4 sH G\"Lo\"b\"Al\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"n\"t\"e\"rface i\"p\"v4 sh g\"lo\"b\"al\""
+    ],
+    [
+     "RandomCase",
+     "Netsh I\"N\"T\"e\"rFAcE i\"P\"v4 sH G\"Lo\"b\"Al\""
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 94806727,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NetSh iNt\"eR\"f\"ac\"e Ipv4 SH\"O\" gL\"O\"bAl",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh int\"er\"f\"ac\"e ipv4 sh\"o\" gl\"o\"bal"
+    ],
+    [
+     "RandomCase",
+     "NetSh iNt\"eR\"f\"ac\"e Ipv4 SH\"O\" gL\"O\"bAl"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 128361965,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "nEtsh I\"Nt\"E\"RfaCe\" i\"P\"V\"4\" shO gLoBAl",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"nt\"e\"rface\" i\"p\"v\"4\" sho global"
+    ],
+    [
+     "RandomCase",
+     "nEtsh I\"Nt\"E\"RfaCe\" i\"P\"V\"4\" shO gLoBAl"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 4171664976,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "Netsh I\"NTEr\"Fac\"e\" IPv4 shO GL\"O\"B\"A\"L",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"nter\"fac\"e\" ipv4 sho gl\"o\"b\"a\"l"
+    ],
+    [
+     "RandomCase",
+     "Netsh I\"NTEr\"Fac\"e\" IPv4 shO GL\"O\"B\"A\"L"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 111731441,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NeTSh iNter\"fAC\"E i\"P\"V4 SH gL\"O\"b\"A\"l",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh inter\"fac\"e i\"p\"v4 sh gl\"o\"b\"a\"l"
+    ],
+    [
+     "RandomCase",
+     "NeTSh iNter\"fAC\"E i\"P\"V4 SH gL\"O\"b\"A\"l"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 94953822,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NetsH i\"N\"t\"eRF\"acE IPV4 Sh Glo\"ba\"l",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"n\"t\"erf\"ace ipv4 sh glo\"ba\"l"
+    ],
+    [
+     "RandomCase",
+     "NetsH i\"N\"t\"eRF\"acE IPV4 Sh Glo\"ba\"l"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 128509060,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "Netsh i\"nTe\"r\"F\"ACe IP\"v4\" shO g\"l\"OBAL",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"nte\"r\"f\"ace ip\"v4\" sho g\"l\"obal"
+    ],
+    [
+     "RandomCase",
+     "Netsh i\"nTe\"r\"F\"ACe IP\"v4\" shO g\"l\"OBAL"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 4272477785,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NeTsh int\"E\"RfA\"cE\" IPV4 SH g\"L\"oB\"A\"l",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh int\"e\"rfa\"ce\" ipv4 sh g\"l\"ob\"a\"l"
+    ],
+    [
+     "RandomCase",
+     "NeTsh int\"E\"RfA\"cE\" IPV4 SH g\"L\"oB\"A\"l"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 2262936455,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NEtsh iNTe\"Rf\"ACe i\"P\"V4 s\"HO\" g\"Lob\"a\"L\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh inte\"rf\"ace i\"p\"v4 s\"ho\" g\"lob\"a\"l\""
+    ],
+    [
+     "RandomCase",
+     "NEtsh iNTe\"Rf\"ACe i\"P\"V4 s\"HO\" g\"Lob\"a\"L\""
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 2246158836,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "nEtsH i\"N\"T\"e\"rFACE I\"p\"V\"4\" S\"H\"o g\"l\"o\"b\"Al",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"n\"t\"e\"rface i\"p\"v\"4\" s\"h\"o g\"l\"o\"b\"al"
+    ],
+    [
+     "RandomCase",
+     "nEtsH i\"N\"T\"e\"rFACE I\"p\"V\"4\" S\"H\"o g\"l\"o\"b\"Al"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 2229381217,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "neTSH i\"n\"te\"R\"fACE i\"p\"v4 s\"h\" G\"L\"obal",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"n\"te\"r\"face i\"p\"v4 s\"h\" g\"l\"obal"
+    ],
+    [
+     "RandomCase",
+     "neTSH i\"n\"te\"R\"fACE i\"p\"v4 s\"h\" G\"L\"obal"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 2179048360,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NeTsH INt\"eR\"FaCe I\"p\"V4 Sho g\"L\"oBAl",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh int\"er\"face i\"p\"v4 sho g\"l\"obal"
+    ],
+    [
+     "RandomCase",
+     "NeTsH INt\"eR\"FaCe I\"p\"V4 Sho g\"L\"oBAl"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 2145493122,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "nETsH In\"TERFAC\"e i\"p\"v4 ShO G\"l\"o\"B\"aL",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh in\"terfac\"e i\"p\"v4 sho g\"l\"o\"b\"al"
+    ],
+    [
+     "RandomCase",
+     "nETsH In\"TERFAC\"e i\"p\"v4 ShO G\"l\"o\"B\"aL"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 4292778091,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "netSh i\"N\"TeR\"f\"ACe iPV4 sH gL\"O\"b\"a\"l",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"n\"ter\"f\"ace ipv4 sh gl\"o\"b\"a\"l"
+    ],
+    [
+     "RandomCase",
+     "netSh i\"N\"TeR\"f\"ACe iPV4 sH gL\"O\"b\"a\"l"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 1944455884,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NeTSH in\"t\"E\"R\"fa\"CE\" I\"p\"v\"4\" SH g\"LO\"BaL",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh in\"t\"e\"r\"fa\"ce\" i\"p\"v\"4\" sh g\"lo\"bal"
+    ],
+    [
+     "RandomCase",
+     "NeTSH in\"t\"E\"R\"fa\"CE\" I\"p\"v\"4\" SH g\"LO\"BaL"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 2095454455,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NEtsH i\"n\"ter\"FA\"C\"E\" iPV4 Sho Gl\"O\"b\"AL\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"n\"ter\"fa\"c\"e\" ipv4 sho gl\"o\"b\"al\""
+    ],
+    [
+     "RandomCase",
+     "NEtsH i\"n\"ter\"FA\"C\"E\" iPV4 Sho Gl\"O\"b\"AL\""
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 2078676836,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NetsH I\"N\"te\"R\"faC\"e\" iPv4 s\"h\"o G\"l\"ob\"a\"l",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"n\"te\"r\"fac\"e\" ipv4 s\"h\"o g\"l\"ob\"a\"l"
+    ],
+    [
+     "RandomCase",
+     "NetsH I\"N\"te\"R\"faC\"e\" iPv4 s\"h\"o G\"l\"ob\"a\"l"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 1826865456,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "netSh I\"nt\"e\"r\"F\"aCe\" Ipv4 s\"H\" G\"L\"obal",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"nt\"e\"r\"f\"ace\" ipv4 s\"h\" g\"l\"obal"
+    ],
+    [
+     "RandomCase",
+     "netSh I\"nt\"e\"r\"F\"aCe\" Ipv4 s\"H\" G\"L\"obal"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 1927531170,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NetsH I\"Nte\"RF\"A\"CE i\"p\"V4 Sh G\"L\"ob\"A\"l",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"nte\"rf\"a\"ce i\"p\"v4 sh g\"l\"ob\"a\"l"
+    ],
+    [
+     "RandomCase",
+     "NetsH I\"Nte\"RF\"A\"CE i\"p\"V4 Sh G\"L\"ob\"A\"l"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 1893975932,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NetsH inTEr\"f\"A\"c\"e I\"P\"V\"4\" S\"h\"o G\"LO\"BAL",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh inter\"f\"a\"c\"e i\"p\"v\"4\" s\"h\"o g\"lo\"bal"
+    ],
+    [
+     "RandomCase",
+     "NetsH inTEr\"f\"A\"c\"e I\"P\"V\"4\" S\"h\"o G\"LO\"BAL"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 1910753551,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NeTSH i\"N\"T\"eR\"fACe I\"p\"v4 SH\"o\" gloBal",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"n\"t\"er\"face i\"p\"v4 sh\"o\" global"
+    ],
+    [
+     "RandomCase",
+     "NeTSH i\"N\"T\"eR\"fACe I\"p\"v4 SH\"o\" gloBal"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 2011419265,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NETSH iN\"t\"E\"r\"fa\"c\"E i\"P\"V4 SH GL\"OBa\"l",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh in\"t\"e\"r\"fa\"c\"e i\"p\"v4 sh gl\"oba\"l"
+    ],
+    [
+     "RandomCase",
+     "NETSH iN\"t\"E\"r\"fa\"c\"E i\"P\"V4 SH GL\"OBa\"l"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 4007117283,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NeTSh in\"T\"ER\"f\"A\"c\"E I\"p\"V4 sH G\"LOb\"a\"l\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh in\"t\"er\"f\"a\"c\"e i\"p\"v4 sh g\"lob\"a\"l\""
+    ],
+    [
+     "RandomCase",
+     "NeTSh in\"T\"ER\"f\"A\"c\"E I\"p\"V4 sH G\"LOb\"a\"l\""
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 4158115854,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "nETSH IntE\"r\"f\"aCE\" iPV\"4\" Sh gLO\"b\"A\"L\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh inte\"r\"f\"ace\" ipv\"4\" sh glo\"b\"a\"l\""
+    ],
+    [
+     "RandomCase",
+     "nETSH IntE\"r\"f\"aCE\" iPV\"4\" Sh gLO\"b\"A\"L\""
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 1809102099,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "netsh In\"T\"ER\"fAC\"E I\"pv\"4 s\"hO\" GloBA\"l\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh in\"t\"er\"fac\"e i\"pv\"4 s\"ho\" globa\"l\""
+    ],
+    [
+     "RandomCase",
+     "netsh In\"T\"ER\"fAC\"E I\"pv\"4 s\"hO\" GloBA\"l\""
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 1842657337,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "nETsh i\"NtE\"rFA\"c\"e iPV4 Sh GL\"o\"b\"A\"l",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"nte\"rfa\"c\"e ipv4 sh gl\"o\"b\"a\"l"
+    ],
+    [
+     "RandomCase",
+     "nETsh i\"NtE\"rFA\"c\"e iPV4 Sh GL\"o\"b\"A\"l"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 1859434956,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NEtSh iNTe\"r\"f\"aCe\" IPV4 S\"h\" G\"Lo\"b\"al\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh inte\"r\"f\"ace\" ipv4 s\"h\" g\"lo\"b\"al\""
+    ],
+    [
+     "RandomCase",
+     "NEtSh iNTe\"r\"f\"aCe\" IPV4 S\"h\" G\"Lo\"b\"al\""
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 1876212575,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NETSh INT\"eR\"Fa\"C\"E i\"pv4\" S\"h\"o Glo\"B\"AL",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh int\"er\"fa\"c\"e i\"pv4\" s\"h\"o glo\"b\"al"
+    ],
+    [
+     "RandomCase",
+     "NETSh INT\"eR\"Fa\"C\"E i\"pv4\" S\"h\"o Glo\"B\"AL"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 1909767813,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NETsh I\"N\"T\"Er\"FAce i\"p\"v\"4\" SH g\"l\"OBal",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"n\"t\"er\"face i\"p\"v\"4\" sh g\"l\"obal"
+    ],
+    [
+     "RandomCase",
+     "NETsh I\"N\"T\"Er\"FAce i\"p\"v\"4\" SH g\"l\"OBal"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 14441319,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NeTsH i\"N\"tEr\"f\"aC\"e\" I\"P\"V4 s\"h\" G\"l\"oBAL",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"n\"ter\"f\"ac\"e\" i\"p\"v4 s\"h\" g\"l\"obal"
+    ],
+    [
+     "RandomCase",
+     "NeTsH i\"N\"tEr\"f\"aC\"e\" I\"P\"V4 s\"h\" G\"l\"oBAL"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 47996557,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NETSH iNTerFAcE ipV4 s\"h\" gLObAl",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh interface ipv4 s\"h\" global"
+    ],
+    [
+     "RandomCase",
+     "NETSH iNTerFAcE ipV4 s\"h\" gLObAl"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 4091299568,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "netSH INt\"ErfA\"cE iP\"V\"4 Sh g\"L\"oBA\"L\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh int\"erfa\"ce ip\"v\"4 sh g\"l\"oba\"l\""
+    ],
+    [
+     "RandomCase",
+     "netSH INt\"ErfA\"cE iP\"V\"4 Sh g\"L\"oBA\"L\""
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 4158262949,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "nEtsh i\"n\"TErfA\"Ce\" Ip\"v4\" s\"h\" g\"l\"oBa\"l\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"n\"terfa\"ce\" ip\"v4\" s\"h\" g\"l\"oba\"l\""
+    ],
+    [
+     "RandomCase",
+     "nEtsh i\"n\"TErfA\"Ce\" Ip\"v4\" s\"h\" g\"l\"oBa\"l\""
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 4107930092,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NetSh I\"nt\"ER\"fa\"CE ipV4 shO G\"Lo\"b\"al\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"nt\"er\"fa\"ce ipv4 sho g\"lo\"b\"al\""
+    ],
+    [
+     "RandomCase",
+     "NetSh I\"nt\"ER\"fa\"CE ipV4 shO G\"Lo\"b\"al\""
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 4091152473,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NEtSH I\"Nt\"E\"r\"fA\"C\"E ipV\"4\" Sh GlOBaL",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"nt\"e\"r\"fa\"c\"e ipv\"4\" sh global"
+    ],
+    [
+     "RandomCase",
+     "NEtSH I\"Nt\"E\"r\"fA\"C\"E ipV\"4\" Sh GlOBaL"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 4057597235,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NetSH iN\"t\"E\"r\"Fac\"E\" ipV4 S\"H\" GL\"ObA\"L",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh in\"t\"e\"r\"fac\"e\" ipv4 s\"h\" gl\"oba\"l"
+    ],
+    [
+     "RandomCase",
+     "NetSH iN\"t\"E\"r\"Fac\"E\" ipV4 S\"H\" GL\"ObA\"L"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 4275706282,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "neTSH InTE\"rF\"aCe Ipv4 SHO G\"lO\"B\"A\"L",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh inte\"rf\"ace ipv4 sho g\"lo\"b\"a\"l"
+    ],
+    [
+     "RandomCase",
+     "neTSH InTE\"rF\"aCe Ipv4 SHO G\"lO\"B\"A\"L"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 4292483901,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NetSH In\"Ter\"FA\"cE\" I\"pv\"4 SH\"o\" GlobAL",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh in\"ter\"fa\"ce\" i\"pv\"4 sh\"o\" global"
+    ],
+    [
+     "RandomCase",
+     "NetSH In\"Ter\"FA\"cE\" I\"pv\"4 SH\"o\" GlobAL"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 2029329717,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NetSh IN\"t\"erf\"A\"c\"E\" iPV4 S\"h\"o gL\"o\"Bal",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh in\"t\"erf\"a\"c\"e\" ipv4 s\"h\"o gl\"o\"bal"
+    ],
+    [
+     "RandomCase",
+     "NetSh IN\"t\"erf\"A\"c\"E\" iPV4 S\"h\"o gL\"o\"Bal"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 1995774479,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NETsH i\"N\"Te\"RFA\"CE iP\"V4\" sH gLoBaL",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"n\"te\"rfa\"ce ip\"v4\" sh global"
+    ],
+    [
+     "RandomCase",
+     "NETsH i\"N\"Te\"RFA\"CE iP\"V4\" sH gLoBaL"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 1962219241,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NetSh iN\"t\"E\"r\"F\"aC\"E IP\"v4\" SHo gL\"o\"bAl",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh in\"t\"e\"r\"f\"ac\"e ip\"v4\" sho gl\"o\"bal"
+    ],
+    [
+     "RandomCase",
+     "NetSh iN\"t\"E\"r\"F\"aC\"E IP\"v4\" SHo gL\"o\"bAl"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 1945441622,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NeTsH IN\"TER\"F\"ACe\" IpV4 sH gL\"oB\"AL",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh in\"ter\"f\"ace\" ipv4 sh gl\"ob\"al"
+    ],
+    [
+     "RandomCase",
+     "NeTsH IN\"TER\"F\"ACe\" IpV4 sH gL\"oB\"AL"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 1928664003,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "nETsH I\"Nt\"e\"RFac\"e IP\"V4\" sHo glO\"bal\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"nt\"e\"rfac\"e ip\"v4\" sho glo\"bal\""
+    ],
+    [
+     "RandomCase",
+     "nETsH I\"Nt\"e\"RFac\"e IP\"V4\" sHo glO\"bal\""
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 1945294527,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "neTSh i\"n\"tERFaCE IpV\"4\" S\"hO\" g\"l\"O\"ba\"L",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"n\"terface ipv\"4\" s\"ho\" g\"l\"o\"ba\"l"
+    ],
+    [
+     "RandomCase",
+     "neTSh i\"n\"tERFaCE IpV\"4\" S\"hO\" g\"l\"O\"ba\"L"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 1962072146,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NeTsH i\"n\"terFa\"cE\" iP\"V\"4 sH\"o\" gLo\"Ba\"L",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"n\"terfa\"ce\" ip\"v\"4 sh\"o\" glo\"ba\"l"
+    ],
+    [
+     "RandomCase",
+     "NeTsH i\"n\"terFa\"cE\" iP\"V\"4 sH\"o\" gLo\"Ba\"L"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 1878184051,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "nETSH int\"eR\"FA\"ce\" iPv4 sH GL\"o\"B\"A\"l",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh int\"er\"fa\"ce\" ipv4 sh gl\"o\"b\"a\"l"
+    ],
+    [
+     "RandomCase",
+     "nETSH int\"eR\"FA\"ce\" iPv4 sH GL\"o\"B\"A\"l"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 1911739289,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "nEtSh INte\"R\"F\"AcE\" Ip\"v4\" Sh G\"L\"o\"B\"Al",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh inte\"r\"f\"ace\" ip\"v4\" sh g\"l\"o\"b\"al"
+    ],
+    [
+     "RandomCase",
+     "nEtSh INte\"R\"F\"AcE\" Ip\"v4\" Sh G\"L\"o\"B\"Al"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 2062737860,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "NEtSH i\"nt\"Er\"fA\"C\"E\" Ip\"v\"4 SHo Gl\"ob\"AL",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sho global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"nt\"er\"fa\"c\"e\" ip\"v\"4 sho gl\"ob\"al"
+    ],
+    [
+     "RandomCase",
+     "NEtSH i\"nt\"Er\"fA\"C\"E\" Ip\"v\"4 SHo Gl\"ob\"AL"
+    ]
+   ]
+  },
+  {
+   "tool": "netsh",
+   "scenario": "all",
+   "id": "H-netsh",
+   "seed": 2079515479,
+   "input": "netsh interface ipv4 show global",
+   "original": "netsh interface ipv4 show global",
+   "variant": "nETSH i\"n\"te\"Rfac\"e i\"Pv4\" Sh g\"L\"ObA\"l\"",
+   "result": {
+    "over_ii": false,
+    "over_i": false,
+    "exact": false
+   },
+   "uses_skipped_modifier": false,
+   "domain": "in_domain",
+   "trace": [
+    [
+     "Shorthands",
+     "netsh interface ipv4 sh global"
+    ],
+    [
+     "QuoteInsertion",
+     "netsh i\"n\"te\"rfac\"e i\"pv4\" sh g\"l\"oba\"l\""
+    ],
+    [
+     "RandomCase",
+     "nETSH i\"n\"te\"Rfac\"e i\"Pv4\" Sh g\"L\"ObA\"l\""
+    ]
+   ]
+  }
+ ],
+ "failures": [],
+ "n_failures": 0
+}

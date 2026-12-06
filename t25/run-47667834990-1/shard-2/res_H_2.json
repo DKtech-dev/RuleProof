@@ -1,0 +1,38 @@
+{
+ "inputs_tokenise_failed": 0,
+ "outputs_read": 1500,
+ "generator_errors": 0,
+ "originals": 1,
+ "counts": {
+  "originals_in_domain": 1,
+  "outputs": 1500,
+  "unchanged": 124,
+  "over_ii=True": 1500,
+  "in_domain:over_ii=True": 1500,
+  "over_i=True": 1500,
+  "in_domain:over_i=True": 1500,
+  "exact=True": 1500,
+  "in_domain:exact=True": 1500
+ },
+ "seconds": 10.4,
+ "by_tool_scenario": {
+  "sc::QuoteInsertion": {
+   "over_ii=True": 500,
+   "over_i=True": 500,
+   "exact=True": 500
+  },
+  "sc::RandomCase": {
+   "over_ii=True": 500,
+   "over_i=True": 500,
+   "exact=True": 500
+  },
+  "sc::all": {
+   "over_ii=True": 500,
+   "over_i=True": 500,
+   "exact=True": 500
+  }
+ },
+ "misses": [],
+ "failures": [],
+ "n_failures": 0
+}
