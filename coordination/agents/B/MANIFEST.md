@@ -2,7 +2,7 @@
 
 | Path (repo:branch:path) | SHA-256 | Produced by (command, commit) | Date (UTC) | Workstream |
 |---|---|---|---|---|
-| public:claude/dreamy-davinci-4iojxi:coordination/agents/B/prior_art/SEARCH_LOG.md | `6ee10680273ce9fd1604a65873f087e9d846c883c80c15edf0daa4eaece62b8c` | written by B (WS-B2), commits 35d707b/633c45f | 2026-12-06 | WS-B2 |
+| public:claude/dreamy-davinci-4iojxi:coordination/agents/B/prior_art/SEARCH_LOG.md | `92cee2db6d6f9c9917f0cc1dffd25ae20e51d41fe695534ff3b94812dd17d279` | written by B (WS-B2), commits 35d707b/633c45f | 2026-12-06T17:08Z | WS-B2 |
 | public:claude/dreamy-davinci-4iojxi:coordination/agents/B/prior_art/NOVELTY_VERDICTS.md | `093060ae5568b08e1b8f2daf4fcc07521228e693dc460862d18ab426059751bc` | written by B (WS-B2), commits 35d707b/633c45f | 2026-12-06 | WS-B2 |
 | public:claude/dreamy-davinci-4iojxi:coordination/agents/B/prior_art/COMPARISON_WITH_INTERNAL_AUDIT.md | `e8a18adc0f5717dd660b3ecad563755e1cd36d21b71079d4f3e4925032173b77` | written by B (WS-B2), commits 35d707b/633c45f | 2026-12-06 | WS-B2 |
 | public:claude/dreamy-davinci-4iojxi:coordination/agents/B/proof_audit/AUDIT.md | `eabea090daa39c3a4dbbb4815e551e1a43545575f80b2e9e4694363b157903a8` | written by B | 2026-12-06T14:59Z | WS-B1 |
@@ -49,3 +49,4 @@
 | public:claude/dreamy-davinci-4iojxi:coordination/agents/B/stats/witness_mechanisms_output.json | `316736cb6eba325d595ee9fdf88d5d2c74eb41827e5479e5966a6c3d6d227202` | `python3 witness_mechanisms.py <v3 records> <models> …` | 2026-12-06T17:07Z | WS-B3 |
 | public:claude/dreamy-davinci-4iojxi:coordination/agents/B/stats/WITNESS_MECHANISMS.md | `aab2080b021aa1a4d2166c0bf68b79e4a9de0dec109a8e9a9f95143d05d4d342` | written by B | 2026-12-06T17:07Z | WS-B3 |
 | private:claude/dreamy-davinci-4iojxi:agents/B/stats/witness_mechanisms_units.jsonl | `1e7134eaf74d77732eccfac64c05001049c8871c818aad1e324d7e5ba47a6760` | `witness_mechanisms.py` (unit level; private only) | 2026-12-06T17:07Z | WS-B3 |
+| public:claude/dreamy-davinci-4iojxi:coordination/agents/B/PROPOSALS/P-B-9_limitations_NB2_NB3.md | `9654e91ea1bd141eefa2610558164c24c61b3746d7d12e57c5e58abd1c28b033` | written by B | 2026-12-06T17:08Z | WS-B1 |

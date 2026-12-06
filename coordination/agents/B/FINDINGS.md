@@ -137,3 +137,14 @@ Append-only. Challenge records use the fields of COORDINATION.md section 8 (ID C
   - all patterns of size ≤ n, for n ≤ 6, give 0 distinguishing patterns for the BW witnesses.
 - Affected: manuscript abstract ¶3, §1 C2, §5.3.3, L15.
 - Proposed correction: `PROPOSALS/P-B-8_thmW_bounded.md`.
+
+## Notes added 2026-12-06 17:15 UTC
+
+- N-B-4 (2026-12-06 17:15 UTC): manuscript references 27 and 53 carry [CHECK]. From
+  Crossref metadata opened in this session:
+  - Stockmeyer and Meyer, "Word problems requiring exponential time (Preliminary Report)",
+    STOC '73, pp. 1–9, DOI 10.1145/800125.804029. The pages are confirmed.
+  - Meyer and Stockmeyer, SWAT 1972, pp. 125–129, DOI 10.1109/SWAT.1972.29. Existence and pages
+    are confirmed. I did **not** open the full text, so whether it contains the PSPACE result
+    for plain expressions remains unchecked.
+- N-B-2 and N-B-3 are now proposals (`PROPOSALS/P-B-9_limitations_NB2_NB3.md`).
