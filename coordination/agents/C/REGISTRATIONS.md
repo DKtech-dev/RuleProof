@@ -163,3 +163,32 @@ entry fixes the units, budget and analysis before the run. No E5 run has taken p
 - **Prediction (from the registry).** Few verdicts change. Those that do are EVADABLE → ROBUST
   or UNDETERMINED, on rules whose filters contain letters reachable by a multi-character
   upper-casing.
+
+### R-C-2 amendment A1 (2026-12-06, after 4 of 19 part-(a) units; disclosed as a post-observation change)
+
+- **Observation that prompted it.** Unit 4 of part (a) ended with `MemoryError` (5 GiB) in the
+  exact group-level comparison. Its scope-(ii) least repair had been built and `VERIFIED least`,
+  and its scope-(i) least repair built (about 20k states). The antichain inclusion into a
+  scope-(ii) least repair of comparable size then exhausted the memory limit. The record is
+  kept as written. Its comparison counts as **undecided**.
+- **Added measure: the P-ii-1 premise, per (tool, profile) of the units**
+  (`experiments/infinity/e2ii_premise.py`):
+  1. L(type_ok(p, tool)) ⊆ L(type_ok(p, None)), decided by `sfa.included`;
+  2. every other stage of the two τ⁺ chains is structurally identical (start, final and
+     transitions with guards and outputs). In `GlobalModel.__init__` only `typeok` depends on
+     `tool`.
+
+  With the monotonicity of the image, (1) and (2) imply ρ_i ⊆ ρ_ii for every language, and so
+  for every group of that (tool, profile). This is an exact decision of the premise plus a
+  paper argument, not a certificate. It is reported separately from the group-level check.
+- **Unchanged.**
+  - P-ii-1 is still evaluated on the group-level exact inclusion where it was decided.
+    Undecided groups (memory or time) are counted as undecided, never as confirmations, and
+    the premise never converts them.
+  - Units, budgets, memory limit, P-ii-2 and P-ii-3 are unchanged.
+  - Part (a) keeps running with the wrapper as registered. It is not interrupted.
+- **Changed for part (b) only** (not started). The comparison runs the cheap consistency check
+  `rho_i_subset_L` first, then ρ_i ⊆ ρ_ii, then ρ_ii ⊆ ρ_i. Each result is stored as soon as it
+  is decided. This only changes which measures survive a memory or time failure.
+- **Premise on part (a)**, run at 15:0x UTC: 9 distinct (tool, profile) pairs; premise (1) true
+  for 9 of 9; stages structurally identical for 9 of 9.

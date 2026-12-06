@@ -85,14 +85,15 @@ def check_then_compare(text):
     Hi = pcert.union(A, ch1.last)
     del ch1
     rec["least_states_scope_i"] = len(Hi)
+    # amendment A1 (R-C-2): the cheap consistency check first, each result stored as soon as
+    # it is decided. rho_i <= L iff the group is robust under scope (i) (true for E10 flips,
+    # false for groups of E2's scope-(i) EVADABLE units that are not already robust)
+    inc3, _ = pcert.inclusion(Hi, A)
+    rec["rho_i_subset_L"] = inc3 is not None
     inc, _ = pcert.inclusion(Hi, Hii)
     rec["rho_i_subset_rho_ii"] = inc is not None
     inc2, _ = pcert.inclusion(Hii, Hi)
     rec["rho_ii_subset_rho_i"] = inc2 is not None
-    # consistency: rho_i <= L iff the group is robust under scope (i) (true for E10 flips,
-    # false for groups of E2's scope-(i) EVADABLE units that are not already robust)
-    inc3, _ = pcert.inclusion(Hi, A)
-    rec["rho_i_subset_L"] = inc3 is not None
     rec["compare_s"] = round(time.time() - t0, 2)
     rec["scope_compared"] = True
     return out
