@@ -148,3 +148,10 @@ Append-only. Challenge records use the fields of COORDINATION.md section 8 (ID C
     are confirmed. I did **not** open the full text, so whether it contains the PSPACE result
     for plain expressions remains unchecked.
 - N-B-2 and N-B-3 are now proposals (`PROPOSALS/P-B-9_limitations_NB2_NB3.md`).
+- CH-B-8 update (2026-12-06 17:45 UTC):
+  - The lower bound of Theorem W_N(b) is now mechanised in `proof_audit/BoundedW.v`, as `bounded_lower_bound` with gap lemma `f_gap`.
+  - It is stated over `NoLeast.v`'s own `pb`, `psem`, `size` and `R`.
+  - `Print Assumptions` prints "Closed under the global context" (`proof_audit/print_assumptions_BoundedW.txt`).
+  - It was compiled as a single file with `coqc -R theories RuleProof` against FROZEN_START's theories.
+  - The upper bound U_N and W(b′) remain paper proofs.
+  - W_N is case-sensitive only.

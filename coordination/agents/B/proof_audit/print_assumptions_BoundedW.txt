@@ -1,0 +1,38 @@
+bounded_lower_bound
+     : forall (C : Type) (x y car z : C),
+       x <> y ->
+       x <> car ->
+       x <> z ->
+       y <> car ->
+       y <> z ->
+       z <> car ->
+       forall (f : pb C) (N K : nat),
+       (forall w : list C, length w <= N -> psem C f w <-> R C x y car w) ->
+       2 * K + 3 <= N -> List.list_sum (List.seq 2 (S K)) <= size C f
+sum_seq_closed
+     : forall K : nat, 2 * List.list_sum (List.seq 2 (S K)) = S K * (K + 4)
+f_gap
+     : forall (C : Type) (x y car z : C) (f : pb C) (k : nat),
+       psem C f (wk C x y car k) ->
+       ~ List.In (k + 2) (seglens C f) -> psem C f (wk' C x y car z k)
+size =
+fun C : Type =>
+fix size (f : pb C) : nat :=
+  match f with
+  | PAt _ p => length p
+  | PAnd _ a b | POr _ a b => size a + size b
+  | _ => 0
+  end
+     : forall C : Type, pb C -> nat
+
+Arguments size C%type_scope f
+R =
+fun (C : Type) (x y car : C) (w : list C) =>
+exists (u v : list C) (n : nat),
+  w = (u ++ x :: List.repeat car n ++ y :: v)%list
+     : forall C : Type, C -> C -> C -> list C -> Prop
+
+Arguments R C%type_scope x y car w%list_scope
+Closed under the global context
+Closed under the global context
+Closed under the global context

@@ -3,9 +3,11 @@
 Targets: the manuscript abstract (paragraph 3), §1 C2 (Theorem W bullet), §5.3 (new subsection
 5.3.4) and §5.3.3, plus LIMITATIONS_REGISTER L15.
 
-Status of the content: paper proofs by account B (an AI session). They are checked on small
-instances only (`proof_audit/thmW_bounded_check.py`) and are **not mechanised**. The text below
-marks them as such; if they are mechanised later, drop the qualifiers.
+Status of the content: proofs by account B (an AI session).
+- The quadratic **lower bound** is mechanised in `proof_audit/BoundedW.v`, which is axiom-free and stated over `NoLeast.v`'s definitions.
+- The upper bound and W(b′) are paper proofs, checked on small instances only (`proof_audit/thmW_bounded_check.py`).
+
+The text below marks which is which. If the paper proofs are mechanised later, drop their qualifiers.
 
 ## 1. Abstract, paragraph 3
 
@@ -14,8 +16,9 @@ Replace with:
 > We prove a negative result, machine-checked: in the positive wildcard fragment of Sigma, even
 > a one-modifier attacker can force a rule to have **no least and no minimal** robust repair,
 > under Sigma's default case-insensitive matching. On a length-bounded domain a least wildcard
-> repair exists, but it needs a number of pattern characters quadratic in the length bound (paper
-> proof).
+> repair exists, but (for case-sensitive matching) it needs a number of pattern characters
+> quadratic in the length bound (lower bound machine-checked; the case-insensitive analogue is
+> not proved).
 
 Optional, only if W(b′) is accepted: "The unbounded result also holds when command-line atoms
 may be negated (paper proof)."
@@ -25,7 +28,7 @@ may be negated (paper proof)."
 Add, after "case-insensitive matching, mechanised in Coq.":
 
 > Relative to a length bound N the picture changes: a least W⁺ repair exists, and its minimal
-> size is N²/8 + O(N) (§5.3.4, paper proof).
+> size is N²/8 + O(N) (§5.3.4; case-sensitive matching; the lower bound is mechanised).
 
 ## 3. New §5.3.4 "Bounded length and negated atoms (paper proofs)"
 
@@ -33,7 +36,7 @@ Add, after "case-insensitive matching, mechanised in Coq.":
 > separating repair M_{N+1} agrees with ρ(L), since its last pattern needs length N + 3. A least
 > W⁺ repair relative to N therefore exists. What survives is a size result.
 >
-> **Theorem W_N.** Let K′ = ⌊(N−3)/2⌋. Every φ ∈ W⁺ with L(φ) ∩ Σ^{≤N} = ρ(L) ∩ Σ^{≤N} has
+> **Theorem W_N (lower bound: Coq, `BoundedW.v`, no axioms; upper bound: paper proof).** Let K′ = ⌊(N−3)/2⌋. Every φ ∈ W⁺ with L(φ) ∩ Σ^{≤N} = ρ(L) ∩ Σ^{≤N} has
 > size(φ) ≥ Σ_{k≤K′}(k+2). The formula
 > ⋃_{k<⌊N/2⌋} "*x^ᵏy*" ∪ ("*x^⌊N/2⌋*" ∩ "*^⌊N/2⌋y*")
 > attains N²/8 + O(N). For N = 32,766 the minimal size lies between 134,209,535 and

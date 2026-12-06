@@ -1,8 +1,17 @@
 # WS-B5: Theorem W relative to a length bound, and with negated atoms (W4 of AI review 1)
 
-Account B, AI session; this is not independent human peer review. Status of every statement below:
-**paper proof sketch by B**, checked on small instances by `thmW_bounded_check.py`
-(output `thmW_bounded_check_output.json`). **Nothing here is mechanised.** No source on
+Account B, AI session; this is not independent human peer review.
+
+**Status, updated 2026-12-06 17:40 UTC.** The **lower bound of Theorem W_N(b) is mechanised**
+in `BoundedW.v` (Coq 8.18.0), with the gap lemma as `f_gap` and the bound as
+`bounded_lower_bound`.
+- It is stated over `NoLeast.v`'s own `pb`, `psem`, `size` and `R`.
+- `Print Assumptions` prints "Closed under the global context" (`print_assumptions_BoundedW.txt`).
+- It was compiled as a single file with `coqc -R theories RuleProof` against an unmodified copy of `formal/theories` at FROZEN_START. `formal/build.sh` was not run, and the file is not part of `formal/`.
+
+Everything else below remains a **paper proof sketch by B**: the upper bound U_N,
+Proposition W_N(a), W(b′) and the bounded BW remark. These are checked on small instances by
+`thmW_bounded_check.py` (output `thmW_bounded_check_output.json`). No source on
 dot-depth theory was opened in this session, so no literature claim is made; the proofs are
 self-contained.
 
@@ -34,7 +43,7 @@ So the "no end point" consequence in §5.3.3 does not hold on a length-bounded d
 
 ## 2. Size: the gap between the bounds is closed up to lower-order terms
 
-**Theorem W_N(b) (size).** Let K′ = ⌊(N−3)/2⌋ and K = ⌊N/2⌋. If φ ∈ W⁺ and
+**Theorem W_N(b) (size; lower bound mechanised, `BoundedW.bounded_lower_bound`).** Let K′ = ⌊(N−3)/2⌋ and K = ⌊N/2⌋. If φ ∈ W⁺ and
 L(φ) ∩ D_N = ρ(L) ∩ D_N, then
 
     size(φ) ≥ LB(N) = Σ_{k=0}^{K′} (k+2) = (K′+1)(K′+4)/2,
@@ -55,6 +64,8 @@ not tight; the true order is quadratic.
 | 1,000 | 125,249 | 127,756 | 125,000 |
 | 32,766 | 134,209,535 | 134,291,457 | 134,201,344.5 |
 
+Theorem W_N is for case-sensitive matching, like the main statement of Theorem W. The
+case-insensitive analogue is plausible, because a per-code-point fold preserves segment lengths, but it is not proved.
 The exact minimum is not determined, only bracketed. On Windows-length command lines, a W⁺
 formula that is a least repair has about 1.34 × 10⁸ pattern characters.
 
@@ -153,9 +164,8 @@ is open here.
 2. **Negated atoms.** The unbounded theorem extends from W⁺ to Boolean combinations with negated command-line atoms (W(b′)). So the phrase "the fragment Sigma offers without regular expressions" can be kept, provided W(b′) is accepted. Until it is mechanised or independently checked, write "positive wildcard fragment; the extension to negated atoms is a paper proof (§5.3.x)".
 3. **Not shown.** That this matters on SigmaHQ. The bounded size result for BW has a gap of Ω(√N) against O(N²).
 
-Mechanisation: not attempted yet. Candidates, in order of cost:
-- the gap lemma and LB(N), which reuse the `gmatch_star_split` and `gmatch_lits_app` machinery of `NoLeast.v`;
-- U_N soundness;
-- the subword lemma, which is the most work.
-
-If B attempts any of these, it will compile only single files with `coqc` and the `_CoqProject` flags.
+Mechanisation:
+- **Done.** The gap lemma and LB(N) are in `BoundedW.v`, which is axiom-free. The Coq statement is:
+  `forall f N K, (forall w, length w <= N -> (psem f w <-> R w)) -> 2K+3 <= N -> list_sum (seq 2 (S K)) <= size f`.
+  `sum_seq_closed` gives the closed form 2·Σ = (K+1)(K+4).
+- **Not done.** U_N soundness, and the subword lemma for W(b′). If the owner wants `BoundedW.v` in `formal/theories`, it compiles unchanged there; it needs only `Glob` and `NoLeast`.
