@@ -10,6 +10,6 @@
 | public:claude/intelligent-carson-nck5dg:experiments/infinity/exp_certify_ext.py | 86548a03d7646c25ca61458141b42c5306d8cb1b19c7a32cb84581aac203bb10 | written by C | 2026-12-06 | WS-C2 |
 | private:claude/intelligent-carson-nck5dg:agents/C/e2ii/units_a.jsonl | 313fae9ffedf2828ef23044d819eeafbd0562431222a2ea3e29b93b8eda38e52 | from E10 records per R-C-2 | 2026-12-06 | WS-C3 |
 | public:claude/intelligent-carson-nck5dg:experiments/infinity/e2_tallies.py | 861d9c599eb0f66c822bf3c98ca8914e159c237dee8630f25787a85490a045aa | written by C | 2026-12-06 | WS-C2 |
-| `experiments/infinity/exp_certify_e2r.py` (E2-R wrapper, R-C-4) | `f0193c22ee416f54ba103e38daf110c6ca39e73d5b50fae7368f2f0ddfb5b182` |
-| private `agents/C/e2r/population_v1.jsonl` (E2-R ranked population, 476 units) | `019fee82ba937ab104c027c91c7c700f0cd503561b84a609e8a46cbed44f59f6` |
-| `coordination/agents/C/REGISTRATIONS.md` as of a7a0d89 (adds R-C-4, R-C-3 note) | `51200936020706dfc7ffa4c82675090015c53965a90c5fca30fcc2634873d6b8` |
+| public:claude/intelligent-carson-nck5dg:experiments/infinity/exp_certify_e2r.py | f0193c22ee416f54ba103e38daf110c6ca39e73d5b50fae7368f2f0ddfb5b182 | written by C, commit a7a0d89 | 2026-12-06 | WS-C3 (R-C-4) |
+| private:claude/intelligent-carson-nck5dg:agents/C/e2r/population_v1.jsonl | 019fee82ba937ab104c027c91c7c700f0cd503561b84a609e8a46cbed44f59f6 | from v3 records and the E10 flip list per R-C-4 | 2026-12-06 | WS-C3 (R-C-4) |
+| public:claude/intelligent-carson-nck5dg:coordination/agents/C/REGISTRATIONS.md | 51200936020706dfc7ffa4c82675090015c53965a90c5fca30fcc2634873d6b8 | as of commit a7a0d89 (R-C-4, R-C-3 note) | 2026-12-06 | all |
