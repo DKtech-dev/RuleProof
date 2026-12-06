@@ -190,5 +190,5 @@ entry fixes the units, budget and analysis before the run. No E5 run has taken p
 - **Changed for part (b) only** (not started). The comparison runs the cheap consistency check
   `rho_i_subset_L` first, then ρ_i ⊆ ρ_ii, then ρ_ii ⊆ ρ_i. Each result is stored as soon as it
   is decided. This only changes which measures survive a memory or time failure.
-- **Premise on part (a)**, run at 15:0x UTC: 9 distinct (tool, profile) pairs; premise (1) true
+- **Premise on part (a)**, run at about 14:57 UTC, before this amendment was committed: 9 distinct (tool, profile) pairs; premise (1) true
   for 9 of 9; stages structurally identical for 9 of 9.
