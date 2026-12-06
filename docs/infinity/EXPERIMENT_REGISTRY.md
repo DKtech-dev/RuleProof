@@ -541,9 +541,17 @@ evaluated on OpTC data.
 - **Trial results (not the denominator).** 5 of 5 PCC 2 and 5 of 5 PCC 1 certificates are BOUND
   (lead re-run: 5 of 5). These five languages are simple (mostly Σ*), so the full export is the
   real test.
-- **Status.** The full run is queued (`binder_after_export.sh`): it starts once
-  `queue_after_v3.sh` has exported every E1 certificate in PCC 2 form. Model binding (stage 2)
-  is not yet built.
+- **Result, rule binding (completed 2026-12-06 11:24 UTC).**
+  - Scope (i), PCC 2: the 278 VERIFIED groups of E1c were regenerated (`export_certs.py --chars`).
+    All 278 are byte-identical to E1c's recorded certificates (SHA-256), so production is
+    deterministic at character level. The binder found **278 of 278 BOUND**.
+  - Scope (ii), PCC 1: 238 of 238 BOUND (E1-ii).
+  - Every certified group in both scopes is therefore bound to its rule. No certificate failed
+    to bind, and no rule failed to compile among the certified ones.
+- **Status.**
+  - Rule binding: complete.
+  - Model binding (stage 2: τ's image rebuilt independently of RuleProof's model code) is not
+    built. L21 stays partly open on the model side, and the paper says so.
 
 ## E9: Windows semantic validation (approval B, registered 2026-12-05 14:10 UTC)
 
