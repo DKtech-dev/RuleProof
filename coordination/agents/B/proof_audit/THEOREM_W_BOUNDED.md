@@ -2,18 +2,22 @@
 
 Account B, AI session; this is not independent human peer review.
 
-**Status, updated 2026-12-06 17:14 UTC.** The **lower bound of Theorem W_N(b) is mechanised**
-in `BoundedW.v` (Coq 8.18.0), with the gap lemma as `f_gap` and the bound as
-`bounded_lower_bound`.
-- It is stated over `NoLeast.v`'s own `pb`, `psem`, `size` and `R`.
-- `Print Assumptions` prints "Closed under the global context" (`print_assumptions_BoundedW.txt`).
-- It was compiled as a single file with `coqc -R theories RuleProof` against an unmodified copy of `formal/theories` at FROZEN_START. `formal/build.sh` was not run, and the file is not part of `formal/`.
+**Status, updated 2026-12-06 17:19 UTC.** **Theorem W_N is mechanised** in `BoundedW.v` (Coq 8.18.0), both bounds and Proposition W_N(a):
+- `W_N`: for every N, the formula U_{⌊N/2⌋} agrees with R on all words of length ≤ N and has size Σ_{j<⌊N/2⌋}(j+4) + 2(⌊N/2⌋+3). Every W⁺ formula that agrees with R on those words has size ≥ 2 + … + (K′+2) whenever 2K′ + 3 ≤ N.
+- Ingredients: `U_agrees`, `size_U`, `bounded_lower_bound`, and the gap lemma `f_gap`.
+- `bounded_lower_bound_ci` gives the lower bound under case-insensitive matching (`psemi`, `Rci`).
 
-Everything else below remains a **paper proof sketch by B**: the upper bound U_N,
-Proposition W_N(a), W(b′) and the bounded BW remark. These are checked on small instances by
-`thmW_bounded_check.py` (output `thmW_bounded_check_output.json`). No source on
-dot-depth theory was opened in this session, so no literature claim is made; the proofs are
-self-contained.
+How it was built:
+- Statements use `NoLeast.v`'s own `pb`, `psem`, `size`, `R`, `ors` and `pat_k`.
+- `Print Assumptions` prints "Closed under the global context" for every theorem (`print_assumptions_BoundedW.txt`).
+- Compiled as a single file with `coqc -R theories RuleProof` against an unmodified copy of `formal/theories` at FROZEN_START. `formal/build.sh` was not run, and the file is not part of `formal/`.
+
+Still **paper proof sketches by B**:
+- W(b′), negated atoms;
+- the bounded BW remark;
+- the upper bound under case-insensitive matching.
+
+The finite checks in `thmW_bounded_check.py` (output `thmW_bounded_check_output.json`) predate the mechanisation and agree with it. No source on dot-depth theory was opened in this session, so no literature claim is made.
 
 Notation as in manuscript §5.3 and `NoLeast.v`:
 - Σ is finite and contains distinct x, y, ^, z.
@@ -170,4 +174,5 @@ Mechanisation:
 - **Done.** The gap lemma and LB(N) are in `BoundedW.v`, which is axiom-free, for both the case-sensitive and the case-insensitive semantics (`bounded_lower_bound`, `bounded_lower_bound_ci`). The Coq statement is:
   `forall f N K, (forall w, length w <= N -> (psem f w <-> R w)) -> 2K+3 <= N -> list_sum (seq 2 (S K)) <= size f`.
   `sum_seq_closed` gives the closed form 2·Σ = (K+1)(K+4).
-- **Not done.** U_N soundness, and the subword lemma for W(b′). If the owner wants `BoundedW.v` in `formal/theories`, it compiles unchanged there; it needs only `Glob` and `NoLeast`.
+- **Done.** U_N agreement (`U_agrees`), its exact size (`size_U`) and the combined theorem `W_N`.
+- **Not done.** The subword lemma for W(b′). If the owner wants `BoundedW.v` in `formal/theories`, it compiles unchanged there; it needs only `Glob`, `CaseFold` and `NoLeast`.

@@ -15,7 +15,7 @@ Account B is an AI session; it is not an independent human peer reviewer. The st
 | WS-B2 prior art | COMPLETE | `prior_art/` (blind search, verdicts, comparison; KNS Props 7.1/7.2 quoted with pages) | see `git log` |
 | WS-B3 statistics | COMPLETE except the E2 rows of R33 (wait for the E2 merge) | `stats/RECOMPUTATION.md`, `SELECTION_BIAS_R33.md`, `R38_REGISTRATION_TIMES.md`, `WITNESS_MECHANISMS.md`; CH-B-4…7 accepted (CH-B-5 recounted independently by A) | see `git log` |
 | WS-B4 E2 shards B1, B2 | INCOMPLETE (running) | section 2 | — |
-| WS-B5 Theorem W (W4) | COMPLETE pending coordinator review | `proof_audit/THEOREM_W_BOUNDED.md`; lower bound mechanised in `proof_audit/BoundedW.v` (axiom-free; case-sensitive and case-insensitive); CH-B-8; P-B-8 | see `git log` |
+| WS-B5 Theorem W (W4) | COMPLETE pending coordinator review | `proof_audit/THEOREM_W_BOUNDED.md`; Theorem W_N (both bounds) mechanised in `proof_audit/BoundedW.v`, axiom-free; lower bound also case-insensitive; W(b′) paper proof; CH-B-8; P-B-8 | see `git log` |
 
 ## 2. Running computations
 
@@ -48,7 +48,7 @@ snapshots of growing files; the final snapshot hash will be added when the shard
 
 - **Awaiting the coordinator's review:** CH-B-8 and P-B-8 (Theorem W relative to a length bound; negated atoms), and P-B-9 (N-B-2, N-B-3).
 - **Not established by B:**
-  - W(b′) and the upper bound U_N are paper proofs, not mechanised.
+  - W(b′) is a paper proof, not mechanised.
   - The bounded BW size gap is open: Ω(√N) against O(N²).
   - The minimal modifier sets are known only as upper bounds, except for the 19 whitespace-only witnesses.
   - 27 trimmed EVADABLE units whose witnesses need multi-character case flips are open until E5 runs.
@@ -60,5 +60,5 @@ snapshots of growing files; the final snapshot hash will be added when the shard
 1. If B's shards have not finished, re-run the two commands above on a host with the same inputs. Resume keeps finished keys. Then mirror `least_records.jsonl` to the private repo and record the restart in STATUS.
 2. After the E2 merge, redo the E2 rows of R33 with `stats/r33_tables.py`, pointing its E2 input at the merged records.
 3. If the coordinator accepts P-B-8:
-   - mechanise U_N soundness and the W(b′) subword lemma (single-file `coqc`; never `formal/build.sh`);
+   - mechanise the W(b′) subword lemma (single-file `coqc`; never `formal/build.sh`);
    - move `BoundedW.v` into `formal/theories` (owner only).

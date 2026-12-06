@@ -4,8 +4,9 @@ Targets: the manuscript abstract (paragraph 3), §1 C2 (Theorem W bullet), §5.3
 5.3.4) and §5.3.3, plus LIMITATIONS_REGISTER L15.
 
 Status of the content: proofs by account B (an AI session).
-- The quadratic **lower bound** is mechanised in `proof_audit/BoundedW.v`, which is axiom-free and stated over `NoLeast.v`'s definitions.
-- The upper bound and W(b′) are paper proofs, checked on small instances only (`proof_audit/thmW_bounded_check.py`).
+- The quadratic **lower bound** is mechanised, for case-sensitive and case-insensitive matching, in `proof_audit/BoundedW.v`, which is axiom-free and stated over `NoLeast.v`'s definitions.
+- The upper bound U_N (agreement and exact size) is mechanised too: `W_N` in the same file.
+- W(b′) is a paper proof, checked on small instances only (`proof_audit/thmW_bounded_check.py`).
 
 The text below marks which is which. If the paper proofs are mechanised later, drop their qualifiers.
 
@@ -17,7 +18,7 @@ Replace with:
 > a one-modifier attacker can force a rule to have **no least and no minimal** robust repair,
 > under Sigma's default case-insensitive matching. On a length-bounded domain a least wildcard
 > repair exists, but it needs a number of pattern characters quadratic in the length bound
-> (lower bound machine-checked, also under case-insensitive matching).
+> (machine-checked; the lower bound also under case-insensitive matching).
 
 Optional, only if W(b′) is accepted: "The unbounded result also holds when command-line atoms
 may be negated (paper proof)."
@@ -36,7 +37,7 @@ Add, after "case-insensitive matching, mechanised in Coq.":
 > separating repair M_{N+1} agrees with ρ(L), since its last pattern needs length N + 3. A least
 > W⁺ repair relative to N therefore exists. What survives is a size result.
 >
-> **Theorem W_N (lower bound: Coq, `BoundedW.v`, no axioms, also case-insensitive; upper bound: paper proof).** Let K′ = ⌊(N−3)/2⌋. Every φ ∈ W⁺ with L(φ) ∩ Σ^{≤N} = ρ(L) ∩ Σ^{≤N} has
+> **Theorem W_N (Coq, `BoundedW.v`, no axioms; the lower bound also holds under case-insensitive matching).** Let K′ = ⌊(N−3)/2⌋. Every φ ∈ W⁺ with L(φ) ∩ Σ^{≤N} = ρ(L) ∩ Σ^{≤N} has
 > size(φ) ≥ Σ_{k≤K′}(k+2). The formula
 > ⋃_{k<⌊N/2⌋} "*x^ᵏy*" ∪ ("*x^⌊N/2⌋*" ∩ "*^⌊N/2⌋y*")
 > attains N²/8 + O(N). For N = 32,766 the minimal size lies between 134,209,535 and

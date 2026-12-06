@@ -165,3 +165,8 @@ Append-only. Challenge records use the fields of COORDINATION.md section 8 (ID C
 - CH-B-8 update (2026-12-06 17:16 UTC): the lower bound is now also mechanised under case-insensitive
   matching (`BoundedW.bounded_lower_bound_ci`, axiom-free). It is stated with `NoLeast.v`'s
   `psemi` and `Rci`, and assumes only that the fold fixes x, y, ^ and z.
+- CH-B-8 update (2026-12-06 17:19 UTC): Theorem W_N is now mechanised in full (case-sensitive), axiom-free.
+  `BoundedW.W_N`:
+  - U_{⌊N/2⌋} agrees with R on Σ^{≤N}, with exact size Σ_{j<⌊N/2⌋}(j+4) + 2(⌊N/2⌋+3);
+  - every agreeing W⁺ formula has size ≥ 2 + … + (K′+2) for 2K′+3 ≤ N.
+  W(b′) remains a paper proof.

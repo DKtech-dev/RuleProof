@@ -427,8 +427,137 @@ Qed.
 Lemma sum_seq_closed : forall K, 2 * list_sum (seq 2 (S K)) = (S K) * (K + 4).
 Proof. intros K. rewrite sum_seq2. nia. Qed.
 
+(** ** The upper bound: U_N agrees with R on words of length <= N, with size N^2/8 + O(N)
+
+    U_K = ors K  \/  ("*x^K*" /\ "*^K y*"), where ors K = \/_{k<K} "*x^k y*" (NoLeast.v).
+    For N <= 2K + 1 (e.g. K = N / 2) it agrees with R on every word of length <= N. *)
+
+Definition pxK (K : nat) : pat := Star :: map Lit (x :: repeat car K) ++ [Star].
+Definition pyK (K : nat) : pat := Star :: map Lit (repeat car K ++ [y]) ++ [Star].
+Definition U (K : nat) : pb C :=
+  POr C (ors C x y car K) (PAnd C (PAt C (pxK K)) (PAt C (pyK K))).
+
+Lemma lits_star_sem : forall (l : list C) w,
+  gmatch (Star :: map Lit l ++ [Star]) w <-> exists a b, w = a ++ l ++ b.
+Proof.
+  intros l w. rewrite star_split. split.
+  - intros [a [r [-> H]]]. apply app_elim in H. destruct H as [r1 [r2 [-> [H1 _]]]].
+    apply gmatch_lits in H1. subst. eauto.
+  - intros [a [b ->]]. exists a, (l ++ b). split; [reflexivity|].
+    apply app_intro; [apply gmatch_lits; reflexivity|].
+    apply star_split. exists b, []. rewrite app_nil_r. split; [reflexivity|constructor].
+Qed.
+
+Lemma no_x_after_carets : forall K (g d r : list C), length g <= K ->
+  repeat car K ++ y :: d = g ++ x :: r -> False.
+Proof.
+  induction K as [|K IH]; intros g d r Hg E.
+  - destruct g; [|simpl in Hg; lia]. simpl in E. injection E as E _. apply xy. symmetry. exact E.
+  - destruct g as [|h g]; simpl in E.
+    + injection E as E _. apply xc. symmetry. exact E.
+    + injection E as _ E. simpl in Hg. apply (IH g d r ltac:(lia) E).
+Qed.
+
+Lemma repeat_prefix : forall K (e s b : list C), e ++ s = repeat car K ++ b ->
+  length e <= K -> e = repeat car (length e) /\ s = repeat car (K - length e) ++ b.
+Proof.
+  induction K as [|K IH]; intros e s b E He.
+  - destruct e; [|simpl in He; lia]. simpl in *. auto.
+  - destruct e as [|h e]; simpl in *.
+    + split; [reflexivity|]. exact E.
+    + injection E as -> E. destruct (IH e s b E ltac:(lia)) as [He1 Hs1].
+      split; [simpl; f_equal; exact He1|exact Hs1].
+Qed.
+
+Lemma U_sound : forall N K w, N <= 2 * K + 1 -> length w <= N ->
+  psem C (U K) w -> R C x y car w.
+Proof.
+  intros N K w HN Hw H. simpl in H. destruct H as [H|[Hx Hy]].
+  - apply ors_sem in H. destruct H as [k [_ H]]. apply pat_k_sem in H.
+    destruct H as [a [b ->]]. exists a, b, k. reflexivity.
+  - unfold pxK in Hx. unfold pyK in Hy.
+    apply lits_star_sem in Hx. apply lits_star_sem in Hy.
+    destruct Hx as [a [b Ea]]. destruct Hy as [c [d Ec]].
+    assert (La : length a <= K).
+    { rewrite Ea in Hw. rewrite !app_length in Hw. simpl in Hw. rewrite repeat_length in Hw. lia. }
+    assert (Lc : length c <= K).
+    { rewrite Ec in Hw. rewrite !app_length, repeat_length in Hw. simpl in Hw. lia. }
+    assert (E : a ++ (x :: repeat car K ++ b) = c ++ (repeat car K ++ y :: d)).
+    { simpl in Ea. rewrite <- Ea. rewrite Ec. rewrite <- app_assoc. reflexivity. }
+    apply app_eq_app in E. destruct E as [l [[Eac E]|[Eca E]]].
+    + (* a = c ++ l: an x inside the caret block before y *)
+      exfalso. apply (no_x_after_carets K l d (repeat car K ++ b)); [|exact E].
+      rewrite Eac, app_length in La. lia.
+    + (* c = a ++ l *)
+      destruct l as [|h e].
+      * simpl in E. destruct K as [|K'].
+        -- simpl in E. injection E as E _. exfalso. apply xy. exact E.
+        -- simpl in E. injection E as E _. exfalso. apply xc. exact E.
+      * simpl in E. injection E as <- E.
+        assert (Le : length e <= K) by (rewrite Eca, app_length in Lc; simpl in Lc; lia).
+        destruct (repeat_prefix K e (repeat car K ++ y :: d) b (eq_sym E) Le) as [Ee _].
+        remember (length e) as ne eqn:Ene. clear Ene.
+        exists a, d, (ne + K).
+        rewrite Ec, Eca, Ee, repeat_app. repeat rewrite <- app_assoc. simpl.
+        repeat rewrite <- app_assoc. reflexivity.
+Qed.
+
+Lemma U_complete : forall N K w, length w <= N -> R C x y car w -> psem C (U K) w.
+Proof.
+  intros N K w Hw [u [v [n ->]]]. simpl.
+  destruct (Nat.lt_ge_cases n K) as [Hn|Hn].
+  - left. apply ors_sem. exists n. split; [exact Hn|]. apply pat_k_sem. eauto.
+  - right. unfold pxK, pyK. split; apply lits_star_sem.
+    + exists u, (repeat car (n - K) ++ y :: v).
+      replace (repeat car n) with (repeat car K ++ repeat car (n - K))
+        by (rewrite <- repeat_app; f_equal; lia).
+      repeat rewrite <- app_assoc. simpl. repeat rewrite <- app_assoc. reflexivity.
+    + exists (u ++ x :: repeat car (n - K)), v.
+      replace (repeat car n) with (repeat car (n - K) ++ repeat car K)
+        by (rewrite <- repeat_app; f_equal; lia).
+      rewrite <- !app_assoc. repeat rewrite <- app_assoc. simpl. repeat rewrite <- app_assoc. reflexivity.
+Qed.
+
+Theorem U_agrees : forall N K, N <= 2 * K + 1 ->
+  forall w, length w <= N -> (psem C (U K) w <-> R C x y car w).
+Proof.
+  intros N K HN w Hw. split; [apply (U_sound N); assumption|apply (U_complete N K w Hw)].
+Qed.
+
+Lemma size_ors : forall K, size C (ors C x y car K) = list_sum (map (fun j => j + 4) (seq 0 K)).
+Proof.
+  induction K as [|K IH]; [reflexivity|].
+  rewrite seq_S, map_app, list_sum_app, <- IH.
+  change (size C (ors C x y car (S K))) with (size C (ors C x y car K) + length (pat_k C x y car K)).
+  unfold pat_k. simpl. rewrite app_length, map_length. simpl. rewrite app_length, repeat_length.
+  simpl. lia.
+Qed.
+
+Theorem size_U : forall K,
+  size C (U K) = list_sum (map (fun j => j + 4) (seq 0 K)) + 2 * (K + 3).
+Proof.
+  intros K. simpl. rewrite size_ors. unfold pxK, pyK. simpl.
+  rewrite !app_length, !map_length. simpl. rewrite !app_length, !repeat_length. simpl. lia.
+Qed.
+
+(** Theorem W_N, both bounds: for K = N / 2 there is a W+ formula of size
+    sum_{j<K}(j+4) + 2(K+3) that agrees with R on words of length <= N, and every such
+    formula has size >= 2 + ... + (K'+2) for 2K' + 3 <= N. *)
+Theorem W_N : forall N,
+  (exists f : pb C, (forall w, length w <= N -> (psem C f w <-> R C x y car w)) /\
+     size C f = list_sum (map (fun j => j + 4) (seq 0 (N / 2))) + 2 * (N / 2 + 3)) /\
+  (forall (f : pb C) K', (forall w, length w <= N -> (psem C f w <-> R C x y car w)) ->
+     2 * K' + 3 <= N -> list_sum (seq 2 (S K')) <= size C f).
+Proof.
+  intros N. split.
+  - exists (U (N / 2)). split; [|apply size_U].
+    apply U_agrees. pose proof (Nat.div_mod N 2 ltac:(lia)). pose proof (Nat.mod_upper_bound N 2 ltac:(lia)). lia.
+  - intros f K' Hf HK. exact (bounded_lower_bound f N K' Hf HK).
+Qed.
+
 End BoundedW.
 
 Print Assumptions bounded_lower_bound.
 Print Assumptions sum_seq_closed.
 Print Assumptions bounded_lower_bound_ci.
+Print Assumptions W_N.
