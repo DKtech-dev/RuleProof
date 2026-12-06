@@ -35,6 +35,7 @@ taken.
 | E4 emitted | RE2 compiles 5 of 1,814; PCRE2 1,792; 508 of 627,592 PCRE2 disagreements | same; the file also records 82 RE2 disagreements on 1,840 strings, not mentioned | partly |
 | E6-A1 / L27 | 0 of 102 compatible with up to about 3.6% (97.5% one-sided) | 3.55% | yes |
 | E2 (A, `least_v3`) | registry: "Progress … still running"; manuscript: fltmc 5,876–12,432 states, 6–19 s | 113 records: 46 completed, 66 timeout, 1 MemoryError; 127 groups: 76 VERIFIED least, 50 INFEASIBLE, 1 `CHECKER_ERROR exit=-6 Fatal error: out of memory` | no final claim to compare yet |
+| E2 (manuscript §8, pre-fix v2 records) | fltmc: every attempted least repair VERIFIED, 5,876 to 12,432 states, 6 to 19 s; hardened never equal to least; P3-false rule misses least words in 2 of 3 groups | `least_e2` (v2 attempt 2): 3 VERIFIED groups of 5,876 / 7,208 / 8,108 states, 6.3–15.3 s, contains = F, F, T, equals = F; the 12,432-state / 18.9 s Sysmon-rule group is in the registry text and `certify_summary.json` but not in the `least_e2` record file (the pair died in the closure step). In A's v3 records the same groups check in 19.8–58.7 s (different load) | yes (v2); the manuscript should cite v3 once E2 is merged |
 | E11 | registered, no result | 215 records present (registry says 389 units) | not comparable |
 
 ## Statistical remarks (not recomputation errors)

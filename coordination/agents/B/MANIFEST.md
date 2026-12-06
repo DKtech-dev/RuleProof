@@ -35,7 +35,7 @@
 | public:claude/dreamy-davinci-4iojxi:coordination/agents/B/stats/r33_tables_output.md | `eab4536d76bb5e67d8e4dfea147ecb20fb6d233a4cb415a42b2918196777747b` | python3 -I r33_tables.py <private>/scratch/out rule_features.jsonl E2_SHARD_PLAN_v1.json | 2026-12-06T15:09Z | WS-B3 |
 | public:claude/dreamy-davinci-4iojxi:coordination/agents/B/stats/r38_registration_times_output.json | `5e73b8f0769e6f39a2834db0718c8b8d4699f5bf0ac0fdb602755eb83cfb259e` | python3 -I r38_registration_times.py <public repo> ca9d24a | 2026-12-06T15:09Z | WS-B3 |
 | public:claude/dreamy-davinci-4iojxi:coordination/agents/B/stats/R38_REGISTRATION_TIMES.md | `656c1a6d3227e664806019afd69461891dc16066da393f7737b9d5a6825e4d7b` | written by B | 2026-12-06T15:09Z | WS-B3 |
-| public:claude/dreamy-davinci-4iojxi:coordination/agents/B/stats/RECOMPUTATION.md | `9f61c054702303438620400460422466085e4723f6136f8ce4f65ad503a2dbdc` | written by B | 2026-12-06T15:09Z | WS-B3 |
+| public:claude/dreamy-davinci-4iojxi:coordination/agents/B/stats/RECOMPUTATION.md | `56401a2e4ddd473414eafb67515eda3734f1583ad19b4824e2ddff37f979befe` | written by B | 2026-12-06T15:09Z | WS-B3 |
 | public:claude/dreamy-davinci-4iojxi:coordination/agents/B/stats/SELECTION_BIAS_R33.md | `2141b881a5f61d1eba088de30b67ddf4e31895d4b4a9f5d2b01ab54cbbce1fcc` | written by B | 2026-12-06T15:09Z | WS-B3 |
 | public:claude/dreamy-davinci-4iojxi:coordination/agents/B/PROPOSALS/P-B-5_E4_numbers.md | `35b6d010e74f6b22c6cfb48974e0dae17930ceb4009679bd78d2458e08cfd370` | written by B | 2026-12-06T15:09Z | WS-B3 |
 | public:claude/dreamy-davinci-4iojxi:coordination/agents/B/PROPOSALS/P-B-6_census_intervals.md | `93f659a2efe4df559501900ac801d0e6bd7e8d92d1857f0a35f62d69e14f61bb` | written by B | 2026-12-06T15:09Z | WS-B3 |
