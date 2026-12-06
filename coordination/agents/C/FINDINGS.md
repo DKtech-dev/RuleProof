@@ -61,3 +61,17 @@ are in scratch, not in the record directory.
   and `rho_i_subset_L` = false agrees with E2's `already_robust_for_tau_plus` = false.
 - Change after smoke 1: `task_least` overwrites `step`, so an explicit `scope_compared` flag and
   the `rho_i_subset_L` consistency check were added. Smoke 1 was re-run afterwards.
+
+## F-C-4 (2026-12-06 ~15:00 UTC): stale E2/E3 text in the manuscript (minor; for integration)
+
+`docs/infinity/manuscript/manuscript.md`, the E2 and E3 bullets of the results section, describes
+only the fltmc pairs. It says "every attempted least repair was VERIFIED" and "E3 is undecided
+on every attempted instance". A's first 113 E2 records (aggregates from `e2_tallies.py`, an
+interim snapshot and not a result) already contain:
+- 2 groups with `CHECKER_ERROR` (no verdict; WS-C5);
+- among the 76 VERIFIED groups of completed units, E3 closed (exact) 2, not closed (exact) 2,
+  not closed (certified refutation) 4, and undecided (all 30 samples passed) 68.
+
+The text is still marked `[PENDING]`, so nothing false has been claimed as final. It must be
+rewritten from the merged E2 records, with the time-out, checker-error and memory-error counts.
+Proposed correction: at integration, replace both bullets with the merged tallies (WS-C2).
