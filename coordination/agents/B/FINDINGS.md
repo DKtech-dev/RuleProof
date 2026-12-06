@@ -53,3 +53,72 @@ Append-only. Challenge records use the fields of COORDINATION.md section 8 (ID C
   (`proof_audit/R36_BOUND.md`). The number parser also accepts `0x..`, `0b..`, `1_000`, `+5`,
   `-0`, `0u5`; harmless, but wider than documented.
 - N-B-3: Robust.v does not model absent/null event fields; the event model text should say so.
+
+## CH-B-4 — E4: registry and manuscript say "all 258" rules / "all 1,814" regexes; the committed data say 257 and 1 not portable
+
+- Finding: `experiments/infinity/data/backend_check.json` at `ca9d24a` (last changed in af645c9,
+  the R4-1 re-run) has `rules_fully_translated: 257`, `pysigma_converted` portable splunk /
+  kusto / sqlite = 257, `translation_outcomes` 1,456 validated (all strings) + 357 (trimmed) +
+  1 `not_portable`, and 1,812 portable regexes compiled per engine. The registry (E4 Result,
+  "All 1,814 regexes translate and validate (1,457 …)", "All 258 rules convert") and manuscript
+  §7 ("A validated translation loads for all 258 in the Splunk, Kusto and SQLite backends") keep
+  the pre-re-run numbers (a421839: 258, 1,457, 1,814), while the sample count was updated to
+  537,256.
+- Severity: blocker by the protocol's definition (a stated claim is false against its own data
+  file); the impact is confined to E4/§7 and the correction is a change of numbers plus one
+  sentence on the non-portable regex.
+- Evidence: `stats/recompute_registry.py` → `stats/recompute_registry_output.json` key
+  `E4_backend_check_json`; `git show a421839:experiments/infinity/data/backend_check.json` versus
+  `ca9d24a`.
+- Affected: EXPERIMENT_REGISTRY.md E4 Result; manuscript §7 regex-dialect bullet; any
+  deployability claim built on "all 258".
+- Proposed correction: `PROPOSALS/P-B-5_E4_numbers.md`.
+
+## CH-B-5 — E0 ERROR breakdown miscounted; registration heading times inconsistent with commits
+
+- Finding: (a) The 14 ERROR units per domain are 6 MemoryError (powershell 2, schtasks 1,
+  curl 3) and 8 ValueError (6 "null": regsvr32 3, cscript, powershell, wscript; 2 "unsup"), not
+  7 MemoryError (curl 4) and 7 ValueError (5 "null"). Total and identity across runs are right.
+  (b) Heading times: E7–E9 say "registered 14:10 UTC" but were committed at 13:40; E10's heading
+  said "registered 22:45 UTC" at its 22:24 commit and was silently changed to "22:24" in the
+  result commit (22:38). Order is not affected.
+- Severity: minor.
+- Evidence: `stats/recompute_registry_output.json` (`E0.*.error_classes`);
+  `stats/R38_REGISTRATION_TIMES.md`.
+- Affected: EXPERIMENT_REGISTRY.md E0 "ERROR units"; E7–E10 headings.
+- Proposed correction: state 6/6/2 with the tool counts; add a note to E10 that the heading
+  time was corrected from 22:45 to 22:24, and to E7–E9 that the commit is 13:40.
+
+## CH-B-6 — Clopper–Pearson intervals on censuses of clustered units are mis-scoped
+
+- Finding: E1, E1c, E1-ii and E10 report CP intervals (e.g. flip rate 7.4% [4.5, 11.3], also in
+  manuscript §7) treating 257 units as independent trials. They are the full population of
+  ROBUST units, and strongly clustered by rule (19 flips from 4 of 62 rules; 232 of 257 ROBUST
+  units from 55 rules with no CommandLine atom, CH-B-7). As sampling statements about SigmaHQ
+  they are meaningless (census); as statements about a population of rules they overstate
+  precision. Rule level: 4 of 62 rules flip, 6.5%, CP [1.8, 15.7]%.
+- Severity: major (mis-scoped statistical claim; the counts themselves are right).
+- Evidence: `stats/RECOMPUTATION.md` remark 1; `stats/SELECTION_BIAS_R33.md`.
+- Affected: EXPERIMENT_REGISTRY.md E1, E1c, E1-ii, E10; manuscript §7 (and the abstract's 7.4%
+  only if an interval is added); REJECTION_RISK_REGISTER R15 mitigation ("Clopper–Pearson
+  intervals for every rate").
+- Proposed correction: `PROPOSALS/P-B-6_census_intervals.md`.
+
+## CH-B-7 — 232 of 237 certified scope-(ii) ROBUST units are rules that do not read the command line
+
+- Finding: 232 of the 257 trimmed ROBUST units (90.3%; 55 of 62 rules) and 232 of the 237 units
+  certified under scope (ii) (97.9%) come from rules with no `CommandLine` atom (they constrain
+  Image, OriginalFileName, ParentImage, ParentCommandLine, Hashes …). For them L_v = Σ* for every
+  assignment and robustness against any command-line rewriting is immediate. 253 of 278 E1 v3
+  groups and 233 of 238 E1-ii groups have a one-state rule automaton. Only 5 certified
+  scope-(ii) units (3 rules) involve a command-line constraint. No EVADABLE, UNDETERMINED,
+  TIMEOUT or ERROR unit comes from such a rule. Nothing in the manuscript, registry or
+  limitations register says this.
+- Severity: major (the certified-ROBUST results are true but mis-scoped: a reader will take
+  "237 certified ROBUST" as evidence about rules that inspect obfuscated command lines).
+- Evidence: `stats/r33_features.py` (atoms from RuleProof's own loader), `stats/r33_tables.py`
+  → `stats/r33_tables_output.md` section "Units whose rule has no CommandLine atom";
+  `stats/SELECTION_BIAS_R33.md`.
+- Affected: abstract and §8 (E1, E1-ii, E10 headline counts), EXPERIMENT_REGISTRY.md E1/E1c/
+  E1-ii/E10, LIMITATIONS_REGISTER (new row), REJECTION_RISK_REGISTER R33.
+- Proposed correction: `PROPOSALS/P-B-7_trivial_robust.md`.

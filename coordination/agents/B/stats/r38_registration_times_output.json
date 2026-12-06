@@ -1,0 +1,137 @@
+{
+ "commits_touching_registry": 39,
+ "rows": [
+  {
+   "id": "E0",
+   "heading_at_registration": "## E0: OMEGA universal pipeline (finishing the earlier campaign)",
+   "registered_commit": "bcf32c1",
+   "registered_time": "2026-12-05T07:27:59+00:00",
+   "first_result_commit": "a7177d4",
+   "first_result_time": "2026-12-05T08:29:12+00:00",
+   "marker": "**Outcome**",
+   "same_commit": false
+  },
+  {
+   "id": "E1",
+   "heading_at_registration": "## E1: certification of ROBUST verdicts",
+   "registered_commit": "bcf32c1",
+   "registered_time": "2026-12-05T07:27:59+00:00",
+   "first_result_commit": "c011ed0",
+   "first_result_time": "2026-12-05T09:18:00+00:00",
+   "marker": "**Result",
+   "same_commit": false
+  },
+  {
+   "id": "E2",
+   "heading_at_registration": "## E2: least repairs of EVADABLE pairs",
+   "registered_commit": "bcf32c1",
+   "registered_time": "2026-12-05T07:27:59+00:00",
+   "first_result_commit": "c011ed0",
+   "first_result_time": "2026-12-05T09:18:00+00:00",
+   "marker": "**Progress",
+   "same_commit": false
+  },
+  {
+   "id": "E3",
+   "heading_at_registration": "## E3: one-shot versus iterated attacker",
+   "registered_commit": "bcf32c1",
+   "registered_time": "2026-12-05T07:27:59+00:00"
+  },
+  {
+   "id": "E4",
+   "heading_at_registration": "## E4: backend dialects of hardened rules (G17)",
+   "registered_commit": "c188d33",
+   "registered_time": "2026-12-05T08:25:30+00:00",
+   "first_result_commit": "a421839",
+   "first_result_time": "2026-12-05T08:52:39+00:00",
+   "marker": "**Result",
+   "same_commit": false
+  },
+  {
+   "id": "E5",
+   "heading_at_registration": "## E5: case-semantics sensitivity (attacker-model fidelity, G15)",
+   "registered_commit": "b126f02",
+   "registered_time": "2026-12-05T09:51:20+00:00"
+  },
+  {
+   "id": "E6",
+   "heading_at_registration": "## E6: research baselines (G23)",
+   "registered_commit": "0e71a7f",
+   "registered_time": "2026-12-05T10:18:23+00:00"
+  },
+  {
+   "id": "E6 amendment A1",
+   "heading_at_registration": "### E6 amendment A1: false positives on DARPA OpTC benign telemetry (L27)",
+   "registered_commit": "14384be",
+   "registered_time": "2026-12-05T11:10:35+00:00"
+  },
+  {
+   "id": "E1c",
+   "heading_at_registration": "## E1c: character-level re-certification (PCC 2)",
+   "registered_commit": "36acd21",
+   "registered_time": "2026-12-05T12:03:58+00:00",
+   "first_result_commit": "f72759a",
+   "first_result_time": "2026-12-06T00:45:28+00:00",
+   "marker": "**Result",
+   "same_commit": false
+  },
+  {
+   "id": "E7",
+   "heading_at_registration": "## E7: deployability in a real Sigma back-end engine (registered 2026-12-05 14:10 UTC, before any run)",
+   "registered_commit": "1d5aecc",
+   "registered_time": "2026-12-05T13:40:01+00:00"
+  },
+  {
+   "id": "E8",
+   "heading_at_registration": "## E8: independent binding check (L21; registered 2026-12-05 14:10 UTC, before any run)",
+   "registered_commit": "1d5aecc",
+   "registered_time": "2026-12-05T13:40:01+00:00",
+   "first_result_commit": "447b9b9",
+   "first_result_time": "2026-12-05T17:13:27+00:00",
+   "marker": "Trial results",
+   "same_commit": false
+  },
+  {
+   "id": "E9",
+   "heading_at_registration": "## E9: Windows semantic validation (approval B, registered 2026-12-05 14:10 UTC)",
+   "registered_commit": "1d5aecc",
+   "registered_time": "2026-12-05T13:40:01+00:00"
+  },
+  {
+   "id": "E10",
+   "heading_at_registration": "## E10: first-token sensitivity of ROBUST verdicts (finding R6-1; registered 2026-12-05 22:45 UTC, before the full run)",
+   "registered_commit": "512cec6",
+   "registered_time": "2026-12-05T22:24:40+00:00",
+   "first_result_commit": "d9a5f1d",
+   "first_result_time": "2026-12-05T22:38:17+00:00",
+   "marker": "**Result",
+   "same_commit": false
+  },
+  {
+   "id": "E1-ii",
+   "heading_at_registration": "## E1-ii: certificates under attacker scope (ii), arbitrary first token (registered before the full run)",
+   "registered_commit": "2f32d6a",
+   "registered_time": "2026-12-05T22:39:49+00:00",
+   "first_result_commit": "1692688",
+   "first_result_time": "2026-12-06T04:05:30+00:00",
+   "marker": "**Result",
+   "same_commit": false
+  },
+  {
+   "id": "E10-X",
+   "heading_at_registration": "## E10-X: cross-check of scope-(ii) ROBUST verdicts (registered before the fresh-seed run)",
+   "registered_commit": "f4eab21",
+   "registered_time": "2026-12-06T07:53:41+00:00",
+   "first_result_commit": "6ffc04c",
+   "first_result_time": "2026-12-06T11:51:40+00:00",
+   "marker": "**Result",
+   "same_commit": false
+  },
+  {
+   "id": "E11",
+   "heading_at_registration": "## E11: hardening P1/P3 under attacker scope (ii) (registered before the full run)",
+   "registered_commit": "89cc68e",
+   "registered_time": "2026-12-06T11:54:13+00:00"
+  }
+ ]
+}
